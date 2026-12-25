@@ -1,5 +1,8 @@
 -- Recompensas garantidas. Resolver somente a primeira vitória de cada ilha.
 local E={}
+E.itens = {
+    botas_couro = {nome="Botas de couro", slot="Botas", defesa=4},
+}
 E.armas={
     espada={"Espada de guarda","Espada de ferro","Lâmina de maré","Montante do sino"},
     arco={"Arco de caça","Arco de teixo","Arco do brejo","Arco de chifre"},

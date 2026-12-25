@@ -10,12 +10,12 @@
 
 O mapa local guarda a cena. Os arquivos de src guardam a lógica. Não há sincronização automática com o Studio. Crie ModuleScripts em ServerScriptService/RPG a partir dos fontes de src e confira o conteúdo após a cópia. Mantenha o mesmo nome sem a extensão. Ao mudar um módulo integrado, confirme que a cópia no Studio e o arquivo fonte coincidem, salve o mapa e inclua os dois no mesmo commit.
 
-O controlador do servidor deve confirmar a derrota e a participação antes de chamar Travessias.concluir. Se a vitória for nova, use Equipamentos.premio e persista vitória e item juntos no mesmo perfil, com repetição segura. Calcule a janela de aparo, a distância, o fôlego e o tempo no servidor. Tecnicas.usar devolve o dano e parâmetros de efeito. A aplicação de dano, o efeito de área e a lentidão ainda precisam de um controlador.
+`src/Vigilia.server.luau` fica como Script em ServerScriptService/RPG. Os arquivos `*.client.luau` ficam como LocalScripts em StarterPlayer/StarterPlayerScripts. A ronda usa o perfil de XP de Travessias e o catálogo de Equipamentos. O saqueador comum da missão tem sua própria recompensa de participação, e a vitória do chefe continua planejada.
 
 ## Primeiro teste jogável
 
-- Nascer em solo firme, ver o farol e chegar ao cais por duas rotas.
-- Escolher espada, arco ou cajado e receber a arma correta. Verificar atalhos de teclado e toque.
-- Defender e acertar uma riposta. Tentar repetir sem fôlego e fora do alcance.
-- Derrotar o Vigia e receber o prêmio uma vez. Voltar ao cais, embarcar e chegar à segunda ilha.
-- Conferir saída do cliente e do servidor. Não considerar a persistência pronta sem sair e voltar em um ambiente de teste.
+1. Nasça, chegue ao posto de ronda e fale com a vigia usando **E** ou o botão de conversa.
+2. Siga as pedras a oeste. Ataque com **R**, defenda com **F** e esquive com **Q**, ou use os botões. O saqueador avisa antes de golpear. Após a derrota, o objetivo deve pedir o retorno com 10 XP e 5 moedas.
+3. Volte à vigia e converse duas vezes. O total deve permanecer em 55 XP e 20 moedas, com uma única peça na mochila.
+4. Abra a mochila com **B** ou pelo botão. Equipe e retire as botas. A Defesa deve passar de 0 a 4 e voltar a 0. A aparência acompanha a troca.
+5. Equipe novamente e renasça na mesma sessão. Confira se o progresso e as botas voltam. Revise os consoles do cliente e do servidor. A sessão de teste ainda usa perfil em memória.

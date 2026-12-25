@@ -120,6 +120,14 @@ for indice, acao in {
 end
 contexto.Parent = script
 
+local function atualizarControles()
+	local emJogo = playerGui:GetAttribute("MochilaVigiliaAberta") ~= true
+	contexto.Enabled = emJogo
+	acoes.Visible = emJogo
+end
+playerGui:GetAttributeChangedSignal("MochilaVigiliaAberta"):Connect(atualizarControles)
+atualizarControles()
+
 local function atualizarFolego()
 	local pontos = jogador:GetAttribute("Folego")
 	local total = if typeof(pontos) == "number" then pontos else 100

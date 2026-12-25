@@ -9,6 +9,7 @@ local ALCANCE_INIMIGO = 6.2
 local RAIO_DO_ENCONTRO = 11
 local VIDA_SAQUEADOR = 60
 local RECUPERACAO = 16
+local RETORNO_SAQUEADOR = 9
 
 type Lutador = {
 	personagem: Model,
@@ -165,7 +166,8 @@ function Combate.iniciar(
 	encontro: Model,
 	modelo: Model,
 	aoDerrotar: ((Player) -> ())?,
-	lerDefesa: ((Player) -> number)?
+	lerDefesa: ((Player) -> number)?,
+	podeContribuir: ((Player) -> boolean)?
 )
 	local centro = (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame
 	local lutadores: { [Player]: Lutador } = {}
@@ -273,7 +275,9 @@ function Combate.iniciar(
 			if atual and atual.humanoide.Health > 0 and noEncontro(raiz.Position, centro.Position, RAIO_DO_ENCONTRO)
 				and (atual.raiz.Position - raiz.Position).Magnitude <= ALCANCE
 				and deFrente(raiz, atual.raiz.Position) and emVista(raiz, atual.raiz) then
-				atual.contribuicoes[jogador] = estado.personagem
+				if not podeContribuir or podeContribuir(jogador) then
+					atual.contribuicoes[jogador] = estado.personagem
+				end
 				atual.humanoide:TakeDamage(20)
 				controle:FireClient(jogador, "Acertou o saqueador")
 			else
@@ -326,7 +330,7 @@ function Combate.iniciar(
 			end
 			atual.modelo:Destroy()
 			inimigo = nil
-			novoApos = agora + 6
+			novoApos = agora + RETORNO_SAQUEADOR
 			return
 		end
 

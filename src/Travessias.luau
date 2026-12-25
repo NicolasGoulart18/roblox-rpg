@@ -8,13 +8,16 @@ T.ilhas = {
 function T.novo()
     return {xp=0, nivel=1, liberadas=1, vitorias={}}
 end
+function T.adicionarXP(p, ganho)
+    p.xp=p.xp+ganho
+    p.nivel=1+math.floor(p.xp/100)
+end
 function T.concluir(p, ilha, chefe)
     if type(ilha)~="number" or ilha~=ilha then return false end
     local z=T.ilhas[ilha]
     if not z or ilha>p.liberadas or z.chefe~=chefe or p.vitorias[ilha] then return false end
     p.vitorias[ilha]=true
-    p.xp=p.xp+z.xp
-    p.nivel=1+math.floor(p.xp/100)
+    T.adicionarXP(p,z.xp)
     p.liberadas=math.min(#T.ilhas,ilha+1)
     return true
 end

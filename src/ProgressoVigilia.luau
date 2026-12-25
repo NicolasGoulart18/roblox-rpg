@@ -1,0 +1,162 @@
+--!strict
+local Players = game:GetService("Players")
+local Missao = require(script.Parent.MissaoVigilia)
+
+local Progresso = {}
+
+local function montarBotas(personagem: Model, equipadas: boolean)
+	local anterior = personagem:FindFirstChild("Botas da Vigília")
+	if anterior then anterior:Destroy() end
+	if not equipadas then return end
+
+	local modelo = Instance.new("Model")
+	modelo.Name = "Botas da Vigília"
+	local function peca(membro: BasePart, nome: string, tamanho: Vector3, offset: Vector3, cor: Color3, material: Enum.Material)
+		local parte = Instance.new("Part")
+		parte.Name = nome
+		parte.Size = tamanho
+		parte.CFrame = membro.CFrame * CFrame.new(offset)
+		parte.Color = cor
+		parte.Material = material
+		parte.CanCollide = false
+		parte.CanTouch = false
+		parte.CanQuery = false
+		parte.Massless = true
+		parte.Parent = modelo
+
+		local junta = Instance.new("WeldConstraint")
+		junta.Part0 = membro
+		junta.Part1 = parte
+		junta.Parent = parte
+	end
+
+	local couro = Color3.fromRGB(101, 58, 34)
+	local sola = Color3.fromRGB(46, 32, 24)
+	local fivela = Color3.fromRGB(183, 129, 62)
+	for _, lado in { "Left", "Right" } do
+		local pe = personagem:FindFirstChild(lado .. "Foot")
+		local canela = personagem:FindFirstChild(lado .. "LowerLeg")
+		local baseR6 = personagem:FindFirstChild(lado .. " Leg")
+		if not pe or not pe:IsA("BasePart") then pe = baseR6 end
+		if pe and pe:IsA("BasePart") then
+			local tamanho = pe.Size
+			local r6 = pe == baseR6
+			local altura = if r6 then tamanho.Y * 0.38 else tamanho.Y + 0.13
+			local y = (altura - tamanho.Y) / 2
+			peca(pe, "Couro", Vector3.new(tamanho.X + 0.15, altura, tamanho.Z + 0.19),
+				Vector3.new(0, y, -0.035), couro, Enum.Material.Fabric)
+			peca(pe, "Sola", Vector3.new(tamanho.X + 0.18, 0.10, tamanho.Z + 0.22),
+				Vector3.new(0, -tamanho.Y / 2, -0.035), sola, Enum.Material.Fabric)
+			local faixa = if canela and canela:IsA("BasePart") then canela else pe
+			local faixaY = if r6 then y + altura * 0.39 else -faixa.Size.Y * 0.3
+			peca(faixa, "Faixa", Vector3.new(faixa.Size.X + 0.17, 0.18, faixa.Size.Z + 0.17),
+				Vector3.new(0, faixaY, 0), sola, Enum.Material.Fabric)
+			peca(faixa, "Fivela", Vector3.new(0.26, 0.17, 0.06),
+				Vector3.new(0.13, faixaY, -faixa.Size.Z / 2 - 0.103), fivela, Enum.Material.Metal)
+		end
+	end
+	modelo.Parent = personagem
+end
+
+function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
+	local perfis: { [Player]: Missao.Perfil } = {}
+	local ultimoUso: { [Player]: number } = {}
+	local ultimaTroca: { [Player]: number } = {}
+	local vigia = assert(prompt:FindFirstAncestorOfClass("Model"))
+	local raizVigia = vigia:WaitForChild("HumanoidRootPart") :: BasePart
+
+	local function publicar(jogador: Player, perfil: Missao.Perfil)
+		jogador:SetAttribute("XP", perfil.progresso.xp)
+		jogador:SetAttribute("Nivel", perfil.progresso.nivel)
+		jogador:SetAttribute("Moedas", perfil.moedas)
+		jogador:SetAttribute("BotasDisponiveis", perfil.inventario[Missao.BOTAS] == true)
+		jogador:SetAttribute("BotasEquipadas", perfil.botasEquipadas ~= nil)
+		jogador:SetAttribute("DefesaBotas", Missao.DEFESA_BOTAS)
+		jogador:SetAttribute("Defesa", Missao.defesa(perfil))
+		jogador:SetAttribute("MissaoVigilia", perfil.missao)
+	end
+
+	local function carregar(jogador: Player)
+		local perfil = Missao.novo()
+		perfis[jogador] = perfil
+		publicar(jogador, perfil)
+
+		local function restaurarVisual(personagem: Model)
+			local humanoide = personagem:WaitForChild("Humanoid", 5)
+			if not humanoide or not humanoide:IsA("Humanoid") then return end
+			local r6 = humanoide.RigType == Enum.HumanoidRigType.R6
+			personagem:WaitForChild(if r6 then "Left Leg" else "LeftFoot", 5)
+			personagem:WaitForChild(if r6 then "Right Leg" else "RightFoot", 5)
+			if jogador.Character == personagem and perfil.botasEquipadas then
+				montarBotas(personagem, true)
+			end
+		end
+		jogador.CharacterAdded:Connect(restaurarVisual)
+		if jogador.Character then task.spawn(restaurarVisual, jogador.Character) end
+	end
+
+	Players.PlayerAdded:Connect(carregar)
+	Players.PlayerRemoving:Connect(function(jogador)
+		perfis[jogador] = nil
+		ultimoUso[jogador] = nil
+		ultimaTroca[jogador] = nil
+	end)
+	for _, jogador in Players:GetPlayers() do carregar(jogador) end
+
+	prompt.Triggered:Connect(function(jogador: Player)
+		local perfil = perfis[jogador]
+		local personagem = jogador.Character
+		local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+		local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
+		local agora = os.clock()
+		if not perfil or not personagem or not raiz or not raiz:IsA("BasePart") or not humanoide or humanoide.Health <= 0
+			or agora - (ultimoUso[jogador] or -1) < 0.4 then
+			return
+		end
+		ultimoUso[jogador] = agora
+		local direcao = raizVigia.Position - raiz.Position
+		if direcao.Magnitude > prompt.MaxActivationDistance + 0.7 then return end
+		local filtro = RaycastParams.new()
+		filtro.FilterType = Enum.RaycastFilterType.Exclude
+		filtro.FilterDescendantsInstances = { personagem, vigia }
+		filtro.RespectCanCollide = true
+		if workspace:Raycast(raiz.Position, direcao, filtro) then return end
+
+		if Missao.falar(perfil) then
+			publicar(jogador, perfil)
+		end
+	end)
+
+	equipamento.OnServerEvent:Connect(function(jogador: Player, acao: unknown, id: unknown)
+		if (acao ~= "Equipar" and acao ~= "Retirar") or id ~= Missao.BOTAS then return end
+		local agora = os.clock()
+		local perfil = perfis[jogador]
+		local personagem = jogador.Character
+		local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
+		if not perfil or not personagem or not humanoide or humanoide.Health <= 0 or agora - (ultimaTroca[jogador] or -1) < 0.25 then
+			return
+		end
+		ultimaTroca[jogador] = agora
+		if Missao.equipar(perfil, id, acao == "Equipar") then
+			montarBotas(personagem, perfil.botasEquipadas ~= nil)
+			publicar(jogador, perfil)
+		end
+	end)
+
+	return {
+		emMissao = function(jogador: Player): boolean
+			local perfil = perfis[jogador]
+			return perfil ~= nil and perfil.missao == "EmCurso"
+		end,
+		derrotar = function(jogador: Player)
+			local perfil = perfis[jogador]
+			if perfil and Missao.derrotar(perfil) then publicar(jogador, perfil) end
+		end,
+		defesa = function(jogador: Player): number
+			local perfil = perfis[jogador]
+			return if perfil then Missao.defesa(perfil) else 0
+		end,
+	}
+end
+
+return Progresso
