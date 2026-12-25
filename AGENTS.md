@@ -2,6 +2,10 @@
 
 Trabalhe em português do Brasil. O jogo é um RPG de fantasia medieval original, sem estética de anime. Priorize exploração das ilhas, combate com fôlego, escolha de técnica e equipamento com vantagens e custos. Preserve o trabalho do jogador. Não importe personagens, músicas, mapas ou assets de outros jogos.
 
+## Continuidade e consumo
+
+Para retomar uma etapa, consulte docs/estado-atual.md e verifique as informações relevantes no Git e no Studio. Use continuidade-rpg para atualizar o resumo em marcos ou quando o usuário pedir. Evite leituras e logs extensos sem necessidade, mas preserve testes e inspeções adequados à tarefa. Não presuma que trocar de modelo ou compactar redefina a cota de uso.
+
 ## Ao começar
 
 - Confirme a raiz Git, a branch master, o destino NicolasGoulart18/roblox-rpg e o estado do diretório. Não inclua alterações anteriores ou de outra pessoa. Se uma tarefa depender de um arquivo com alterações alheias, preserve-as e separe o trabalho.
