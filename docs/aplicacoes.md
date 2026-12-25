@@ -11,3 +11,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-25T15:11:19Z · roblox-world-building,gamedev-craft-level-design,gamedev-craft-playtesting · Cria o farol e o cais e testa o percurso a partir do nascimento
 
 - 2026-12-25T15:16:13Z · roblox-world-building,gamedev-craft-visual-readability,gamedev-craft-playtesting,rbx-device-simulator-lua · Ambientação da Vigília e percurso verificado no PC e no Galaxy A06 emulado nas duas orientações
+
+- 2026-12-25T15:19:47Z · roblox-world-building,gamedev-craft-level-design,gamedev-craft-playtesting,rbx-device-simulator-lua · Abre acesso ao cais pela praia e verifica ida e volta em 12 pontos no PC e no Galaxy A06 emulado
