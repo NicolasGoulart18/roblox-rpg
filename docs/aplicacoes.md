@@ -13,3 +13,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-25T15:16:13Z · roblox-world-building,gamedev-craft-visual-readability,gamedev-craft-playtesting,rbx-device-simulator-lua · Ambientação da Vigília e percurso verificado no PC e no Galaxy A06 emulado nas duas orientações
 
 - 2026-12-25T15:19:47Z · roblox-world-building,gamedev-craft-level-design,gamedev-craft-playtesting,rbx-device-simulator-lua · Abre acesso ao cais pela praia e verifica ida e volta em 12 pontos no PC e no Galaxy A06 emulado
+
+- 2026-12-25T15:21:26Z · gamedev-craft-playtesting · Reabre o mapa e verifica nascimento, renascimento e rota direta. O lume fica fora do quadro inicial do Studio.
