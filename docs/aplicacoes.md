@@ -7,3 +7,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-25T14:41:23Z · gamedev-craft-loot · Garante uma arma adequada e uma armadura por ilha nas nove combinações testadas. Teste de lógica em Lua aprovado.
 
 - 2026-12-25T14:41:25Z · roblox-combat-systems · Implementa três escolas com testes de fôlego, recarga, riposta e alcance. Teste de lógica em Lua aprovado.
+
+- 2026-12-25T15:11:19Z · roblox-world-building,gamedev-craft-level-design,gamedev-craft-playtesting · Cria o farol e o cais e testa o percurso a partir do nascimento
