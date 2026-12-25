@@ -132,27 +132,27 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>57.3182411</X>
-					<Y>47.2065697</Y>
-					<Z>144.121033</Z>
-					<R00>0.886359632</R00>
-					<R01>-0.225710198</R01>
-					<R02>0.404254287</R02>
-					<R10>-1.49011612e-08</R10>
-					<R11>0.873124242</R11>
-					<R12>0.487497717</R12>
-					<R20>-0.462997466</R20>
-					<R21>-0.432098299</R21>
-					<R22>0.773902059</R22>
+					<X>92.4046936</X>
+					<Y>28.8707314</Y>
+					<Z>117.91378</Z>
+					<R00>0.871503055</R00>
+					<R01>0.195321247</R01>
+					<R02>-0.449813306</R02>
+					<R10>-0</R10>
+					<R11>0.917256236</R11>
+					<R12>0.398297787</R12>
+					<R20>0.490390003</R20>
+					<R21>-0.347117752</R21>
+					<R22>0.799391627</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>56.5097237</X>
-					<Y>46.2315636</Y>
-					<Z>142.573212</Z>
+					<X>106.151863</X>
+					<Y>16.6979771</Y>
+					<Z>93.4828186</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -34358,6 +34358,77 @@ gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/]]></BinaryString>
 				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				<UniqueId name="UniqueId">606b9a6d3e9d5c6a0b40151e000003fc</UniqueId>
 			</Properties>
+			<Item class="LocalScript" referent="RBXE0243CEAED2E45A19187D46508DFB56C">
+				<Properties>
+					<ProtectedString name="Source"><![CDATA[--!strict
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local cameraBinding = "EnquadrarNascimentoDaVigilia"
+local island = workspace:WaitForChild("Ponta da Vigília", 10)
+local trail = island and island:WaitForChild("Trilha do Farol", 5)
+local spawn = trail and trail:WaitForChild("Nascimento da Vigília", 5)
+if not spawn or not spawn:IsA("SpawnLocation") then
+	return
+end
+
+local function frameSpawn(character: Model)
+	local deadline = os.clock() + 5
+	local cameraFrames = 0
+
+	RunService:BindToRenderStep(cameraBinding, Enum.RenderPriority.Camera.Value + 1, function()
+		if player.Character ~= character or os.clock() >= deadline then
+			RunService:UnbindFromRenderStep(cameraBinding)
+			return
+		end
+
+		local root = character:FindFirstChild("HumanoidRootPart")
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		local camera = workspace.CurrentCamera
+		if not root or not root:IsA("BasePart") or not humanoid or not camera or camera.CameraSubject ~= humanoid then
+			return
+		end
+
+		cameraFrames += 1
+		if cameraFrames < 5 then
+			return
+		end
+
+		RunService:UnbindFromRenderStep(cameraBinding)
+		local distance = (camera.CFrame.Position - camera.Focus.Position).Magnitude
+		if (root.Position - spawn.Position).Magnitude > 10 or camera.CameraType ~= Enum.CameraType.Custom
+			or player.CameraMode == Enum.CameraMode.LockFirstPerson or distance < 1 then
+			return
+		end
+
+		local focus = root.Position + Vector3.new(0, 1.5, 0)
+		local eye = focus - spawn.CFrame.LookVector * math.clamp(distance, 8, 15) + Vector3.new(0, 2, 0)
+		camera.CFrame = CFrame.lookAt(eye, focus)
+		camera.Focus = CFrame.new(focus)
+	end)
+end
+
+player.CharacterAdded:Connect(frameSpawn)
+if player.Character then
+	frameSpawn(player.Character)
+end
+]]></ProtectedString>
+					<bool name="Disabled">false</bool>
+					<Content name="LinkedSource"><null></null></Content>
+					<token name="RunContext">0</token>
+					<string name="ScriptGuid">{4F708B75-1D35-40E7-93ED-4EED261D6CD6}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">CameraDaVigilia</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">606b9a6d3e9d5c6a0b40151e00003c7a</UniqueId>
+				</Properties>
+			</Item>
 		</Item>
 		<Item class="StarterCharacterScripts" referent="RBX9E35103F47234D679735F45806885F8A">
 			<Properties>

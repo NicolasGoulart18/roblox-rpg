@@ -15,3 +15,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-25T15:19:47Z · roblox-world-building,gamedev-craft-level-design,gamedev-craft-playtesting,rbx-device-simulator-lua · Abre acesso ao cais pela praia e verifica ida e volta em 12 pontos no PC e no Galaxy A06 emulado
 
 - 2026-12-25T15:21:26Z · gamedev-craft-playtesting · Reabre o mapa e verifica nascimento, renascimento e rota direta. O lume fica fora do quadro inicial do Studio.
+
+- 2026-12-25T15:25:04Z · roblox-luau,gamedev-craft-visual-readability,gamedev-craft-playtesting,rbx-device-simulator-lua · Enquadra o farol ao nascer e confirma a câmera no PC, no renascimento e no celular emulado
