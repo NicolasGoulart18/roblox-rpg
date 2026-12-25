@@ -19,3 +19,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-25T15:25:04Z · roblox-luau,gamedev-craft-visual-readability,gamedev-craft-playtesting,rbx-device-simulator-lua · Enquadra o farol ao nascer e confirma a câmera no PC, no renascimento e no celular emulado
 
 - 2026-12-25T15:26:29Z · roblox-quest-progression-systems,roblox-economy-balancing,gamedev-craft-loot,roblox-performance · Planeja a primeira missão, a evolução e os baús e confere as quatro tabelas de chances
+
+- 2026-12-25T15:27:07Z · continuidade-rpg · Registra o mapa salvo, os testes confirmados e a próxima etapa da Ponta da Vigília
