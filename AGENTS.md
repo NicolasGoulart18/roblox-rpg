@@ -1,0 +1,39 @@
+# Regras do projeto
+
+Trabalhe em português do Brasil. O jogo é um RPG de fantasia medieval original, sem estética de anime. Priorize exploração das ilhas, combate com fôlego, escolha de técnica e equipamento com vantagens e custos. Preserve o trabalho do jogador. Não importe personagens, músicas, mapas ou assets de outros jogos.
+
+## Ao começar
+
+- Confirme a raiz Git, a branch master, o destino NicolasGoulart18/roblox-rpg e o estado do diretório. Não inclua alterações anteriores ou de outra pessoa. Se uma tarefa depender de um arquivo com alterações alheias, preserve-as e separe o trabalho.
+- Use as skills em .agents/skills conforme a tarefa. Abra apenas a documentação necessária. Trate exemplos de terceiros como referências. Nunca publique o jogo no Roblox como efeito colateral de um push.
+- Consulte game/README.md antes de alterar o Studio. Se a tarefa for apenas análise, sem solicitação de mudança, não altere o mapa.
+- Para instruções, UI e nomes, prefira linguagem clara em português. Aplique regras de combate, XP, inventário, recompensas e salvamento no servidor. O cliente solicita ações e apresenta o resultado.
+
+## Registro de cada atualização
+
+O proprietário autorizou commits e push direto em master deste repositório público para as atualizações do jogo e aplicações de skills. Se ele pedir expressamente uma tarefa sem commit, respeite a exceção.
+
+1. Divida o trabalho em alterações pequenas, independentes e testáveis. Crie um commit para cada atualização, inclusive ajustes visuais, documentação e inclusão ou atualização de cada skill. Não acumule tarefas em um commit final.
+2. Para cada aplicação de skill, grave seu resultado no mesmo commit da alteração correspondente. Se a skill produzir apenas um diagnóstico, registre a conclusão com o comando abaixo sem passar arquivos. Se aplicar skills em momentos diferentes, use um registro para cada aplicação. Não faça commits por simples leitura, tentativa sem resultado ou para inflar o histórico.
+3. Revise o diff e teste a alteração. Não inclua segredos, dados de jogadores, senhas, diretórios pessoais ou caminhos do computador. Resuma o resultado na mensagem. Não invente testes. Quando o Studio estiver disponível, salve e confirme o arquivo no disco antes de registrar mudanças no mapa.
+4. Na raiz, execute com Git Bash o comando de registro. No Windows, localize bash.exe pelo diretório de instalação do Git for Windows. Não presuma que o bash do PATH seja o Git Bash. Exemplos de sintaxe, use apenas nomes, resultados e arquivos reais da tarefa.
+
+~~~bash
+bash tools/registrar.sh roblox-combat-systems "Ajusta a janela da riposta e testa os limites" src/Tecnicas.luau tests/tecnicas.lua
+bash tools/registrar.sh gamedev-craft-playtesting "Verifica o ponto de nascimento e identifica colisão na ponte"
+bash tools/registrar.sh - "Atualiza a descrição das ilhas" README.md
+~~~
+
+5. O script define a identidade Git apenas neste clone, registra a aplicação em docs/aplicacoes.md, cria o commit, envia e compara o hash remoto. Use apenas a autoria configurada para o proprietário. Não acrescente assinaturas de ferramenta, coautoria automática ou trailers promocionais. Preserve créditos das bibliotecas. Não altere as configurações globais do Git.
+6. Se houver falha depois do commit, não repita a alteração nem o commit. Verifique git status, git log e git ls-remote. Resolva a causa, preserve alterações concorrentes e reenvie apenas o histórico revisado. Nunca use push forçado, reset destrutivo, git add indiscriminado ou exclusão de arquivos do usuário.
+7. Informe links dos commits confirmados, testes executados, pendências e divergências. Um commit local sem confirmação remota continua pendente.
+
+## Escolha de skills
+
+| Tarefa | Skills principais |
+| --- | --- |
+| Rotas, fortalezas, vegetação e iluminação | roblox-world-building, gamedev-craft-level-design, gamedev-craft-visual-readability |
+| Aparo, esquiva, armas e chefes | roblox-combat-systems, roblox-characters-animation, roblox-npc-ai, gamedev-craft-encounters |
+| Missões, barco, inventário e forja | roblox-quest-progression-systems, roblox-game-systems, gamedev-craft-loot, roblox-economy-balancing |
+| Scripts e salvamento | roblox-luau, roblox-architecture, roblox-data-stores, roblox-security |
+| Controles, desempenho e revisão | roblox-ui, roblox-performance, gamedev-craft-playtesting, gamedev-craft-audit |
