@@ -1,3 +1,5 @@
 # Aplicações de skills
 
 Cada entrada registra uma aplicação real, o que foi verificado e o resultado. A inclusão de cada skill no projeto já tem seu próprio commit. Os registros abaixo começam com o uso no desenvolvimento.
+
+- 2026-12-25T14:41:20Z · roblox-quest-progression-systems · Valida a ordem das ilhas e concede XP apenas na primeira vitória contra cada guardião. Teste de lógica em Lua aprovado.

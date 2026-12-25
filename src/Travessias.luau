@@ -1,0 +1,21 @@
+-- Só o servidor conclui a missão, após confirmar a participação do jogador.
+local T = {}
+T.ilhas = {
+    {nome="Ponta da Vigília", chefe="O Vigia de Bronze", xp=100},
+    {nome="Charcos de Ferro", chefe="A Barqueira Cega", xp=150},
+    {nome="Fortaleza do Inverno", chefe="O Rei sem Porto", xp=250}
+}
+function T.novo()
+    return {xp=0, nivel=1, liberadas=1, vitorias={}}
+end
+function T.concluir(p, ilha, chefe)
+    if type(ilha)~="number" or ilha~=ilha then return false end
+    local z=T.ilhas[ilha]
+    if not z or ilha>p.liberadas or z.chefe~=chefe or p.vitorias[ilha] then return false end
+    p.vitorias[ilha]=true
+    p.xp=p.xp+z.xp
+    p.nivel=1+math.floor(p.xp/100)
+    p.liberadas=math.min(#T.ilhas,ilha+1)
+    return true
+end
+return T
