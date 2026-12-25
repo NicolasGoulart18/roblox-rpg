@@ -21,3 +21,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-25T15:26:29Z · roblox-quest-progression-systems,roblox-economy-balancing,gamedev-craft-loot,roblox-performance · Planeja a primeira missão, a evolução e os baús e confere as quatro tabelas de chances
 
 - 2026-12-25T15:27:07Z · continuidade-rpg · Registra o mapa salvo, os testes confirmados e a próxima etapa da Ponta da Vigília
+
+- 2026-12-25T19:13:08Z · roblox-combat-systems,roblox-npc-ai,gamedev-craft-encounters,roblox-luau,roblox-security,roblox-ui,gamedev-craft-playtesting,rbx-device-simulator-lua,continuidade-rpg · Integra o saqueador e valida ataque, guarda, esquiva e botões de toque
