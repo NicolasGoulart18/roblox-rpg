@@ -1,5 +1,7 @@
 # As Ilhas do Sino Partido
 
+> Documento de propostas e histórico. O [GDD](gdd.md) é a referência oficial da visão aprovada e prevalece em divergências. Nomes, história, quantidades, fórmulas, valores e sistemas futuros abaixo aguardam aprovação específica.
+
 A cada ano, a maré de inverno apaga a rota entre três ilhas. Na última travessia, o sino do farol rachou. Agora cada fortaleza usa um de seus fragmentos para atrair embarcações. O jogador é um sobrevivente de naufrágio que precisa reabrir as rotas.
 
 ## Escolha no cais

@@ -2,11 +2,13 @@
 
 Os perfis em `.codex/agents/` são descobertos pelo Codex em um projeto confiável. O `AGENTS.md` concentra as regras da equipe e `.codex/config.toml` limita a três os subagentes simultâneos. O orquestrador integra as entregas. Os papéis herdam as permissões da sessão. A instrução de leitura do auditor orienta seu trabalho. Para impor leitura em um teste dedicado, selecione o sandbox `read-only` na sessão principal.
 
+As regras comuns de consulta e alinhamento ao [GDD](gdd.md) estão em [AGENTS.md](../AGENTS.md). Cada perfil segue essas regras além das responsabilidades abaixo.
+
 | Perfil | Especialidade | Recursos a conferir na sessão |
 | --- | --- | --- |
 | `modeling` | Personagens, criaturas, armas e objetos 3D | Studio para integração e rig, skill de animação e leitura visual, ferramenta 3D autorizada |
 | `world_builder` | Arquitetura, terrenos, ilhas e ambientação | Skills de construção de mundo, rotas e leitura visual, Studio para edição e percurso |
-| `game_designer` | Mecânicas, progressão, economia e balanceamento | `docs/jogo.md`, skills de sistemas, progressão e economia |
+| `game_designer` | Mecânicas, progressão, economia e balanceamento | GDD, propostas em `docs/jogo.md`, skills de sistemas, progressão e economia |
 | `animator` | Movimentação, combate, rigs e animações | Skills de animação e combate, Studio para reprodução |
 | `vfx` | Efeitos, partículas e iluminação | Skills de leitura visual e desempenho, Studio para inspeção |
 | `developer` | Luau, sistemas, integração e desempenho | Skills de Luau e arquitetura, terminal para testes, Studio para integração |

@@ -2,6 +2,12 @@
 
 Trabalhe em português do Brasil. O jogo é um RPG de fantasia medieval original, sem estética de anime. Priorize exploração das ilhas, combate com fôlego, escolha de técnica e equipamento com vantagens e custos. Preserve o trabalho do jogador. Não importe personagens, músicas, mapas ou assets de outros jogos.
 
+## Referência de produto
+
+- [GDD](docs/gdd.md) é a referência oficial da visão aprovada pelo proprietário e prevalece sobre documentação antiga em caso de divergência. Respeite o estado de aprovação de cada seção e decisão.
+- Antes de delegar ou executar uma tarefa, o orquestrador compara seu objetivo e aceite com as seções pertinentes do GDD. Cada especialista consulta essas seções antes de implementar. O auditor verifica alinhamento ao produto e qualidade técnica.
+- Sinalize funcionalidades desalinhadas e não as integre sem aprovação explícita do proprietário. Propostas próprias permanecem identificadas como propostas. Alterações relevantes na visão, identidade ou mecânicas fundamentais exigem aprovação explícita do proprietário.
+
 ## Continuidade e consumo
 
 Para retomar uma etapa, consulte docs/estado-atual.md e verifique as informações relevantes no Git e no Studio. Use continuidade-rpg para atualizar o resumo em marcos ou quando o usuário pedir. Evite leituras e logs extensos sem necessidade, mas preserve testes e inspeções adequados à tarefa. Não presuma que trocar de modelo ou compactar redefina a cota de uso.
