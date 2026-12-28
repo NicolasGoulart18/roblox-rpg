@@ -6,7 +6,7 @@ Atualizado em 28/12/2026. As Ilhas do Sino Partido é um RPG medieval original d
 - **Ciclo jogável** — A ronda do cais concede 55 XP, 20 moedas e botas de couro pela derrota e pela primeira entrega. A mochila mostra, equipa e retira as botas. A peça aparece no personagem e soma 4 de Defesa. Ataque, guarda, esquiva, fôlego, participação, recompensa e equipamento são validados no servidor. As regras estão em `src/` e as versões executadas no Studio estão no mapa.
 - **Testes confirmados** — Ciclo completo em PC e Galaxy A06 emulado na horizontal. Repetir a entrega manteve 55 XP e 20 moedas. Testes confirmaram equipar e retirar, Defesa 0 → 4, dano de 18 → 14 e conservação do progresso e das botas no renascimento da mesma sessão. A guarda reduziu dano e a esquiva evitou um golpe. Os consoles do cliente e do servidor ficaram sem erros ou avisos nos percursos finais. As regras passaram nos testes de missão, travessias, equipamentos e técnicas.
 - **Pendente** — Testar em celular físico e com vários jogadores simultâneos. O perfil existe em memória, por sessão. Gravação em DataStore, reconexão e concorrência entre servidores ainda não foram implementadas nem testadas.
-- **Próxima etapa proposta** — Aguardar a validação do GDD consolidado e do roadmap. A implementação permanece suspensa. O mapa segue sem publicação no Roblox.
+- **Próxima etapa** — Aguardar a próxima etapa de análise multidisciplinar do vídeo. A implementação permanece suspensa. O mapa segue sem publicação no Roblox.
 
 ## Infraestrutura de agentes
 
@@ -17,9 +17,9 @@ Atualizado em 28/12/2026. As Ilhas do Sino Partido é um RPG medieval original d
 ## Referência de desenvolvimento com IA
 
 - **28/12/2026** — Análise do curso concluída com quadros seletivos compartilhados entre os agentes e sem transcrição utilizável. O Studio listou o mapa em Edit e nove scripts integrados coincidiram com os arquivos em `src/`. A etapa foi documental, sem novos playtests.
-- **Decisão pendente** — Validar o GDD consolidado e seu novo roadmap. As prioridades antigas da [análise do curso](analise-curso-roblox-ia.md) são histórico e propostas, sujeitas ao GDD e à aprovação do proprietário.
+- **Retomada pendente** — Aguardar a próxima etapa de análise multidisciplinar do vídeo. As prioridades antigas da [análise do curso](analise-curso-roblox-ia.md) são histórico e propostas, sujeitas ao GDD.
 
 ## Visão de produto
 
 - **28/12/2026** — O proprietário definiu progressão contínua como foco, com XP, níveis, atributos, habilidades, combate, moedas e diamantes, equipamentos, baús, missões, ilhas, navegação, eventos marítimos, persistência e interface completa em PC e mobile. A história complementa o RPG e não exige encerramento. Fórmulas, escolas, quantidade de ilhas, guardiões, regras da economia e desfecho aguardam decisão.
-- **Documentação** — [GDD](gdd.md) centraliza requisitos, estado atual, propostas e decisões pendentes. As regras de orquestração e revisão de produto ficam em [AGENTS.md](../AGENTS.md). O roadmap depende de aprovação antes da execução.
+- **Aprovação** — O proprietário aprovou o [GDD](gdd.md) e o roadmap geral em 28/12/2026, condicionando a implementação da persistência à definição prévia de uma estrutura extensível com progressão, atributos, moedas, diamantes, inventário e equipamentos. Fórmulas e balanceamento seguem pendentes. As regras de orquestração e revisão de produto ficam em [AGENTS.md](../AGENTS.md).

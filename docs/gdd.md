@@ -2,7 +2,7 @@
 
 ## Autoridade e estado
 
-Os pilares desta seção refletem as instruções explícitas do proprietário em 28/12/2026. Este GDD é a referência oficial para o trabalho do projeto e prevalece sobre documentos anteriores em caso de divergência. O texto consolidado e o roadmap aguardam validação do proprietário. Propostas e detalhes pendentes abaixo não se tornam requisitos por constarem neste documento.
+O proprietário aprovou o GDD e o roadmap geral em 28/12/2026, com o ajuste de definir a estrutura extensível dos dados do personagem antes de implementar a persistência. Este GDD é a referência oficial para o trabalho do projeto e prevalece sobre documentos anteriores em caso de divergência. Propostas e detalhes pendentes abaixo não se tornam requisitos por constarem neste documento.
 
 ## Visão e requisitos aprovados
 
@@ -40,12 +40,13 @@ O material anterior propõe escolas de combate, atributos específicos, fórmula
 - Layout e fluxos completos da interface, acessibilidade e controles para cada plataforma.
 - Alcance das histórias locais e quaisquer conclusões narrativas opcionais.
 
-## Roadmap proposto para aprovação
+## Roadmap geral aprovado
 
-1. **Fundação e experiência atual.** Verificar a missão existente com dois jogadores e em celular físico, identificar dificuldades no combate e na leitura da interface, definir o escopo inicial da persistência e os critérios de recuperação.
-2. **Progresso seguro.** Projetar e validar em ambiente privado o salvamento e carregamento do perfil, inclusive falhas, reconexão e concorrência. Preservar missão, XP, moedas e equipamento existentes e preparar a evolução do perfil.
-3. **Evolução e interface principal.** Definir com o proprietário as regras iniciais de níveis, atributos e habilidades. Projetar a interface obrigatória para PC e toque e validar compreensão e acessibilidade com jogadores.
-4. **Economia e equipamento.** Definir fontes e usos de moedas e diamantes, ampliar inventário e equipamentos e testar recompensas e baús após aprovação de suas regras.
-5. **Mundo expansível.** Definir dificuldade de inimigos e chefes, ampliar missões e ilhas e prototipar navegação e eventos marítimos. Testar desempenho e experiência em PC e celular a cada expansão.
+1. **Fundação e experiência atual.** Verificar a missão existente com dois jogadores e em celular físico, identificar dificuldades no combate e na leitura da interface e definir o escopo inicial da persistência e os critérios de recuperação.
+2. **Estrutura de dados do personagem.** Antes de implementar a persistência, definir uma estrutura extensível que contemple progressão, atributos, moedas, diamantes, inventário e equipamentos. Preservar os dados existentes e permitir a evolução futura do perfil. Fórmulas e balanceamento permanecem pendentes.
+3. **Progresso seguro.** Depois de definida a estrutura, projetar, implementar e validar em ambiente privado o salvamento e carregamento do perfil, inclusive falhas, reconexão e concorrência. Preservar missão, XP, moedas e equipamento existentes.
+4. **Evolução e interface principal.** Definir com o proprietário as regras iniciais de níveis, atributos e habilidades. Projetar a interface obrigatória para PC e toque e validar compreensão e acessibilidade com jogadores.
+5. **Economia e equipamento.** Definir fontes e usos de moedas e diamantes, ampliar inventário e equipamentos e testar recompensas e baús após aprovação de suas regras.
+6. **Mundo expansível.** Definir dificuldade de inimigos e chefes, ampliar missões e ilhas e prototipar navegação e eventos marítimos. Testar desempenho e experiência em PC e celular a cada expansão.
 
-A ordem é proposta e depende da aprovação do proprietário. Cada etapa deve ter critérios de aceite e testes de experiência antes de sua implementação.
+O roadmap geral está aprovado. Cada etapa deve ter critérios de aceite e testes de experiência antes de sua implementação. As decisões pendentes continuam sujeitas à aprovação do proprietário.
