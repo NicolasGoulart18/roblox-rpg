@@ -19,3 +19,17 @@
 Thumbs.db
 node_modules/
 .codex/
+!/.codex/
+/.codex/*
+!/.codex/config.toml
+!/.codex/agents/
+/.codex/agents/*
+!/.codex/agents/modeling.toml
+!/.codex/agents/world_builder.toml
+!/.codex/agents/game_designer.toml
+!/.codex/agents/animator.toml
+!/.codex/agents/vfx.toml
+!/.codex/agents/developer.toml
+!/.codex/agents/ui_ux.toml
+!/.codex/agents/audio.toml
+!/.codex/agents/auditor.toml
