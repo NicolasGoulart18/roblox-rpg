@@ -13,6 +13,14 @@ Para retomar uma etapa, consulte docs/estado-atual.md e verifique as informaçõ
 - Consulte game/README.md antes de alterar o Studio. Se a tarefa for apenas análise, sem solicitação de mudança, não altere o mapa.
 - Para instruções, UI e nomes, prefira linguagem clara em português. Aplique regras de combate, XP, inventário, recompensas e salvamento no servidor. O cliente solicita ações e apresenta o resultado.
 
+## Orquestração no Codex
+
+- O agente principal delega quando a especialidade ou o paralelismo oferecem benefício claro. Limite a três subagentes simultâneos. Só o principal delega, integra, aprova tecnicamente, registra o progresso, faz commits e envia ao GitHub.
+- Na delegação, informe objetivo, arquivos permitidos, critérios de aceite e verificações esperadas. Distribua áreas de escrita distintas. Serialize alterações no Studio e em arquivos compartilhados. Feche as threads concluídas antes de abrir novas vagas.
+- Prefira Sol para tarefas convencionais. Use Astra quando a complexidade ou o impacto justificar e o catálogo da sessão permitir. Confirme a disponibilidade antes de selecionar; se a seleção por agente não estiver disponível, use o modelo da sessão e registre a limitação.
+- Especialistas seguem estas regras, consultam apenas a memória e as skills pertinentes e devolvem um resumo de entregas, testes observados, riscos e bloqueios. Verifique os recursos da sessão antes de usá-los. Coordene com o principal qualquer ampliação de escopo, instalação, importação ou publicação.
+- Mudanças relevantes passam por revisão independente do `auditor`, em leitura, antes da aprovação do principal. Consulte [a operação dos agentes](docs/agentes-codex.md) e atualize [o estado do RPG](docs/estado-atual.md) nos marcos.
+
 ## Registro de cada atualização
 
 O proprietário autorizou commits e push direto em master deste repositório público para as atualizações do jogo e aplicações de skills. Se ele pedir expressamente uma tarefa sem commit, respeite a exceção.
