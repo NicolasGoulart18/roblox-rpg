@@ -19,6 +19,12 @@ Atualizado em 28/12/2026. As Ilhas do Sino Partido é um RPG medieval original d
 - **28/12/2026** — Análise do curso concluída com quadros seletivos compartilhados entre os agentes e sem transcrição utilizável. O Studio listou o mapa em Edit e nove scripts integrados coincidiram com os arquivos em `src/`. A etapa foi documental, sem novos playtests.
 - **Retomada pendente** — Aguardar a próxima etapa de análise multidisciplinar do vídeo. As prioridades antigas da [análise do curso](analise-curso-roblox-ia.md) são histórico e propostas, sujeitas ao GDD.
 
+## Checkpoint da Sprint Experimental V0.1
+
+- **28/12/2026** — Sprint interrompida pelo limite de uso. A animação de ataque tem uma alteração local em `src/Combate.luau`, com antecipação, corte e recuperação. Ela passou em `git diff --check` e aguarda integração, teste visual e auditoria. O script de traje do bandido ficou no arquivo temporário local `.sprint-bandido.tmp`, ignorado pelo Git, sem aplicação ao modelo.
+- **Studio** — `Ilhas.rbxlx` estava em Edit, em um lugar local. A hierarquia e as contagens inspecionadas da ilha, da costa e do saqueador coincidiram com o XML salvo. O módulo de combate aberto ainda tem a versão anterior da animação. O arquivo do mapa segue sem diff no Git. Ampliação da costa, traje, animação integrada e feedback de golpes seguem pendentes. Nenhum novo playtest foi executado.
+- **Retomada** — Preservar o diff e o rascunho locais. A próxima etapa é a análise multidisciplinar do vídeo. A sprint permanece suspensa até nova instrução.
+
 ## Visão de produto
 
 - **28/12/2026** — O proprietário definiu progressão contínua como foco, com XP, níveis, atributos, habilidades, combate, moedas e diamantes, equipamentos, baús, missões, ilhas, navegação, eventos marítimos, persistência e interface completa em PC e mobile. A história complementa o RPG e não exige encerramento. Fórmulas, escolas, quantidade de ilhas, guardiões, regras da economia e desfecho aguardam decisão.
