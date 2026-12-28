@@ -7,3 +7,10 @@ Atualizado em 25/12/2026. A Ponta da Vigília é a primeira ilha de As Ilhas do 
 - **Testes confirmados** — Ciclo completo em PC e Galaxy A06 emulado na horizontal. Repetir a entrega manteve 55 XP e 20 moedas. Testes confirmaram equipar e retirar, Defesa 0 → 4, dano de 18 → 14 e conservação do progresso e das botas no renascimento da mesma sessão. A guarda reduziu dano e a esquiva evitou um golpe. Os consoles do cliente e do servidor ficaram sem erros ou avisos nos percursos finais. As regras passaram nos testes de missão, travessias, equipamentos e técnicas.
 - **Pendente** — Testar em celular físico e com vários jogadores simultâneos. O perfil existe em memória, por sessão. Gravação em DataStore, reconexão e concorrência entre servidores ainda não foram implementadas nem testadas.
 - **Próxima etapa** — Implementar e validar a persistência em ambiente privado de teste. Depois, ampliar equipamento, técnicas, baús de gameplay e navegação conforme `docs/jogo.md`. O mapa segue sem publicação no Roblox.
+
+## Infraestrutura de agentes
+
+- **28/12/2026** — Nove especialistas definidos para o Codex CLI 0.180.0. O orquestrador integra, pede auditoria independente e mantém até três subagentes simultâneos. Consulte [a operação dos agentes](agentes-codex.md) para responsabilidades e teste de retomada.
+- **Verificado** — TOML e lista de exclusão do Git validados. Auditoria independente executada por delegação nesta sessão. A etapa alterou somente configuração e documentação.
+- **Pendente** — Validar a descoberta e execução de um papel personalizado no CLI após login e confiança no checkout. A disponibilidade de modelos e MCPs no CLI deve ser conferida na sessão de uso.
+- **Próximo passo deste marco** — Aguardar o vídeo de referência antes de retomar alterações no jogo. A persistência segue como pendência do RPG.
