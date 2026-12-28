@@ -6,7 +6,7 @@ Atualizado em 28/12/2026. As Ilhas do Sino Partido é um RPG medieval original d
 - **Ciclo jogável** — A ronda do cais concede 55 XP, 20 moedas e botas de couro pela derrota e pela primeira entrega. A mochila mostra, equipa e retira as botas. A peça aparece no personagem e soma 4 de Defesa. Ataque, guarda, esquiva, fôlego, participação, recompensa e equipamento são validados no servidor. As regras estão em `src/` e as versões executadas no Studio estão no mapa.
 - **Testes confirmados** — Ciclo completo em PC e Galaxy A06 emulado na horizontal. Repetir a entrega manteve 55 XP e 20 moedas. Testes confirmaram equipar e retirar, Defesa 0 → 4, dano de 18 → 14 e conservação do progresso e das botas no renascimento da mesma sessão. A guarda reduziu dano e a esquiva evitou um golpe. Os consoles do cliente e do servidor ficaram sem erros ou avisos nos percursos finais. As regras passaram nos testes de missão, travessias, equipamentos e técnicas.
 - **Pendente** — Testar em celular físico e com vários jogadores simultâneos. O perfil existe em memória, por sessão. Gravação em DataStore, reconexão e concorrência entre servidores ainda não foram implementadas nem testadas.
-- **Próxima etapa** — Aguardar a próxima etapa de análise multidisciplinar do vídeo. A implementação permanece suspensa. O mapa segue sem publicação no Roblox.
+- **Próxima etapa** — Aguardar a aprovação do plano da Análise Multidisciplinar V1. A implementação permanece suspensa. O mapa segue sem publicação no Roblox.
 
 ## Infraestrutura de agentes
 
@@ -19,13 +19,13 @@ Atualizado em 28/12/2026. As Ilhas do Sino Partido é um RPG medieval original d
 ## Referência de desenvolvimento com IA
 
 - **28/12/2026** — Análise do curso concluída com quadros seletivos compartilhados entre os agentes e sem transcrição utilizável. O Studio listou o mapa em Edit e nove scripts integrados coincidiram com os arquivos em `src/`. A etapa foi documental, sem novos playtests.
-- **Retomada pendente** — Aguardar a próxima etapa de análise multidisciplinar do vídeo. As prioridades antigas da [análise do curso](analise-curso-roblox-ia.md) são histórico e propostas, sujeitas ao GDD.
+- **Análise Multidisciplinar V1** — Nove pareceres por disciplina, com análises anteriores reaproveitadas para Helena e Gabriel e agentes substitutos nas demais disciplinas, incluindo a auditoria. Os quadros adicionais de combate sustentam observações de legibilidade. A escuta continua indisponível. Aguardamos aprovação do [plano priorizado](analise-multidisciplinar-v1.md).
 
 ## Checkpoint da Sprint Experimental V0.1
 
 - **28/12/2026** — Sprint interrompida pelo limite de uso. A animação de ataque tem uma alteração local em `src/Combate.luau`, com antecipação, corte e recuperação. Ela passou em `git diff --check` e aguarda integração, teste visual e auditoria. O script de traje do bandido ficou no arquivo temporário local `.sprint-bandido.tmp`, ignorado pelo Git, sem aplicação ao modelo.
 - **Studio** — `Ilhas.rbxlx` estava em Edit, em um lugar local. A hierarquia e as contagens inspecionadas da ilha, da costa e do saqueador coincidiram com o XML salvo. O módulo de combate aberto ainda tem a versão anterior da animação. O arquivo do mapa segue sem diff no Git. Ampliação da costa, traje, animação integrada e feedback de golpes seguem pendentes. Nenhum novo playtest foi executado.
-- **Retomada** — Preservar o diff e o rascunho locais. A próxima etapa é a análise multidisciplinar do vídeo. A sprint permanece suspensa até nova instrução.
+- **Retomada** — O diff da animação e o rascunho do traje foram preservados durante a análise multidisciplinar. A sprint permanece suspensa até aprovação de escopo.
 
 ## Visão de produto
 
