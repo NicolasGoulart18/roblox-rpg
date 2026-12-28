@@ -10,8 +10,10 @@ Atualizado em 28/12/2026. As Ilhas do Sino Partido é um RPG medieval original d
 
 ## Infraestrutura de agentes
 
+- **Identidade** — Flávia é a principal no Habblaud. Os nove especialistas usam Leonardo, Arthur, Helena, Rafael, Luna, Gabriel, Sofia, Miguel e Victor, conforme [operação dos agentes](agentes-codex.md). Arquivos e identificadores foram renomeados. Confirmar a descoberta em nova sessão e a exibição dos nomes no Habblaud. O código local distingue papel e nome visual persistido por sessão.
+
 - **28/12/2026** — Nove especialistas definidos para o Codex CLI 0.180.0. O orquestrador integra, pede auditoria independente e mantém até três subagentes simultâneos. Consulte [a operação dos agentes](agentes-codex.md) para responsabilidades e teste de retomada.
-- **Verificado** — Nove perfis expostos na sessão do Codex. TOML e lista de exclusão do Git validados. O `auditor` concluiu uma revisão independente em leitura. Os perfis `developer` e `game_designer` foram usados na análise do curso.
+- **Verificado** — Nove perfis expostos na sessão do Codex. TOML e lista de exclusão do Git validados. O `Victor` concluiu uma revisão independente em leitura. Os perfis `Gabriel` e `Helena` foram usados na análise do curso.
 - **Pendente** — Validar a descoberta e execução de um papel personalizado no CLI após login e confiança no checkout. A disponibilidade de modelos e MCPs no CLI deve ser conferida na sessão de uso.
 
 ## Referência de desenvolvimento com IA

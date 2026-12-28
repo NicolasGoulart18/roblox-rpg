@@ -1,6 +1,6 @@
 # Curso de Roblox com IA e aplicações ao RPG
 
-Análise de *How to Make A Roblox Game Using AI (Full Course)*, vídeo local de 35 min 50 s. Os perfis `developer` e `game_designer` da Multi-Agent Architecture V1 receberam as mesmas observações com horários. A comparação técnica e a de design usaram o estado do repositório e uma única amostragem visual compartilhada.
+Análise de *How to Make A Roblox Game Using AI (Full Course)*, vídeo local de 35 min 50 s. Os perfis `Gabriel` e `Helena` da Multi-Agent Architecture V1 receberam as mesmas observações com horários. A comparação técnica e a de design usaram o estado do repositório e uma única amostragem visual compartilhada.
 
 O Video Understanding extraiu quadros seletivos ao longo do curso, com janelas adicionais nas etapas de maior interesse. O MP4 contém vídeo e áudio. FFmpeg/FFprobe e Whisper estavam indisponíveis localmente, a tentativa de obter pacotes para uso temporário falhou e a sessão não recebeu o conteúdo de áudio do conector. A análise se apoia no que aparece na tela. Menções a planos, mensagens do assistente e resultados visíveis têm os limites indicados abaixo.
 
