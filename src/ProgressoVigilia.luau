@@ -2,6 +2,8 @@
 local Players = game:GetService("Players")
 local Missao = require(script.Parent.MissaoVigilia)
 local Travessias = require(script.Parent.Travessias)
+local Evolucao = require(script.Parent.Evolucao)
+local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local Progresso = {}
 
@@ -60,6 +62,10 @@ local function montarBotas(personagem: Model, equipadas: boolean)
 end
 
 function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
+	local pedido = Instance.new("RemoteEvent")
+	pedido.Name = "Evolucao"
+	pedido.Parent = equipamento.Parent
+	local ultimaCompra: { [Player]: number } = {}
 	local perfis: { [Player]: Missao.Perfil } = {}
 	local ultimoUso: { [Player]: number } = {}
 	local ultimaTroca: { [Player]: number } = {}
@@ -77,7 +83,8 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		jogador:SetAttribute("BotasDisponiveis", (perfil.inventario[Missao.BOTAS] or 0) > 0)
 		jogador:SetAttribute("BotasEquipadas", Missao.estaComBotas(perfil))
 		jogador:SetAttribute("DefesaBotas", Missao.DEFESA_BOTAS)
-		jogador:SetAttribute("Defesa", Missao.defesa(perfil))
+		Evolucao.publicar(jogador, perfil)
+		jogador:SetAttribute("Defesa", Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura)
 		jogador:SetAttribute("MissaoVigilia", perfil.missoes.vigilia)
 	end
 
@@ -92,7 +99,9 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 			local r6 = humanoide.RigType == Enum.HumanoidRigType.R6
 			personagem:WaitForChild(if r6 then "Left Leg" else "LeftFoot", 5)
 			personagem:WaitForChild(if r6 then "Right Leg" else "RightFoot", 5)
-			if jogador.Character == personagem and Missao.estaComBotas(perfil) then
+			if jogador.Character ~= personagem then return end
+			Evolucao.publicar(jogador, perfil)
+			if Missao.estaComBotas(perfil) then
 				montarBotas(personagem, true)
 			end
 		end
@@ -105,6 +114,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		perfis[jogador] = nil
 		ultimoUso[jogador] = nil
 		ultimaTroca[jogador] = nil
+		ultimaCompra[jogador] = nil
 	end)
 	for _, jogador in Players:GetPlayers() do carregar(jogador) end
 
@@ -148,18 +158,31 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		end
 	end)
 
+	pedido.OnServerEvent:Connect(function(jogador: Player, tipo: unknown, id: unknown)
+		local perfil = perfis[jogador]
+		local agora = os.clock()
+		if not perfil or agora - (ultimaCompra[jogador] or -1) < 0.1 then return end
+		ultimaCompra[jogador] = agora
+		local h = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
+		if h and h.Health > 0 and Evolucao.gastar(perfil, tipo, id) then publicar(jogador, perfil) end
+	end)
+
 	return {
 		emMissao = function(jogador: Player): boolean
 			local perfil = perfis[jogador]
-			return perfil ~= nil and perfil.missoes.vigilia == "EmCurso"
+			return perfil ~= nil and (perfil.missoes.vigilia == "EmCurso" or perfil.missoes.vigilia == "Concluida")
 		end,
 		derrotar = function(jogador: Player)
 			local perfil = perfis[jogador]
-			if perfil and Missao.derrotar(perfil) then publicar(jogador, perfil) end
+			if not perfil then return end
+			if perfil.missoes.vigilia == "Concluida" then
+				Travessias.adicionarXP(perfil.progresso, Catalogo.xpPatrulha)
+			elseif not Missao.derrotar(perfil) then return end
+			publicar(jogador, perfil)
 		end,
 		defesa = function(jogador: Player): number
 			local perfil = perfis[jogador]
-			return if perfil then Missao.defesa(perfil) else 0
+			return if perfil then Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura else 0
 		end,
 	}
 end

@@ -132,27 +132,27 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>-1.1866188</X>
-					<Y>51.3959427</Y>
-					<Z>78.8335037</Z>
-					<R00>0.977287889</R00>
-					<R01>-0.0646878034</R01>
-					<R02>0.201801941</R02>
-					<R10>-3.72529074e-09</R10>
-					<R11>0.952271819</R11>
-					<R12>0.305251598</R12>
-					<R20>-0.211916357</R20>
-					<R21>-0.298318684</R21>
-					<R22>0.930643559</R22>
+					<X>10.7578211</X>
+					<Y>30.0870819</Y>
+					<Z>83.8275375</Z>
+					<R00>0.938288987</R00>
+					<R01>-0.0203352273</R01>
+					<R02>0.345253944</R02>
+					<R10>1.86264515e-09</R10>
+					<R11>0.998269975</R11>
+					<R12>0.0587974302</R12>
+					<R20>-0.345852286</R20>
+					<R21>-0.0551689826</R21>
+					<R22>0.936665714</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>-1.59022331</X>
-					<Y>50.7854385</Y>
-					<Z>76.9722137</Z>
+					<X>10.0673084</X>
+					<Y>29.9694862</Y>
+					<Z>81.9541931</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -44852,6 +44852,60 @@ gui.Parent = playerGui
 			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 			<UniqueId name="UniqueId">606b9a6d3e9d5c6a0b40151e000003d4</UniqueId>
 		</Properties>
+		<Item class="ModuleScript" referent="RBX1E6183C2583C40BB94B4D9896C99AC8B">
+			<Properties>
+				<Content name="LinkedSource"><null></null></Content>
+				<ProtectedString name="Source"><![CDATA[-- Configuração experimental V0.2. O servidor mantém sua própria cópia.
+local C = {
+	porNivel = { atributos = 3, habilidades = 1 },
+	xpPatrulha = 45,
+	atributos = {
+		{ "Vitalidade", "+8 de vida máxima", "Vida", 8 },
+		{ "Força", "+1 de dano com espada", "DanoExtra", 1 },
+		{ "Defesa", "−1 de dano recebido", "Armadura", 1, 11 },
+		{ "Destreza", "+2% de crítico", "CriticoExtra", 2, 36 },
+		{ "Resistência", "+5 de fôlego máximo", "FolegoExtra", 5 },
+		{ "Inteligência", "+1 de fôlego por segundo", "RegenExtra", 1 },
+		{ "Agilidade", "+0,5 de velocidade", "Passo", 0.5, 16 },
+	},
+	ramos = { "Guerreiro", "Guardião", "Explorador" },
+	habilidades = {},
+}
+
+local function no(ramo, id, nome, descricao, anterior, efeito, valor)
+	table.insert(C.habilidades, {
+		ramo = ramo, id = id, nome = nome, descricao = descricao,
+		anterior = anterior, custo = 1, efeito = efeito, valor = valor,
+	})
+end
+
+no(1, "g1", "Fio afiado", "+3 de dano em cada golpe.", nil, "DanoExtra", 3)
+no(1, "g2", "Precisão", "+8% de chance de crítico.", "g1", "CriticoExtra", 8)
+no(1, "g3", "Ritmo", "+4 de fôlego por segundo.", "g2", "RegenExtra", 4)
+no(1, "g4", "Aço real", "+6 de dano com a espada.", "g3", "DanoExtra", 6)
+no(2, "d1", "Couraça", "Reduz o dano recebido em 2.", nil, "Armadura", 2)
+no(2, "d2", "Bastião", "+20 de vida máxima.", "d1", "Vida", 20)
+no(2, "d3", "Aparo", "Reduz em 2 o dano na guarda.", "d2", "BloqueioExtra", 2)
+no(2, "d4", "Fortaleza", "+36 de vida máxima.", "d3", "Vida", 36)
+no(3, "e1", "Marcha", "+2 de velocidade ao caminhar.", nil, "Passo", 2)
+no(3, "e2", "Pulmão", "+20 de fôlego máximo.", "e1", "FolegoExtra", 20)
+no(3, "e3", "Reflexo", "+0,08 s de proteção na esquiva.", "e2", "EsquivaExtra", 0.08)
+no(3, "e4", "Maré", "+8 de fôlego por segundo.", "e3", "RegenExtra", 8)
+
+return C
+]]></ProtectedString>
+				<string name="ScriptGuid">{BB87306E-B803-4F39-B7DB-38F4DC8D8020}</string>
+				<BinaryString name="AttributesSerialize"></BinaryString>
+				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+				<bool name="DefinesCapabilities">false</bool>
+				<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+				<string name="Name">Catalogo</string>
+				<BinaryString name="SerializedOverrides"></BinaryString>
+				<int64 name="SourceAssetId">-1</int64>
+				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				<UniqueId name="UniqueId">65f20b69ff45cb220b44a14d00001b01</UniqueId>
+			</Properties>
+		</Item>
 	</Item>
 	<Item class="ServerScriptService" referent="RBX2679EB054EC94451A5620FB39170316B">
 		<Properties>
@@ -45575,6 +45629,8 @@ return Missao
 local Players = game:GetService("Players")
 local Missao = require(script.Parent.MissaoVigilia)
 local Travessias = require(script.Parent.Travessias)
+local Evolucao = require(script.Parent.Evolucao)
+local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local Progresso = {}
 
@@ -45633,6 +45689,10 @@ local function montarBotas(personagem: Model, equipadas: boolean)
 end
 
 function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
+	local pedido = Instance.new("RemoteEvent")
+	pedido.Name = "Evolucao"
+	pedido.Parent = equipamento.Parent
+	local ultimaCompra: { [Player]: number } = {}
 	local perfis: { [Player]: Missao.Perfil } = {}
 	local ultimoUso: { [Player]: number } = {}
 	local ultimaTroca: { [Player]: number } = {}
@@ -45650,7 +45710,8 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		jogador:SetAttribute("BotasDisponiveis", (perfil.inventario[Missao.BOTAS] or 0) > 0)
 		jogador:SetAttribute("BotasEquipadas", Missao.estaComBotas(perfil))
 		jogador:SetAttribute("DefesaBotas", Missao.DEFESA_BOTAS)
-		jogador:SetAttribute("Defesa", Missao.defesa(perfil))
+		Evolucao.publicar(jogador, perfil)
+		jogador:SetAttribute("Defesa", Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura)
 		jogador:SetAttribute("MissaoVigilia", perfil.missoes.vigilia)
 	end
 
@@ -45665,7 +45726,9 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 			local r6 = humanoide.RigType == Enum.HumanoidRigType.R6
 			personagem:WaitForChild(if r6 then "Left Leg" else "LeftFoot", 5)
 			personagem:WaitForChild(if r6 then "Right Leg" else "RightFoot", 5)
-			if jogador.Character == personagem and Missao.estaComBotas(perfil) then
+			if jogador.Character ~= personagem then return end
+			Evolucao.publicar(jogador, perfil)
+			if Missao.estaComBotas(perfil) then
 				montarBotas(personagem, true)
 			end
 		end
@@ -45678,6 +45741,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		perfis[jogador] = nil
 		ultimoUso[jogador] = nil
 		ultimaTroca[jogador] = nil
+		ultimaCompra[jogador] = nil
 	end)
 	for _, jogador in Players:GetPlayers() do carregar(jogador) end
 
@@ -45721,18 +45785,31 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		end
 	end)
 
+	pedido.OnServerEvent:Connect(function(jogador: Player, tipo: unknown, id: unknown)
+		local perfil = perfis[jogador]
+		local agora = os.clock()
+		if not perfil or agora - (ultimaCompra[jogador] or -1) < 0.1 then return end
+		ultimaCompra[jogador] = agora
+		local h = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
+		if h and h.Health > 0 and Evolucao.gastar(perfil, tipo, id) then publicar(jogador, perfil) end
+	end)
+
 	return {
 		emMissao = function(jogador: Player): boolean
 			local perfil = perfis[jogador]
-			return perfil ~= nil and perfil.missoes.vigilia == "EmCurso"
+			return perfil ~= nil and (perfil.missoes.vigilia == "EmCurso" or perfil.missoes.vigilia == "Concluida")
 		end,
 		derrotar = function(jogador: Player)
 			local perfil = perfis[jogador]
-			if perfil and Missao.derrotar(perfil) then publicar(jogador, perfil) end
+			if not perfil then return end
+			if perfil.missoes.vigilia == "Concluida" then
+				Travessias.adicionarXP(perfil.progresso, Catalogo.xpPatrulha)
+			elseif not Missao.derrotar(perfil) then return end
+			publicar(jogador, perfil)
 		end,
 		defesa = function(jogador: Player): number
 			local perfil = perfis[jogador]
-			return if perfil then Missao.defesa(perfil) else 0
+			return if perfil then Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura else 0
 		end,
 	}
 end
@@ -45758,7 +45835,7 @@ return Progresso
 local Travessias = require(script.Parent.Travessias)
 
 local PerfilPersonagem = {}
-PerfilPersonagem.VERSAO = 1
+PerfilPersonagem.VERSAO = 2
 
 export type EstadoMissao = "Disponivel" | "EmCurso" | "ParaEntregar" | "Concluida"
 
@@ -45766,6 +45843,8 @@ export type Dados = {
 	versao: number,
 	progresso: { xp: number, nivel: number, liberadas: number, vitorias: { [number]: boolean } },
 	atributos: { [string]: number },
+	habilidades: { [string]: boolean },
+	pontos: { atributos: number, habilidades: number, nivelCreditado: number },
 	saldos: { moedas: number, diamantes: number },
 	inventario: { [string]: number },
 	equipamentos: { [string]: string? },
@@ -45777,6 +45856,8 @@ function PerfilPersonagem.novo(): Dados
 		versao = PerfilPersonagem.VERSAO,
 		progresso = Travessias.novo(),
 		atributos = {},
+		habilidades = {},
+		pontos = { atributos = 0, habilidades = 0, nivelCreditado = 1 },
 		saldos = { moedas = 0, diamantes = 0 },
 		inventario = {},
 		equipamentos = {},
@@ -45796,6 +45877,92 @@ return PerfilPersonagem
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">65f20b69ff45cb220b44a14d00000eeb</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBXDE5C788D7D7E4382B149F8A0588C3720">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+local C = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
+local Perfil = require(script.Parent.PerfilPersonagem)
+type Dados = Perfil.Dados
+local E = {}
+
+function E.creditar(p: Dados)
+	local saldo = p.pontos
+	local niveis = p.progresso.nivel - saldo.nivelCreditado
+	if niveis <= 0 then return end
+	saldo.atributos += niveis * C.porNivel.atributos
+	saldo.habilidades += niveis * C.porNivel.habilidades
+	saldo.nivelCreditado = p.progresso.nivel
+end
+
+function E.gastar(p: Dados, tipo: unknown, id: unknown): boolean
+	if typeof(id) ~= "string" or #id > 32 then return false end
+	if tipo == "Atributo" and p.pontos.atributos > 0 then
+		for _, a in C.atributos do
+			if id == a[1] then
+				local atual = p.atributos[id] or 0
+				-- Reserva espaço para Marcha, Precisão, Couraça e botas, em qualquer ordem.
+				if a[5] and atual >= a[5] then return false end
+				p.atributos[id] = atual + 1
+				p.pontos.atributos -= 1
+				return true
+			end
+		end
+	elseif tipo == "Habilidade" and not p.habilidades[id] then
+		for _, h in C.habilidades do
+			if id == h.id and p.pontos.habilidades >= h.custo and (not h.anterior or p.habilidades[h.anterior]) then
+				p.habilidades[id] = true
+				p.pontos.habilidades -= h.custo
+				return true
+			end
+		end
+	end
+	return false
+end
+
+function E.bonus(p: Dados): { [string]: number }
+	local b: { [string]: number } = { Vida = 0, Armadura = 0, Passo = 0, DanoExtra = 0, FolegoExtra = 0,
+		CriticoExtra = 0, RegenExtra = 0, EsquivaExtra = 0, BloqueioExtra = 0 }
+	for _, a in C.atributos do b[a[3]] += (p.atributos[a[1]] or 0) * a[4] end
+	for _, h in C.habilidades do
+		if p.habilidades[h.id] then b[h.efeito] += h.valor end
+	end
+	b.Passo = math.min(10, b.Passo)
+	b.CriticoExtra = math.min(80, b.CriticoExtra)
+	return b
+end
+
+function E.publicar(j: Player, p: Dados)
+	E.creditar(p)
+	j:SetAttribute("PontosAtributo", p.pontos.atributos)
+	j:SetAttribute("PontosHabilidade", p.pontos.habilidades)
+	for i, a in C.atributos do j:SetAttribute("Stat"..i, p.atributos[a[1]] or 0) end
+	for _, h in C.habilidades do j:SetAttribute("Hab_"..h.id, p.habilidades[h.id] == true) end
+	local b = E.bonus(p)
+	for k, v in b do j:SetAttribute(k, v) end
+	local humanoide = j.Character and j.Character:FindFirstChildOfClass("Humanoid")
+	if humanoide and humanoide.Health > 0 then
+		local anterior = humanoide.MaxHealth
+		humanoide.MaxHealth = 100 + b.Vida
+		humanoide.Health += math.max(0, humanoide.MaxHealth - anterior)
+		humanoide.WalkSpeed = 16 + b.Passo
+	end
+end
+
+return E
+]]></ProtectedString>
+					<string name="ScriptGuid">{B3E2EDF0-699E-402F-9BFE-11CFDDC0A183}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Evolucao</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">65f20b69ff45cb220b44a14d00001b03</UniqueId>
 				</Properties>
 			</Item>
 		</Item>

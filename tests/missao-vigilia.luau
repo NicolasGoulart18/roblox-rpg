@@ -4,7 +4,7 @@ return function(Missao, Travessias)
 	local b = Missao.novo()
 	local botas = Missao.BOTAS
 
-	assert(a.versao == 1 and a.saldos.diamantes == 0)
+	assert(a.versao == 2 and a.saldos.diamantes == 0)
 	local xpInicioNivel, xpProximoNivel = Travessias.limitesXP(a.progresso.nivel)
 	assert(xpInicioNivel == 0 and xpProximoNivel == 100)
 	assert(a.atributos ~= b.atributos and a.equipamentos ~= b.equipamentos and a.missoes ~= b.missoes)

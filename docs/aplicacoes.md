@@ -53,3 +53,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-29T01:12:03Z · roblox-ui,rbx-device-simulator-lua · Integra HUD e mochila para PC e celular
 
 - 2026-12-29T01:13:00Z · continuidade-rpg,gamedev-craft-playtesting · Registra as entregas e os testes da sprint da Vigilia
+
+- 2026-12-29T01:26:49Z · roblox-game-systems,rbx-unit-test,gamedev-craft-playtesting,gamedev-craft-audit · Valida 3+1 pontos por nível, patrulha e 12 habilidades no servidor
