@@ -57,3 +57,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-29T01:26:49Z · roblox-game-systems,rbx-unit-test,gamedev-craft-playtesting,gamedev-craft-audit · Valida 3+1 pontos por nível, patrulha e 12 habilidades no servidor
 
 - 2026-12-29T01:28:53Z · roblox-characters-animation,roblox-combat-systems,gamedev-craft-visual-readability · Equipa trajes e espada articulada e testa combo, guarda, esquiva e queda em Play
+
+- 2026-12-29T01:31:24Z · roblox-world-building,gamedev-craft-level-design,gamedev-craft-visual-readability,gamedev-craft-playtesting · Amplia a Vigília para 2,47 vezes a terra seca e testa rotas da vila ao porto e às ruínas
