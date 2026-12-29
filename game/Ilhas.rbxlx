@@ -132,27 +132,27 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>10.7578211</X>
-					<Y>30.0870819</Y>
-					<Z>83.8275375</Z>
-					<R00>0.938288987</R00>
-					<R01>-0.0203352273</R01>
-					<R02>0.345253944</R02>
-					<R10>1.86264515e-09</R10>
-					<R11>0.998269975</R11>
-					<R12>0.0587974302</R12>
-					<R20>-0.345852286</R20>
-					<R21>-0.0551689826</R21>
-					<R22>0.936665714</R22>
+					<X>24.9491577</X>
+					<Y>31.4263268</Y>
+					<Z>110.215691</Z>
+					<R00>0.938288927</R00>
+					<R01>-0.0203352459</R01>
+					<R02>0.345254332</R02>
+					<R10>-0</R10>
+					<R11>0.998270035</R11>
+					<R12>0.0587974153</R12>
+					<R20>-0.345852703</R20>
+					<R21>-0.055168964</R21>
+					<R22>0.936665535</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>10.0673084</X>
-					<Y>29.9694862</Y>
-					<Z>81.9541931</Z>
+					<X>24.2586441</X>
+					<Y>31.3087311</Y>
+					<Z>108.342346</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -43800,18 +43800,20 @@ end
 contexto.Parent = script
 
 local function atualizarControles()
-	local emJogo = playerGui:GetAttribute("MochilaVigiliaAberta") ~= true
+	local emJogo = playerGui:GetAttribute("MochilaVigiliaAberta") ~= true and playerGui:GetAttribute("EvolucaoAberta") ~= true
 	contexto.Enabled = emJogo
 	acoes.Visible = emJogo
 end
+playerGui:GetAttributeChangedSignal("EvolucaoAberta"):Connect(atualizarControles)
 playerGui:GetAttributeChangedSignal("MochilaVigiliaAberta"):Connect(atualizarControles)
 atualizarControles()
 
 local function atualizarFolego()
 	local pontos = jogador:GetAttribute("Folego")
 	local total = if typeof(pontos) == "number" then pontos else 100
-	valor.Text = string.format("Fôlego   %d / 100", total)
-	preenchimento.Size = UDim2.fromScale(total / 100, 1)
+	local maximo = 100 + (jogador:GetAttribute("FolegoExtra") or 0)
+	valor.Text = string.format("Fôlego   %d / %d", total, maximo)
+	preenchimento.Size = UDim2.fromScale(math.min(1, total / maximo), 1)
 end
 
 local coresImpacto: { [string]: Color3 } = {
@@ -43850,9 +43852,170 @@ local function mostrarImpacto(tipo: string, posicao: Vector3)
 	end
 end
 
+-- Poses locais em eixos anatômicos. O servidor envia apenas a decisão e os
+-- marcos temporais. Nenhum Transform do cliente participa do cálculo de dano.
+type Pose = { [string]: CFrame }
+type Canal = { nome: string, inicio: number, contato: number, duracao: number }
+type Junta = Motor6D | AnimationConstraint
+type Osso = { junta: Junta, eixo: CFrame, original: CFrame? }
+type Rig = { ossos: { [string]: Osso }, acao: Canal?, impacto: Canal?, rastro: Trail? }
+local ativos: { [Model]: Rig } = {}
+local run = game:GetService("RunService")
+local function giro(x: number, y: number, z: number): CFrame
+	return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
+end
+
+-- Corpo, ombro armado, contrapeso, punho, passada direita e esquerda.
+local function pose(tronco: CFrame, direita: CFrame, esquerda: CFrame, espada: CFrame, d: number, e: number): Pose
+	return {
+		Root = tronco, Neck = CFrame.identity:Lerp(tronco.Rotation:Inverse(), 0.6),
+		RightShoulder = direita, LeftShoulder = esquerda,
+		RightHip = giro(d, 0, 6), LeftHip = giro(e, 0, -6), Punho = espada,
+	}
+end
+
+local alto = pose(giro(8,-39,-9), giro(137,0,34), giro(41,0,-23), giro(-42,0,-10), -18,16)
+local baixo = pose(giro(-12,37,9), giro(26,0,-26), giro(-21,0,-29), giro(-42,0,28), 19,-9)
+local centro = pose(CFrame.new(0,-0.22,-0.24)*giro(-11,17,0), giro(75,0,-14), giro(-19,0,-18), giro(-84,0,15), 28,-18)
+local erguido = pose(giro(13,-18,0), giro(149,0,8), giro(103,0,19), giro(-35,0,8), -20,21)
+local fim = pose(CFrame.new(0,-0.36,-0.22)*giro(-29,14,0), giro(48,0,-15), giro(-40,0,-20), giro(-71,0,9), 37,-16)
+local guarda = pose(CFrame.new(0,-0.16,0)*giro(-8,18,1), giro(54,0,-18), giro(59,0,20), giro(10,0,48), 16,-14)
+local desvio = pose(CFrame.new(0,-0.61,0)*giro(-37,-26,-20), giro(-26,0,58), giro(81,0,-22), giro(-10,0,-40), -27,52)
+local joelho = pose(CFrame.new(0,-0.88,0)*giro(-21,19,11), giro(6,0,26), giro(48,0,-16), giro(-28,0,18), -51,37)
+local caido = pose(CFrame.new(0,-2.34,0.48)*giro(84,0,8), giro(15,0,65), giro(2,0,-48), giro(-12,0,-59), 0,0)
+local cortes: { [string]: { Pose } } = {
+	Talho = { alto, centro, baixo },
+	["Revés"] = { baixo, centro, alto },
+	Martelo = { erguido, centro, fim },
+	Emboscada = { erguido, centro, fim },
+}
+
+local function suave(t: number): number
+	t = math.clamp(t, 0, 1)
+	return t*t*(3-2*t)
+end
+
+local function amostra(acao: Canal, t: number): (Pose, Pose, number, number)
+	local nome, contato = acao.nome, acao.contato
+	local corte = cortes[nome]
+	if corte then
+		local inicio = contato - (if nome == "Emboscada" or nome == "Martelo" then 0.16 else 0.095)
+		if t < inicio then
+			return corte[1], corte[1], 0, suave(t / math.min(inicio, 0.3))
+		elseif t < contato then
+			return corte[1], corte[2], (t-inicio)/(contato-inicio), 1
+		else
+			return corte[2], corte[3], suave((t-contato)/0.13), suave((acao.duracao-t)/(acao.duracao-contato-0.13))
+		end
+	elseif nome == "Queda" then
+		return joelho, caido, suave((t-0.22)/(contato-0.22)), suave(t/0.22)
+	end
+	local base = if nome == "Guarda" then guarda else desvio
+	return base, base, 0, suave(t/0.11)*suave((acao.duracao-t)/(acao.duracao-contato))
+end
+
+local function lerRig(modelo: Model): Rig
+	local ossos: { [string]: Osso } = {}
+	for _, junta in modelo:GetDescendants() do
+		if junta:IsA("Motor6D") or junta:IsA("AnimationConstraint") then
+			local chave = string.gsub(junta.Name, " ", "")
+			if chave == "RootJoint" then chave = "Root" end
+			if junta.Name == "Empunhadura da espada" then chave = "Punho" end
+			if alto[chave] then
+				ossos[chave] = { junta = junta, eixo = if chave == "Punho" then CFrame.identity else junta.C0.Rotation }
+			end
+		end
+	end
+	local arma = modelo:FindFirstChild("Espada de guarda")
+	local base = arma and arma:FindFirstChild("Base", true)
+	local ponta = arma and arma:FindFirstChild("Ponta", true)
+	local rastro: Trail? = nil
+	if base and base:IsA("Attachment") and ponta and ponta:IsA("Attachment") then
+		local fita = Instance.new("Trail")
+		fita.Enabled = false
+		fita.Attachment0 = base
+		fita.Attachment1 = ponta
+		fita.Lifetime = 0.095
+		fita.Transparency = NumberSequence.new(0.69, 1)
+		fita.Color = ColorSequence.new(Color3.fromRGB(236,188,95), Color3.fromRGB(255,234,180))
+		fita.Parent = arma
+		rastro = fita
+	end
+	return { ossos = ossos, rastro = rastro }
+end
+
+local function receberPose(modelo: Model?, nome: string, inicio: number, contato: number, duracao: number)
+	if not modelo or not modelo:IsDescendantOf(workspace) then return end
+	local rig = ativos[modelo] or lerRig(modelo)
+	ativos[modelo] = rig
+	if rig.acao and rig.acao.nome == "Queda" then return end
+	local canal = { nome = nome, inicio = inicio, contato = contato, duracao = duracao }
+	if nome == "Recuo" or nome == "Aparo" then
+		rig.impacto = canal
+	else
+		rig.acao = canal
+		if nome == "Queda" then rig.impacto = nil end
+	end
+end
+
+-- Restaura antes de Animate para não acumular deslocamentos em NPCs parados.
+run.PreAnimation:Connect(function()
+	for _, rig in ativos do
+		for _, osso in rig.ossos do
+			if osso.original and osso.junta.Parent then osso.junta.Transform = osso.original end
+			osso.original = nil
+		end
+	end
+end)
+
+run.PreSimulation:Connect(function()
+	if not next(ativos) then return end
+	local agora = workspace:GetServerTimeNow()
+	for modelo, rig in ativos do
+		local acao, impacto = rig.acao, rig.impacto
+		local t = if acao then agora - acao.inicio else 0
+		if acao and t >= acao.duracao and acao.nome ~= "Queda" then acao = nil end
+		if impacto and agora >= impacto.inicio + impacto.duracao then impacto = nil end
+		if not modelo:IsDescendantOf(workspace) or (not acao and not impacto) then
+			if rig.rastro then rig.rastro:Destroy() end
+			ativos[modelo] = nil
+			continue
+		end
+		if rig.rastro then
+			rig.rastro.Enabled = acao ~= nil and cortes[acao.nome] ~= nil and math.abs(t-acao.contato) < 0.13
+		end
+		local a, b, alfa, peso = alto, alto, 0, 0
+		if acao then a, b, alfa, peso = amostra(acao, t) end
+		local recuo = 0
+		if impacto then
+			local dt = agora - impacto.inicio
+			recuo = suave(dt/impacto.contato)*suave((impacto.duracao-dt)/(impacto.duracao-impacto.contato))
+			if impacto.nome == "Aparo" then recuo *= 0.46 end
+		end
+		for chave, osso in rig.ossos do
+			local junta = osso.junta
+			if not junta.Parent then continue end
+			local deslocamento = a[chave]:Lerp(b[chave], alfa)
+			local base = junta.Transform
+			osso.original = base
+			local eixo = osso.eixo
+			local alvo = base:Lerp(eixo:Inverse()*deslocamento*eixo, peso)
+			if recuo > 0 and (chave == "Root" or chave == "Neck") then
+				local forca = if chave == "Root" then recuo else -0.7*recuo
+				alvo = eixo:Inverse()*giro(24*forca, -17*forca, 8*forca)*eixo*alvo
+			end
+			junta.Transform = alvo
+		end
+	end
+end)
+
 local revisao = 0
-controle.OnClientEvent:Connect(function(mensagem: string, tipo: string?, posicao: Vector3?)
-	if tipo and posicao then
+controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: any, inicio: number, contato: number, duracao: number)
+	if mensagem == "Pose" then
+		receberPose(tipo, posicao, inicio, contato, duracao)
+		return
+	end
+	if typeof(tipo) == "string" and typeof(posicao) == "Vector3" then
 		mostrarImpacto(tipo, posicao)
 	end
 	revisao += 1
@@ -43862,6 +44025,7 @@ controle.OnClientEvent:Connect(function(mensagem: string, tipo: string?, posicao
 		if atual == revisao then aviso.Text = "" end
 	end)
 end)
+jogador:GetAttributeChangedSignal("FolegoExtra"):Connect(atualizarFolego)
 jogador:GetAttributeChangedSignal("Folego"):Connect(atualizarFolego)
 atualizarFolego()
 gui.Parent = playerGui
@@ -44945,19 +45109,23 @@ return C
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[--!strict
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
+local Trajes = require(script.Parent.Trajes)
 
 local Combate = {}
 local FOLEGO_MAXIMO = 100
-local ALCANCE = 6.8
+local ALCANCE = 5.55
 local ALCANCE_INIMIGO = 6.2
 local RAIO_DO_ENCONTRO = 11
 local VIDA_SAQUEADOR = 60
 local RECUPERACAO = 16
 local RETORNO_SAQUEADOR = 9
-local ANTECIPACAO_CORTE = 0.06
-local DURACAO_CORTE = 0.10
-local CONTATO_CORTE = ANTECIPACAO_CORTE + DURACAO_CORTE
+-- Marcos em segundos, relativos à autorização do servidor.
+local COMBO = {
+	{ nome = "Talho", contato = 0.19, duracao = 0.49, dano = 18 },
+	{ nome = "Revés", contato = 0.21, duracao = 0.53, dano = 19 },
+	{ nome = "Martelo", contato = 0.32, duracao = 0.71, dano = 25 },
+}
+local JANELA_COMBO = 0.72 -- após recuperar a postura
 local GUARDA = 0.95
 local AVISO_SAQUEADOR = 0.87
 
@@ -44969,6 +45137,7 @@ type Lutador = {
 	guardaAte: number,
 	esquivaAte: number,
 	recuperarApos: number,
+	combo: number,
 }
 
 type Inimigo = {
@@ -44983,94 +45152,16 @@ type Inimigo = {
 	ultimaPresenca: number,
 }
 
-local POSICAO_ESPADA = CFrame.new(0, -0.32, -0.15) * CFrame.Angles(math.rad(-72), 0, 0)
-
-local function montarEspada(personagem: Model): Motor6D?
-	local mao = personagem:FindFirstChild("RightHand") or personagem:FindFirstChild("Right Arm")
-	if not mao or not mao:IsA("BasePart") then
-		return nil
-	end
-
-	local arma = Instance.new("Model")
-	arma.Name = "Espada de guarda"
-	local function peca(nome: string, tamanho: Vector3, altura: number, material: Enum.Material, cor: Color3): Part
-		local parte = Instance.new("Part")
-		parte.Name = nome
-		parte.Size = tamanho
-		parte.CFrame = mao.CFrame * POSICAO_ESPADA * CFrame.new(0, altura, 0)
-		parte.Material = material
-		parte.Color = cor
-		parte.Massless = true
-		parte.CanCollide = false
-		parte.CanTouch = false
-		parte.CanQuery = false
-		parte.Parent = arma
-		return parte
-	end
-
-	local cabo = peca("Cabo de couro", Vector3.new(0.23, 0.63, 0.23), 0, Enum.Material.Fabric, Color3.fromRGB(66, 43, 28))
-	local guarda = peca("Guarda de bronze", Vector3.new(0.93, 0.15, 0.26), 0.36, Enum.Material.Metal, Color3.fromRGB(149, 105, 54))
-	local lamina = peca("Lâmina", Vector3.new(0.43, 2.24, 0.13), 1.53, Enum.Material.Metal, Color3.fromRGB(189, 199, 203))
-	for _, parte in { guarda, lamina } do
-		local junta = Instance.new("WeldConstraint")
-		junta.Part0 = cabo
-		junta.Part1 = parte
-		junta.Parent = parte
-	end
-	local empunhadura = Instance.new("Motor6D")
-	empunhadura.Name = "Empunhadura da espada"
-	empunhadura.Part0 = mao
-	empunhadura.Part1 = cabo
-	empunhadura.C0 = POSICAO_ESPADA
-	empunhadura.Parent = cabo
-	arma.Parent = personagem
-	return empunhadura
+local function montarEspada(personagem: Model)
+	local r6 = personagem:FindFirstChild("Right Arm") ~= nil
+	local pose = CFrame.new(0, if r6 then -0.76 else -0.12, -0.15)
+		* CFrame.Angles(math.rad(-68), 0, math.rad(-14))
+	Trajes.espada(personagem, pose)
 end
 
-local revisaoDaEspada: { [Motor6D]: number } = setmetatable({}, { __mode = "k" })
-
-local function moverEspada(
-	personagem: Model,
-	acao: "Defender" | "Atacar" | "Esquivar",
-	sustentar: number?,
-	aoContato: (() -> ())?
-)
-	local espada = personagem:FindFirstChild("Espada de guarda")
-	local junta = espada and espada:FindFirstChild("Empunhadura da espada", true)
-	if not junta or not junta:IsA("Motor6D") then
-		if aoContato then task.delay(CONTATO_CORTE, aoContato) end
-		return
-	end
-	local revisao = (revisaoDaEspada[junta] or 0) + 1
-	revisaoDaEspada[junta] = revisao
-	local function aplicarPose(duracao: number, pose: CFrame): boolean
-		if revisaoDaEspada[junta] ~= revisao or not junta:IsDescendantOf(workspace) then
-			return false
-		end
-		TweenService:Create(junta, TweenInfo.new(duracao), { C0 = POSICAO_ESPADA * pose }):Play()
-		return true
-	end
-
-	if acao == "Defender" then
-		aplicarPose(0.11, CFrame.Angles(math.rad(48), 0, math.rad(40)))
-		task.delay(sustentar or GUARDA, aplicarPose, 0.16, CFrame.identity)
-	elseif acao == "Esquivar" then
-		aplicarPose(0.08, CFrame.Angles(math.rad(23), 0, math.rad(56)))
-		task.delay(0.22, aplicarPose, 0.16, CFrame.identity)
-	else
-		aplicarPose(ANTECIPACAO_CORTE, CFrame.Angles(math.rad(-18), 0, math.rad(32)))
-		task.delay(ANTECIPACAO_CORTE, function()
-			if aplicarPose(DURACAO_CORTE, CFrame.Angles(math.rad(13), math.rad(-35), math.rad(-56))) then
-				task.delay(0.12, aplicarPose, 0.18, CFrame.identity)
-			end
-			-- A janela de contato é contada a partir do início efetivo do corte.
-			if aoContato then task.delay(DURACAO_CORTE, aoContato) end
-		end)
-	end
-end
-
-local function executarCorte(personagem: Model, aoContato: () -> ())
-	moverEspada(personagem, "Atacar", nil, aoContato)
+local function bonus(jogador: Player, nome: string): number
+	local valor = jogador:GetAttribute(nome)
+	return if typeof(valor) == "number" then valor else 0
 end
 
 local function horizontal(vetor: Vector3): Vector3
@@ -45094,9 +45185,9 @@ local function emVista(de: BasePart, para: BasePart): boolean
 	return workspace:Raycast(de.Position, para.Position - de.Position, filtro) == nil
 end
 
-local function deFrente(raiz: BasePart, alvo: Vector3): boolean
+local function deFrente(raiz: BasePart, alvo: Vector3, minimo: number?): boolean
 	local deslocamento = horizontal(alvo - raiz.Position)
-	return deslocamento.Magnitude < 0.3 or horizontal(raiz.CFrame.LookVector):Dot(deslocamento.Unit) > 0.06
+	return deslocamento.Magnitude < 0.3 or horizontal(raiz.CFrame.LookVector):Dot(deslocamento.Unit) > (minimo or 0.06)
 end
 
 local function vivo(personagem: Model?): (Humanoid?, BasePart?)
@@ -45154,6 +45245,31 @@ function Combate.iniciar(
 	local inimigo: Inimigo? = nil
 	local novoApos = 0
 
+	-- Um relógio para o aviso, a trajetória da lâmina e a amostra da hitbox.
+	local function animar(personagem: Model, nome: string, contato: number, duracao: number, resolver: (() -> ())?)
+		local inicio = workspace:GetServerTimeNow()
+		controle:FireAllClients("Pose", personagem, nome, inicio, contato, duracao)
+		if resolver then
+			task.delay(math.max(0, inicio + contato - workspace:GetServerTimeNow()), resolver)
+		end
+	end
+
+	local function prepararMorte(personagem: Model, humanoide: Humanoid)
+		humanoide.BreakJointsOnDeath = false
+		humanoide.Died:Once(function()
+			local raiz = personagem:FindFirstChild("HumanoidRootPart")
+			if raiz and raiz:IsA("BasePart") then
+				raiz.Anchored = true
+			end
+			for _, parte in personagem:GetDescendants() do
+				if parte:IsA("BasePart") then
+					parte.CanCollide = false
+				end
+			end
+			animar(personagem, "Queda", 0.57, 1.5, nil)
+		end)
+	end
+
 	local function nascerSaqueador(agora: number): Inimigo
 		local novo = modelo:Clone()
 		local raiz = novo:FindFirstChild("HumanoidRootPart") :: BasePart
@@ -45163,6 +45279,7 @@ function Combate.iniciar(
 		humanoide.MaxHealth = VIDA_SAQUEADOR
 		humanoide.Health = VIDA_SAQUEADOR
 		humanoide.WalkSpeed = 9
+		prepararMorte(novo, humanoide)
 		novo:PivotTo(centro)
 		montarEspada(novo)
 		novo.Parent = encontro
@@ -45177,7 +45294,7 @@ function Combate.iniciar(
 	local function prepararJogador(jogador: Player)
 		local function prepararPersonagem(personagem: Model)
 			local estado: Lutador = {
-				personagem = personagem, folego = FOLEGO_MAXIMO, ultimoPedido = -1,
+				personagem = personagem, folego = FOLEGO_MAXIMO + bonus(jogador, "FolegoExtra"), combo = 0, ultimoPedido = -1,
 				proximaAcao = 0, guardaAte = 0, esquivaAte = 0, recuperarApos = 0,
 			}
 			lutadores[jogador] = estado
@@ -45186,6 +45303,7 @@ function Combate.iniciar(
 			if not humanoide or not humanoide:IsA("Humanoid") then
 				return
 			end
+			prepararMorte(personagem, humanoide)
 			personagem:WaitForChild(if humanoide.RigType == Enum.HumanoidRigType.R15 then "RightHand" else "Right Arm", 5)
 			if jogador.Character == personagem then
 				montarEspada(personagem)
@@ -45193,6 +45311,9 @@ function Combate.iniciar(
 		end
 
 		jogador.CharacterAdded:Connect(prepararPersonagem)
+		jogador.CharacterAppearanceLoaded:Connect(function(personagem)
+			if jogador.Character == personagem then montarEspada(personagem) end
+		end)
 		if jogador.Character then
 			task.spawn(prepararPersonagem, jogador.Character)
 		end
@@ -45240,19 +45361,23 @@ function Combate.iniciar(
 		estado.recuperarApos = agora + 1.15
 		jogador:SetAttribute("Folego", math.round(estado.folego))
 
+		if pedido ~= "Atacar" then estado.combo = 0 end
 		if pedido == "Defender" then
 			estado.guardaAte = agora + GUARDA
 			estado.proximaAcao = agora + 0.97
-			moverEspada(estado.personagem, "Defender")
+			animar(estado.personagem, "Guarda", GUARDA, GUARDA + 0.13, nil)
 			controle:FireClient(jogador, "Guarda erguida")
 		elseif pedido == "Esquivar" then
-			estado.esquivaAte = agora + 0.37
+			local janela = math.min(0.68, 0.37 + bonus(jogador, "EsquivaExtra"))
+			estado.esquivaAte = agora + janela
 			estado.proximaAcao = agora + 0.72
-			moverEspada(estado.personagem, "Esquivar")
+			animar(estado.personagem, "Esquiva", janela, janela + 0.14, nil)
 			controle:FireClient(jogador, "Esquiva")
 		else
-			estado.proximaAcao = agora + 0.65
-			executarCorte(estado.personagem, function()
+			estado.combo = if agora <= estado.proximaAcao + JANELA_COMBO then estado.combo % #COMBO + 1 else 1
+			local golpe = COMBO[estado.combo]
+			estado.proximaAcao = agora + golpe.duracao
+			animar(estado.personagem, golpe.nome, golpe.contato, golpe.duracao, function()
 				local _, raizContato = vivo(jogador.Character)
 				if lutadores[jogador] ~= estado or jogador.Character ~= estado.personagem or not raizContato then
 					return
@@ -45260,12 +45385,15 @@ function Combate.iniciar(
 				if not atual or inimigo ~= atual or atual.humanoide.Health <= 0
 					or not noEncontro(raizContato.Position, centro.Position, RAIO_DO_ENCONTRO)
 					or (atual.raiz.Position - raizContato.Position).Magnitude > ALCANCE
-					or not deFrente(raizContato, atual.raiz.Position) or not emVista(raizContato, atual.raiz) then
+					or not deFrente(raizContato, atual.raiz.Position, if golpe.nome == "Martelo" then 0.78 else 0.41)
+					or not emVista(raizContato, atual.raiz) then
 					controle:FireClient(jogador, "Golpe no vazio")
 					return
 				end
 				local vidaAntes = atual.humanoide.Health
-				atual.humanoide:TakeDamage(20)
+				local critico = math.random() < bonus(jogador, "CriticoExtra") / 100
+				local dano = golpe.dano + bonus(jogador, "DanoExtra")
+				atual.humanoide:TakeDamage(if critico then math.round(dano * 1.5) else dano)
 				if atual.humanoide.Health >= vidaAntes then
 					controle:FireClient(jogador, "Golpe sem efeito")
 					return
@@ -45273,7 +45401,11 @@ function Combate.iniciar(
 				if not podeContribuir or podeContribuir(jogador) then
 					atual.contribuicoes[jogador] = estado.personagem
 				end
-				controle:FireClient(jogador, "Acertou o saqueador", "Acerto", atual.raiz.Position)
+				if atual.humanoide.Health > 0 then
+					animar(atual.modelo, "Recuo", 0.075, 0.29, nil)
+				end
+				local resumo = string.format("%s  •  %d%s", golpe.nome, vidaAntes - atual.humanoide.Health, if critico then " crítico" else "")
+				controle:FireClient(jogador, resumo, "Acerto", atual.raiz.Position)
 			end)
 		end
 	end)
@@ -45300,11 +45432,14 @@ function Combate.iniciar(
 		local dano = math.max(1, 18 - (if lerDefesa then lerDefesa(alvo) else 0))
 		local bloqueou = agora < estado.guardaAte and deFrente(raiz, atual.raiz.Position)
 		if bloqueou then
-			dano = math.ceil(dano * 0.25)
+			dano = math.max(0, math.ceil(dano * 0.25) - bonus(alvo, "BloqueioExtra"))
 		end
 		local vidaAntes = humanoide.Health
 		humanoide:TakeDamage(dano)
-		if humanoide.Health < vidaAntes then
+		if humanoide.Health < vidaAntes or (bloqueou and dano == 0) then
+			if humanoide.Health > 0 then
+				animar(estado.personagem, if bloqueou then "Aparo" else "Recuo", 0.075, 0.29, nil)
+			end
 			controle:FireClient(alvo, if bloqueou then "Golpe bloqueado" else "Saqueador acertou",
 				if bloqueou then "Bloqueio" else "Ferida", raiz.Position:Lerp(atual.raiz.Position, if bloqueou then 0.33 else 0))
 		end
@@ -45320,7 +45455,9 @@ function Combate.iniciar(
 					end
 				end
 			end
-			atual.modelo:Destroy()
+			atual.aviso.Enabled = false
+			atual.contorno.Enabled = false
+			game:GetService("Debris"):AddItem(atual.modelo, 1.5)
 			inimigo = nil
 			novoApos = agora + RETORNO_SAQUEADOR
 			return
@@ -45366,17 +45503,10 @@ function Combate.iniciar(
 				local personagemAlvo = alvoDoGolpe.Character
 				atual.aviso.Enabled = true
 				atual.contorno.Enabled = true
-				local antecipacao = AVISO_SAQUEADOR - CONTATO_CORTE
-				moverEspada(atual.modelo, "Defender", antecipacao)
-				task.delay(antecipacao, function()
-					if inimigo ~= atual or atual.humanoide.Health <= 0 or not atual.modelo.Parent then
-						return
+				animar(atual.modelo, "Emboscada", AVISO_SAQUEADOR, AVISO_SAQUEADOR + 0.42, function()
+					if inimigo == atual and atual.humanoide.Health > 0 and atual.modelo.Parent then
+						resolverGolpe(atual, alvoDoGolpe, personagemAlvo, os.clock())
 					end
-					executarCorte(atual.modelo, function()
-						if inimigo == atual and atual.humanoide.Health > 0 and atual.modelo.Parent then
-							resolverGolpe(atual, alvoDoGolpe, personagemAlvo, os.clock())
-						end
-					end)
 				end)
 			end
 		end
@@ -45390,8 +45520,9 @@ function Combate.iniciar(
 			local intervalo = agora - anterior
 			anterior = agora
 			for jogador, estado in lutadores do
-				if estado.folego < FOLEGO_MAXIMO and agora >= estado.recuperarApos and vivo(estado.personagem) then
-					estado.folego = math.min(FOLEGO_MAXIMO, estado.folego + intervalo * RECUPERACAO)
+				local maximo = FOLEGO_MAXIMO + bonus(jogador, "FolegoExtra")
+				if estado.folego < maximo and agora >= estado.recuperarApos and vivo(estado.personagem) then
+					estado.folego = math.min(maximo, estado.folego + intervalo * (RECUPERACAO + bonus(jogador, "RegenExtra")))
 					jogador:SetAttribute("Folego", math.round(estado.folego))
 				end
 			end
@@ -45427,6 +45558,8 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Combate = require(script.Parent.Combate)
 local Progresso = require(script.Parent.ProgressoVigilia)
+local Trajes = require(script.Parent.Trajes)
+local Players = game:GetService("Players")
 local ilha = workspace:WaitForChild("Ponta da Vigília")
 local encontro = ilha:WaitForChild("Costa do Saqueador") :: Model
 local modelos = ServerStorage:WaitForChild("Modelos da Vigília")
@@ -45442,6 +45575,22 @@ controle.Parent = rede
 local equipamento = Instance.new("RemoteEvent")
 equipamento.Name = "Equipamento"
 equipamento.Parent = rede
+
+Trajes.vestir(vigia :: Model, "Vigia")
+Trajes.vestir(saqueador, "Saqueador")
+local function vestirJogador(jogador: Player)
+	local function vestir(personagem: Model)
+		local h = personagem:WaitForChild("Humanoid", 5)
+		if not h or not h:IsA("Humanoid") then return end
+		personagem:WaitForChild(if h.RigType == Enum.HumanoidRigType.R15 then "UpperTorso" else "Torso", 5)
+		if jogador.Character == personagem then Trajes.vestir(personagem, "Jogador") end
+	end
+	jogador.CharacterAdded:Connect(vestir)
+	jogador.CharacterAppearanceLoaded:Connect(vestir)
+	if jogador.Character then task.spawn(vestir, jogador.Character) end
+end
+Players.PlayerAdded:Connect(vestirJogador)
+for _, jogador in Players:GetPlayers() do vestirJogador(jogador) end
 
 local progresso = Progresso.iniciar(prompt, equipamento)
 Combate.iniciar(controle, encontro, saqueador, progresso.derrotar, progresso.defesa, progresso.emMissao)
@@ -45963,6 +46112,224 @@ return E
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">65f20b69ff45cb220b44a14d00001b03</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBXC6471600D61647F8A2057CB17815A5FC">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- Oficina da Vigília. Cada detalhe segue um único membro, sem unir articulações.
+local Trajes = {}
+type Papel = "Vigia" | "Saqueador" | "Jogador"
+local v, cf, rgb = Vector3.new, CFrame.new, Color3.fromRGB
+local metal, pano = Enum.Material.Metal, Enum.Material.Fabric
+local couro, sola = rgb(96, 55, 36), rgb(49, 33, 29)
+local ouro, aco, ferro = rgb(234, 173, 78), rgb(132, 157, 173), rgb(51, 63, 77)
+
+local function giro(x: number, y: number, z: number): CFrame
+	return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
+end
+
+local function oficina(grupo: Model)
+	return function(base: BasePart, nome: string, tamanho: Vector3, pose: CFrame, cor: Color3,
+		material: Enum.Material, forma: ("cunha" | "oval" | "livre")?): BasePart
+		local p: BasePart
+		if forma == "cunha" then
+			p = Instance.new("WedgePart")
+		else
+			local bloco = Instance.new("Part")
+			if forma == "oval" then bloco.Shape = Enum.PartType.Ball end
+			p = bloco
+		end
+		p.Name, p.Size, p.Color, p.Material = nome, tamanho, cor, material
+		p.CFrame = base.CFrame * pose
+		p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
+		p.Massless, p.CastShadow = true, false
+		if forma ~= "livre" then
+			local junta = Instance.new("WeldConstraint")
+			junta.Part0, junta.Part1 = base, p
+			junta.Parent = p
+		end
+		p.Parent = grupo
+		return p
+	end
+end
+
+local function membro(modelo: Model, nome: string, alternativa: string): BasePart?
+	local p = modelo:FindFirstChild(nome) or modelo:FindFirstChild(alternativa)
+	return if p and p:IsA("BasePart") then p else nil
+end
+
+function Trajes.vestir(modelo: Model, papel: Papel)
+	local tronco = membro(modelo, "UpperTorso", "Torso")
+	local cintura = membro(modelo, "LowerTorso", "Torso")
+	local cabeca = membro(modelo, "Head", "Head")
+	if not tronco or not cintura or not cabeca then return end
+	local vigia, bandido = papel == "Vigia", papel == "Saqueador"
+	local r6 = tronco == cintura
+	local cor = if vigia then rgb(43, 81, 149) elseif bandido then rgb(168, 43, 32) else rgb(16, 126, 122)
+	local sombra = if vigia then rgb(21, 40, 81) elseif bandido then rgb(62, 39, 36) else rgb(13, 65, 73)
+	local placa = if bandido then couro elseif vigia then aco else ferro
+	local friso = if bandido then rgb(169, 126, 81) else ouro
+	local traje = Instance.new("Model")
+	traje.Name = "Traje da costa"
+	local por = oficina(traje)
+	local x, y, z = tronco.Size.X, tronco.Size.Y, tronco.Size.Z
+	local topo, frente = y/2, -z/2
+
+	if papel == "Jogador" then
+		-- Mantém rosto e cabelo. Só oculta acessórios que atravessam a armadura da sessão.
+		for _, acessorio in modelo:GetChildren() do
+			if not acessorio:IsA("Accessory") then continue end
+			local tipo = acessorio.AccessoryType
+			if tipo == Enum.AccessoryType.Hair or tipo == Enum.AccessoryType.Face
+				or tipo == Enum.AccessoryType.Eyebrow or tipo == Enum.AccessoryType.Eyelash then continue end
+			for _, p in acessorio:GetDescendants() do
+				if p:IsA("BasePart") then p.Transparency = 1 end
+			end
+		end
+	else
+		-- Preserva os ornamentos originais no molde, sem sobrepor o novo conjunto.
+		for _, nome in { "Capacete remendado", "Braçadeira", "Cinturão", "Tira de couro",
+			"Gola de lã", "Capuz de viagem", "Broche da Vigília", "Ombreira" } do
+			local p = modelo:FindFirstChild(nome)
+			if p and p:IsA("BasePart") then p.Transparency = 1 end
+		end
+	end
+
+	por(tronco, "Gibão", v(x+.04,y+.02,z+.06), cf(), sombra, pano)
+	por(tronco, "Peitoral", v(x*.93,y*.68,.17), cf(0,y*.09,frente-.09), placa, if bandido then pano else metal)
+	por(tronco, "Bandoleira", v(.23,y*1.11,.09), cf(0,0,frente-.2)*giro(0,0,-32), couro,pano)
+	por(tronco, "Gola", v(x+.1,.3,z+.35), cf(0,topo-.1,0), cor,pano)
+	por(tronco, "Broche", v(.35,.35,.1), cf(.49,topo-.24,frente-.25)*giro(0,0,45),friso,metal)
+	por(tronco, "Pedra do broche", v(.23,.23,.13), cf(.49,topo-.24,frente-.32),sombra,metal,"oval")
+
+	local costas = cf(0,topo,.5*z+.14)*giro(-10,0,if bandido then -16 else 0)
+	local largura = x * (if bandido then .54 else .97)
+	local altura = if vigia then 3.29 elseif bandido then 1.95 else 2.74
+	por(tronco,"Manto",v(largura,altura,.13),costas*cf(0,-altura/2,0),cor,pano)
+	por(tronco,"Bainha",v(largura,.13,.15),costas*cf(0,-altura+.12,0),friso,pano)
+	if not bandido then
+		for _, lado in {-1,1} do
+			por(tronco,"Dobra",v(.24,altura,.18),costas*cf(lado*(largura/2-.11),-altura/2,.02),sombra,pano)
+		end
+		por(tronco,"Rosa dos ventos",v(.74,.74,.06),costas*cf(0,-1.12,.081)*giro(0,0,45),ouro,metal)
+		por(tronco,"Esmalte",v(.52,.52,.06),costas*cf(0,-1.12,.12)*giro(0,0,45),sombra,pano)
+		por(tronco,"Agulha",v(.14,1.37,.06),costas*cf(0,-1.12,.16)*giro(0,0,-14),ouro,metal)
+	end
+
+	local c = cintura.Size
+	local linha = if r6 then -.74 else 0
+	if not r6 then por(cintura,"Saio",c+v(.08,.04,.12),cf(),sombra,pano) end
+	por(cintura,"Cinto",v(c.X+.19,.32,c.Z+.44),cf(0,linha,0),sola,pano)
+	por(cintura,"Fivela",v(.4,.29,.09),cf(0,linha,-c.Z/2-.25),friso,metal)
+	por(cintura,"Bornal",v(.46,.49,.28),cf(-c.X*.34,linha-.09,-c.Z/2-.24),couro,pano)
+	por(cintura,"Fecho",v(.14,.14,.06),cf(-c.X*.34,linha,-c.Z/2-.39),friso,metal)
+
+	for _, lado in {"Left","Right"} do
+		local braco = membro(modelo,lado.."UpperArm",lado.." Arm")
+		local pulso = membro(modelo,lado.."LowerArm",lado.." Arm")
+		local coxa = membro(modelo,lado.."UpperLeg",lado.." Leg")
+		local canela = membro(modelo,lado.."LowerLeg",lado.." Leg")
+		if not (braco and pulso and coxa and canela) then continue end
+		local a, b = braco.Size, pulso.Size
+		por(braco,"Manga",v(a.X+.06,a.Y*.73,a.Z+.06),cf(0,a.Y*.11,0),sombra,pano)
+		if vigia or lado == "Left" then
+			por(braco,"Espaldeira",v(a.X+.32,.78,a.Z+.37),cf(0,a.Y/2-.19,0),if bandido then ferro else aco,metal,"oval")
+			por(braco,"Debrum",v(a.X+.18,.14,a.Z+.18),cf(0,a.Y/2-.39,0),friso,metal)
+		end
+		local punho = if r6 then -.49 else -.05
+		por(pulso,"Bracelete",v(b.X+.1,.56,b.Z+.1),cf(0,punho,0),couro,pano)
+		por(pulso,"Aro",v(b.X+.14,.1,b.Z+.14),cf(0,punho-.2,0),friso,metal)
+		local perna = coxa.Size
+		por(coxa,"Calças",v(perna.X+.03,perna.Y,perna.Z+.03),cf(),ferro,pano)
+		local d = canela.Size
+		if r6 or papel ~= "Jogador" then
+			por(canela,"Polaina",v(d.X+.08,d.Y*.38,d.Z+.1),cf(0,-d.Y*.31,0),sola,pano)
+		else
+			por(canela,"Perneira",d+v(.04,0,.04),cf(),sola,pano)
+		end
+	end
+
+	if vigia then
+		por(cabeca,"Elmo",v(1.47,.94,1.44),cf(0,.39,0),aco,metal,"oval")
+		por(cabeca,"Aba do elmo",v(1.8,.16,1.64),cf(0,.26,-.03),ouro,metal,"oval")
+		por(cabeca,"Crista",v(.17,.32,1.05),cf(0,.78,.04),ouro,metal)
+		por(cabeca,"Penacho",v(.26,.49,1.46),cf(0,1,.32)*giro(18,0,0),cor,pano,"oval")
+		local mao = membro(modelo,"RightHand","Right Arm")
+		if mao then
+			local haste = cf(.27,if r6 then -.63 else 0,-.6)*giro(-4,0,-8)
+			por(mao,"Lança de freixo",v(.13,5.8,.13),haste*cf(0,1,0),couro,Enum.Material.Wood)
+			por(mao,"Ponta de lança",v(.41,.41,.13),haste*cf(0,4.08,0)*giro(0,0,45),aco,metal)
+			por(mao,"Soquete",v(.24,.31,.24),haste*cf(0,3.76,0),ouro,metal)
+		end
+	elseif bandido then
+		por(cabeca,"Capuz",v(1.57,1.51,1.51),cf(0,.14,.24),sombra,pano,"oval")
+		por(cabeca,"Aba do capuz",v(1.49,.45,1.26),cf(0,.4,-.09)*giro(0,0,-7),sombra,pano,"oval")
+		por(cabeca,"Máscara",v(1.32,.54,.94),cf(0,-.25,-.27),cor,pano,"oval")
+		for _, sinal in {-1,1} do
+			por(cabeca,"Cenho",v(.29,.065,.08),cf(sinal*.21,.145,-.59)*giro(0,0,sinal*19),sola,pano)
+		end
+	end
+	local anterior = modelo:FindFirstChild(traje.Name)
+	if anterior then anterior:Destroy() end
+	traje.Parent = modelo
+end
+
+function Trajes.espada(modelo: Model, pose: CFrame): Motor6D?
+	local mao = membro(modelo,"RightHand","Right Arm")
+	if not mao then return nil end
+	local anterior = modelo:FindFirstChild("Espada de guarda")
+	if anterior then
+		local motor = anterior:FindFirstChild("Empunhadura da espada",true)
+		if motor and motor:IsA("Motor6D") and motor.Part0 == mao then return motor end
+		anterior:Destroy()
+	end
+	local arma = Instance.new("Model")
+	arma.Name = "Espada de guarda"
+	local por = oficina(arma)
+	local pirata = modelo.Name == "Saqueador"
+	local liga = if pirata then rgb(164,123,91) else ouro
+	local fio = rgb(216,235,241)
+	local cabo = por(mao,"Cabo de couro",v(.21,1,.21),pose,sola,pano,"livre")
+	arma.PrimaryPart = cabo
+	por(cabo,"Pomo",v(.39,.39,.32),cf(0,-.56,0)*giro(0,0,45),liga,metal)
+	por(cabo,"Guarda de bronze",v(1.18,.17,.29),cf(0,.48,0),liga,metal)
+	local lamina = por(cabo,"Lâmina",v(.38,2.44,.13),cf(0,1.77,0),if pirata then ferro else aco,metal)
+	por(cabo,"Canal central",v(.105,1.98,.15),cf(0,1.84,0),ferro,metal)
+	por(cabo,"Escudete",v(.44,.44,.32),cf(0,.51,0)*giro(0,0,45),liga,metal)
+	por(cabo,"Granada",v(.27,.27,.42),cf(0,.51,0),if pirata then rgb(152,36,24) else rgb(8,120,124),metal,"oval")
+	for _, sinal in {-1,1} do
+		por(cabo,"Quilhão",v(.43,.15,.23),cf(sinal*.63,.56,0)*giro(0,0,sinal*29),liga,metal)
+		por(cabo,"Gume",v(.08,2.44,.085),cf(sinal*.22,1.77,0),fio,metal)
+		-- A aresta alta da cunha aponta para o ricasso, a fina para a ponta.
+		local ponta = CFrame.fromMatrix(v(sinal*.13,3.245,0),v(0,0,-sinal),v(sinal,0,0),v(0,-1,0))
+		por(cabo,"Ponta facetada",v(.11,.26,.51),ponta,fio,metal,"cunha")
+	end
+	for nome, altura in {Base=.72,Ponta=3.5} do
+		local ponto = Instance.new("Attachment")
+		ponto.Name, ponto.Position, ponto.Parent = nome, v(0,altura-1.77,0), lamina
+	end
+	local junta = Instance.new("Motor6D")
+	junta.Name = "Empunhadura da espada"
+	junta.Part0, junta.Part1, junta.C0 = mao, cabo, pose
+	junta.Parent = cabo
+	arma.Parent = modelo
+	return junta
+end
+
+return Trajes
+]]></ProtectedString>
+					<string name="ScriptGuid">{C1C2E0D3-0D1C-4366-A8F1-C74B7B225375}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Trajes</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">65f20b69ff45cb220b44a14d0000238e</UniqueId>
 				</Properties>
 			</Item>
 		</Item>

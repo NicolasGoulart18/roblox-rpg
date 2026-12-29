@@ -4,6 +4,8 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Combate = require(script.Parent.Combate)
 local Progresso = require(script.Parent.ProgressoVigilia)
+local Trajes = require(script.Parent.Trajes)
+local Players = game:GetService("Players")
 local ilha = workspace:WaitForChild("Ponta da Vigília")
 local encontro = ilha:WaitForChild("Costa do Saqueador") :: Model
 local modelos = ServerStorage:WaitForChild("Modelos da Vigília")
@@ -19,6 +21,22 @@ controle.Parent = rede
 local equipamento = Instance.new("RemoteEvent")
 equipamento.Name = "Equipamento"
 equipamento.Parent = rede
+
+Trajes.vestir(vigia :: Model, "Vigia")
+Trajes.vestir(saqueador, "Saqueador")
+local function vestirJogador(jogador: Player)
+	local function vestir(personagem: Model)
+		local h = personagem:WaitForChild("Humanoid", 5)
+		if not h or not h:IsA("Humanoid") then return end
+		personagem:WaitForChild(if h.RigType == Enum.HumanoidRigType.R15 then "UpperTorso" else "Torso", 5)
+		if jogador.Character == personagem then Trajes.vestir(personagem, "Jogador") end
+	end
+	jogador.CharacterAdded:Connect(vestir)
+	jogador.CharacterAppearanceLoaded:Connect(vestir)
+	if jogador.Character then task.spawn(vestir, jogador.Character) end
+end
+Players.PlayerAdded:Connect(vestirJogador)
+for _, jogador in Players:GetPlayers() do vestirJogador(jogador) end
 
 local progresso = Progresso.iniciar(prompt, equipamento)
 Combate.iniciar(controle, encontro, saqueador, progresso.derrotar, progresso.defesa, progresso.emMissao)
