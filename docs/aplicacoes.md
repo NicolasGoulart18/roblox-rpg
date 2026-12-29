@@ -59,3 +59,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-29T01:28:53Z · roblox-characters-animation,roblox-combat-systems,gamedev-craft-visual-readability · Equipa trajes e espada articulada e testa combo, guarda, esquiva e queda em Play
 
 - 2026-12-29T01:31:24Z · roblox-world-building,gamedev-craft-level-design,gamedev-craft-visual-readability,gamedev-craft-playtesting · Amplia a Vigília para 2,47 vezes a terra seca e testa rotas da vila ao porto e às ruínas
+
+- 2026-12-29T01:33:26Z · roblox-ui,rbx-device-simulator-lua,gamedev-craft-playtesting · Integra Stats e árvore com 12 nós e valida compra e zoom no PC e layout no Galaxy A06

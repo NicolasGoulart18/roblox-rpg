@@ -6,6 +6,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
+local catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local equipamento = ReplicatedStorage:WaitForChild("Vigilia"):WaitForChild("Equipamento") :: RemoteEvent
 local gui = Instance.new("ScreenGui")
 gui.Name = "ProgressoVigilia"
@@ -221,6 +222,7 @@ local equipar = botao("EquiparBotas", inventario, UDim2.fromOffset(120, 44), UDi
 equipar.BackgroundColor3 = Color3.fromRGB(93, 66, 39)
 
 local function exibirMochila(visivel: boolean)
+	if playerGui:GetAttribute("EvolucaoAberta") then return end
 	playerGui:SetAttribute("MochilaVigiliaAberta", visivel)
 	if visivel then conteudo.CanvasPosition = Vector2.zero end
 	fundoMochila.Visible = visivel
@@ -229,6 +231,11 @@ local function exibirMochila(visivel: boolean)
 	abrir.Visible = not visivel
 	conversar.Visible = conversa ~= nil and not visivel
 end
+local function sincronizarPainel()
+	gui.Enabled = playerGui:GetAttribute("EvolucaoAberta") ~= true
+end
+playerGui:GetAttributeChangedSignal("EvolucaoAberta"):Connect(sincronizarPainel)
+sincronizarPainel()
 
 abrir.Activated:Connect(function() exibirMochila(not inventario.Visible) end)
 fechar.Activated:Connect(function() exibirMochila(false) end)
@@ -256,7 +263,7 @@ local objetivos = {
 	Disponivel = "Fale com a vigia junto ao cais.",
 	EmCurso = "Derrote o saqueador a oeste. Siga as pedras depois da vigia.",
 	ParaEntregar = "Volte à vigia e receba sua recompensa.",
-	Concluida = "Ronda concluída. As botas estão na mochila.",
+	Concluida = string.format("Vença o saqueador de novo para ganhar +%d XP por vitória.", catalogo.xpPatrulha),
 }
 
 local function apresentar()
@@ -280,6 +287,7 @@ local function apresentar()
 		textoXP.Text = string.format("%d XP total", xp)
 	end
 	local estado = jogador:GetAttribute("MissaoVigilia")
+	titulo.Text = if estado == "Concluida" then "Patrulha da costa" else "A ronda do cais"
 	objetivo.Text = objetivos[if typeof(estado) == "string" then estado else "Disponivel"] or ""
 
 	local temBotas = jogador:GetAttribute("BotasDisponiveis") == true
