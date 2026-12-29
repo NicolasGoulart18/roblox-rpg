@@ -130,7 +130,7 @@ local objetivo = texto("Objetivo", missao, UDim2.new(1, -18, 0, 39), UDim2.fromO
 objetivo.TextWrapped = true
 objetivo.TextYAlignment = Enum.TextYAlignment.Top
 
-local abrir = botao("AbrirMochila", gui, UDim2.new(1, -204, 0, 44), UDim2.new(1, -12, 0, 9))
+local abrir = botao("AbrirMochila", gui, UDim2.fromOffset(105, 44), UDim2.new(1, -12, 0, 58))
 abrir.AnchorPoint = Vector2.new(1, 0)
 local larguraMochila = Instance.new("UISizeConstraint")
 larguraMochila.MaxSize = Vector2.new(105, 44)
@@ -141,11 +141,14 @@ conversar.AnchorPoint = Vector2.new(0.5, 0.5)
 conversar.Visible = false
 
 local function atualizarRotulos()
+	abrir.Size = UDim2.fromOffset(math.clamp(gui.AbsoluteSize.X * 0.33 - 28, 60, 105), 44)
+	abrir.Position = if gui.AbsoluteSize.X >= 900 then UDim2.new(0.5, 109, 0, 58) else UDim2.new(1, -12, 0, 58)
 	local teclado = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	abrir.Text = if teclado and abrir.AbsoluteSize.X >= 88 then "Mochila [B]" else "Mochila"
 	conversar.Text = if teclado then "Falar com a vigia [E]" else "Falar com a vigia"
 end
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(atualizarRotulos)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(atualizarRotulos)
 abrir:GetPropertyChangedSignal("AbsoluteSize"):Connect(atualizarRotulos)
 atualizarRotulos()
 

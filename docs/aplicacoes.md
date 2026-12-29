@@ -65,3 +65,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-29T01:36:02Z · roblox-luau,roblox-architecture,roblox-combat-systems,gamedev-craft-audit · Ativa o acampamento e valida patrulha após a ronda, respawn e XP por zona
 
 - 2026-12-29T01:36:39Z · continuidade-rpg,rbx-device-simulator-lua · Registra checkpoint V0.2, ciclo de teste e navegação por toque virtual no Galaxy A06
+
+- 2026-12-29T10:49:27Z · roblox-world-building,roblox-combat-systems,roblox-ui,gamedev-craft-playtesting · Corrige apoios da Vigília, distância dos saqueadores e posição dos botões

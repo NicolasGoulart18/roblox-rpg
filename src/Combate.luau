@@ -7,6 +7,8 @@ local FOLEGO_MAXIMO = 100
 local ALCANCE = 5.55
 local ALCANCE_INIMIGO = 6.2
 local RAIO_DO_ENCONTRO = 11
+local DISTANCIA_DE_COMBATE = 4.1
+local DISTANCIA_MINIMA = 3.25
 local VIDA_SAQUEADOR = 60
 local RECUPERACAO = 16
 local RETORNO_SAQUEADOR = 9
@@ -143,6 +145,18 @@ function Combate.iniciar(
 		{ localidade = encontro, centro = (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame, novoApos = 0 },
 	}
 	local ilha = encontro.Parent
+	local vigia = ilha and ilha:FindFirstChild("Vigia do cais")
+	local trilha = ilha and ilha:FindFirstChild("Trilha do Farol")
+	local postoSeguro = vigia and vigia:FindFirstChild("HumanoidRootPart")
+	local nascimento = trilha and trilha:FindFirstChild("Nascimento da Vigília")
+	local function emCombate(zona: Zona, posicao: Vector3, raio: number): boolean
+		if not noEncontro(posicao, zona.centro.Position, raio) then return false end
+		for _, pontoSeguro in { postoSeguro, nascimento } do
+			if pontoSeguro and pontoSeguro:IsA("BasePart")
+				and horizontal(posicao - pontoSeguro.Position).Magnitude < 11 then return false end
+		end
+		return true
+	end
 	local terras = ilha and ilha:FindFirstChild("Terras do Estuário")
 	local campo = terras and terras:FindFirstChild("Acampamento dos saqueadores")
 	local ponto = campo and campo:FindFirstChild("Ponto do saqueador")
@@ -307,7 +321,8 @@ function Combate.iniciar(
 					return
 				end
 				if not zona or not atual or zona.inimigo ~= atual or atual.humanoide.Health <= 0
-					or not noEncontro(raizContato.Position, zona.centro.Position, RAIO_DO_ENCONTRO)
+					or not emCombate(zona, raizContato.Position, RAIO_DO_ENCONTRO)
+					or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1)
 					or (atual.raiz.Position - raizContato.Position).Magnitude > ALCANCE
 					or not deFrente(raizContato, atual.raiz.Position, if golpe.nome == "Martelo" then 0.78 else 0.41)
 					or not emVista(raizContato, atual.raiz) then
@@ -344,7 +359,8 @@ function Combate.iniciar(
 		local estado = lutadores[alvo]
 		local humanoide, raiz = vivo(alvo.Character)
 		if not estado or estado.personagem ~= personagemAlvo or personagemAlvo ~= alvo.Character or not humanoide or not raiz
-			or not noEncontro(raiz.Position, zona.centro.Position, RAIO_DO_ENCONTRO) then
+			or not emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO)
+			or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then
 			return
 		end
 		if agora < estado.esquivaAte then
@@ -377,7 +393,7 @@ function Combate.iniciar(
 			if aoDerrotar then
 				for jogador, participante in atual.contribuicoes do
 					local _, raiz = vivo(jogador.Character)
-					if jogador.Character == participante and raiz and noEncontro(raiz.Position, centro.Position, RAIO_DO_ENCONTRO + 1) then
+					if jogador.Character == participante and raiz and emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO + 1) then
 						aoDerrotar(jogador)
 					end
 				end
@@ -390,23 +406,19 @@ function Combate.iniciar(
 			return
 		end
 
-		if atual.atacando then
-			return
-		end
-
 		local alvo: Player? = nil
 		local raizAlvo: BasePart? = nil
 		local maisPerto = math.huge
 		for jogador in lutadores do
 			local _, raiz = vivo(jogador.Character)
-			if raiz and noEncontro(raiz.Position, centro.Position, RAIO_DO_ENCONTRO) then
+			if raiz and emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO) then
 				local distancia = (raiz.Position - atual.raiz.Position).Magnitude
 				if distancia < maisPerto and emVista(atual.raiz, raiz) then
 					alvo, raizAlvo, maisPerto = jogador, raiz, distancia
 				end
 			end
 		end
-		if not alvo or not raizAlvo or not noEncontro(atual.raiz.Position, centro.Position, RAIO_DO_ENCONTRO + 2) then
+		if not alvo or not raizAlvo or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then
 			atual.humanoide:MoveTo(centro.Position)
 			if agora - atual.ultimaPresenca > 4 and atual.humanoide.Health < VIDA_SAQUEADOR then
 				atual.humanoide.Health = VIDA_SAQUEADOR
@@ -416,11 +428,22 @@ function Combate.iniciar(
 		end
 
 		atual.ultimaPresenca = agora
-		if maisPerto > 4.35 then
-			atual.humanoide:MoveTo(raizAlvo.Position)
+		local separacao = horizontal(atual.raiz.Position - raizAlvo.Position)
+		if (not atual.atacando and separacao.Magnitude > DISTANCIA_DE_COMBATE + 0.3)
+			or separacao.Magnitude < DISTANCIA_MINIMA then
+			local direcao = if separacao.Magnitude > 0.05 then separacao.Unit else -horizontal(raizAlvo.CFrame.LookVector).Unit
+			local destino = raizAlvo.Position + direcao * DISTANCIA_DE_COMBATE
+			local filtro = parametros({ atual.modelo, raizAlvo.Parent :: Model })
+			local chao = workspace:Raycast(destino + Vector3.new(0, 2, 0), Vector3.new(0, -8, 0), filtro)
+			if chao and chao.Material ~= Enum.Material.Water
+				and emCombate(zona, destino, RAIO_DO_ENCONTRO) then
+				atual.humanoide:MoveTo(chao.Position)
+			else
+				atual.humanoide:MoveTo(atual.raiz.Position)
+			end
 		else
 			atual.humanoide:MoveTo(atual.raiz.Position)
-			if agora >= atual.proximoGolpe then
+			if not atual.atacando and agora >= atual.proximoGolpe then
 				local direcao = horizontal(raizAlvo.Position - atual.raiz.Position)
 				if direcao.Magnitude > 0.1 then
 					atual.raiz.CFrame = CFrame.lookAt(atual.raiz.Position, atual.raiz.Position + direcao)

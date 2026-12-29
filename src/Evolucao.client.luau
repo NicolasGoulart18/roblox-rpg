@@ -240,8 +240,15 @@ end
 local function ajustar()
 	local largura = painel.AbsoluteSize.X
 	nivel.Visible = largura >= 470
-	abrir.Position = gui.AbsoluteSize.X >= 420 and dim(1,-125,0,9) or dim(1,-12,0,61)
-	abrir.Size = px(math.clamp(gui.AbsoluteSize.X*0.33-30, 64, 105),44)
+	local larguraBotao = math.clamp(gui.AbsoluteSize.X*0.33-28, 60, 105)
+	if gui.AbsoluteSize.X >= 900 then
+		abrir.Position = dim(0.5,-4,0,58)
+	elseif gui.AbsoluteSize.X >= 420 then
+		abrir.Position = dim(1,-20-larguraBotao,0,58)
+	else
+		abrir.Position = dim(1,-12,0,110)
+	end
+	abrir.Size = px(larguraBotao,44)
 	local lateral = largura >= 560 and painel.AbsoluteSize.Y < 450
 	if lateral then
 		mapa.Size = dim(1,-206,1,-108)
