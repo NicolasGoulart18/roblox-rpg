@@ -43,6 +43,13 @@ type Inimigo = {
 	ultimaPresenca: number,
 }
 
+type Zona = {
+	localidade: Model,
+	centro: CFrame,
+	inimigo: Inimigo?,
+	novoApos: number,
+}
+
 local function montarEspada(personagem: Model)
 	local r6 = personagem:FindFirstChild("Right Arm") ~= nil
 	local pose = CFrame.new(0, if r6 then -0.76 else -0.12, -0.15)
@@ -131,10 +138,34 @@ function Combate.iniciar(
 	lerDefesa: ((Player) -> number)?,
 	podeContribuir: ((Player) -> boolean)?
 )
-	local centro = (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame
 	local lutadores: { [Player]: Lutador } = {}
-	local inimigo: Inimigo? = nil
-	local novoApos = 0
+	local zonas: { Zona } = {
+		{ localidade = encontro, centro = (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame, novoApos = 0 },
+	}
+	local ilha = encontro.Parent
+	local terras = ilha and ilha:FindFirstChild("Terras do Estuário")
+	local campo = terras and terras:FindFirstChild("Acampamento dos saqueadores")
+	local ponto = campo and campo:FindFirstChild("Ponto do saqueador")
+	if campo and campo:IsA("Model") and ponto and ponto:IsA("BasePart") then
+		table.insert(zonas, { localidade = campo, centro = ponto.CFrame, novoApos = 0 })
+	end
+
+	-- A ação trava em um único alvo. O contato revalida a mesma instância.
+	local function maisProximo(posicao: Vector3): (Zona?, Inimigo?)
+		local zona: Zona? = nil
+		local alvo: Inimigo? = nil
+		local distancia = math.huge
+		for _, candidata in zonas do
+			local npc = candidata.inimigo
+			if npc and npc.humanoide.Health > 0 and npc.modelo.Parent then
+				local d = (posicao - npc.raiz.Position).Magnitude
+				if d < distancia then
+					zona, alvo, distancia = candidata, npc, d
+				end
+			end
+		end
+		return zona, alvo
+	end
 
 	-- Um relógio para o aviso, a trajetória da lâmina e a amostra da hitbox.
 	local function animar(personagem: Model, nome: string, contato: number, duracao: number, resolver: (() -> ())?)
@@ -161,7 +192,7 @@ function Combate.iniciar(
 		end)
 	end
 
-	local function nascerSaqueador(agora: number): Inimigo
+	local function nascerSaqueador(zona: Zona, agora: number): Inimigo
 		local novo = modelo:Clone()
 		local raiz = novo:FindFirstChild("HumanoidRootPart") :: BasePart
 		local humanoide = novo:FindFirstChildOfClass("Humanoid") :: Humanoid
@@ -171,9 +202,9 @@ function Combate.iniciar(
 		humanoide.Health = VIDA_SAQUEADOR
 		humanoide.WalkSpeed = 9
 		prepararMorte(novo, humanoide)
-		novo:PivotTo(centro)
+		novo:PivotTo(zona.centro)
 		montarEspada(novo)
-		novo.Parent = encontro
+		novo.Parent = zona.localidade
 		raiz:SetNetworkOwner(nil)
 		return {
 			modelo = novo, humanoide = humanoide, raiz = raiz, aviso = aviso, contorno = contorno,
@@ -213,8 +244,10 @@ function Combate.iniciar(
 	Players.PlayerAdded:Connect(prepararJogador)
 	Players.PlayerRemoving:Connect(function(jogador)
 		lutadores[jogador] = nil
-		local atual = inimigo
-		if atual then atual.contribuicoes[jogador] = nil end
+		for _, zona in zonas do
+			local atual = zona.inimigo
+			if atual then atual.contribuicoes[jogador] = nil end
+		end
 	end)
 	for _, jogador in Players:GetPlayers() do
 		prepararJogador(jogador)
@@ -243,7 +276,7 @@ function Combate.iniciar(
 			controle:FireClient(jogador, "Sem fôlego")
 			return
 		end
-		local atual = inimigo
+		local zona, atual = maisProximo(raiz.Position)
 		if pedido == "Esquivar" and not recuar(estado.personagem, humanoide, raiz, if atual then atual.raiz else nil) then
 			controle:FireClient(jogador, "Sem espaço para esquivar")
 			return
@@ -273,8 +306,8 @@ function Combate.iniciar(
 				if lutadores[jogador] ~= estado or jogador.Character ~= estado.personagem or not raizContato then
 					return
 				end
-				if not atual or inimigo ~= atual or atual.humanoide.Health <= 0
-					or not noEncontro(raizContato.Position, centro.Position, RAIO_DO_ENCONTRO)
+				if not zona or not atual or zona.inimigo ~= atual or atual.humanoide.Health <= 0
+					or not noEncontro(raizContato.Position, zona.centro.Position, RAIO_DO_ENCONTRO)
 					or (atual.raiz.Position - raizContato.Position).Magnitude > ALCANCE
 					or not deFrente(raizContato, atual.raiz.Position, if golpe.nome == "Martelo" then 0.78 else 0.41)
 					or not emVista(raizContato, atual.raiz) then
@@ -289,7 +322,9 @@ function Combate.iniciar(
 					controle:FireClient(jogador, "Golpe sem efeito")
 					return
 				end
-				if not podeContribuir or podeContribuir(jogador) then
+				-- A primeira ronda exige o saqueador da costa. O campo só vale para patrulhas.
+				if (zona.localidade == encontro or jogador:GetAttribute("MissaoVigilia") == "Concluida")
+					and (not podeContribuir or podeContribuir(jogador)) then
 					atual.contribuicoes[jogador] = estado.personagem
 				end
 				if atual.humanoide.Health > 0 then
@@ -301,7 +336,7 @@ function Combate.iniciar(
 		end
 	end)
 
-	local function resolverGolpe(atual: Inimigo, alvo: Player, personagemAlvo: Model?, agora: number)
+	local function resolverGolpe(zona: Zona, atual: Inimigo, alvo: Player, personagemAlvo: Model?, agora: number)
 		atual.aviso.Enabled = false
 		atual.contorno.Enabled = false
 		atual.atacando = false
@@ -309,7 +344,7 @@ function Combate.iniciar(
 		local estado = lutadores[alvo]
 		local humanoide, raiz = vivo(alvo.Character)
 		if not estado or estado.personagem ~= personagemAlvo or personagemAlvo ~= alvo.Character or not humanoide or not raiz
-			or not noEncontro(raiz.Position, centro.Position, RAIO_DO_ENCONTRO) then
+			or not noEncontro(raiz.Position, zona.centro.Position, RAIO_DO_ENCONTRO) then
 			return
 		end
 		if agora < estado.esquivaAte then
@@ -336,7 +371,8 @@ function Combate.iniciar(
 		end
 	end
 
-	local function atualizarInimigo(atual: Inimigo, agora: number)
+	local function atualizarInimigo(zona: Zona, atual: Inimigo, agora: number)
+		local centro = zona.centro
 		if atual.humanoide.Health <= 0 then
 			if aoDerrotar then
 				for jogador, participante in atual.contribuicoes do
@@ -349,8 +385,8 @@ function Combate.iniciar(
 			atual.aviso.Enabled = false
 			atual.contorno.Enabled = false
 			game:GetService("Debris"):AddItem(atual.modelo, 1.5)
-			inimigo = nil
-			novoApos = agora + RETORNO_SAQUEADOR
+			zona.inimigo = nil
+			zona.novoApos = agora + RETORNO_SAQUEADOR
 			return
 		end
 
@@ -395,8 +431,8 @@ function Combate.iniciar(
 				atual.aviso.Enabled = true
 				atual.contorno.Enabled = true
 				animar(atual.modelo, "Emboscada", AVISO_SAQUEADOR, AVISO_SAQUEADOR + 0.42, function()
-					if inimigo == atual and atual.humanoide.Health > 0 and atual.modelo.Parent then
-						resolverGolpe(atual, alvoDoGolpe, personagemAlvo, os.clock())
+					if zona.inimigo == atual and atual.humanoide.Health > 0 and atual.modelo.Parent then
+						resolverGolpe(zona, atual, alvoDoGolpe, personagemAlvo, os.clock())
 					end
 				end)
 			end
@@ -417,11 +453,13 @@ function Combate.iniciar(
 					jogador:SetAttribute("Folego", math.round(estado.folego))
 				end
 			end
-			local atual = inimigo
-			if atual then
-				atualizarInimigo(atual, agora)
-			elseif agora >= novoApos then
-				inimigo = nascerSaqueador(agora)
+			for _, zona in zonas do
+				local atual = zona.inimigo
+				if atual then
+					atualizarInimigo(zona, atual, agora)
+				elseif agora >= zona.novoApos and zona.localidade.Parent then
+					zona.inimigo = nascerSaqueador(zona, agora)
+				end
 			end
 		end
 	end)
