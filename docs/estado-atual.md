@@ -1,5 +1,12 @@
 # Estado atual do RPG
 
+## Hotfix V0.2 · 29/12/2026
+
+- Corrigida a transformação que deslocava as 423 peças da expansão. As fundações, degraus, troncos, rochas, ruínas, tendas e passarela foram ajustados ao terreno. A comparação do XML confirmou o mesmo conjunto de instâncias e o terreno preservado.
+- Os pontos de combate da costa e do acampamento foram ajustados ao chão. O saqueador mantém distância do jogador e respeita a área segura ao redor da vigia e do nascimento. Evolução e Mochila ganharam uma faixa abaixo da interface nativa.
+- Em Play, o personagem percorreu vila, píer, colinas, ruínas e acampamento. O teste de percurso usou vida ampliada temporariamente. A área da vigia manteve a vida em 100 no teste separado. A ronda concedeu 55 XP, 20 moedas e botas. Os dois botões abriram no PC e com toque virtual no Galaxy A06 horizontal.
+- Mapa salvo em Edit. Quatorze fontes conferidos no XML. Capturas locais em `.evidencias-v02.tmp/`. Celular físico e multiplayer continuam pendentes.
+
 ## Checkpoint V0.2 · 28/12/2026
 
 - **Integração** — Studio em Edit, mapa local salvo, 14 fontes conferidos no XML. Sem publicação. Victor revisou os lotes. Capturas e vídeos locais em `.evidencias-v02.tmp/`. Não reaplicar o gerador temporário de Arthur. A montagem final usou a altura medida depois da atualização dos voxels.
