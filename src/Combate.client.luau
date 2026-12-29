@@ -1,6 +1,7 @@
 --!strict
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local jogador = Players.LocalPlayer
@@ -135,8 +136,47 @@ local function atualizarFolego()
 	preenchimento.Size = UDim2.fromScale(total / 100, 1)
 end
 
+local coresImpacto: { [string]: Color3 } = {
+	Acerto = Color3.fromRGB(255, 234, 184),
+	Bloqueio = Color3.fromRGB(249, 184, 85),
+	Ferida = Color3.fromRGB(231, 112, 82),
+}
+
+local function mostrarImpacto(tipo: string, posicao: Vector3)
+	local cor = coresImpacto[tipo]
+	if not cor then return end
+	local camera = workspace.CurrentCamera
+	if not camera then return end
+	local origem = posicao + Vector3.new(0, 0.65, 0)
+	for indice = 1, 5 do
+		local angulo = indice * math.pi * 2 / 5
+		local direcao = camera.CFrame.RightVector * math.cos(angulo) + camera.CFrame.UpVector * math.sin(angulo)
+		local faisca = Instance.new("Part")
+		faisca.Name = "Faísca de combate"
+		faisca.Anchored = true
+		faisca.CanCollide = false
+		faisca.CanTouch = false
+		faisca.CanQuery = false
+		faisca.CastShadow = false
+		faisca.Color = cor
+		faisca.Material = Enum.Material.Neon
+		faisca.Size = Vector3.new(0.07, 0.07, 0.42)
+		faisca.CFrame = CFrame.lookAlong(origem + direcao * 0.28, direcao)
+		faisca.Parent = camera
+		local dispersao = TweenService:Create(faisca, TweenInfo.new(0.20, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Transparency = 1,
+			CFrame = faisca.CFrame + direcao * 0.65,
+		})
+		dispersao.Completed:Once(function() faisca:Destroy() end)
+		dispersao:Play()
+	end
+end
+
 local revisao = 0
-controle.OnClientEvent:Connect(function(mensagem: string)
+controle.OnClientEvent:Connect(function(mensagem: string, tipo: string?, posicao: Vector3?)
+	if tipo and posicao then
+		mostrarImpacto(tipo, posicao)
+	end
 	revisao += 1
 	local atual = revisao
 	aviso.Text = mensagem

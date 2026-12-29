@@ -10,6 +10,11 @@ local RAIO_DO_ENCONTRO = 11
 local VIDA_SAQUEADOR = 60
 local RECUPERACAO = 16
 local RETORNO_SAQUEADOR = 9
+local ANTECIPACAO_CORTE = 0.06
+local DURACAO_CORTE = 0.10
+local CONTATO_CORTE = ANTECIPACAO_CORTE + DURACAO_CORTE
+local GUARDA = 0.95
+local AVISO_SAQUEADOR = 0.87
 
 type Lutador = {
 	personagem: Model,
@@ -28,8 +33,7 @@ type Inimigo = {
 	aviso: BillboardGui,
 	contorno: Highlight,
 	contribuicoes: { [Player]: Model },
-	alvo: Player?,
-	impacto: number,
+	atacando: boolean,
 	proximoGolpe: number,
 	ultimaPresenca: number,
 }
@@ -78,19 +82,50 @@ local function montarEspada(personagem: Model): Motor6D?
 	return empunhadura
 end
 
-local function moverEspada(personagem: Model, defesa: boolean)
+local revisaoDaEspada: { [Motor6D]: number } = setmetatable({}, { __mode = "k" })
+
+local function moverEspada(
+	personagem: Model,
+	acao: "Defender" | "Atacar" | "Esquivar",
+	sustentar: number?,
+	aoContato: (() -> ())?
+)
 	local espada = personagem:FindFirstChild("Espada de guarda")
 	local junta = espada and espada:FindFirstChild("Empunhadura da espada", true)
 	if not junta or not junta:IsA("Motor6D") then
+		if aoContato then task.delay(CONTATO_CORTE, aoContato) end
 		return
 	end
-	local pose = if defesa then CFrame.Angles(math.rad(48), 0, math.rad(40)) else CFrame.Angles(0, math.rad(-88), math.rad(-28))
-	TweenService:Create(junta, TweenInfo.new(0.11), { C0 = POSICAO_ESPADA * pose }):Play()
-	task.delay(if defesa then 0.72 else 0.14, function()
-		if junta.Parent then
-			TweenService:Create(junta, TweenInfo.new(0.16), { C0 = POSICAO_ESPADA }):Play()
+	local revisao = (revisaoDaEspada[junta] or 0) + 1
+	revisaoDaEspada[junta] = revisao
+	local function aplicarPose(duracao: number, pose: CFrame): boolean
+		if revisaoDaEspada[junta] ~= revisao or not junta:IsDescendantOf(workspace) then
+			return false
 		end
-	end)
+		TweenService:Create(junta, TweenInfo.new(duracao), { C0 = POSICAO_ESPADA * pose }):Play()
+		return true
+	end
+
+	if acao == "Defender" then
+		aplicarPose(0.11, CFrame.Angles(math.rad(48), 0, math.rad(40)))
+		task.delay(sustentar or GUARDA, aplicarPose, 0.16, CFrame.identity)
+	elseif acao == "Esquivar" then
+		aplicarPose(0.08, CFrame.Angles(math.rad(23), 0, math.rad(56)))
+		task.delay(0.22, aplicarPose, 0.16, CFrame.identity)
+	else
+		aplicarPose(ANTECIPACAO_CORTE, CFrame.Angles(math.rad(-18), 0, math.rad(32)))
+		task.delay(ANTECIPACAO_CORTE, function()
+			if aplicarPose(DURACAO_CORTE, CFrame.Angles(math.rad(13), math.rad(-35), math.rad(-56))) then
+				task.delay(0.12, aplicarPose, 0.18, CFrame.identity)
+			end
+			-- A janela de contato é contada a partir do início efetivo do corte.
+			if aoContato then task.delay(DURACAO_CORTE, aoContato) end
+		end)
+	end
+end
+
+local function executarCorte(personagem: Model, aoContato: () -> ())
+	moverEspada(personagem, "Atacar", nil, aoContato)
 end
 
 local function horizontal(vetor: Vector3): Vector3
@@ -189,7 +224,7 @@ function Combate.iniciar(
 		raiz:SetNetworkOwner(nil)
 		return {
 			modelo = novo, humanoide = humanoide, raiz = raiz, aviso = aviso, contorno = contorno,
-			contribuicoes = {}, alvo = nil, impacto = 0, proximoGolpe = agora + 1,
+			contribuicoes = {}, atacando = false, proximoGolpe = agora + 1,
 			ultimaPresenca = agora,
 		}
 	end
@@ -261,42 +296,51 @@ function Combate.iniciar(
 		jogador:SetAttribute("Folego", math.round(estado.folego))
 
 		if pedido == "Defender" then
-			estado.guardaAte = agora + 0.95
+			estado.guardaAte = agora + GUARDA
 			estado.proximaAcao = agora + 0.97
-			moverEspada(estado.personagem, true)
+			moverEspada(estado.personagem, "Defender")
 			controle:FireClient(jogador, "Guarda erguida")
 		elseif pedido == "Esquivar" then
 			estado.esquivaAte = agora + 0.37
 			estado.proximaAcao = agora + 0.72
+			moverEspada(estado.personagem, "Esquivar")
 			controle:FireClient(jogador, "Esquiva")
 		else
 			estado.proximaAcao = agora + 0.65
-			moverEspada(estado.personagem, false)
-			if atual and atual.humanoide.Health > 0 and noEncontro(raiz.Position, centro.Position, RAIO_DO_ENCONTRO)
-				and (atual.raiz.Position - raiz.Position).Magnitude <= ALCANCE
-				and deFrente(raiz, atual.raiz.Position) and emVista(raiz, atual.raiz) then
+			executarCorte(estado.personagem, function()
+				local _, raizContato = vivo(jogador.Character)
+				if lutadores[jogador] ~= estado or jogador.Character ~= estado.personagem or not raizContato then
+					return
+				end
+				if not atual or inimigo ~= atual or atual.humanoide.Health <= 0
+					or not noEncontro(raizContato.Position, centro.Position, RAIO_DO_ENCONTRO)
+					or (atual.raiz.Position - raizContato.Position).Magnitude > ALCANCE
+					or not deFrente(raizContato, atual.raiz.Position) or not emVista(raizContato, atual.raiz) then
+					controle:FireClient(jogador, "Golpe no vazio")
+					return
+				end
+				local vidaAntes = atual.humanoide.Health
+				atual.humanoide:TakeDamage(20)
+				if atual.humanoide.Health >= vidaAntes then
+					controle:FireClient(jogador, "Golpe sem efeito")
+					return
+				end
 				if not podeContribuir or podeContribuir(jogador) then
 					atual.contribuicoes[jogador] = estado.personagem
 				end
-				atual.humanoide:TakeDamage(20)
-				controle:FireClient(jogador, "Acertou o saqueador")
-			else
-				controle:FireClient(jogador, "Golpe no vazio")
-			end
+				controle:FireClient(jogador, "Acertou o saqueador", "Acerto", atual.raiz.Position)
+			end)
 		end
 	end)
 
-	local function resolverGolpe(atual: Inimigo, agora: number)
+	local function resolverGolpe(atual: Inimigo, alvo: Player, personagemAlvo: Model?, agora: number)
 		atual.aviso.Enabled = false
 		atual.contorno.Enabled = false
-		atual.impacto = 0
+		atual.atacando = false
 		atual.proximoGolpe = agora + 1.3
-		moverEspada(atual.modelo, false)
-		local alvo = atual.alvo
-		if not alvo then return end
 		local estado = lutadores[alvo]
 		local humanoide, raiz = vivo(alvo.Character)
-		if not estado or estado.personagem ~= alvo.Character or not humanoide or not raiz
+		if not estado or estado.personagem ~= personagemAlvo or personagemAlvo ~= alvo.Character or not humanoide or not raiz
 			or not noEncontro(raiz.Position, centro.Position, RAIO_DO_ENCONTRO) then
 			return
 		end
@@ -309,13 +353,16 @@ function Combate.iniciar(
 			return
 		end
 		local dano = math.max(1, 18 - (if lerDefesa then lerDefesa(alvo) else 0))
-		if agora < estado.guardaAte and deFrente(raiz, atual.raiz.Position) then
+		local bloqueou = agora < estado.guardaAte and deFrente(raiz, atual.raiz.Position)
+		if bloqueou then
 			dano = math.ceil(dano * 0.25)
-			controle:FireClient(alvo, "Golpe bloqueado")
-		else
-			controle:FireClient(alvo, "Saqueador acertou")
 		end
+		local vidaAntes = humanoide.Health
 		humanoide:TakeDamage(dano)
+		if humanoide.Health < vidaAntes then
+			controle:FireClient(alvo, if bloqueou then "Golpe bloqueado" else "Saqueador acertou",
+				if bloqueou then "Bloqueio" else "Ferida", raiz.Position:Lerp(atual.raiz.Position, if bloqueou then 0.33 else 0))
+		end
 	end
 
 	local function atualizarInimigo(atual: Inimigo, agora: number)
@@ -334,8 +381,7 @@ function Combate.iniciar(
 			return
 		end
 
-		if atual.impacto > 0 then
-			if agora >= atual.impacto then resolverGolpe(atual, agora) end
+		if atual.atacando then
 			return
 		end
 
@@ -370,11 +416,23 @@ function Combate.iniciar(
 				if direcao.Magnitude > 0.1 then
 					atual.raiz.CFrame = CFrame.lookAt(atual.raiz.Position, atual.raiz.Position + direcao)
 				end
-				atual.alvo = alvo
-				atual.impacto = agora + 0.87
+				atual.atacando = true
+				local alvoDoGolpe = alvo
+				local personagemAlvo = alvoDoGolpe.Character
 				atual.aviso.Enabled = true
 				atual.contorno.Enabled = true
-				moverEspada(atual.modelo, true)
+				local antecipacao = AVISO_SAQUEADOR - CONTATO_CORTE
+				moverEspada(atual.modelo, "Defender", antecipacao)
+				task.delay(antecipacao, function()
+					if inimigo ~= atual or atual.humanoide.Health <= 0 or not atual.modelo.Parent then
+						return
+					end
+					executarCorte(atual.modelo, function()
+						if inimigo == atual and atual.humanoide.Health > 0 and atual.modelo.Parent then
+							resolverGolpe(atual, alvoDoGolpe, personagemAlvo, os.clock())
+						end
+					end)
+				end)
 			end
 		end
 	end
