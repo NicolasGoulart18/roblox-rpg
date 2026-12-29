@@ -45284,6 +45284,7 @@ rede.Parent = ReplicatedStorage
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[-- Só o servidor conclui a missão, após confirmar a participação do jogador.
 local T = {}
+local XP_POR_NIVEL = 100
 T.ilhas = {
     {nome="Ponta da Vigília", chefe="O Vigia de Bronze", xp=100},
     {nome="Charcos de Ferro", chefe="A Barqueira Cega", xp=150},
@@ -45294,7 +45295,10 @@ function T.novo()
 end
 function T.adicionarXP(p, ganho)
     p.xp=p.xp+ganho
-    p.nivel=1+math.floor(p.xp/100)
+    p.nivel=1+math.floor(p.xp/XP_POR_NIVEL)
+end
+function T.limitesXP(nivel)
+    return (nivel - 1) * XP_POR_NIVEL, nivel * XP_POR_NIVEL
 end
 function T.concluir(p, ilha, chefe)
     if type(ilha)~="number" or ilha~=ilha then return false end
@@ -45362,69 +45366,63 @@ return E
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[--!strict
 local Equipamentos = require(script.Parent.Equipamentos)
+local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
 local Travessias = require(script.Parent.Travessias)
 
 local Missao = {}
 Missao.BOTAS = "botas_couro"
 Missao.DEFESA_BOTAS = Equipamentos.itens.botas_couro.defesa
+local SLOT_BOTAS = Equipamentos.itens.botas_couro.slot
 
-export type Perfil = {
-	progresso: { xp: number, nivel: number, liberadas: number, vitorias: { [number]: boolean } },
-	moedas: number,
-	missao: "Disponivel" | "EmCurso" | "ParaEntregar" | "Concluida",
-	inventario: { [string]: boolean },
-	botasEquipadas: string?,
-}
+export type Perfil = PerfilPersonagem.Dados
 
 function Missao.novo(): Perfil
-	return {
-		progresso = Travessias.novo(),
-		moedas = 0,
-		missao = "Disponivel",
-		inventario = {},
-		botasEquipadas = nil,
-	}
+	return PerfilPersonagem.novo()
 end
 
 function Missao.falar(perfil: Perfil): boolean
-	if perfil.missao == "Disponivel" then
-		perfil.missao = "EmCurso"
+	if perfil.missoes.vigilia == "Disponivel" then
+		perfil.missoes.vigilia = "EmCurso"
 		return true
 	end
-	if perfil.missao ~= "ParaEntregar" then
+	if perfil.missoes.vigilia ~= "ParaEntregar" then
 		return false
 	end
-	perfil.missao = "Concluida"
+	perfil.missoes.vigilia = "Concluida"
 	Travessias.adicionarXP(perfil.progresso, 45)
-	perfil.moedas += 15
-	perfil.inventario[Missao.BOTAS] = true
+	perfil.saldos.moedas += 15
+	perfil.inventario[Missao.BOTAS] = 1
 	return true
 end
 
 function Missao.derrotar(perfil: Perfil): boolean
-	if perfil.missao ~= "EmCurso" then
+	if perfil.missoes.vigilia ~= "EmCurso" then
 		return false
 	end
-	perfil.missao = "ParaEntregar"
+	perfil.missoes.vigilia = "ParaEntregar"
 	Travessias.adicionarXP(perfil.progresso, 10)
-	perfil.moedas += 5
+	perfil.saldos.moedas += 5
 	return true
 end
 
 function Missao.equipar(perfil: Perfil, id: string, equipar: boolean): boolean
-	if id ~= Missao.BOTAS or not perfil.inventario[id] then
+	if id ~= Missao.BOTAS or (perfil.inventario[id] or 0) < 1 then
 		return false
 	end
 	local destino = if equipar then id else nil
-	if perfil.botasEquipadas == destino then
+	if perfil.equipamentos[SLOT_BOTAS] == destino then
 		return false
 	end
-	perfil.botasEquipadas = destino
+	perfil.equipamentos[SLOT_BOTAS] = destino
 	return true
 end
 
+function Missao.estaComBotas(perfil: Perfil): boolean
+	return perfil.equipamentos[SLOT_BOTAS] == Missao.BOTAS
+end
+
 function Missao.defesa(perfil: Perfil): number
-	return if perfil.botasEquipadas == Missao.BOTAS then Missao.DEFESA_BOTAS else 0
+	return if Missao.estaComBotas(perfil) then Missao.DEFESA_BOTAS else 0
 end
 
 return Missao
@@ -45447,6 +45445,7 @@ return Missao
 					<ProtectedString name="Source"><![CDATA[--!strict
 local Players = game:GetService("Players")
 local Missao = require(script.Parent.MissaoVigilia)
+local Travessias = require(script.Parent.Travessias)
 
 local Progresso = {}
 
@@ -45512,14 +45511,18 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 	local raizVigia = vigia:WaitForChild("HumanoidRootPart") :: BasePart
 
 	local function publicar(jogador: Player, perfil: Missao.Perfil)
+		local xpInicioNivel, xpProximoNivel = Travessias.limitesXP(perfil.progresso.nivel)
 		jogador:SetAttribute("XP", perfil.progresso.xp)
 		jogador:SetAttribute("Nivel", perfil.progresso.nivel)
-		jogador:SetAttribute("Moedas", perfil.moedas)
-		jogador:SetAttribute("BotasDisponiveis", perfil.inventario[Missao.BOTAS] == true)
-		jogador:SetAttribute("BotasEquipadas", perfil.botasEquipadas ~= nil)
+		jogador:SetAttribute("XPInicioNivel", xpInicioNivel)
+		jogador:SetAttribute("XPProximoNivel", xpProximoNivel)
+		jogador:SetAttribute("Moedas", perfil.saldos.moedas)
+		jogador:SetAttribute("Diamantes", perfil.saldos.diamantes)
+		jogador:SetAttribute("BotasDisponiveis", (perfil.inventario[Missao.BOTAS] or 0) > 0)
+		jogador:SetAttribute("BotasEquipadas", Missao.estaComBotas(perfil))
 		jogador:SetAttribute("DefesaBotas", Missao.DEFESA_BOTAS)
 		jogador:SetAttribute("Defesa", Missao.defesa(perfil))
-		jogador:SetAttribute("MissaoVigilia", perfil.missao)
+		jogador:SetAttribute("MissaoVigilia", perfil.missoes.vigilia)
 	end
 
 	local function carregar(jogador: Player)
@@ -45533,7 +45536,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 			local r6 = humanoide.RigType == Enum.HumanoidRigType.R6
 			personagem:WaitForChild(if r6 then "Left Leg" else "LeftFoot", 5)
 			personagem:WaitForChild(if r6 then "Right Leg" else "RightFoot", 5)
-			if jogador.Character == personagem and perfil.botasEquipadas then
+			if jogador.Character == personagem and Missao.estaComBotas(perfil) then
 				montarBotas(personagem, true)
 			end
 		end
@@ -45584,7 +45587,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		end
 		ultimaTroca[jogador] = agora
 		if Missao.equipar(perfil, id, acao == "Equipar") then
-			montarBotas(personagem, perfil.botasEquipadas ~= nil)
+			montarBotas(personagem, Missao.estaComBotas(perfil))
 			publicar(jogador, perfil)
 		end
 	end)
@@ -45592,7 +45595,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 	return {
 		emMissao = function(jogador: Player): boolean
 			local perfil = perfis[jogador]
-			return perfil ~= nil and perfil.missao == "EmCurso"
+			return perfil ~= nil and perfil.missoes.vigilia == "EmCurso"
 		end,
 		derrotar = function(jogador: Player)
 			local perfil = perfis[jogador]
@@ -45617,6 +45620,53 @@ return Progresso
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">606b9a6d3e9d5c6a0b40151e00004ebe</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX2D6C2B9E99C74EAD8214F8E561D63662">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+local Travessias = require(script.Parent.Travessias)
+
+local PerfilPersonagem = {}
+PerfilPersonagem.VERSAO = 1
+
+export type EstadoMissao = "Disponivel" | "EmCurso" | "ParaEntregar" | "Concluida"
+
+export type Dados = {
+	versao: number,
+	progresso: { xp: number, nivel: number, liberadas: number, vitorias: { [number]: boolean } },
+	atributos: { [string]: number },
+	saldos: { moedas: number, diamantes: number },
+	inventario: { [string]: number },
+	equipamentos: { [string]: string? },
+	missoes: { vigilia: EstadoMissao },
+}
+
+function PerfilPersonagem.novo(): Dados
+	return {
+		versao = PerfilPersonagem.VERSAO,
+		progresso = Travessias.novo(),
+		atributos = {},
+		saldos = { moedas = 0, diamantes = 0 },
+		inventario = {},
+		equipamentos = {},
+		missoes = { vigilia = "Disponivel" },
+	}
+end
+
+return PerfilPersonagem
+]]></ProtectedString>
+					<string name="ScriptGuid">{D926DB5B-6BEC-4E18-94E5-EC65DF2A8F67}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">PerfilPersonagem</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">65f20b69ff45cb220b44a14d00000eeb</UniqueId>
 				</Properties>
 			</Item>
 		</Item>

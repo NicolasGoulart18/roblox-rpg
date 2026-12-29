@@ -1,6 +1,7 @@
 --!strict
 local Players = game:GetService("Players")
 local Missao = require(script.Parent.MissaoVigilia)
+local Travessias = require(script.Parent.Travessias)
 
 local Progresso = {}
 
@@ -66,14 +67,18 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 	local raizVigia = vigia:WaitForChild("HumanoidRootPart") :: BasePart
 
 	local function publicar(jogador: Player, perfil: Missao.Perfil)
+		local xpInicioNivel, xpProximoNivel = Travessias.limitesXP(perfil.progresso.nivel)
 		jogador:SetAttribute("XP", perfil.progresso.xp)
 		jogador:SetAttribute("Nivel", perfil.progresso.nivel)
-		jogador:SetAttribute("Moedas", perfil.moedas)
-		jogador:SetAttribute("BotasDisponiveis", perfil.inventario[Missao.BOTAS] == true)
-		jogador:SetAttribute("BotasEquipadas", perfil.botasEquipadas ~= nil)
+		jogador:SetAttribute("XPInicioNivel", xpInicioNivel)
+		jogador:SetAttribute("XPProximoNivel", xpProximoNivel)
+		jogador:SetAttribute("Moedas", perfil.saldos.moedas)
+		jogador:SetAttribute("Diamantes", perfil.saldos.diamantes)
+		jogador:SetAttribute("BotasDisponiveis", (perfil.inventario[Missao.BOTAS] or 0) > 0)
+		jogador:SetAttribute("BotasEquipadas", Missao.estaComBotas(perfil))
 		jogador:SetAttribute("DefesaBotas", Missao.DEFESA_BOTAS)
 		jogador:SetAttribute("Defesa", Missao.defesa(perfil))
-		jogador:SetAttribute("MissaoVigilia", perfil.missao)
+		jogador:SetAttribute("MissaoVigilia", perfil.missoes.vigilia)
 	end
 
 	local function carregar(jogador: Player)
@@ -87,7 +92,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 			local r6 = humanoide.RigType == Enum.HumanoidRigType.R6
 			personagem:WaitForChild(if r6 then "Left Leg" else "LeftFoot", 5)
 			personagem:WaitForChild(if r6 then "Right Leg" else "RightFoot", 5)
-			if jogador.Character == personagem and perfil.botasEquipadas then
+			if jogador.Character == personagem and Missao.estaComBotas(perfil) then
 				montarBotas(personagem, true)
 			end
 		end
@@ -138,7 +143,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		end
 		ultimaTroca[jogador] = agora
 		if Missao.equipar(perfil, id, acao == "Equipar") then
-			montarBotas(personagem, perfil.botasEquipadas ~= nil)
+			montarBotas(personagem, Missao.estaComBotas(perfil))
 			publicar(jogador, perfil)
 		end
 	end)
@@ -146,7 +151,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 	return {
 		emMissao = function(jogador: Player): boolean
 			local perfil = perfis[jogador]
-			return perfil ~= nil and perfil.missao == "EmCurso"
+			return perfil ~= nil and perfil.missoes.vigilia == "EmCurso"
 		end,
 		derrotar = function(jogador: Player)
 			local perfil = perfis[jogador]
