@@ -132,27 +132,27 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>2.51155734</X>
-					<Y>43.4434242</Y>
-					<Z>45.1858139</Z>
-					<R00>0.995503902</R00>
-					<R01>-0.0340569578</R01>
-					<R02>0.0883865282</R02>
-					<R10>-0</R10>
-					<R11>0.933125675</R11>
-					<R12>0.359550446</R12>
-					<R20>-0.0947209448</R20>
-					<R21>-0.357933879</R21>
-					<R22>0.928930163</R22>
+					<X>-1.1866188</X>
+					<Y>51.3959427</Y>
+					<Z>78.8335037</Z>
+					<R00>0.977287889</R00>
+					<R01>-0.0646878034</R01>
+					<R02>0.201801941</R02>
+					<R10>-3.72529074e-09</R10>
+					<R11>0.952271819</R11>
+					<R12>0.305251598</R12>
+					<R20>-0.211916357</R20>
+					<R21>-0.298318684</R21>
+					<R22>0.930643559</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>2.33478427</X>
-					<Y>42.7243233</Y>
-					<Z>43.3279533</Z>
+					<X>-1.59022331</X>
+					<Y>50.7854385</Y>
+					<Z>76.9722137</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -43904,6 +43904,8 @@ local bronze = Color3.fromRGB(160, 123, 72)
 local pergaminho = Color3.fromRGB(248, 233, 204)
 local cinza = Color3.fromRGB(196, 196, 174)
 local ouro = Color3.fromRGB(237, 183, 104)
+local verde = Color3.fromRGB(68, 112, 71)
+local azul = Color3.fromRGB(100, 159, 168)
 
 local function contorno(painel: GuiObject)
 	local canto = Instance.new("UICorner")
@@ -43948,30 +43950,89 @@ end
 local missao = Instance.new("Frame")
 missao.Name = "Missao"
 missao.Position = UDim2.fromOffset(12, 52)
-missao.Size = UDim2.new(0.64, 0, 0, 91)
+missao.Size = UDim2.new(0.67, 0, 0, 155)
 missao.BackgroundColor3 = carvao
 missao.BackgroundTransparency = 0.13
 missao.Parent = gui
 contorno(missao)
 local tamanhoMaximo = Instance.new("UISizeConstraint")
-tamanhoMaximo.MaxSize = Vector2.new(if UserInputService.TouchEnabled then 248 else 300, 91)
+tamanhoMaximo.MaxSize = Vector2.new(300, 155)
 tamanhoMaximo.Parent = missao
 
-local progresso = texto("Valores", missao, UDim2.new(1, -18, 0, 17), UDim2.fromOffset(9, 5), 12, ouro, true)
-local titulo = texto("Titulo", missao, UDim2.new(1, -18, 0, 20), UDim2.fromOffset(9, 23), 15, pergaminho, true)
+local retrato = Instance.new("ImageLabel")
+retrato.Name = "Retrato"
+retrato.Size = UDim2.fromOffset(38, 38)
+retrato.Position = UDim2.fromOffset(9, 9)
+retrato.BackgroundColor3 = Color3.fromRGB(53, 55, 44)
+retrato.ScaleType = Enum.ScaleType.Fit
+retrato.Parent = missao
+contorno(retrato)
+
+if jogador.UserId > 0 then
+	task.spawn(function()
+		local ok, imagem = pcall(function()
+			return Players:GetUserThumbnailAsync(jogador.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+		end)
+		if ok and typeof(imagem) == "string" then retrato.Image = imagem end
+	end)
+end
+
+local nivelVisivel = texto("Nivel", missao, UDim2.new(1, -67, 0, 18), UDim2.fromOffset(57, 6), 13, pergaminho, true)
+
+local function medidor(nome: string, deslocamento: number, cor: Color3): (Frame, TextLabel)
+	local faixa = Instance.new("Frame")
+	faixa.Name = nome
+	faixa.Position = UDim2.fromOffset(57, deslocamento)
+	faixa.Size = UDim2.new(1, -67, 0, 17)
+	faixa.BackgroundColor3 = Color3.fromRGB(23, 26, 23)
+	faixa.BorderSizePixel = 0
+	faixa.ClipsDescendants = true
+	faixa.Parent = missao
+
+	local cheio = Instance.new("Frame")
+	cheio.Name = "Preenchimento"
+	cheio.Size = UDim2.fromScale(0, 1)
+	cheio.BackgroundColor3 = cor
+	cheio.BorderSizePixel = 0
+	cheio.Parent = faixa
+	local valor = texto("Valor", faixa, UDim2.new(1, -8, 1, 0), UDim2.fromOffset(4, 0), 12, pergaminho, true)
+	valor.ZIndex = cheio.ZIndex + 1
+	valor.TextStrokeTransparency = 0.65
+	return cheio, valor
+end
+
+local barraVida, textoVida = medidor("Vida", 28, verde)
+local barraXP, textoXP = medidor("Experiencia", 50, Color3.fromRGB(127, 91, 41))
+local moedasVisiveis = texto("Moedas", missao, UDim2.new(0.47, 0, 0, 18), UDim2.fromOffset(9, 72), 12, ouro, true)
+local diamantesVisiveis = texto("Diamantes", missao, UDim2.new(0.50, -9, 0, 18), UDim2.new(0.50, 0, 0, 72), 12, azul, true)
+moedasVisiveis.TextTruncate = Enum.TextTruncate.AtEnd
+diamantesVisiveis.TextTruncate = Enum.TextTruncate.AtEnd
+
+local titulo = texto("Titulo", missao, UDim2.new(1, -18, 0, 20), UDim2.fromOffset(9, 92), 15, pergaminho, true)
 titulo.Text = "A ronda do cais"
-local objetivo = texto("Objetivo", missao, UDim2.new(1, -18, 0, 42), UDim2.fromOffset(9, 45), 13, cinza, false)
+local objetivo = texto("Objetivo", missao, UDim2.new(1, -18, 0, 39), UDim2.fromOffset(9, 113), 13, cinza, false)
 objetivo.TextWrapped = true
 objetivo.TextYAlignment = Enum.TextYAlignment.Top
 
-local abrir = botao("AbrirMochila", gui, UDim2.fromOffset(105, 43), UDim2.new(1, -12, 0, 74))
+local abrir = botao("AbrirMochila", gui, UDim2.new(1, -204, 0, 44), UDim2.new(1, -12, 0, 9))
 abrir.AnchorPoint = Vector2.new(1, 0)
-abrir.Text = if UserInputService.TouchEnabled then "Mochila" else "Mochila [B]"
+local larguraMochila = Instance.new("UISizeConstraint")
+larguraMochila.MaxSize = Vector2.new(105, 44)
+larguraMochila.Parent = abrir
 
-local conversar = botao("Conversar", gui, UDim2.fromOffset(158, 43), UDim2.fromScale(0.5, 0.71))
+local conversar = botao("Conversar", gui, UDim2.fromOffset(178, 44), UDim2.fromScale(0.5, 0.73))
 conversar.AnchorPoint = Vector2.new(0.5, 0.5)
-conversar.Text = if UserInputService.TouchEnabled then "Falar com a vigia" else "Falar com a vigia [E]"
 conversar.Visible = false
+
+local function atualizarRotulos()
+	local teclado = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+	abrir.Text = if teclado and abrir.AbsoluteSize.X >= 88 then "Mochila [B]" else "Mochila"
+	conversar.Text = if teclado then "Falar com a vigia [E]" else "Falar com a vigia"
+end
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(atualizarRotulos)
+abrir:GetPropertyChangedSignal("AbsoluteSize"):Connect(atualizarRotulos)
+atualizarRotulos()
+
 local conversa: ProximityPrompt? = nil
 ProximityPromptService.PromptShown:Connect(function(prompt)
 	if prompt.Name == "Falar com a vigia" then
@@ -43993,15 +44054,25 @@ conversar.Activated:Connect(function()
 	end
 end)
 
+local fundoMochila = Instance.new("Frame")
+fundoMochila.Name = "FundoMochila"
+fundoMochila.Size = UDim2.fromScale(1, 1)
+fundoMochila.BackgroundColor3 = Color3.fromRGB(12, 15, 13)
+fundoMochila.BackgroundTransparency = 0.30
+fundoMochila.BorderSizePixel = 0
+fundoMochila.Active = true
+fundoMochila.Visible = false
+fundoMochila.Parent = gui
+
 local inventario = Instance.new("Frame")
 inventario.Name = "Mochila"
 inventario.AnchorPoint = Vector2.new(0.5, 0.5)
 inventario.Position = UDim2.fromScale(0.5, 0.51)
-inventario.Size = UDim2.fromScale(0.90, 0.73)
+inventario.Size = UDim2.new(0.90, 0, 1, -20)
 inventario.BackgroundColor3 = carvao
 inventario.Active = true
 inventario.Visible = false
-inventario.Parent = gui
+inventario.Parent = fundoMochila
 contorno(inventario)
 local dimensoes = Instance.new("UISizeConstraint")
 dimensoes.MaxSize = Vector2.new(370, 231)
@@ -44009,21 +44080,38 @@ dimensoes.Parent = inventario
 
 local cabecalho = texto("Titulo", inventario, UDim2.new(1, -90, 0, 28), UDim2.fromOffset(15, 9), 19, pergaminho, true)
 cabecalho.Text = "Mochila"
-local fechar = botao("Fechar", inventario, UDim2.fromOffset(53, 39), UDim2.new(1, -64, 0, 7))
+local fechar = botao("Fechar", inventario, UDim2.fromOffset(68, 44), UDim2.new(1, -79, 0, 7))
 fechar.Text = "Fechar"
 fechar.TextSize = 12
-local defesa = texto("Defesa", inventario, UDim2.new(1, -24, 0, 19), UDim2.fromOffset(15, 43), 14, ouro, true)
-local item = texto("NomeDaPeca", inventario, UDim2.new(1, -26, 0, 23), UDim2.fromOffset(15, 70), 16, pergaminho, true)
-local comparacao = texto("Comparacao", inventario, UDim2.new(1, -26, 0, 27), UDim2.fromOffset(15, 98), 13, cinza, false)
+local conteudo = Instance.new("ScrollingFrame")
+conteudo.Name = "Conteudo"
+conteudo.Position = UDim2.fromOffset(15, 56)
+conteudo.Size = UDim2.new(1, -30, 1, -117)
+conteudo.BackgroundTransparency = 1
+conteudo.BorderSizePixel = 0
+conteudo.CanvasSize = UDim2.fromOffset(0, 0)
+conteudo.AutomaticCanvasSize = Enum.AutomaticSize.Y
+conteudo.ScrollingDirection = Enum.ScrollingDirection.Y
+conteudo.ScrollBarThickness = 4
+conteudo.ScrollBarImageColor3 = bronze
+conteudo.Parent = inventario
+
+local defesa = texto("Defesa", conteudo, UDim2.new(1, -8, 0, 19), UDim2.fromOffset(0, 0), 14, ouro, true)
+local item = texto("NomeDaPeca", conteudo, UDim2.new(1, -8, 0, 23), UDim2.fromOffset(0, 24), 16, pergaminho, true)
+local comparacao = texto("Comparacao", conteudo, UDim2.new(1, -8, 0, 0), UDim2.fromOffset(0, 51), 13, cinza, false)
+comparacao.AutomaticSize = Enum.AutomaticSize.Y
 comparacao.TextWrapped = true
 comparacao.TextYAlignment = Enum.TextYAlignment.Top
-local equipar = botao("EquiparBotas", inventario, UDim2.fromOffset(120, 43), UDim2.new(1, -133, 1, -54))
+local equipar = botao("EquiparBotas", inventario, UDim2.fromOffset(120, 44), UDim2.new(1, -133, 1, -55))
 equipar.BackgroundColor3 = Color3.fromRGB(93, 66, 39)
 
 local function exibirMochila(visivel: boolean)
 	playerGui:SetAttribute("MochilaVigiliaAberta", visivel)
+	if visivel then conteudo.CanvasPosition = Vector2.zero end
+	fundoMochila.Visible = visivel
 	inventario.Visible = visivel
 	missao.Visible = not visivel
+	abrir.Visible = not visivel
 	conversar.Visible = conversa ~= nil and not visivel
 end
 
@@ -44060,8 +44148,22 @@ local function apresentar()
 	local xp = jogador:GetAttribute("XP") or 0
 	local nivel = jogador:GetAttribute("Nivel") or 1
 	local moedas = jogador:GetAttribute("Moedas") or 0
+	local diamantes = jogador:GetAttribute("Diamantes") or 0
 	local pontos = jogador:GetAttribute("Defesa") or 0
-	progresso.Text = string.format("Nível %d   ·   %d XP   ·   %d moedas", nivel, xp, moedas)
+	nivelVisivel.Text = string.format("Nível %d", nivel)
+	moedasVisiveis.Text = string.format("Moedas %d", moedas)
+	diamantesVisiveis.Text = string.format("Diamantes %d", diamantes)
+	local inicio = jogador:GetAttribute("XPInicioNivel")
+	local proximo = jogador:GetAttribute("XPProximoNivel")
+	if typeof(inicio) == "number" and typeof(proximo) == "number" and proximo > inicio then
+		local faixa = proximo - inicio
+		local ganho = math.clamp(xp - inicio, 0, faixa)
+		barraXP.Size = UDim2.fromScale(ganho / faixa, 1)
+		textoXP.Text = string.format("XP %d / %d", ganho, faixa)
+	else
+		barraXP.Size = UDim2.fromScale(0, 1)
+		textoXP.Text = string.format("%d XP total", xp)
+	end
 	local estado = jogador:GetAttribute("MissaoVigilia")
 	objetivo.Text = objetivos[if typeof(estado) == "string" then estado else "Disponivel"] or ""
 
@@ -44081,9 +44183,36 @@ local function apresentar()
 	equipar.Visible = temBotas
 end
 
-for _, atributo in { "XP", "Nivel", "Moedas", "Defesa", "BotasDisponiveis", "BotasEquipadas", "DefesaBotas", "MissaoVigilia" } do
+for _, atributo in { "XP", "Nivel", "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "Defesa", "BotasDisponiveis", "BotasEquipadas", "DefesaBotas", "MissaoVigilia" } do
 	jogador:GetAttributeChangedSignal(atributo):Connect(apresentar)
 end
+
+local conexoesVida: { RBXScriptConnection } = {}
+
+local function acompanharVida(personagem: Model)
+	for _, conexao in conexoesVida do conexao:Disconnect() end
+	table.clear(conexoesVida)
+	barraVida.Size = UDim2.fromScale(0, 1)
+	textoVida.Text = "Vida …"
+	local humanoide = personagem:WaitForChild("Humanoid", 5)
+	if jogador.Character ~= personagem or not humanoide or not humanoide:IsA("Humanoid") then return end
+
+	local function atualizarVida()
+		local maxima = math.max(humanoide.MaxHealth, 0)
+		local atual = math.clamp(humanoide.Health, 0, maxima)
+		barraVida.Size = UDim2.fromScale(if maxima > 0 then atual / maxima else 0, 1)
+		textoVida.Text = string.format("Vida %d / %d", math.ceil(atual), math.ceil(maxima))
+	end
+
+	table.insert(conexoesVida, humanoide.HealthChanged:Connect(atualizarVida))
+	table.insert(conexoesVida, humanoide:GetPropertyChangedSignal("MaxHealth"):Connect(atualizarVida))
+	atualizarVida()
+end
+
+textoVida.Text = "Vida …"
+jogador.CharacterAdded:Connect(acompanharVida)
+local personagem = jogador.Character
+if personagem then task.spawn(acompanharVida, personagem) end
 apresentar()
 gui.Parent = playerGui
 ]]></ProtectedString>

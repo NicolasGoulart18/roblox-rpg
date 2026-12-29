@@ -49,3 +49,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-29T01:08:43Z · roblox-combat-systems,roblox-characters-animation · Sincroniza o corte e os impactos do combate da Vigilia
 
 - 2026-12-29T01:09:47Z · roblox-luau,roblox-architecture · Integra perfil extensivel e preserva a progressao da ronda
+
+- 2026-12-29T01:12:03Z · roblox-ui,rbx-device-simulator-lua · Integra HUD e mochila para PC e celular
