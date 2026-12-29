@@ -22,6 +22,10 @@ O jogador explora, enfrenta desafios, recebe recompensas, desenvolve seu persona
 
 ## Implementação atual
 
+Atualização V0.2 autorizada pelo proprietário. Os sete atributos são Vitalidade, Força, Defesa, Destreza, Resistência, Inteligência e Agilidade. Cada nível ganho concede inicialmente 3 pontos de atributo e 1 de habilidade, configuráveis. A árvore começa com Guerreiro, Guardião e Explorador. A versão jogável inclui 12 habilidades, dois encontros, combo de três golpes, trajes, espada e a ilha ampliada. Valores de efeitos, tetos, XP de patrulha e custos são experimentais. Consulte o [checkpoint](estado-atual.md) para testes e limites.
+
+### Base da V0.1
+
 - A Ponta da Vigília contém porto, farol, praia, duas rotas para o cais e uma missão da vigia. A ronda inclui um saqueador, concede 55 XP, 20 moedas e um par de botas na primeira conclusão. A mochila permite equipar e retirar as botas, que acrescentam 4 de Defesa.
 - Ataque, guarda, esquiva, fôlego, participação, recompensa e equipamento são validados no servidor. A interface atual mostra objetivo, nível, XP e moedas e oferece mochila e controles de combate. Ainda falta a interface principal completa requerida.
 - O perfil dura apenas a sessão. As regras de técnicas e travessias existem em módulos e testes, mas as escolas e as travessias entre ilhas não estão integradas ao ciclo jogável. A memória registra testes em PC e Galaxy A06 emulado. Multiplayer, celular físico e persistência seguem pendentes. Consulte [estado atual](estado-atual.md) para evidências e limitações.

@@ -19,3 +19,7 @@ O mapa local guarda a cena. Os arquivos de src guardam a lógica. Não há sincr
 3. Volte à vigia e converse duas vezes. O total deve permanecer em 55 XP e 20 moedas, com uma única peça na mochila.
 4. Abra a mochila com **B** ou pelo botão. Equipe e retire as botas. A Defesa deve passar de 0 a 4 e voltar a 0. A aparência acompanha a troca.
 5. Equipe novamente e renasça na mesma sessão. Confira se o progresso e as botas voltam. Revise os consoles do cliente e do servidor. A sessão de teste ainda usa perfil em memória.
+6. Após entregar a ronda, derrote outro saqueador na costa ou no acampamento além das ruínas. Três ataques com cerca de 0,75 s de intervalo encadeiam Talho, Revés e Martelo. A patrulha experimental concede 45 XP.
+7. No nível 2, abra Evoluir ou pressione **T** e invista em Vitalidade. Confira a vida máxima de 108. Abra Habilidades com **H** ou pela aba. Aprenda Fio afiado, verifique a liberação de Precisão e teste o aumento de dano. Use os botões de zoom e arraste a árvore no celular.
+
+`src/Catalogo.luau` fica em ReplicatedStorage. Os módulos Evolucao e Trajes ficam no RPG do servidor. Evolucao.client fica em StarterPlayerScripts.

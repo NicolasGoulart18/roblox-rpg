@@ -1,5 +1,15 @@
 # Estado atual do RPG
 
+## Checkpoint V0.2 · 28/12/2026
+
+- **Integração** — Studio em Edit, mapa local salvo, 14 fontes conferidos no XML. Sem publicação. Victor revisou os lotes. Capturas e vídeos locais em `.evidencias-v02.tmp/`. Não reaplicar o gerador temporário de Arthur. A montagem final usou a altura medida depois da atualização dos voxels.
+- **Ilha** — Arthur ampliou a terra seca de 6.464 para 15.968 studs² (grade de 4, primeiro impacto em Terrain sem água). Em Play, caminhada do centro pela vila até o píer e da praça pelas colinas, bosque e ruínas até o acampamento. Barco e moinho cenográficos. Gabriel separou os dois encontros. Vitória no acampamento durante a ronda manteve 0 XP. Costa e entrega renderam 55 XP e 20 moedas. Outra vitória no campo levou ao nível 2.
+- **Personagens** — Leonardo e Rafael entregaram trajes, espada articulada e combo. Play gravado com guarda, golpe recebido, reação, queda e esquiva. Dano 18/19/25 → 22/23/29 com Força e Fio afiado. Renascimento preservou espada, botas, 145 XP, 108 de vida máxima e Defesa 5.
+- **Evolução** — Perfil v2 em memória. Servidor testado com sete atributos e 12 habilidades, limites, crédito único, pré-requisitos e gasto inválido. T abre Stats e H abre a árvore de Sofia. Cliques em Vitalidade e Aprender confirmados no PC. Toque virtual no Galaxy A06 horizontal abriu Stats, trocou de aba, selecionou Couraça, ampliou e rolou. Sem teste físico.
+- **Próximo passo** — Testar dois jogadores, aparelho físico, desempenho e balanceamento. A patrulha de 45 XP após a entrega e os valores de efeitos e limites em Catalogo são experimentais. Sem persistência entre sessões.
+
+## Base anterior
+
 Atualizado em 28/12/2026. As Ilhas do Sino Partido é um RPG medieval original de progressão contínua e mundo expansível para PC e celular. A Ponta da Vigília é a primeira ilha. A visão de referência e os pilares aprovados estão no [GDD](gdd.md).
 
 - **Mapa** — `game/Ilhas.rbxlx` é a cópia local vinculada ao Studio. A Ponta da Vigília mantém a praia, o farol e os dois acessos ao cais. A vigia fica junto ao posto de ronda. As pedras levam à costa oeste, onde está o saqueador, fora da área de nascimento. A Ilha Tropical original está preservada no histórico Git.
