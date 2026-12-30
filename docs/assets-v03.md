@@ -1,5 +1,16 @@
 # Créditos da V0.3
 
+## Candidatos para a etapa 05
+
+Triagem de catálogo, sem importação no graybox. Licença e especificações conforme páginas consultadas. A validação de arquivos, scripts, materiais, colisão e desempenho no Studio depende da prova isolada após o graybox.
+
+| Recurso | Crédito e condição | Avaliação para o porto |
+| --- | --- | --- |
+| [Weathered Planks](https://polyhaven.com/a/weathered_planks) | Dimitrios Savva e Dario Barresi, CC0 | Testar textura de madeira no cais em 1K. Conferir orientação das normais e escala do padrão de 2 m. |
+| [Coastal Cliff 01](https://polyhaven.com/a/coastal_cliff_01) | Rob Tuytel e Rico Cilliers, CC0 | A malha de 866 mil triângulos exige recorte, retopologia e bake no Blender antes de testar FBX com colisão simplificada. |
+| [Wooden Barrel](https://sketchfab.com/3d-models/wooden-barrel-game-ready-asset-327709ad4fb84207bfc38d388a946163) | Aparicio Silva 3D, CC Attribution. Confirmar versão e incluir crédito, licença e alterações antes do uso. | 4,4 mil triângulos e 2,5 mil vértices anunciados. Comparar custo de repetição, UV e aros com o barril atual. |
+| [Medieval Fishing Boat](https://create.roblox.com/store/asset/12020038826) | DevynSSJ, listado gratuitamente na Creator Store | Verificar permissões aplicáveis ao projeto e repositório público, conteúdo executável, casco e contagem de malhas antes de selecionar. |
+
 ## Quaternius
 
 Recursos gratuitos de Quaternius sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), com adaptação e uso comercial permitidos. As versões Standard dos kits incluem apenas parte do catálogo.

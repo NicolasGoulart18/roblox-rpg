@@ -85,6 +85,15 @@ Orientação sugerida: porto ao sul (altura 4), vila (16), bosque a oeste (25), 
 **Gate B:** transferir spawn, NPCs, zonas, missão e sistemas existentes para a cópia aprovada, testar a ronda do início ao fim. Só promover a cópia a Ilhas.rbxlx após aprovação.
 
 ### 05 — Arte da ilha, área por área
+#### Critérios obrigatórios aprovados para a arte
+
+- Fantasia medieval costeira semirrealista e estilizada, original. Priorizar MeshParts com volume, curvas, silhuetas naturais e materiais coerentes. Avaliar madeira envelhecida, pedras, tecido e metal à distância de jogo. Usar SurfaceAppearance e mapas PBR quando o ganho justificar o custo no celular. Primitivas visíveis, recoloração ou troca de textura isolada são insuficientes para o aceite.
+- Variar espécies, troncos, raízes e galhos. Exigir copas volumétricas irregulares e evitar esferas ou cones empilhados. Integrar rochas irregulares ao terreno com transições suaves.
+- Variar arquitetura, profundidade dos telhados, vigas, portas, janelas, fundações e interiores acessíveis. Exigir baús detalhados, barris com tábuas e aros, tendas com tecido curvo, costuras e suportes, fogueiras com lenha, brasas, chamas e pedras naturais, embarcações com casco, cordas e velas convincentes.
+- Antes de integrar cada recurso, registrar autoria, origem, licença, adaptações e atribuição. Inspecionar scripts em isolamento, conferir escala, pivô, UV, texturas, triângulos, colisões e custo em Play. Comparar desempenho e legibilidade em celular antes e depois. Usar Blender para simplificação, UV e transferência de detalhes para mapas de normais quando necessário.
+- Requisito futuro para personagens e equipamentos. Reduzir formas quadradas em armaduras, armas e NPCs, preservando encaixes, articulações e compatibilidade com animações R15.
+
+#### Execução após os gates da etapa 04
 Modelo: Sol Medium; Mundo_UI quando necessário.
 Subetapas/branches 05-porto, 05-vila, 05-bosque, 05-ruinas, 05-farol e 05-acampamento. Uma área por sessão para reduzir contexto.
 - Porto define o padrão artístico das demais. Usar kits importados e referências já aprovadas em docs/referencias/ quando disponíveis.
