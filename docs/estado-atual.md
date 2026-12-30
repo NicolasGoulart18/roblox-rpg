@@ -1,13 +1,15 @@
 # Estado atual do RPG
 
-## Alpha · etapa 04 · Gate A em avaliação
+## Etapa 04 · revisão do Gate A
+
+Em 30/12/2026 a direção aprovada passou a três regiões e referência de 900 × 900 studs. O graybox anterior está preservado em `2784a01`. O novo percurso depende de aceite próprio antes do Gate B.
+
+## Histórico · primeira proposta do Gate A
 
 - A etapa 03 recebeu aceite técnico como base intermediária em `70e0811`, integrada em master e confirmada no GitHub. A direção artística definitiva está na etapa 05 do [plano](PLANO-ALPHA-EXECUCAO.md).
 - Branch `etapa/04-graybox`, arquivo `game/Ilhas-graybox.rbxlx`. Só a cópia usa início provisório e volumes cinza. O cenário anterior e os NPCs ficam em ServerStorage. Os 15 fontes conferem com a base e os scripts executáveis de gameplay ficam desativados no Gate A.
 - Amostragem por raycast em malha de 4 studs no terreno principal, incluindo as duas margens e excluindo ilhotas distantes. Extensão aproximada de 612 × 612 studs e 288 mil studs² secos. Centros X/Z do porto (0, 227), vila (0, 93), bosque (−192, 40), ruínas (−173, −126), farol (208, 0) e acampamento (10, −204). As reservas seguem as dimensões do plano e estão nos atributos dos modelos em Workspace/Gate A.
 - Play no Studio a 16 studs/s, via Humanoid:MoveTo. Início → vila 10,2 s, vila → bosque 13,0 s, bosque → ruínas 11,6 s, ruínas → acampamento 13,8 s, acampamento → farol 18,6 s, farol → vila 14,7 s, vila → bifurcação norte 16,8 s. As duas pontes foram percorridas. Capturas locais em `.evidencias-alpha04.tmp`.
-- Aguarda percurso do proprietário e aprovação de forma, distâncias e relevo. Só então executar Gate B na cópia, reposicionar spawn, NPCs e zonas, reativar sistemas e validar a ronda. O aceite da promoção do mapa é separado. Candidatos de arte estão na [triagem](assets-v03.md), com testes de importação e desempenho pendentes.
-
 ## Alpha · etapa 03 · base intermediária aprovada
 
 - O proprietário solicitou o refinamento do mapa oficial antes do graybox. Em `etapa/03-arte`, a base recuperável é `4d777b1`. O Studio confirmou `game/Ilhas.rbxlx` salvo e em Edit. A cópia experimental ficou fora do trabalho.
