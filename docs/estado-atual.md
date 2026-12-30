@@ -1,6 +1,14 @@
 # Estado atual do RPG
 
-## Alpha · etapa 03 · reformulação artística aguardando aceite
+## Continuidade — atualização de direção em 30/12/2026
+
+- Base remota de referência conferida: master em `70e0811cb46a6151044cacdc592d939230a62041` (etapa 03). O proprietário confirmou aceite como versão intermediária, não acabamento definitivo.
+- Último relatório local recebido do proprietário: branch `etapa/04-graybox`, commit `2784a01`, `game/Ilhas-graybox.rbxlx` salvo em Edit. Graybox de 612 × 612 studs, 288 mil studs² de terra seca, duas pontes, seis regiões provisórias, circuito principal 81,9 s a 16 studs/s; 15 scripts preservados, gameplay temporariamente desativado na cópia para Gate A. Estes dados são do relatório, não uma nova inspeção no Studio/Git local.
+- Nova direção: preservar essa versão, revisar graybox para referência experimental de 900 × 900 studs e três regiões, com floresta medieval semirrealista predominante. Reservar o Santuário da Vigília. O aceite do Gate A revisado permanece pendente; não presumir que o trabalho ainda esteja parado nesse checkpoint sem conferir localmente.
+- Próximo passo: verificar branch, status, mapa ativo e checkpoint local mais recente. Aplicar as decisões de [GDD](gdd.md) e [plano Alpha](PLANO-ALPHA-EXECUCAO.md) sem repetir tarefas concluídas. Após Gate A, Gate B e arte por área. Classes/personalização só após aprovação do mapa.
+- Este registro é documental e não substitui evidências ou checkpoints locais mais recentes da Flávia. Se houver divergência, conciliar a cronologia e manter o trabalho/relatório local efetivamente verificado. Nenhum teste novo foi executado nesta atualização.
+
+## Histórico — Alpha · etapa 03 · reformulação artística
 
 - O proprietário solicitou o refinamento do mapa oficial antes do graybox. Em `etapa/03-arte`, a base recuperável é `4d777b1`. O Studio confirmou `game/Ilhas.rbxlx` salvo e em Edit. A cópia experimental ficou fora do trabalho.
 - Substituímos as copas esféricas por 29 árvores da mata, abrimos a clareira, ajustamos a vegetação ao solo e trabalhamos a orla, a luz, o farol, as fachadas, a doca e o acampamento. Conferimos os apoios das 29 árvores novas e dos 22 recipientes existentes. O histórico de integração abaixo registra as contagens anteriores à reformulação.
