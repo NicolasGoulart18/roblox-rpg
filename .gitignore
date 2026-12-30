@@ -24,12 +24,5 @@ node_modules/
 !/.codex/config.toml
 !/.codex/agents/
 /.codex/agents/*
-!/.codex/agents/Leonardo.toml
-!/.codex/agents/Arthur.toml
-!/.codex/agents/Helena.toml
-!/.codex/agents/Rafael.toml
-!/.codex/agents/Luna.toml
-!/.codex/agents/Gabriel.toml
-!/.codex/agents/Sofia.toml
-!/.codex/agents/Miguel.toml
-!/.codex/agents/Victor.toml
+!/.codex/agents/Mundo_UI.toml
+!/.codex/agents/Revisor.toml

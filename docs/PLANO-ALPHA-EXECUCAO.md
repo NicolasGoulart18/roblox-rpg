@@ -1,0 +1,169 @@
+# As Ilhas do Sino Partido — Plano de execução da Alpha
+
+**Consolidação dos três documentos do Claude: PLANO-COMPLETO.md, plano-alpha.md e AGENTS.md.**
+Base remota consultada: V0.3, commit ca3c8ece028fd96c90b9915b6900007d6c733ae0, em 30/12/2026.
+Repositório: https://github.com/NicolasGoulart18/roblox-rpg
+
+Este é o plano operacional único. A visão de longo prazo permanece no GDD. O dono aprovou a direção geral do Claude; os pontos de aceite abaixo continuam exigindo teste e aprovação. Verifique a situação local antes de executar: o GitHub não comprova que o arquivo aberto no Studio contém as últimas mudanças.
+
+## 1. Objetivo e escopo
+
+Entregar uma Alpha privada, com uma ilha medieval original, visualmente consistente e divertida por 15–25 minutos, jogável por teclado e toque. O jogador deve descobrir a missão, dominar as mecânicas de combate, evoluir, ganhar equipamentos e derrotar um chefe.
+
+Preservar o progresso da V0.3: sete atributos existentes, 12 habilidades, cinco categorias de equipamento, combos, riposta, esquiva, inventário, missão inicial e mapa atual como referência recuperável.
+
+Até a Alpha, não implementar segunda ilha acessível, navegação funcional, Leviatã, monetização, novas habilidades, novos atributos ou economia adicional de diamantes. Ilhas distantes podem ser cenográficas. Ocultar diamantes do HUD e simplificar a interface é mudança de apresentação da Alpha, não exclusão do dado ou abandono do GDD. Registrar exceção de escopo no GDD antes de alterar a interface; manter a visão futura. Não reduzir os sete atributos sem decisão específica do dono.
+
+## 2. Regras de execução e contexto
+
+- Flávia permanece agente principal (Construtor). Trabalha sozinha por padrão, com até um subagente simultâneo: Mundo_UI ou Revisor. Os nove perfis antigos ficam recuperáveis no Git; não mantê-los ativos em paralelo.
+- Mundo_UI: Terrain, modelos, iluminação e interface. Revisor: somente leitura, no máximo cinco problemas concretos, obrigatório em alterações de remotes, dano/recompensas, inventário e persistência. A função de auditor não é uma garantia técnica de isolamento: quando necessário, use modo de leitura apropriado.
+- Não gastar turnos com nomes no Habblaud. Se o papel personalizado não carregar, registrar o bloqueio em uma linha; não reiniciar investigações extensas.
+- Executar uma etapa por vez. No início, plano curto de até dez linhas. A autorização para a etapa corrente permite implementar, testar e corrigir sem perguntar a cada detalhe. Parar nos gates explícitos de aceite, necessidade de ação manual, risco fora do escopo, alterações locais inesperadas ou repetição de falha após duas tentativas.
+- Consultar AGENTS.md, o checkpoint curto e somente a etapa atual. Consultar trechos relevantes do GDD. Máximo de duas skills por tarefa. Não despejar logs/árvores enormes, nem abrir o XML inteiro do mapa ou módulos gigantes Acervo/AcervoVila no contexto; usar inspeções seletivas, scripts de verificação e contagens.
+- Servidor autoritativo para dano, XP, moedas, itens, recompensas, fôlego e salvamento. Validar tipos, limites, estado, posse, distância e frequência nos remotes, conforme cada ação.
+- Números ajustáveis em configuração. Nada de bibliotecas/scripts de terceiros sem origem, licença e autorização confirmadas. Assets Quaternius CC0 e ícones aprovados, com registro e créditos.
+- Com Script Sync validado, arquivos-fonte passam a ser a única origem das alterações nos scripts sincronizados. Não editar também pelo Studio.
+- Um branch por etapa; commits pequenos em português, seleção explícita dos arquivos. Não usar git add ., push forçado, reset destrutivo ou tools/registrar.sh (a menos que ele seja revisado em tarefa futura). Merge e push para master somente depois do APROVADO. Não publicar jogo publicamente. Experiência privada para teste só com autorização e confirmação da identidade correta.
+- Não afirmar testes executados quando não foram. Separar emulador, aparelho físico e multiplayer. Capturas reais nos mesmos ângulos. Não pedir relatórios extensos.
+- 20% de cota: finalizar o lote aberto; 10%: checkpoint; 5%: encerrar. Quando não puder consultar cota, respeitar o aviso do dono e salvar após cada marco. Checkpoint: salvar mapa no Studio, preservar fontes e alterações incompletas, commit de checkpoint no branch quando seguro (sem merge), atualizar docs/estado-atual.md em uma página, indicar pendência e próximo passo.
+
+### Convenção única de aceite
+
+Ao final de uma etapa: apresentar o que mudou, o que foi testado, o que não foi testado, evidências visuais quando necessárias, e um roteiro curto para o dono. O dono responde APROVADO ou descreve o problema. Após APROVADO, registrar, revisar status, comitar, integrar master e enviar ao GitHub, confirmar hash; retomar a próxima etapa somente mediante comando "continue o plano" (ou autorização explícita para continuar). Não interpretar silêncio como aprovação.
+
+## 3. Etapas executáveis
+
+### 00 — Proteção da V0.3 e simplificação dos agentes
+Modelo sugerido: Sol Medium.
+1. Confirmar raiz C:\Users\Usuario\roblox-rpg, branch, status, remotos e HEAD. Confirmar qual mapa/experiência está aberta pelo MCP. Não descartar nem sobrescrever alterações da V0.3 que ainda estejam só no PC.
+2. Com o dono, salvar Ilhas.rbxlx em Edit, fazer cópia de segurança do projeto completo em pasta fora do repositório e preservar arquivos ignorados relevantes; não copiar chaves/configurações privadas para o Git.
+3. Confirmar o último checkpoint estável. Criar a tag v0.3-antes-do-plano apontando para esse commit anterior a qualquer alteração do plano; não mover tag existente. Se precisar salvar alterações não comitadas, manter checkpoint separado e declarar o que está preservado.
+4. Criar branch etapa/00-preparacao. Colocar este plano em docs/PLANO-ALPHA-EXECUCAO.md. Encurtar AGENTS.md existente para referenciar este arquivo, preservando políticas relevantes do projeto. Atualizar docs/agentes-codex.md e resumir o estado atual; não criar fontes concorrentes de instrução.
+5. Criar os dois perfis Mundo_UI e Revisor com os papéis acima. Remover da configuração ativa os nove anteriores somente após confirmação de que a recuperação pelo histórico/backup está disponível. Configurar máximo de um subagente. Manter Flávia no papel principal; não há necessidade de criar um terceiro perfil.
+6. Confirmar MCP em leitura e caminho do mapa. Não executar alterações no jogo nesta etapa.
+**Aceite:** backup identificado, tag verificada, configuração simples, MCP respondendo, nenhuma alteração do mapa. Revisão do dono antes de integrar.
+
+### 01 — Correções essenciais e teste-base
+Modelo: Sol Medium. Branch etapa/01-bugs.
+- Confirmar se HUD de vida nativo está duplicado; se necessário desativar apenas CoreGui Health, preservando HUD próprio e demais controles.
+- Corrigir NPCs com nome incorreto, especialmente duplicatas de Vigia do cais, sem confundir nomes de outros NPCs.
+- Testar a ronda do cais, recompensa única, respawn, controles, Stats/Habilidades e inventário. Testar dois jogadores no Studio. Fornecer roteiro para celular físico em experiência privada distinta, se autorizado.
+**Aceite:** HUD sem duplicação, NPCs corretos, missão completa, sem regressão e sem atacar área segura. Registrar resultados reais de PC/emulador; marcar teste físico ou multiplayer pendente se não executado.
+
+### 02 — Fonte única para scripts
+Modelo: Sol Medium; Astra se integração exigir. Branch etapa/02-sync.
+- Inventariar mapeamento real de serviços e 17 fontes registradas no checkpoint. Separar src/shared, src/server e src/client conforme ReplicatedStorage, ServerScriptService e StarterPlayerScripts/GUI, preservando caminhos de require, remotes, configurações e testes.
+- Verificar disponibilidade e comportamento do Script Sync na versão instalada do Studio com documentação oficial e teste pequeno. Se indisponível ou incompatível, parar com opções verificadas, não migrar às cegas.
+- Orientar o dono nos passos necessários em Sync to... de acordo com o mapeamento real. Conferir duplicatas antes de remover. Testar edição controlada e reversível, salvar, fechar e reabrir.
+**Aceite:** fontes e Studio correspondem, um exemplar de cada script ativo, testes e ciclo jogável preservados; registrar o mapeamento. Não substituir a sincronização por alteração direta simultânea.
+
+### 03 — Cenário visível em Edit e Play
+Modelo: Astra Medium. Branch etapa/03-arte.
+- Atualmente o checkpoint V0.3 informa que a geometria Quaternius aparece em Play via Acervo, AcervoVila e Cenario.client. Confirmar se isso continua verdadeiro.
+- Conferir origem em docs/assets-v03.md, identificar modelos e marcadores ArteVigilia e baixar apenas kits oficiais licenciados. Se necessário, orientar download e extração em assets-fonte/ ignorado pelo Git. Não copiar arquivos de licença restrita.
+- Importar um lote pequeno pelo 3D Importer, verificar escala, textura, pivot, colisão, permissões e orçamento de malhas. Guardar protótipos em ServerStorage/Kit; instanciar modelos definitivos no Workspace durante Edit, com pivô/posição/rotação equivalentes aos marcadores.
+- Comparar Edit e Play, salvar, reabrir e testar. Só substituir/remover Cenario.client, Acervo e AcervoVila depois de demonstrar equivalência; preservar recuperação pelo Git. Se alguma malha não puder ser importada corretamente, parar sem destruir o cenário funcional.
+**Aceite:** mapa visível em Edit e Play sem geração de arte obrigatória no cliente, mesmos objetos e rotas, sem peças flutuantes e com permissões verificadas.
+
+### 04 — Graybox da ilha ampliada
+Modelo: Sol Medium ou Astra se Terrain/integração complexos. Branch etapa/04-graybox.
+Trabalhar em game/Ilhas-graybox.rbxlx, cópia do mapa, sem substituir o original. A meta inicial é cerca de 600 × 600 studs de extensão, não uma medida obrigatória de terra seca. Ajustar dimensões pelo tempo de caminhada, densidade de conteúdo e desempenho.
+
+| Área | Dimensões iniciais (studs) | Conteúdo | Identidade |
+|---|---|---|---|
+| Porto | 200 × 100 | Nascimento, vigia, primeira missão | Cordas, caixas, barco, redes |
+| Vila | 200 × 160 | Praça, poço, 6–8 casas, estalagem e forja | Telhados quentes e tochas |
+| Bosque | 180 × 180 | Trilha, combate e um baú futuro | Pinheiros, luz filtrada |
+| Ruínas | 140 × 140 | Arqueiro futuro, mirante | Pedra, colunas e sino partido |
+| Farol | 100 × 100 | Marco distante, atalho | Torre e fogo |
+| Acampamento | 160 × 140 | Arena futura do chefe | Paliçada, fogueiras e bandeiras |
+
+Orientação sugerida: porto ao sul (altura 4), vila (16), bosque a oeste (25), ruínas (35), farol no penhasco a leste (45), acampamento ao norte (60). Rio com ponte, caminhos curvos de 10–12 studs, subidas transitáveis, mar com ilhas distantes cenográficas. Usar blocos cinza para construções, sem decoração nesta etapa.
+
+**Gate A:** vista aérea e do spawn; o dono percorre todas as rotas e aprova forma, distância e relevo.
+**Gate B:** transferir spawn, NPCs, zonas, missão e sistemas existentes para a cópia aprovada, testar a ronda do início ao fim. Só promover a cópia a Ilhas.rbxlx após aprovação.
+
+### 05 — Arte da ilha, área por área
+Modelo: Sol Medium; Mundo_UI quando necessário.
+Subetapas/branches 05-porto, 05-vila, 05-bosque, 05-ruinas, 05-farol e 05-acampamento. Uma área por sessão para reduzir contexto.
+- Porto define o padrão artístico das demais. Usar kits importados e referências já aprovadas em docs/referencias/ quando disponíveis.
+- Diferenciar silhuetas, materiais, luz, vegetação agrupada e espaços livres. Variar rotação/escala moderadamente (até 15% quando adequado), não aleatoriamente em objetos funcionais.
+- Colisão simples nos sólidos, decoração sem colisão, estruturas fixas ancoradas, fundações apoiadas. Fim de tarde, névoa leve e luz quente como direção inicial.
+- Para cada área, apresentar quatro imagens de antes/depois de ângulos comparáveis, percurso e FPS observado com equipamento/condições de teste anotados.
+**Aceite por área:** aprovação visual do dono, rota livre, sem flutuação, sem perda de missão/combate, desempenho registrado. Só seguir após aprovação do padrão do porto.
+
+### 06 — Interface responsiva
+Modelo: Sol Medium. Branch etapa/06-ui.
+- Criar módulo Tema para cores, fontes, espaçamento. Esboçar primeiro o HUD: nível, vida, fôlego, XP compactos no alto à esquerda; missão separada; mochila e evolução no alto à direita. Ações embaixo no PC; no celular, ataque em destaque à direita, outras ações em arco.
+- Ocultar retrato e diamantes no HUD da Alpha conforme decisão de escopo, sem apagar informações do perfil. Manter os sete atributos e as 12 habilidades existentes.
+- Ícones ImageLabel licenciados com atribuição (Lorc ou aprovados), atalhos existentes, áreas seguras do Roblox, alvo de toque mínimo de 56 px na escala testada, analógico e pulo livres.
+**Gate A:** esboço aprovado. **Gate B:** capturas e testes de PC, celular pequeno e tablet (identificar emulação), menu Stats, habilidades, mochila e ações realmente funcionais.
+
+### 07 — Animações reais
+Modelo: Astra Medium. Branch etapa/07-animacoes.
+- Identificar rig e animações atuais. Substituir movimentos procedurais por AnimationTracks em R15 onde compatível. Usar Universal Animation Library (versão gratuita adequada) ou recursos autorizados. Nunca inventar asset IDs; verificar licença, retargeting e permissões.
+- Primeiro um único ataque leve, com postura, antecipação, golpe, recuperação, arma corretamente presa e marcador Impacto. Validar importação/publicação de animação separadamente, com aprovação do dono quando necessária; não publicar o jogo.
+- O servidor valida ação, janela de acerto, alcance e dano; o marcador é referência de sincronização e feedback, não autorização de dano do cliente.
+- Após aprovação, integrar postura/locomoção, combo de três, pesado, guarda, esquiva, dano e morte, preservando riposta, rolamento e arqueiro/disparo existentes quando aplicável.
+**Aceite:** gravação de combate, golpe e dano sincronizados, transições limpas, espada visível, sem sobreposição exagerada ou quebra de equipamentos.
+
+### 08 — Inimigos e feedback de combate
+Modelo: Sol/Astra Medium. Branch etapa/08-inimigos.
+- Saqueador: ataque rápido bloqueável e forte que exija esquiva, com avisos distintos em pose, cor/efeito, som original ou autorizado, e janela experimental 0,4–0,8 s. Não depender só de cor.
+- Feedback de impacto com som, faísca e números de dano legíveis, sem ocultar personagem. Adicionar arqueiro com comportamento e distância próprios.
+- Balanceamento em configuração. Revisão somente leitura pelo Revisor, incluindo segurança, dano, recompensas e encontros.
+**Aceite:** dono luta e distingue os ataques; zona segura respeitada; bloqueio/esquiva têm efeitos reais; multiplayer testado ou pendência explícita.
+
+### 09 — Persistência do personagem
+Modelo: Astra Medium. Branch etapa/09-salvamento.
+- Revisar perfil v2 existente antes de alterar. Confirmar fonte oficial, licença, versão fixada e compatibilidade do ProfileStore antes de instalá-lo. Dependência sujeita à autorização do dono; não substituir por pacote semelhante sem consulta.
+- Implementar em experiência privada de teste autorizada, com armazenamento separado de produção, migração versionada, bloqueio de sessão, tratamento de erro/retry e fechamento do servidor. Nunca sobrescrever progresso com perfil vazio se o carregamento falhar.
+- Persistir XP, nível, atributos, pontos, habilidades, moedas/diamantes já existentes, inventário, equipamentos e estados de missão. Servidor controla todas as alterações. Revisão obrigatória pelo Revisor.
+**Aceite:** testes de sair/voltar, troca de servidor, encerramento, duas sessões concorrentes e falha de carregamento simulada; nenhuma perda ou duplicação. Não utilizar dados reais de jogadores para simular falhas.
+
+### 10 — Conteúdo Alpha
+Modelo: Sol Medium. Branch etapa/10-conteudo.
+**Gate A:** apresentar uma tabela minuto a minuto para 15–25 minutos (ação, lugar, aprendizado, recompensa, XP). O dono aprova antes da implementação.
+- Quatro missões, um baú de madeira, três itens com diferenças perceptíveis de gameplay e um chefe com três ataques legíveis. Definir missões, inimigos e recompensas como dados. Manter a ronda existente e integrar a sequência sem duplicar recompensa.
+- Uma missão por commit. Revisor obrigatório para recompensas e inventário. Ajustar dificuldade com playtests, não com inflação arbitrária de XP.
+**Aceite:** sessão completa do spawn à vitória do chefe, progressão compreensível e recompensas únicas. Não adicionar mais ilhas/chefes antes da Alpha.
+
+### 11 — Teste Alpha privado e polimento
+Modelo: Sol Medium, Astra para defeitos complexos. Branch etapa/11-alpha.
+- Com autorização, convidar 5–10 pessoas para a experiência privada. Observar sem explicar a solução: onde se perdem, se entendem defesa/esquiva, se completam o chefe e se jogariam de novo.
+- Meta de 30 FPS em celular físico de referência; medir e registrar as condições reais. Emulador não comprova FPS real.
+- Classificar feedback em bloqueadores, incômodos e ideias futuras. Corrigir bloqueadores primeiro, um commit por correção. Observar falhas de save, UI, segurança e progressão.
+**Aceite:** roteiro completável, sem perda de dados observada, sem bloqueadores conhecidos e limites documentados. O dono decide futuras etapas e eventual publicação.
+
+## 4. Comandos de continuidade
+
+**Primeiro comando ao Codex (Flávia):**
+
+> Leia docs/PLANO-ALPHA-EXECUCAO.md. Esta é a direção aprovada da Alpha. Confirme estado local e mapa ativo, preserve a V0.3 e execute somente a etapa 00. Não abra XML gigante nem reanalise os planos do Claude. Pare no aceite. Preserve a identidade da Flávia como principal, simplifique a equipe conforme o plano e não altere gameplay nesta etapa.
+
+**Retomar após aprovação:**
+
+> APROVADO. Registre a etapa, faça os commits seguros, integre master, envie ao GitHub e confirme o hash. Continue o plano na próxima etapa, respeitando os gates.
+
+**Retomar após limite ou sessão nova:**
+
+> Continue o plano a partir de docs/estado-atual.md. Confira git status, branch e Studio. Preserve o checkpoint e não repita tarefas concluídas. Execute apenas a etapa pendente.
+
+**Se houver problema:**
+
+> Não aprovado. Fiz [passos]. Esperava [resultado]. Aconteceu [erro]. Segue o print/Output. Corrija apenas isso.
+
+**Se a cota estiver acabando:**
+
+> Inicie checkpoint agora. Salve mapa e trabalho local, registre o que falta e faça commit seguro no branch sem juntar em master. Não inicie novas tarefas.
+
+## 5. Decisões de consolidação
+
+- Os três arquivos originais tinham números de etapas diferentes e comandos contraditórios sobre pausa/aprovação. Este roteiro usa uma única numeração 00–11 e gates de aceite explícitos.
+- A tag da V0.3 deve apontar para a base anterior às mudanças; não criar depois da migração usando o HEAD novo.
+- A Flávia permanece como principal, mas a quantidade de agentes ativos diminui para economizar contexto. A remoção dos antigos perfis é reversível por backup/Git.
+- O GDD não é descartado. Restrições de Alpha são temporárias; não apagar diamantes, atributos ou funcionalidades futuras.
+- A área de 600 × 600 é alvo de prototipagem, não uma promessa de área útil ou desempenho.
+- Instruções técnicas específicas do Studio, CLI e terceiros devem ser conferidas na versão instalada quando forem executadas. O presente plano não confirma que Script Sync, ProfileStore, importação ou testes físicos já foram realizados.
+- Nenhuma alteração no repositório ou Studio foi executada ao preparar este documento.
