@@ -1,11 +1,14 @@
 # Estado atual do RPG
 
-## Etapa 04 · Gate B aguardando aceite
+## Etapa 04 · Gate B aprovado e promovido
+
+- O proprietário aprovou o Gate B em `26b9a8d`. O arquivo oficial `game/Ilhas.rbxlx` recebeu a cópia integral de `game/Ilhas-graybox.rbxlx`. SHA-256 de ambos `413d690d2bc09e03c68671645d6df3251dd69940f781909b65fa81d9a09e5cbd`. Versão anterior em `70e0811` e no backup local verificado `.alpha04-anterior.rbxlx`.
+- Checkpoint de cota após a promoção. Aguardar confirmação para abrir o branch da etapa 05 e trabalhar apenas no trecho experimental de floresta junto ao porto. Registrar as vistas iniciais e o desempenho antes da montagem.
 
 - O proprietário aprovou o Gate A revisado em `aa62857`. O Gate B está salvo em `game/Ilhas-graybox.rbxlx`, no branch `etapa/04-graybox`. O terreno e os 15 fontes são idênticos aos do Gate A. O mapa anterior segue recuperável em `70e0811` e no acervo em ServerStorage da cópia.
 - Nascimento e vigia no porto, três moradores na vila, primeiro saqueador no bosque e patrulha no acampamento. A vigia está a 409 studs do encontro mais próximo. As pedras de passagem reaproveitadas sinalizam o trajeto da ronda pelas trilhas existentes.
 - Play confirmou 10 XP e 5 moedas no primeiro encontro e um total de 55 XP e 20 moedas após a entrega, sem duplicar na segunda conversa. Botas equipadas, retiradas e reequipadas mudaram a Defesa 0 → 4 → 0 → 4. A patrulha levou a 100 XP e nível 2. Vitalidade elevou a vida máxima a 108 e Fio afiado concedeu +3 de dano. Após renascer no porto, o perfil da sessão manteve missão, XP, moedas, habilidade, espada e botas.
-- No reteste salvo, a ida e a volta cruzaram a ponte oeste. O combo causou 18, 19 e 23 de dano efetivo. A aproximação automática em linha reta esbarrou na vigia no retorno. Contornei a NPC pelo oeste e entreguei a ronda a 4,1 studs com 100 de vida. A segunda conversa manteve a recompensa. Capturas em `.evidencias-alpha04.tmp/`. A promoção do graybox e a prova artística dependem do aceite do proprietário.
+- No reteste salvo, a ida e a volta cruzaram a ponte oeste. O combo causou 18, 19 e 23 de dano efetivo. A aproximação automática em linha reta esbarrou na vigia no retorno. Contornei a NPC pelo oeste e entreguei a ronda a 4,1 studs com 100 de vida. A segunda conversa manteve a recompensa. Capturas em `.evidencias-alpha04.tmp/`.
 
 ## Histórico · Gate A revisado
 
