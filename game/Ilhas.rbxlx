@@ -132,9 +132,9 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>-38.0407104</X>
-					<Y>74.9321671</Y>
-					<Z>117.728279</Z>
+					<X>-57.272831</X>
+					<Y>92.7085571</Y>
+					<Z>134.266449</Z>
 					<R00>0.999966085</R00>
 					<R01>0.00338803697</R01>
 					<R02>-0.00750350766</R02>
@@ -150,9 +150,9 @@
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>-38.0257034</X>
-					<Y>74.1091232</Y>
-					<Z>115.90554</Z>
+					<X>-57.2578239</X>
+					<Y>91.8855133</Y>
+					<Z>132.44371</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
