@@ -7,9 +7,9 @@ local tela = jogador:WaitForChild("PlayerGui")
 local C = require(Storage:WaitForChild("Catalogo"))
 local pedido = Storage:WaitForChild("Vigilia"):WaitForChild("Evolucao")
 local px, dim, rgb = UDim2.fromOffset, UDim2.new, Color3.fromRGB
-local tinta, fundo, ardosia = rgb(13, 23, 29), rgb(20, 36, 43), rgb(35, 55, 61)
-local ouro, marfim, prata = rgb(243, 199, 123), rgb(255, 245, 218), rgb(190, 207, 207)
-local cinza, bronze = rgb(112, 135, 139), rgb(147, 116, 69)
+local tinta, fundo, ardosia = rgb(13, 23, 29), rgb(17, 31, 39), rgb(35, 55, 61)
+local ouro, marfim, prata = rgb(233, 190, 113), rgb(255, 245, 218), rgb(190, 207, 207)
+local cinza, bronze = rgb(112, 135, 139), rgb(182, 141, 78)
 local cores = { rgb(255, 151, 107), rgb(131, 207, 251), rgb(140, 226, 176) }
 local centro = Vector2.new(0.5, 0.5)
 local gui = Instance.new("ScreenGui")
@@ -28,6 +28,14 @@ local function criar(classe, pai, nome, pos, tamanho, cor)
 	return o
 end
 
+local function gradiente(o, a, b, rotacao)
+	local luz = Instance.new("UIGradient")
+	luz.Color = ColorSequence.new(a,b)
+	luz.Rotation = rotacao
+	luz.Parent = o
+	return luz
+end
+
 local function borda(o, cor, raio)
 	local canto = Instance.new("UICorner")
 	canto.CornerRadius = UDim.new(0, raio or 6)
@@ -42,7 +50,10 @@ local function texto(pai, nome, pos, tamanho, conteudo, fonte, cor, base)
 	local o = criar(base and "TextButton" or "TextLabel", pai, nome, pos, tamanho, base)
 	o.Text, o.TextSize, o.TextColor3 = conteudo, fonte, cor
 	o.Font = Enum.Font.GothamBold
-	if base then borda(o, bronze) end
+	if base then
+		borda(o, bronze)
+		gradiente(o, rgb(255,255,255), rgb(199,207,213), 90)
+	end
 	return o
 end
 
@@ -54,36 +65,62 @@ local function lista(pai, nome)
 	return o
 end
 
--- Glifos desenhados em grade local de 24 unidades, sem fontes de ícones externas.
+-- Ícones de Lorc · https://game-icons.net/1x1/lorc/ · CC BY 3.0
+-- https://creativecommons.org/licenses/by/3.0/ · adaptados para 24 × 24 e recoloridos.
 local glifos = {
-	{ 4,20,17,7, 17,7,20,4, 20,4,19,10, 20,4,14,5, 6,12,12,18 },
-	{ 12,2,22,12, 22,12,12,22, 12,22,2,12, 2,12,12,2, 10,12,14,12 },
-	{ 2,13,7,13, 7,13,10,5, 10,5,14,19, 14,19,17,10, 17,10,22,10 },
-	{ 3,6,6,18, 6,18,18,18, 18,18,21,6, 3,6,9,12, 9,12,12,4, 12,4,15,12, 15,12,21,6 },
-	{ 4,6,12,3, 12,3,20,6, 20,6,18,16, 18,16,12,21, 12,21,6,16, 6,16,4,6, 12,4,12,16 },
-	{ 6,20,6,5, 18,20,18,5, 6,9,18,9, 12,5,12,9, 12,14,12,20, 4,20,20,20 },
-	{ 4,5,20,21, 4,21,20,5, 4,15,10,21, 14,21,20,15 },
-	{ 3,20,3,6, 3,6,8,10, 8,10,12,3, 12,3,16,10, 16,10,21,6, 21,6,21,20, 3,20,21,20, 12,15,12,20 },
-	{ 3,16,12,5, 12,5,21,16, 6,20,12,13, 12,13,18,20 },
-	{ 4,13,12,3, 12,3,20,13, 20,13,17,20, 17,20,7,20, 7,20,4,13, 9,15,11,17 },
-	{ 16,2,5,14, 5,14,13,14, 13,14,8,22, 8,22,20,10, 20,10,12,10, 12,10,16,2 },
-	{ 2,10,7,6, 7,6,16,10, 16,10,22,6, 2,17,7,13, 7,13,16,17, 16,17,22,13 },
+	"000000000000F800007C00006E00007700003B80001DC0000EE00007700003B80001DC2000EC30007F60003FC0000CC0000CC00007C0000FE000387000103C00001C00001C000000", -- broadsword
+	"00000000100000380000000000FE0003FF800783C00E00E00C7C601CFE7019C73019BB3019BB3019933019C7300CFE600E7CE00701C003C78001FF40067CE00E00E00C3860000000", -- archery-target
+	"0000004001007007005C0E08623C18293C7034BEF01A5FE00D2FC00697800B4B801DA4001ED2003769600FB4601FDA601FE9E03FC1E06F8FC01E0FA01C001030000C00000E000000", -- sword-wound
+	"0000000000000000000000000000000000000800008D11204D9B646DBB6C73D79C7BEFB83FFFF86FFFE06F7DE81EBAF03EBAF01FFFE003FF00000000000000000000000000000000", -- crown
+	"0000002000183FFFF83FF0083FF0083FF0083FF0083FF0083FF0083FF0083FF0083FF018301FF0101FF0101FF0101FE0081FE0081FE00C1FC0061F80031F00019E0000FC00001000", -- checked-shield
+	"00000000FE000383800610E0181830103818223808663C04477C84473CC6CFACC28F3DE2873DE287FDE2CFFDE247FFA647FFE467FFEC26FFE81FFFF80FFFF007FFC003FF80007C00", -- castle
+	"00000000000060000C3000183C00781E00F00F01E007C7E0066EC003198001B30000660000CC00319B181B33B00E6CE006C6C00783C00F836018EE30306C1860000C400004000000", -- crossed-swords
+	"0000005000147C005C0E00F00E00E007C3C001DF0000FF00002800003C0000D600019980066CC007D3C005F94005F94005FD40057D4007BBC00666C003398000D300007C00001000", -- gem-pendant
+	"0000007F0000FF8004FF801CFFC0F0FFCFCC7FDE381FDBE40FEF9803ECF001EFD800EC70006FE0006E20006DF000EFE000FFC000FE0001FE0003FC0003FC0007F0001FE000020000", -- wingfoot
+	"00000000000000F00007F000078000001600011F000300800F00C00F00401E0040180E401CDEE00DFEE00DFEE00EFDE0067DF0079BF007E7F007F7F003FFE003FFC001FC0000E000", -- heart-bottle
+	"0000000000000000000400000608007E0C00FF070041C3FE00FFFE001F0001F20001FE0003FC0007F80007F00001FE0001FE0003F80007E00007C0000F00001C0000100000000000", -- lightning-storm
+	"00000000400001F98013FE0003FFEC07FFE0087FFC007FDE0077FE1857FE1057BE60538E0093CE01BBC401325C02365C07265E1B245E704442C0CCC20188C60310C60631840C6104", -- wave-crest
 }
-
-local function segmento(pai, x, y, u, v, cor)
-	local delta = Vector2.new(u-x, v-y)
-	local o = criar("Frame", pai, "Traço", px((x+u)/2, (y+v)/2), px(delta.Magnitude+1, 2), cor)
-	o.AnchorPoint = centro
-	o.Rotation = math.deg(math.atan2(delta.Y, delta.X))
-	return o
-end
-
-local function icone(pai, id, pos, cor)
-	local o = criar("Frame", pai, "Selo", pos, px(24,24))
-	o.AnchorPoint = centro
-	local g = glifos[id]
-	for n = 1, #g, 4 do segmento(o, g[n], g[n+1], g[n+2], g[n+3], cor) end
-	return o
+-- Une os segmentos horizontais coincidentes de linhas consecutivas.
+local function icone(pai: Instance, id: number, pos: UDim2, cor: Color3): Frame
+	local selo = Instance.new("Frame")
+	selo.Name = "Selo"
+	selo.BackgroundTransparency = 1
+	selo.AnchorPoint = Vector2.new(0.5, 0.5)
+	selo.Size = UDim2.fromOffset(24, 24)
+	selo.Position = pos
+	local anterior: { [number]: Frame } = {}
+	local dados = glifos[id]
+	for y = 0, 23 do
+		local faixa = tonumber(dados:sub(y*6+1, y*6+6), 16) or 0
+		local atual: { [number]: Frame } = {}
+		local x = 0
+		while x < 24 do
+			if bit32.extract(faixa, x) == 0 then
+				x += 1
+				continue
+			end
+			local inicio = x
+			repeat x += 1 until x == 24 or bit32.extract(faixa, x) == 0
+			local chave = inicio * 25 + x
+			local bloco = anterior[chave]
+			if bloco then
+				bloco.Size += UDim2.fromOffset(0, 1)
+			else
+				bloco = Instance.new("Frame")
+				bloco.Name = "Trama"
+				bloco.Position = UDim2.fromOffset(inicio, y)
+				bloco.Size = UDim2.fromOffset(x-inicio, 1)
+				bloco.BackgroundColor3 = cor
+				bloco.BorderSizePixel = 0
+				bloco.Parent = selo
+			end
+			atual[chave] = bloco
+		end
+		anterior = atual
+	end
+	selo.Parent = pai
+	return selo
 end
 
 local abrir = texto(gui, "AbrirEvolucao", px(0,0), px(105,44), "", 14, ouro, fundo)
@@ -92,7 +129,13 @@ local sombra = criar("Frame", gui, "Fundo", px(0,0), dim(1,0,1,0), tinta)
 sombra.BackgroundTransparency, sombra.Visible, sombra.Active = 0.22, false, true
 local painel = criar("Frame", sombra, "Livro", dim(0.5,0,0.5,0), dim(1,-14,1,-12), fundo)
 painel.AnchorPoint = centro
-borda(painel, ouro, 9)
+borda(painel, ouro, 9).Thickness = 2
+gradiente(painel, rgb(255,255,255), rgb(134,171,183), 90)
+local linhaOuro = criar("Frame", painel, "Filete", px(10,52), dim(1,-20,0,1), bronze)
+for _, x in {0, 0.5, 1} do
+	local joia = criar("Frame", linhaOuro, "Cravo", dim(x,0,0.5,0), px(5,5), ouro)
+	joia.AnchorPoint, joia.Rotation = centro, 45
+end
 local limite = Instance.new("UISizeConstraint")
 limite.MaxSize, limite.Parent = Vector2.new(812, 584), painel
 local stats = texto(painel, "Stats", px(8,6), px(92,44), "Stats", 15, marfim, ardosia)
@@ -116,7 +159,9 @@ rodape.TextWrapped = true
 for n, a in C.atributos do
 	local linha = criar("Frame", tabela, a[1], px(5,(n-1)*60+5), dim(1,-17,0,55), n%2 == 1 and ardosia or fundo)
 	local cor = cores[({2,1,2,1,3,2,3})[n]]
-	icone(linha, ({3,1,5,2,10,11,9})[n], dim(0,24,0.5,0), cor)
+	linha.BackgroundColor3 = cor:Lerp(fundo, 0.87)
+	gradiente(linha, rgb(255,255,255), rgb(140,163,172), 0)
+	criar("Frame", linha, "Faixa", px(0,0), dim(0,3,1,0), cor)
 	local nome = texto(linha, "Nome", px(48,3), dim(1,-148,0,21), a[1], 16, marfim)
 	nome.TextXAlignment = Enum.TextXAlignment.Left
 	local efeito = texto(linha, "Efeito", px(48,23), dim(1,-146,0,31), a[2], 13, prata)
@@ -126,16 +171,19 @@ for n, a in C.atributos do
 	somar.Activated:Connect(function()
 		if somar.Interactable then pedido:FireServer("Atributo", a[1]) end
 	end)
-	linhas[n] = { valor = valor, somar = somar }
+	linhas[n] = { valor = valor, somar = somar, painel = linha, cor = cor }
 end
 
 local mapa = lista(painel, "Arvore")
 mapa.Size = dim(1,-16,1,-198)
+gradiente(mapa, rgb(255,255,255), rgb(114,154,168), 90)
 local folha = criar("Frame", mapa, "Ramos", px(0,0), px(540,378))
 local escala = Instance.new("UIScale")
 escala.Parent = folha
 local detalhe = criar("Frame", painel, "Detalhe", dim(0,8,1,-93), dim(1,-16,0,86), ardosia)
 local titulo = texto(detalhe, "Nome", px(10,3), dim(1,-140,0,22), "", 16, ouro)
+titulo.Font = Enum.Font.Antique
+titulo.TextSize = 20
 local descricao = texto(detalhe, "Descricao", px(10,23), dim(1,-136,0,38), "", 13, marfim)
 local requisito = texto(detalhe, "Requisito", px(10,60), dim(1,-136,0,22), "", 12, prata)
 for _, t in { titulo, descricao, requisito } do
@@ -151,7 +199,14 @@ local aba, zoom = "Stats", 1
 local atualizar
 
 for r, nome in C.ramos do
-	ramos[r] = texto(folha, nome, px(0,0), px(110,28), string.upper(nome), 13, cores[r])
+	local cor = cores[r]
+	ramos[r] = texto(folha, nome, px(0,0), px(110,28), nome, 20, cor)
+	ramos[r].Font = Enum.Font.Antique
+	local coluna = criar("Frame", ramos[r], "Estandarte", px(3,30), px(104,340), cor)
+	coluna.BackgroundTransparency = 0.88
+	local luz = gradiente(coluna, rgb(255,255,255), rgb(99,126,141), 90)
+	luz.Transparency = NumberSequence.new(0, 0.9)
+	criar("Frame", ramos[r], "Friso", px(3,27), px(104,1), cor)
 end
 for n, h in C.habilidades do
 	local cor = cores[h.ramo]
@@ -160,7 +215,9 @@ for n, h in C.habilidades do
 	local botao = texto(folha, h.id, px(0,0), px(48,48), "", 14, marfim, fundo)
 	botao.AnchorPoint, botao.ZIndex = centro, 2
 	botao.UICorner.CornerRadius = UDim.new(1,0)
-	local glifo = icone(botao, n, dim(0.5,0,0.5,0), cor)
+	local aro = criar("Frame", botao, "Engaste", dim(0.5,0,0.5,0), px(39,39))
+	aro.AnchorPoint = centro
+	borda(aro, cor, 24).Transparency = 0.42
 	local nome = texto(folha, "Nome", px(0,0), px(102,20), h.nome, 13, marfim, tinta)
 	nome.AnchorPoint, nome.ZIndex, nome.AutoButtonColor = centro, 3, false
 	nome.UIStroke.Enabled = false
@@ -170,7 +227,7 @@ for n, h in C.habilidades do
 	end
 	botao.Activated:Connect(selecionar)
 	nome.Activated:Connect(selecionar)
-	nos[n] = { botao = botao, glifo = glifo, nome = nome, elo = elo }
+	nos[n] = { botao = botao, aro = aro, nome = nome, elo = elo }
 	porId[h.id] = h
 end
 
@@ -205,6 +262,9 @@ atualizar = function()
 	if ficha then
 		saldo.Text = "Atributos    /    "..pa..(pa == 1 and " ponto" or " pontos")
 		for n, linha in linhas do
+			if not linha.icone then
+				linha.icone = icone(linha.painel, ({10,1,5,2,9,8,11})[n], dim(0,24,0.5,0), linha.cor)
+			end
 			linha.valor.Text = tostring(jogador:GetAttribute("Stat"..n) or 0)
 			local maximo = C.atributos[n][5]
 			local cheio = maximo and (jogador:GetAttribute("Stat"..n) or 0) >= maximo
@@ -225,7 +285,15 @@ atualizar = function()
 		o.botao.UIStroke.Thickness = escolhido == h and 4 or 1.5
 		o.nome.TextColor3 = escolhido == h and ouro or (livre and marfim or prata)
 		o.nome.Text = (ativa and "✓ " or "")..h.nome
-		for _, t in o.glifo:GetChildren() do t.BackgroundColor3 = ativa and tinta or (livre and cor or cinza) end
+		o.aro.UIStroke.Color = ativa and tinta or (livre and cor or cinza)
+		local tom = ativa and tinta or (livre and cor or cinza)
+		if not ficha and not o.glifo then
+			o.glifo = icone(o.botao, n, dim(0.5,0,0.5,0), tom)
+			o.tom = tom
+		elseif o.glifo and o.tom ~= tom then
+			for _, t in o.glifo:GetChildren() do t.BackgroundColor3 = tom end
+			o.tom = tom
+		end
 	end
 	local h = escolhido
 	local livre = not h.anterior or tem(h.anterior)
