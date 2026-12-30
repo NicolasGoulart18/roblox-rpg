@@ -132,18 +132,18 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>80</X>
-					<Y>598</Y>
-					<Z>660</Z>
-					<R00>0.780772388</R00>
-					<R01>0.492347449</R01>
-					<R02>-0.384692818</R02>
-					<R10>-0</R10>
-					<R11>0.615690231</R11>
-					<R12>0.787988365</R12>
-					<R20>0.624815643</R20>
-					<R21>-0.615239561</R21>
-					<R22>0.480713874</R22>
+					<X>331.965576</X>
+					<Y>600.992432</Y>
+					<Z>710.286926</Z>
+					<R00>0.96792233</R00>
+					<R01>-0.199585199</R01>
+					<R02>0.152617842</R02>
+					<R10>-7.4505806e-09</R10>
+					<R11>0.60743475</R11>
+					<R12>0.794369638</R12>
+					<R20>-0.25124979</R20>
+					<R21>-0.768888116</R21>
+					<R22>0.587949574</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
@@ -22267,7 +22267,7 @@ gAGBHYABgR2AAYEdgAGBHYABgR2AAYEdgAGBHYABgR2AQQ==]]></BinaryString>
 						<UniqueId name="UniqueId">18c89b0564f76acc0b46eae100000b93</UniqueId>
 					</Properties>
 				</Item>
-				<Item class="Part" referent="RBXC643261211AF48549C6FC8AB8FE36631">
+				<Item class="Part" referent="RBX0D23C14FEAAD411E8685252336874F37">
 					<Properties>
 						<token name="shape">1</token>
 						<token name="formFactorRaw">1</token>
@@ -22282,18 +22282,18 @@ gAGBHYABgR2AAYEdgAGBHYABgR2AAYEdgAGBHYABgR2AQQ==]]></BinaryString>
 						<token name="BottomSurface">4</token>
 						<token name="BottomSurfaceInput">0</token>
 						<CoordinateFrame name="CFrame">
-							<X>302</X>
-							<Y>62.8240471</Y>
-							<Z>116</Z>
-							<R00>0.848048091</R00>
+							<X>-385</X>
+							<Y>71.7850342</Y>
+							<Z>-179</Z>
+							<R00>0.7313537</R00>
 							<R01>0</R01>
-							<R02>0.529919267</R02>
+							<R02>0.681998372</R02>
 							<R10>0</R10>
 							<R11>1</R11>
 							<R12>0</R12>
-							<R20>-0.529919267</R20>
+							<R20>-0.681998372</R20>
 							<R21>0</R21>
-							<R22>0.848048091</R22>
+							<R22>0.7313537</R22>
 						</CoordinateFrame>
 						<bool name="CanCollide">true</bool>
 						<bool name="CanQuery">true</bool>
@@ -22354,9 +22354,9 @@ gAGBHYABgR2AAYEdgAGBHYABgR2AAYEdgAGBHYABgR2AQQ==]]></BinaryString>
 							<Z>0</Z>
 						</Vector3>
 						<Vector3 name="size">
-							<X>24</X>
-							<Y>56.8118515</Y>
-							<Z>25</Z>
+							<X>30</X>
+							<Y>41.2717361</Y>
+							<Z>22</Z>
 						</Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -22366,7 +22366,7 @@ gAGBHYABgR2AAYEdgAGBHYABgR2AAYEdgAGBHYABgR2AQQ==]]></BinaryString>
 						<BinaryString name="SerializedOverrides"></BinaryString>
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-						<UniqueId name="UniqueId">18c89b0564f76acc0b46eae100000b94</UniqueId>
+						<UniqueId name="UniqueId">18c89b0564f76acc0b46eae100000ba7</UniqueId>
 					</Properties>
 				</Item>
 				<Item class="Part" referent="RBX17C91BCBC5C14BDBB6A313940C5F8E0F">
@@ -24203,108 +24203,6 @@ gAGBHYABgR2AAYEdgAGBHYABgR2AAYEdgAGBHYABgR2AQQ==]]></BinaryString>
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">18c89b0564f76acc0b46eae100000ba6</UniqueId>
-					</Properties>
-				</Item>
-				<Item class="Part" referent="RBX0D23C14FEAAD411E8685252336874F37">
-					<Properties>
-						<token name="shape">1</token>
-						<token name="formFactorRaw">1</token>
-						<bool name="Anchored">true</bool>
-						<bool name="AudioCanCollide">true</bool>
-						<float name="BackParamA">-0.5</float>
-						<float name="BackParamB">0.5</float>
-						<token name="BackSurface">0</token>
-						<token name="BackSurfaceInput">0</token>
-						<float name="BottomParamA">-0.5</float>
-						<float name="BottomParamB">0.5</float>
-						<token name="BottomSurface">4</token>
-						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-385</X>
-							<Y>71.7850342</Y>
-							<Z>-179</Z>
-							<R00>0.7313537</R00>
-							<R01>0</R01>
-							<R02>0.681998372</R02>
-							<R10>0</R10>
-							<R11>1</R11>
-							<R12>0</R12>
-							<R20>-0.681998372</R20>
-							<R21>0</R21>
-							<R22>0.7313537</R22>
-						</CoordinateFrame>
-						<bool name="CanCollide">true</bool>
-						<bool name="CanQuery">true</bool>
-						<bool name="CanTouch">true</bool>
-						<bool name="CastShadow">true</bool>
-						<string name="CollisionGroup">Default</string>
-						<int name="CollisionGroupId">0</int>
-						<Color3uint8 name="Color3uint8">4284575079</Color3uint8>
-						<PhysicalProperties name="CustomPhysicalProperties">
-							<CustomPhysics>false</CustomPhysics>
-						</PhysicalProperties>
-						<bool name="EnableFluidForces">true</bool>
-						<float name="FrontParamA">-0.5</float>
-						<float name="FrontParamB">0.5</float>
-						<token name="FrontSurface">0</token>
-						<token name="FrontSurfaceInput">0</token>
-						<float name="LeftParamA">-0.5</float>
-						<float name="LeftParamB">0.5</float>
-						<token name="LeftSurface">0</token>
-						<token name="LeftSurfaceInput">0</token>
-						<bool name="Locked">false</bool>
-						<bool name="Massless">false</bool>
-						<token name="Material">816</token>
-						<string name="MaterialVariantSerialized"></string>
-						<CoordinateFrame name="PivotOffset">
-							<X>0</X>
-							<Y>0</Y>
-							<Z>0</Z>
-							<R00>1</R00>
-							<R01>0</R01>
-							<R02>0</R02>
-							<R10>0</R10>
-							<R11>1</R11>
-							<R12>0</R12>
-							<R20>0</R20>
-							<R21>0</R21>
-							<R22>1</R22>
-						</CoordinateFrame>
-						<float name="Reflectance">0</float>
-						<float name="RightParamA">-0.5</float>
-						<float name="RightParamB">0.5</float>
-						<token name="RightSurface">0</token>
-						<token name="RightSurfaceInput">0</token>
-						<int name="RootPriority">0</int>
-						<Vector3 name="RotVelocity">
-							<X>0</X>
-							<Y>0</Y>
-							<Z>0</Z>
-						</Vector3>
-						<float name="TopParamA">-0.5</float>
-						<float name="TopParamB">0.5</float>
-						<token name="TopSurface">3</token>
-						<token name="TopSurfaceInput">0</token>
-						<float name="Transparency">0</float>
-						<Vector3 name="Velocity">
-							<X>0</X>
-							<Y>0</Y>
-							<Z>0</Z>
-						</Vector3>
-						<Vector3 name="size">
-							<X>30</X>
-							<Y>41.2717361</Y>
-							<Z>22</Z>
-						</Vector3>
-						<BinaryString name="AttributesSerialize"></BinaryString>
-						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-						<bool name="DefinesCapabilities">false</bool>
-						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
-						<string name="Name">Gabarito de mata</string>
-						<BinaryString name="SerializedOverrides"></BinaryString>
-						<int64 name="SourceAssetId">-1</int64>
-						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-						<UniqueId name="UniqueId">18c89b0564f76acc0b46eae100000ba7</UniqueId>
 					</Properties>
 				</Item>
 			</Item>
