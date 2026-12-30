@@ -1,4 +1,4 @@
-local E=dofile("src/Equipamentos.luau")
+local E=dofile("src/server/RPG/Equipamentos.luau")
 local n=0
 for arma,lista in pairs(E.armas) do
     local poder=10

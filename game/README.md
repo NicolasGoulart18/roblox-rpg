@@ -8,9 +8,7 @@
 
 ## Integração dos módulos
 
-O mapa local guarda a cena. Os arquivos de src guardam a lógica. Não há sincronização automática com o Studio. Crie ModuleScripts em ServerScriptService/RPG a partir dos fontes de src e confira o conteúdo após a cópia. Mantenha o mesmo nome sem a extensão. Ao mudar um módulo integrado, confirme que a cópia no Studio e o arquivo fonte coincidem, salve o mapa e inclua os dois no mesmo commit.
-
-`src/Vigilia.server.luau` fica como Script em ServerScriptService/RPG. Os arquivos `*.client.luau` ficam como LocalScripts em StarterPlayer/StarterPlayerScripts. A ronda usa o perfil de XP de Travessias e o catálogo de Equipamentos. O saqueador comum da missão tem sua própria recompensa de participação, e a vitória do chefe continua planejada.
+O mapa guarda a cena e uma cópia executável dos scripts. Os arquivos de `src` guardam os fontes. Consulte o [mapeamento abaixo](#script-sync-na-alpha). Enquanto a retomada automática do Script Sync estiver pendente, edite os fontes no disco e integre pelo MCP no mapa local. Confirme a correspondência no Studio e salve o mapa antes de registrar mudanças.
 
 ## Primeiro teste jogável
 
@@ -22,4 +20,18 @@ O mapa local guarda a cena. Os arquivos de src guardam a lógica. Não há sincr
 6. Após entregar a ronda, derrote outro saqueador na costa ou no acampamento além das ruínas. Três ataques com cerca de 0,75 s de intervalo encadeiam Talho, Revés e Martelo. A patrulha experimental concede 45 XP.
 7. No nível 2, abra Evoluir ou pressione **T** e invista em Vitalidade. Confira a vida máxima de 108. Abra Habilidades com **H** ou pela aba. Aprenda Fio afiado, verifique a liberação de Precisão e teste o aumento de dano. Use os botões de zoom e arraste a árvore no celular.
 
-`src/Catalogo.luau` fica em ReplicatedStorage. Os módulos Evolucao e Trajes ficam no RPG do servidor. Evolucao.client fica em StarterPlayerScripts.
+## Script Sync na Alpha
+
+O [checkpoint da etapa 02](../docs/estado-atual.md) registra o teste dos três vínculos no mapa principal. A edição do disco funcionou com os vínculos abertos. A retomada automática após reabrir o mapa ainda precisa ser confirmada.
+
+| Serviço ou pasta do Studio | Diretório criado pelo Studio | Instâncias atuais |
+| --- | --- | --- |
+| `ReplicatedStorage` | `src/shared/ReplicatedStorage` | Acervo, AcervoVila e Catalogo |
+| `ServerScriptService.RPG` | `src/server/RPG` | Combate, Equipamentos, Evolucao, MissaoVigilia, PerfilPersonagem, ProgressoVigilia, Trajes, Travessias e Vigilia |
+| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | CameraDaVigilia, Cenario, Combate, Evolucao e ProgressoVigilia |
+
+Preservar os `require` e os remotes em seus caminhos atuais. Os cinco LocalScripts requerem extensão `.local.luau` no Script Sync. Vigilia é um Script com RunContext Legacy e requer `Vigilia.legacy.luau`. Módulos usam `.luau`. `Tecnicas.luau` não está no mapa e deve ficar fora dos diretórios sincronizados, junto da cobertura de testes existente.
+
+Para configurar, usar **Sincronização de script → Sincronizar com…** no Explorer do Studio. O reteste usou diretório limpo sem ponto inicial, caminho com barras invertidas no seletor e fonte em UTF-8 sem BOM. O Studio criou uma subpasta com o nome da instância sob o diretório selecionado. Conferir o caminho criado antes de editar no disco, verificar a fonte pelo MCP, salvar e reabrir. Se houver conflito, revisar a lista de adições, alterações e remoções antes de confirmar qualquer lado. Na migração, exigir uma cópia recuperável e conferir todas as 17 instâncias antes e depois de vincular as três áreas reais.
+
+O [Creator Hub](https://create.roblox.com/docs/scripting/sync) documenta as extensões e a resolução de divergências. Se a atualização do disco continuar falhando no Studio local, a alternativa documentada é avaliar [Rojo](https://create.roblox.com/docs/projects/file-based-workflows) em tarefa separada, com instalação autorizada.

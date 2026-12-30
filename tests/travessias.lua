@@ -1,4 +1,4 @@
-local T=dofile("src/Travessias.luau")
+local T=dofile("src/server/RPG/Travessias.luau")
 local p=T.novo()
 assert(not T.concluir(p,2,T.ilhas[2].chefe))
 assert(not T.concluir(p,1,"Outro"))
