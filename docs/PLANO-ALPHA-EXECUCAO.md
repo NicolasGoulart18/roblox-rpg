@@ -6,13 +6,17 @@ Repositório: https://github.com/NicolasGoulart18/roblox-rpg
 
 Este é o plano operacional único. A visão de longo prazo permanece no GDD. O dono aprovou a direção geral do Claude; os pontos de aceite abaixo continuam exigindo teste e aprovação. Verifique a situação local antes de executar: o GitHub não comprova que o arquivo aberto no Studio contém as últimas mudanças.
 
+**Revisão de direção — 30/12/2026:** a etapa 03 é uma base intermediária; o graybox revisado e o padrão artístico definitivo ainda dependem de aceite.
+
 ## 1. Objetivo e escopo
 
 Entregar uma Alpha privada, com uma ilha medieval original, visualmente consistente e divertida por 15–25 minutos, jogável por teclado e toque. O jogador deve descobrir a missão, dominar as mecânicas de combate, evoluir, ganhar equipamentos e derrotar um chefe.
 
 Preservar o progresso da V0.3: sete atributos existentes, 12 habilidades, cinco categorias de equipamento, combos, riposta, esquiva, inventário, missão inicial e mapa atual como referência recuperável.
 
-Até a Alpha, não implementar segunda ilha acessível, navegação funcional, Leviatã, monetização, novas habilidades, novos atributos ou economia adicional de diamantes. Ilhas distantes podem ser cenográficas. Ocultar diamantes do HUD e simplificar a interface é mudança de apresentação da Alpha, não exclusão do dado ou abandono do GDD. Registrar exceção de escopo no GDD antes de alterar a interface; manter a visão futura. Não reduzir os sete atributos sem decisão específica do dono.
+Até a Alpha, salvo revisão explícita de escopo pelo proprietário, não implementar segunda ilha acessível, navegação funcional, Leviatã, monetização, novas habilidades, novos atributos ou economia adicional de diamantes. Ilhas distantes podem ser cenográficas. Ocultar diamantes do HUD e simplificar a interface é mudança de apresentação da Alpha, não exclusão do dado ou abandono do GDD. Registrar exceção de escopo no GDD antes de alterar a interface; manter a visão futura. Não reduzir os sete atributos sem decisão específica do dono.
+
+**Prioridade atual:** concluir 04 e 05 (estrutura, arte e validação da ilha). Não implementar classes, personalização, novas habilidades, reformulação de combate ou HUD neste lote. Após o aceite do mapa, definir e aprovar o escopo de classes e personalização (05-C) antes de novos sistemas. Preservar a ronda e a arquitetura existente.
 
 ## 2. Regras de execução e contexto
 
@@ -23,7 +27,7 @@ Até a Alpha, não implementar segunda ilha acessível, navegação funcional, L
 - Consultar AGENTS.md, o checkpoint curto e somente a etapa atual. Consultar trechos relevantes do GDD. Máximo de duas skills por tarefa. Não despejar logs/árvores enormes, nem abrir o XML inteiro do mapa ou módulos gigantes Acervo/AcervoVila no contexto; usar inspeções seletivas, scripts de verificação e contagens.
 - Servidor autoritativo para dano, XP, moedas, itens, recompensas, fôlego e salvamento. Validar tipos, limites, estado, posse, distância e frequência nos remotes, conforme cada ação.
 - Números ajustáveis em configuração. Nada de bibliotecas/scripts de terceiros sem origem, licença e autorização confirmadas. Assets Quaternius CC0 e ícones aprovados, com registro e créditos.
-- Com Script Sync validado, arquivos-fonte passam a ser a única origem das alterações nos scripts sincronizados. Não editar também pelo Studio.
+- Script Sync automático após reabrir permanece pendente; integração temporária pelo MCP autorizada na etapa 02. Conferir game/README.md, manter fontes e Studio correspondentes e não editar simultaneamente por dois fluxos. Se o Script Sync vier a ser validado de forma estável, os fontes serão a única origem das alterações sincronizadas.
 - Um branch por etapa; commits pequenos em português, seleção explícita dos arquivos. Não usar git add ., push forçado, reset destrutivo ou tools/registrar.sh (a menos que ele seja revisado em tarefa futura). Merge e push para master somente depois do APROVADO. Não publicar jogo publicamente. Experiência privada para teste só com autorização e confirmação da identidade correta.
 - Não afirmar testes executados quando não foram. Separar emulador, aparelho físico e multiplayer. Capturas reais nos mesmos ângulos. Não pedir relatórios extensos.
 - 20% de cota: finalizar o lote aberto; 10%: checkpoint; 5%: encerrar. Quando não puder consultar cota, respeitar o aviso do dono e salvar após cada marco. Checkpoint: salvar mapa no Studio, preservar fontes e alterações incompletas, commit de checkpoint no branch quando seguro (sem merge), atualizar docs/estado-atual.md em uma página, indicar pendência e próximo passo.
@@ -68,30 +72,36 @@ Modelo: Astra Medium. Branch etapa/03-arte.
 
 ### 04 — Graybox da ilha ampliada
 Modelo: Sol Medium ou Astra se Terrain/integração complexos. Branch etapa/04-graybox.
-Trabalhar em game/Ilhas-graybox.rbxlx, cópia do mapa, sem substituir o original. A meta inicial é cerca de 600 × 600 studs de extensão, não uma medida obrigatória de terra seca. Ajustar dimensões pelo tempo de caminhada, densidade de conteúdo e desempenho.
 
-| Área | Dimensões iniciais (studs) | Conteúdo | Identidade |
-|---|---|---|---|
-| Porto | 200 × 100 | Nascimento, vigia, primeira missão | Cordas, caixas, barco, redes |
-| Vila | 200 × 160 | Praça, poço, 6–8 casas, estalagem e forja | Telhados quentes e tochas |
-| Bosque | 180 × 180 | Trilha, combate e um baú futuro | Pinheiros, luz filtrada |
-| Ruínas | 140 × 140 | Arqueiro futuro, mirante | Pedra, colunas e sino partido |
-| Farol | 100 × 100 | Marco distante, atalho | Torre e fogo |
-| Acampamento | 160 × 140 | Arena futura do chefe | Paliçada, fogueiras e bandeiras |
+Trabalhar em game/Ilhas-graybox.rbxlx, cópia do mapa, sem substituir o original. Preservar o graybox anterior (aproximadamente 612 × 612 studs, 288 mil studs² de terra seca, relatado no Gate A). A referência experimental revisada é cerca de 900 × 900 studs de extensão; não é dimensão obrigatória de terra seca nem promessa de desempenho. Ajustar conforme distâncias reais, densidade e playtest. Não ampliar objetos e personagens proporcionalmente.
 
-Orientação sugerida: porto ao sul (altura 4), vila (16), bosque a oeste (25), ruínas (35), farol no penhasco a leste (45), acampamento ao norte (60). Rio com ponte, caminhos curvos de 10–12 studs, subidas transitáveis, mar com ilhas distantes cenográficas. Usar blocos cinza para construções, sem decoração nesta etapa.
+| Região principal | Conteúdo e função | Identidade |
+|---|---|---|
+| Porto e vila | Nascimento, vigia, missão inicial, comerciantes e serviços | Núcleo seguro de madeira e pedra integrado à mata |
+| Bosque costeiro | Exploração, trilhas alternativas, encontros, recursos futuros | Floresta medieval predominante, riachos, raízes e relevo |
+| Território dos saqueadores | Acampamento, encontros, arena futura do chefe | Clareiras hostis e paliçada integrada à floresta |
 
-**Gate A:** vista aérea e do spawn; o dono percorre todas as rotas e aprova forma, distância e relevo.
-**Gate B:** transferir spawn, NPCs, zonas, missão e sistemas existentes para a cópia aprovada, testar a ronda do início ao fim. Só promover a cópia a Ilhas.rbxlx após aprovação.
+O farol é um marco de orientação, não uma quarta região. Reservar local narrativamente relevante para o futuro Santuário da Vigília (escolha de classe posterior); não implementar sua lógica agora. Pequenas ruínas são pontos de interesse subordinados; grandes complexos e biomas distintos ficam para futuras ilhas.
+
+Priorizar costa orgânica, caminhos transitáveis, rio e pontes, diferenças de altitude, áreas de combate livres, separação segura entre NPCs e hostis, espaço de crescimento do porto/vila e futuras rotas marítimas. Ilhotas distantes apenas cenográficas. Usar volumes cinza provisórios nesta etapa.
+
+**Gate A:** mostrar vista aérea, spawn e rotas; medir extensão, terra seca, tempos reais, passagens, inclinações e colisões. O proprietário aprova forma, distâncias, relevo e distribuição das três regiões antes de avançar. A revisão do layout anterior exige novo aceite.
+**Gate B:** transferir spawn, NPCs, zonas, missão e sistemas existentes para a cópia aprovada; testar a ronda do início ao fim e regressões dos sistemas preservados. Só promover a cópia a Ilhas.rbxlx após aprovação.
 
 ### 05 — Arte da ilha, área por área
-Modelo: Sol Medium; Mundo_UI quando necessário.
-Subetapas/branches 05-porto, 05-vila, 05-bosque, 05-ruinas, 05-farol e 05-acampamento. Uma área por sessão para reduzir contexto.
-- Porto define o padrão artístico das demais. Usar kits importados e referências já aprovadas em docs/referencias/ quando disponíveis.
-- Diferenciar silhuetas, materiais, luz, vegetação agrupada e espaços livres. Variar rotação/escala moderadamente (até 15% quando adequado), não aleatoriamente em objetos funcionais.
-- Colisão simples nos sólidos, decoração sem colisão, estruturas fixas ancoradas, fundações apoiadas. Fim de tarde, névoa leve e luz quente como direção inicial.
-- Para cada área, apresentar quatro imagens de antes/depois de ângulos comparáveis, percurso e FPS observado com equipamento/condições de teste anotados.
-**Aceite por área:** aprovação visual do dono, rota livre, sem flutuação, sem perda de missão/combate, desempenho registrado. Só seguir após aprovação do padrão do porto.
+Modelo: Sol Medium; Astra para modelagem/integração complexa; Mundo_UI quando necessário.
+Subetapas/branches 05-porto-vila, 05-bosque e 05-acampamento. Farol, pequenas ruínas e reserva do santuário entram na região correspondente. Uma área por sessão. Validar primeiro um trecho representativo da floresta junto ao porto para estabelecer a linguagem artística.
+
+- Direção obrigatória: fantasia medieval costeira semirrealista e estilizada; floresta predominante densa, misteriosa e levemente sombria, mas legível no combate e em celular. Imagens de Skyrim são referências de atmosfera, vegetação, luz e naturalidade, não autorização para copiar seu mapa, modelos ou arquitetura específica. Blox Fruits é referência apenas de escala, navegação e identidade distinta por ilha.
+- Evitar aparência blocada: árvores altas com troncos, raízes, galhos e copas volumétricas irregulares; vegetação em camadas; rochas naturais, musgo, riachos, margens e relevo orgânicos. Esferas/cones empilhados, caixas e placas aparentes não são acabamento final. Preservar corredores e visibilidade da câmera.
+- Construções integradas ao terreno com proporções naturais, telhados e vigas com profundidade, madeira envelhecida, pedra e tecidos coerentes. Redes, cordas e embarcação cenográfica; tendas com volume e dobras; baús, barris e fogueiras convincentes. Farol e reserva do Santuário com leitura visual e caminhos claros, sem sistemas de classe ou navegação.
+- Usar MeshParts de qualidade e SurfaceAppearance/PBR quando adequado. Pesquisar assets (Creator Store, Poly Haven, Sketchfab, Quaternius ou outros) e verificar origem, licença, atribuição, permissões, escala, geometria, texturas, colisões, peso e scripts suspeitos antes de importar. Não inventar IDs nem alegar importação de candidatos. Guardar referências privadas localmente; não enviar imagens de terceiros ao Git sem autorização de redistribuição.
+- Colisão simples nos sólidos, decoração não colidível quando adequado, estruturas ancoradas e fundações apoiadas. Névoa leve, luz filtrada pelas copas e fontes quentes nas zonas seguras. Reutilizar malhas e medir custo em dispositivos de referência.
+- Para cada área, apresentar comparações reais por ângulos equivalentes, percurso e FPS observado com equipamento/condições de teste anotados. Marcar teste físico como pendente se não realizado.
+**Aceite por área:** aprovação visual do dono, circulação livre, sem flutuação, sem perda de missão/combate e desempenho registrado. Só seguir após aprovação do padrão artístico inicial. O mapa completo deve ser aprovado antes de discutir classes e novos sistemas.
+
+### 05-C — Próxima decisão após o mapa: classes e personalização
+Etapa de design planejada, ainda sem autorização de implementação. Após o aceite integral da etapa 05, apresentar plano curto para estrutura extensível do personagem, fluxo de personalização (cabelo, cores das roupas e outras opções), função narrativa do Santuário e seleção de classe. Candidatos: guerreiro, arqueiro, mago, bruxa, assassino e ninja; quantidade inicial, regras, ordem, habilidades, balanceamento e inclusão na Alpha dependem de aceite específico. Não pressupor que as três ramificações atuais sejam classes. Preservar sete atributos, 12 habilidades, inventário e progressão. Avaliar se classes e suas dependências exigem reordenar 06–10; implementação ou revisão de escopo da Alpha só após autorização explícita.
 
 ### 06 — Interface responsiva
 Modelo: Sol Medium. Branch etapa/06-ui.
@@ -164,6 +174,6 @@ Modelo: Sol Medium, Astra para defeitos complexos. Branch etapa/11-alpha.
 - A tag da V0.3 deve apontar para a base anterior às mudanças; não criar depois da migração usando o HEAD novo.
 - A Flávia permanece como principal, mas a quantidade de agentes ativos diminui para economizar contexto. A remoção dos antigos perfis é reversível por backup/Git.
 - O GDD não é descartado. Restrições de Alpha são temporárias; não apagar diamantes, atributos ou funcionalidades futuras.
-- A área de 600 × 600 é alvo de prototipagem, não uma promessa de área útil ou desempenho.
+- A referência experimental de 900 × 900 substitui a meta inicial de 600 × 600; não é promessa de terra seca, escala final ou desempenho. O layout de três regiões substitui o de seis.
 - Instruções técnicas específicas do Studio, CLI e terceiros devem ser conferidas na versão instalada quando forem executadas. O presente plano não confirma que Script Sync, ProfileStore, importação ou testes físicos já foram realizados.
-- Nenhuma alteração no repositório ou Studio foi executada ao preparar este documento.
+- A revisão documental de 30/12/2026 não altera mapa, fontes de gameplay ou Studio; validar o estado local antes de retomar.
