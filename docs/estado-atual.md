@@ -1,13 +1,21 @@
 # Estado atual do RPG
 
+## Alpha · etapa 03 aguardando aceite
+
+- Branch local `etapa/03-arte`. A etapa 02 foi integrada a master e confirmada no GitHub em `9380a6f08ca3f78ab0343fd9112c15ff907be41b`. O Script Sync automático segue como pendência técnica. A integração de fontes continua pelo MCP.
+- O 3D Importer integrou os 13 modelos identificados nos [créditos](assets-v03.md). São 113 instâncias no cenário, com 272 MeshParts e 29 IDs de malha reutilizados. Os protótipos ficam em `ServerStorage/Kit`. A geometria visual usa colisão desativada. Colisões, posições e rotações originais continuam nos marcadores.
+- Na cópia de prova, as 29 malhas carregaram em Edit e Play após salvar e reabrir. Após retirar Cenario, Acervo e AcervoVila, a ronda voltou a conceder 55 XP e 20 moedas. A caminhada do porto até a vila passou pelos sete pontos de controle. As capturas de Edit e Play usam o mesmo ângulo.
+- O XML confirmou somente a adição do kit e das instâncias, a retirada dos três scripts de cenário e a remoção de 113 tags de geração. Câmera, fontes restantes e propriedades físicas conferiram com a etapa 02. `game/Ilhas.rbxlx` foi reaberto no Studio, com as 29 malhas carregadas em Edit e Play. O Studio ficou em Edit. A cópia anterior fica no backup local ignorado `.alpha03-antes-promocao.rbxlx` e no histórico da etapa 02. As capturas locais estão em `.evidencias-alpha03.tmp/`.
+- O teste de acesso às malhas cobriu o Studio local. A validação em outra conta, o desempenho em celular físico e a publicação ficam fora dos resultados desta etapa. Próximo passo após aceite do proprietário é a etapa 04, em cópia separada.
+
 ## Alpha · etapa 02 aprovada com pendência técnica
 
-- A etapa 01 está em master no commit `48491635f1be8a7118c5c8d047da1c59ac944e64`, confirmado no GitHub. O branch local atual é `etapa/02-sync`.
+- A etapa 01 foi integrada a master em `48491635f1be8a7118c5c8d047da1c59ac944e64`, confirmado no GitHub. A etapa 02 usou o branch `etapa/02-sync`.
 - A primeira prova em diretório iniciado por ponto exportou o módulo, mas a edição externa não chegou ao Studio. O vínculo ficou pausado depois de reabrir e a resolução de divergência foi cancelada.
 - No reteste, a pasta limpa `sync-prova.tmp` aceitou o vínculo e criou `ProvaAlpha02/Marcador.luau`. Uma gravação em UTF-8 sem BOM mudou o retorno de 101 para 202 no disco e no Studio. Depois de salvar e reabrir a cópia, o valor continuou em 202. Uma segunda edição no disco restaurou 101 e o Studio recebeu a alteração sem reconfigurar o vínculo. A causa isolada da primeira falha não foi determinada.
 - Os três grupos reais exportaram 17 fontes para `src/shared/ReplicatedStorage`, `src/server/RPG` e `src/client/StarterPlayerScripts`. Uma edição reversível no disco chegou ao Studio em cada grupo. Os fontes originais conferiram e foram arquivados localmente. Dois testes tiveram seus caminhos ajustados. O mapa salvo tem o mesmo hash da cópia anterior ao vínculo, incluindo a câmera do proprietário.
 - A atualização automática dos vínculos após reabrir o mapa ficou como pendência técnica. O proprietário aprovou a reorganização e os testes e autorizou a integração temporária dos fontes pelo MCP. [Mapeamento e procedimento](../game/README.md#script-sync-na-alpha).
-- Em Play, o combo registrou 18, 19 e 25 de dano. A ronda pagou 55 XP e 20 moedas uma vez. As botas equipadas deram 4 de Defesa. A patrulha levou a 100 XP e ao nível 2. Vitalidade elevou a vida máxima a 108 e a árvore desbloqueou Fio afiado. A etapa 03 continua em espera.
+- Em Play, o combo registrou 18, 19 e 25 de dano. A ronda pagou 55 XP e 20 moedas uma vez. As botas equipadas deram 4 de Defesa. A patrulha levou a 100 XP e ao nível 2. Vitalidade elevou a vida máxima a 108 e a árvore desbloqueou Fio afiado.
 
 ## Alpha · etapa 01 aprovada
 
@@ -28,6 +36,6 @@
 ## Base jogável preservada
 
 - A V0.3 tem missão e patrulha, sete atributos, doze habilidades, cinco categorias de equipamento, combo, riposta e rolamento. O perfil ainda é por sessão.
-- Os 13 modelos do Quaternius aparecem em Play via Acervo, AcervoVila e Cenario.client. Os interiores da vila foram percorridos em Play. Créditos em [assets da V0.3](assets-v03.md).
+- Na V0.3, os 13 modelos do Quaternius apareciam em Play via Acervo, AcervoVila e Cenario.client. Os interiores da vila foram percorridos em Play. Créditos em [assets da V0.3](assets-v03.md).
 - O checkpoint da V0.3 registrou missão, equipamento, progressão e toque virtual no Galaxy A06. Aparelho físico e multiplayer permanecem pendentes. As evidências estão em `.evidencias-v03.tmp/`.
 - Para consultar a memória anterior completa, abra `docs/estado-atual.md` na tag `v0.3-antes-do-plano`.

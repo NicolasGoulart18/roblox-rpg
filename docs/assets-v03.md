@@ -6,7 +6,7 @@ Recursos gratuitos de Quaternius sob [CC0 1.0](https://creativecommons.org/publi
 
 - [Ultimate Nature](https://quaternius.itch.io/150-lowpoly-nature-models) forneceu BirchTree_Autumn_2, BushBerries_1, CommonTree_2, Flowers e PineTree_1.
 - [Medieval Village MegaKit](https://quaternius.itch.io/medieval-village-megakit) forneceu DoorFrame_Round_Brick e Window_Wide_Round1.
-- [Fantasy Props MegaKit](https://quaternius.itch.io/fantasy-props-megakit) forneceu Barrel, Bed_Twin1, Chair_1, Chest_Wood, Crate_Wooden e Table_Large. Os três pacotes usam geometria OBJ normalizada, com paleta local e malhas montadas no cliente.
+- [Fantasy Props MegaKit](https://quaternius.itch.io/fantasy-props-megakit) forneceu Barrel, Bed_Twin1, Chair_1, Chest_Wood, Crate_Wooden e Table_Large. Na etapa 03 da Alpha, a geometria OBJ normalizada dos três kits foi importada com o 3D Importer do Studio. O mapa local guarda os modelos em `ServerStorage/Kit` e as cópias estáticas no cenário. A adaptação usa a paleta local da V0.3, sem texturas externas.
 - [Modular Weapons](https://quaternius.itch.io/lowpoly-medieval-weapons) forneceu referências geométricas de Sword, Dagger, Axe, Bow_Golden e Shield_Heater. As formas foram simplificadas em peças articuladas. Os trajes são próprios do projeto.
 - [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) forneceu amostras de Sword_Idle, Walk_Loop, Sword_Attack, Death01, Roll e Hit_Chest, adaptadas às juntas R6 e R15. [Espelho do GLB Standard](https://github.com/WaviestSun/atelier-packs), SHA-256 `69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997`.
 

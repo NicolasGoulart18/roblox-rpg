@@ -20,17 +20,21 @@ O mapa guarda a cena e uma cópia executável dos scripts. Os arquivos de `src` 
 6. Após entregar a ronda, derrote outro saqueador na costa ou no acampamento além das ruínas. Três ataques com cerca de 0,75 s de intervalo encadeiam Talho, Revés e Martelo. A patrulha experimental concede 45 XP.
 7. No nível 2, abra Evoluir ou pressione **T** e invista em Vitalidade. Confira a vida máxima de 108. Abra Habilidades com **H** ou pela aba. Aprenda Fio afiado, verifique a liberação de Precisão e teste o aumento de dano. Use os botões de zoom e arraste a árvore no celular.
 
+## Cenário estático
+
+Os 13 modelos do Quaternius ficam em `ServerStorage/Kit`. As 113 instâncias em `Workspace` aparecem em Edit e Play, usam a paleta da V0.3 e mantêm as colisões nos marcadores originais. Ao adicionar um objeto, ajuste a escala e o pivô no modo Edit e verifique o apoio no terreno em Play. A recuperação do cenário anterior está no histórico da etapa 02.
+
 ## Script Sync na Alpha
 
 O [checkpoint da etapa 02](../docs/estado-atual.md) registra o teste dos três vínculos no mapa principal. A edição do disco funcionou com os vínculos abertos. A retomada automática após reabrir o mapa ainda precisa ser confirmada.
 
 | Serviço ou pasta do Studio | Diretório criado pelo Studio | Instâncias atuais |
 | --- | --- | --- |
-| `ReplicatedStorage` | `src/shared/ReplicatedStorage` | Acervo, AcervoVila e Catalogo |
+| `ReplicatedStorage` | `src/shared/ReplicatedStorage` | Catalogo |
 | `ServerScriptService.RPG` | `src/server/RPG` | Combate, Equipamentos, Evolucao, MissaoVigilia, PerfilPersonagem, ProgressoVigilia, Trajes, Travessias e Vigilia |
-| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | CameraDaVigilia, Cenario, Combate, Evolucao e ProgressoVigilia |
+| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | CameraDaVigilia, Combate, Evolucao e ProgressoVigilia |
 
-Preservar os `require` e os remotes em seus caminhos atuais. Os cinco LocalScripts requerem extensão `.local.luau` no Script Sync. Vigilia é um Script com RunContext Legacy e requer `Vigilia.legacy.luau`. Módulos usam `.luau`. `Tecnicas.luau` não está no mapa e deve ficar fora dos diretórios sincronizados, junto da cobertura de testes existente.
+Preservar os `require` e os remotes em seus caminhos atuais. Os quatro LocalScripts requerem extensão `.local.luau` no Script Sync. Vigilia é um Script com RunContext Legacy e requer `Vigilia.legacy.luau`. Módulos usam `.luau`. `Tecnicas.luau` não está no mapa e deve ficar fora dos diretórios sincronizados, junto da cobertura de testes existente.
 
 Para configurar, usar **Sincronização de script → Sincronizar com…** no Explorer do Studio. O reteste usou diretório limpo sem ponto inicial, caminho com barras invertidas no seletor e fonte em UTF-8 sem BOM. O Studio criou uma subpasta com o nome da instância sob o diretório selecionado. Conferir o caminho criado antes de editar no disco, verificar a fonte pelo MCP, salvar e reabrir. Se houver conflito, revisar a lista de adições, alterações e remoções antes de confirmar qualquer lado. Na migração, exigir uma cópia recuperável e conferir todas as 17 instâncias antes e depois de vincular as três áreas reais.
 
