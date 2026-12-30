@@ -1,6 +1,13 @@
 # Estado atual do RPG
 
-## Alpha · etapa 03 aguardando aceite
+## Alpha · etapa 03 · reformulação artística aguardando aceite
+
+- O proprietário solicitou o refinamento do mapa oficial antes do graybox. Em `etapa/03-arte`, a base recuperável é `4d777b1`. O Studio confirmou `game/Ilhas.rbxlx` salvo e em Edit. A cópia experimental ficou fora do trabalho.
+- Substituímos as copas esféricas por 29 árvores da mata, abrimos a clareira, ajustamos a vegetação ao solo e trabalhamos a orla, a luz, o farol, as fachadas, a doca e o acampamento. Conferimos os apoios das 29 árvores novas e dos 22 recipientes existentes. O histórico de integração abaixo registra as contagens anteriores à reformulação.
+- Em Play, nove pontos de caminhada, três entradas e a ronda passaram. Foram observados 55 XP, 20 moedas, botas equipadas, patrulha até 100 XP, nível 2, 108 de vida e Fio afiado com +3 de dano. A luz da fogueira variou. Os 14 scripts anteriores conferem com a base. O único acréscimo foi LumeDaVigilia, com fonte conferido.
+- Comparações locais em `.evidencias-alpha03.tmp/` com sufixos Antes e Final para Farol, Bosque, Doca, Rua e Costa, além de FogoPlay. Pendem avaliação visual do proprietário, desempenho em aparelho físico e verificação em outra conta. A etapa 04 depende do aceite.
+
+### Integração inicial
 
 - Branch local `etapa/03-arte`. A etapa 02 foi integrada a master e confirmada no GitHub em `9380a6f08ca3f78ab0343fd9112c15ff907be41b`. O Script Sync automático segue como pendência técnica. A integração de fontes continua pelo MCP.
 - O 3D Importer integrou os 13 modelos identificados nos [créditos](assets-v03.md). São 113 instâncias no cenário, com 272 MeshParts e 29 IDs de malha reutilizados. Os protótipos ficam em `ServerStorage/Kit`. A geometria visual usa colisão desativada. Colisões, posições e rotações originais continuam nos marcadores.

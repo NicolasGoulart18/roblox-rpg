@@ -10,6 +10,10 @@ Recursos gratuitos de Quaternius sob [CC0 1.0](https://creativecommons.org/publi
 - [Modular Weapons](https://quaternius.itch.io/lowpoly-medieval-weapons) forneceu referências geométricas de Sword, Dagger, Axe, Bow_Golden e Shield_Heater. As formas foram simplificadas em peças articuladas. Os trajes são próprios do projeto.
 - [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) forneceu amostras de Sword_Idle, Walk_Loop, Sword_Attack, Death01, Roll e Hit_Chest, adaptadas às juntas R6 e R15. [Espelho do GLB Standard](https://github.com/WaviestSun/atelier-packs), SHA-256 `69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997`.
 
+## Reformulação costeira da Alpha
+
+A mata reutiliza os modelos CC0 do [Ultimate Nature de Quaternius](https://quaternius.com/packs/ultimatenature.html) com novas escalas, raízes e paletas. Baús, caixotes e barris usam o Fantasy Props MegaKit creditado acima. A heráldica, as ferragens, a rede, a carroça, os detalhes de construção e a fogueira usam peças e efeitos nativos montados pelo projeto. A pesquisa na Creator Store não resultou em importações. O script de luz é próprio.
+
 ## Lorc · Game-icons.net
 
 Ícones de Lorc sob [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). A licença permite uso comercial com atribuição. Ícones redimensionados para 24 × 24, convertidos para máscaras monocromáticas e recoloridos. Manter o crédito, a licença e a indicação de adaptação nas distribuições.
