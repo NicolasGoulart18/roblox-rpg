@@ -24,6 +24,17 @@ equipamento.Parent = rede
 
 Trajes.vestir(vigia :: Model, "Vigia")
 Trajes.vestir(saqueador, "Saqueador")
+for _, morador in ilha:WaitForChild("Moradores"):GetChildren() do
+	if not morador:IsA("Model") then continue end
+	if morador.Name == "Cavaleiro" then
+		Trajes.vestir(morador, "Cavaleiro")
+		Trajes.equipar(morador, "Espada", true)
+	elseif morador.Name == "Comerciante" then
+		Trajes.vestir(morador, "Comerciante")
+	else
+		Trajes.vestir(morador, "Habitante")
+	end
+end
 local function vestirJogador(jogador: Player)
 	local function vestir(personagem: Model)
 		local h = personagem:WaitForChild("Humanoid", 5)

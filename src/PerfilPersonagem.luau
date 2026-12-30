@@ -26,8 +26,8 @@ function PerfilPersonagem.novo(): Dados
 		habilidades = {},
 		pontos = { atributos = 0, habilidades = 0, nivelCreditado = 1 },
 		saldos = { moedas = 0, diamantes = 0 },
-		inventario = {},
-		equipamentos = {},
+		inventario = { Espada = 1, Adaga = 1, Machado = 1, Arco = 1, Escudo = 1 },
+		equipamentos = { arma = "Espada" },
 		missoes = { vigilia = "Disponivel" },
 	}
 end

@@ -71,3 +71,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-29T10:49:47Z · continuidade-rpg · Registra o hotfix V0.2 e os testes no Studio
 
 - 2026-12-29T10:58:54Z · roblox-world-building,gamedev-craft-playtesting · Integra 13 modelos CC0 do Quaternius e abre os interiores da vila
+
+- 2026-12-30T06:36:03Z · roblox-characters-animation,roblox-combat-systems,roblox-game-systems · Integra moradores, arsenal e animações com riposta, rolamento e disparo validados no Studio

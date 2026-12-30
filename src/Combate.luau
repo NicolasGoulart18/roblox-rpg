@@ -19,6 +19,10 @@ local COMBO = {
 	{ nome = "Martelo", contato = 0.32, duracao = 0.71, dano = 25 },
 }
 local JANELA_COMBO = 0.72 -- após recuperar a postura
+local PESADO = { nome = "Pesado", contato = 0.56, duracao = 1.07, dano = 36 }
+local RIPOSTA = { nome = "Riposta", contato = 0.16, duracao = 0.51, dano = 29 }
+local TIRO = { nome = "Disparo", contato = 0.42, duracao = 0.79, dano = 18 }
+local TIRO_FORTE = { nome = "Disparo", contato = 0.75, duracao = 1.22, dano = 30 }
 local GUARDA = 0.95
 local AVISO_SAQUEADOR = 0.87
 
@@ -31,6 +35,7 @@ type Lutador = {
 	esquivaAte: number,
 	recuperarApos: number,
 	combo: number,
+	ripostaAte: number,
 }
 
 type Inimigo = {
@@ -101,7 +106,7 @@ local function vivo(personagem: Model?): (Humanoid?, BasePart?)
 	return nil, nil
 end
 
-local function recuar(personagem: Model, humanoide: Humanoid, raiz: BasePart, outro: BasePart?): boolean
+local function recuar(personagem: Model, humanoide: Humanoid, raiz: BasePart, outro: BasePart?, rolar: boolean): boolean
 	if humanoide.FloorMaterial == Enum.Material.Air then
 		return false
 	end
@@ -113,7 +118,7 @@ local function recuar(personagem: Model, humanoide: Humanoid, raiz: BasePart, ou
 		return false
 	end
 	local filtro = parametros({ personagem })
-	local percurso = direcao.Unit * 4.6
+	local percurso = direcao.Unit * (if rolar then 6.5 else 4.6)
 	local colisao = workspace:Blockcast(CFrame.new(origem), Vector3.new(2.3, 2.75, 2.3), percurso, filtro)
 	if colisao then
 		percurso = direcao.Unit * math.max(0, colisao.Distance - 0.35)
@@ -128,7 +133,26 @@ local function recuar(personagem: Model, humanoide: Humanoid, raiz: BasePart, ou
 	end
 
 	-- A origem, o trecho livre e o ponto de chegada são medidos no servidor.
-	personagem:PivotTo(personagem:GetPivot() + percurso + Vector3.new(0, destino.Position.Y - chao.Position.Y, 0))
+	local deslocamento = percurso + Vector3.new(0, destino.Position.Y - chao.Position.Y, 0)
+	if rolar then
+		-- A raiz avança só até o último trecho livre, mesmo com um obstáculo móvel.
+		local inicio = raiz.Position
+		local tempo = os.clock()
+		task.spawn(function()
+			while personagem.Parent and humanoide.Health > 0 and not raiz.Anchored do
+				local t = math.min(1, (os.clock() - tempo) / 0.42)
+				local passo = inicio + deslocamento * math.sin(t * math.pi * 0.5) - raiz.Position
+				if passo.Magnitude > 0.001 then
+					if workspace:Blockcast(raiz.CFrame, Vector3.new(2.3, 2.75, 2.3), passo, filtro) then break end
+					personagem:PivotTo(personagem:GetPivot() + passo)
+				end
+				if t >= 1 then break end
+				task.wait()
+			end
+		end)
+	else
+		personagem:PivotTo(personagem:GetPivot() + deslocamento)
+	end
 	return true
 end
 
@@ -228,10 +252,13 @@ function Combate.iniciar(
 	end
 
 	local function prepararJogador(jogador: Player)
+		local function vestirArma(personagem: Model)
+			Trajes.equipar(personagem, jogador:GetAttribute("Arma") or "Espada", jogador:GetAttribute("Escudo") == true)
+		end
 		local function prepararPersonagem(personagem: Model)
 			local estado: Lutador = {
 				personagem = personagem, folego = FOLEGO_MAXIMO + bonus(jogador, "FolegoExtra"), combo = 0, ultimoPedido = -1,
-				proximaAcao = 0, guardaAte = 0, esquivaAte = 0, recuperarApos = 0,
+				proximaAcao = 0, guardaAte = 0, esquivaAte = 0, recuperarApos = 0, ripostaAte = 0,
 			}
 			lutadores[jogador] = estado
 			jogador:SetAttribute("Folego", estado.folego)
@@ -242,13 +269,13 @@ function Combate.iniciar(
 			prepararMorte(personagem, humanoide)
 			personagem:WaitForChild(if humanoide.RigType == Enum.HumanoidRigType.R15 then "RightHand" else "Right Arm", 5)
 			if jogador.Character == personagem then
-				montarEspada(personagem)
+				vestirArma(personagem)
 			end
 		end
 
 		jogador.CharacterAdded:Connect(prepararPersonagem)
 		jogador.CharacterAppearanceLoaded:Connect(function(personagem)
-			if jogador.Character == personagem then montarEspada(personagem) end
+			if jogador.Character == personagem then vestirArma(personagem) end
 		end)
 		if jogador.Character then
 			task.spawn(prepararPersonagem, jogador.Character)
@@ -268,7 +295,7 @@ function Combate.iniciar(
 	end
 
 	controle.OnServerEvent:Connect(function(jogador: Player, pedido: unknown)
-		if pedido ~= "Atacar" and pedido ~= "Defender" and pedido ~= "Esquivar" then
+		if pedido ~= "Atacar" and pedido ~= "Defender" and pedido ~= "Esquivar" and pedido ~= "Pesado" and pedido ~= "Rolar" then
 			return
 		end
 		local estado = lutadores[jogador]
@@ -285,13 +312,19 @@ function Combate.iniciar(
 			return
 		end
 
-		local custo = if pedido == "Atacar" then 12 elseif pedido == "Defender" then 14 else 20
+		local arma = jogador:GetAttribute("Arma") or "Espada"
+		local arco = arma == "Arco"
+		local riposta = pedido == "Atacar" and agora < estado.ripostaAte and not arco
+		local custo = if pedido == "Pesado" then 26 elseif pedido == "Rolar" then 28
+			elseif pedido == "Esquivar" then 20 elseif pedido == "Defender" then 14
+			elseif arma == "Adaga" then 9 elseif arma == "Machado" then 16 else 12
 		if estado.folego < custo then
 			controle:FireClient(jogador, "Sem fôlego")
 			return
 		end
 		local zona, atual = maisProximo(raiz.Position)
-		if pedido == "Esquivar" and not recuar(estado.personagem, humanoide, raiz, if atual then atual.raiz else nil) then
+		local evadir = pedido == "Esquivar" or pedido == "Rolar"
+		if evadir and not recuar(estado.personagem, humanoide, raiz, if atual then atual.raiz else nil, pedido == "Rolar") then
 			controle:FireClient(jogador, "Sem espaço para esquivar")
 			return
 		end
@@ -299,39 +332,65 @@ function Combate.iniciar(
 		estado.recuperarApos = agora + 1.15
 		jogador:SetAttribute("Folego", math.round(estado.folego))
 
-		if pedido ~= "Atacar" then estado.combo = 0 end
+		estado.ripostaAte = 0
+		estado.guardaAte = 0
+		if pedido ~= "Atacar" or arco or riposta then estado.combo = 0 end
 		if pedido == "Defender" then
 			estado.guardaAte = agora + GUARDA
 			estado.proximaAcao = agora + 0.97
 			animar(estado.personagem, "Guarda", GUARDA, GUARDA + 0.13, nil)
 			controle:FireClient(jogador, "Guarda erguida")
-		elseif pedido == "Esquivar" then
-			local janela = math.min(0.68, 0.37 + bonus(jogador, "EsquivaExtra"))
+		elseif evadir then
+			local rolar = pedido == "Rolar"
+			local janela = math.min(0.68, (if rolar then 0.5 else 0.37) + bonus(jogador, "EsquivaExtra"))
 			estado.esquivaAte = agora + janela
-			estado.proximaAcao = agora + 0.72
-			animar(estado.personagem, "Esquiva", janela, janela + 0.14, nil)
-			controle:FireClient(jogador, "Esquiva")
+			estado.proximaAcao = agora + (if rolar then 0.93 else 0.72)
+			local nome = if rolar then "Rolamento" else "Esquiva"
+			animar(estado.personagem, nome, janela, if rolar then 0.72 else janela + 0.14, nil)
+			controle:FireClient(jogador, nome)
 		else
-			estado.combo = if agora <= estado.proximaAcao + JANELA_COMBO then estado.combo % #COMBO + 1 else 1
-			local golpe = COMBO[estado.combo]
-			estado.proximaAcao = agora + golpe.duracao
-			animar(estado.personagem, golpe.nome, golpe.contato, golpe.duracao, function()
+			local golpe = PESADO
+			if arco then
+				golpe = if pedido == "Pesado" then TIRO_FORTE else TIRO
+			elseif riposta then
+				golpe = RIPOSTA
+			elseif pedido == "Atacar" then
+				estado.combo = if agora <= estado.proximaAcao + JANELA_COMBO then estado.combo % #COMBO + 1 else 1
+				golpe = COMBO[estado.combo]
+			end
+			local ritmo = if arma == "Adaga" then 0.82 elseif arma == "Machado" then 1.15 else 1
+			local alcance = if arco then 16 elseif arma == "Adaga" then 4.95 else ALCANCE
+			local cone = if arco then 0.89 elseif golpe.nome == "Martelo" or golpe == PESADO then 0.78 else 0.41
+			estado.proximaAcao = agora + golpe.duracao * ritmo
+			if arco and zona and atual then
+				-- Antecipar apenas o voo visual. O servidor revalida o alvo no contato.
+				task.delay(golpe.contato - 0.065, function()
+					local _, origem = vivo(jogador.Character)
+					if not origem or lutadores[jogador] ~= estado or zona.inimigo ~= atual
+						or atual.humanoide.Health <= 0 or not emCombate(zona, origem.Position, RAIO_DO_ENCONTRO)
+						or (atual.raiz.Position - origem.Position).Magnitude > alcance
+						or not deFrente(origem, atual.raiz.Position, cone) or not emVista(origem, atual.raiz) then return end
+					controle:FireAllClients("Flecha", origem.Position, atual.raiz.Position)
+				end)
+			end
+			animar(estado.personagem, golpe.nome, golpe.contato * ritmo, golpe.duracao * ritmo, function()
 				local _, raizContato = vivo(jogador.Character)
 				if lutadores[jogador] ~= estado or jogador.Character ~= estado.personagem or not raizContato then
 					return
 				end
+				if (jogador:GetAttribute("Arma") or "Espada") ~= arma then return end
 				if not zona or not atual or zona.inimigo ~= atual or atual.humanoide.Health <= 0
 					or not emCombate(zona, raizContato.Position, RAIO_DO_ENCONTRO)
 					or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1)
-					or (atual.raiz.Position - raizContato.Position).Magnitude > ALCANCE
-					or not deFrente(raizContato, atual.raiz.Position, if golpe.nome == "Martelo" then 0.78 else 0.41)
+					or (atual.raiz.Position - raizContato.Position).Magnitude > alcance
+					or not deFrente(raizContato, atual.raiz.Position, cone)
 					or not emVista(raizContato, atual.raiz) then
 					controle:FireClient(jogador, "Golpe no vazio")
 					return
 				end
 				local vidaAntes = atual.humanoide.Health
 				local critico = math.random() < bonus(jogador, "CriticoExtra") / 100
-				local dano = golpe.dano + bonus(jogador, "DanoExtra")
+				local dano = golpe.dano + bonus(jogador, "DanoExtra") + (if arma == "Machado" then 5 elseif arma == "Adaga" then -3 else 0)
 				atual.humanoide:TakeDamage(if critico then math.round(dano * 1.5) else dano)
 				if atual.humanoide.Health >= vidaAntes then
 					controle:FireClient(jogador, "Golpe sem efeito")
@@ -349,6 +408,7 @@ function Combate.iniciar(
 				controle:FireClient(jogador, resumo, "Acerto", atual.raiz.Position)
 			end)
 		end
+		jogador:SetAttribute("OcupadoAte", workspace:GetServerTimeNow() + estado.proximaAcao - agora)
 	end)
 
 	local function resolverGolpe(zona: Zona, atual: Inimigo, alvo: Player, personagemAlvo: Model?, agora: number)
@@ -374,7 +434,12 @@ function Combate.iniciar(
 		local dano = math.max(1, 18 - (if lerDefesa then lerDefesa(alvo) else 0))
 		local bloqueou = agora < estado.guardaAte and deFrente(raiz, atual.raiz.Position)
 		if bloqueou then
-			dano = math.max(0, math.ceil(dano * 0.25) - bonus(alvo, "BloqueioExtra"))
+			local fator = if alvo:GetAttribute("Escudo") == true then 0.12 else 0.25
+			dano = math.max(0, math.ceil(dano * fator) - bonus(alvo, "BloqueioExtra"))
+			if alvo:GetAttribute("Arma") ~= "Arco" then
+				estado.ripostaAte = agora + 0.8
+				estado.proximaAcao = agora + 0.09
+			end
 		end
 		local vidaAntes = humanoide.Health
 		humanoide:TakeDamage(dano)
@@ -382,7 +447,7 @@ function Combate.iniciar(
 			if humanoide.Health > 0 then
 				animar(estado.personagem, if bloqueou then "Aparo" else "Recuo", 0.075, 0.29, nil)
 			end
-			controle:FireClient(alvo, if bloqueou then "Golpe bloqueado" else "Saqueador acertou",
+			controle:FireClient(alvo, if estado.ripostaAte > agora then "Bloqueado • ataque para ripostar" elseif bloqueou then "Golpe bloqueado" else "Saqueador acertou",
 				if bloqueou then "Bloqueio" else "Ferida", raiz.Position:Lerp(atual.raiz.Position, if bloqueou then 0.33 else 0))
 		end
 	end

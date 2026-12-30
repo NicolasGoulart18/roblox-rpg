@@ -1,5 +1,7 @@
 --!strict
 local Players = game:GetService("Players")
+local Trajes = require(script.Parent.Trajes)
+local armas: {[string]: boolean} = { Espada = true, Adaga = true, Machado = true, Arco = true }
 local Missao = require(script.Parent.MissaoVigilia)
 local Travessias = require(script.Parent.Travessias)
 local Evolucao = require(script.Parent.Evolucao)
@@ -83,6 +85,8 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		jogador:SetAttribute("BotasDisponiveis", (perfil.inventario[Missao.BOTAS] or 0) > 0)
 		jogador:SetAttribute("BotasEquipadas", Missao.estaComBotas(perfil))
 		jogador:SetAttribute("DefesaBotas", Missao.DEFESA_BOTAS)
+		jogador:SetAttribute("Arma", perfil.equipamentos.arma or "Espada")
+		jogador:SetAttribute("Escudo", perfil.equipamentos.escudo == "Escudo")
 		Evolucao.publicar(jogador, perfil)
 		jogador:SetAttribute("Defesa", Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura)
 		jogador:SetAttribute("MissaoVigilia", perfil.missoes.vigilia)
@@ -143,7 +147,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 	end)
 
 	equipamento.OnServerEvent:Connect(function(jogador: Player, acao: unknown, id: unknown)
-		if (acao ~= "Equipar" and acao ~= "Retirar") or id ~= Missao.BOTAS then return end
+		if (acao ~= "Equipar" and acao ~= "Retirar") or typeof(id) ~= "string" then return end
 		local agora = os.clock()
 		local perfil = perfis[jogador]
 		local personagem = jogador.Character
@@ -151,11 +155,27 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		if not perfil or not personagem or not humanoide or humanoide.Health <= 0 or agora - (ultimaTroca[jogador] or -1) < 0.25 then
 			return
 		end
+		if (perfil.inventario[id] or 0) < 1 then return end
+		if workspace:GetServerTimeNow() < (jogador:GetAttribute("OcupadoAte") or 0) then return end
 		ultimaTroca[jogador] = agora
-		if Missao.equipar(perfil, id, acao == "Equipar") then
+		local slots = perfil.equipamentos
+		if id == Missao.BOTAS then
+			if not Missao.equipar(perfil, id, acao == "Equipar") then return end
 			montarBotas(personagem, Missao.estaComBotas(perfil))
-			publicar(jogador, perfil)
+		else
+			if id == "Escudo" then
+				if slots.arma == "Arco" then return end
+				slots.escudo = if acao == "Equipar" then id else nil
+			elseif armas[id] then
+				if acao == "Retirar" and slots.arma ~= id then return end
+				if id == "Arco" and slots.escudo then return end
+				slots.arma = if acao == "Equipar" then id else "Espada"
+			else
+				return
+			end
+			Trajes.equipar(personagem, slots.arma or "Espada", slots.escudo == "Escudo")
 		end
+		publicar(jogador, perfil)
 	end)
 
 	pedido.OnServerEvent:Connect(function(jogador: Player, tipo: unknown, id: unknown)
