@@ -132,27 +132,27 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>-7.00866222</X>
-					<Y>69.8909378</Y>
-					<Z>99.873024</Z>
-					<R00>0.929314613</R00>
-					<R01>0.150206223</R01>
-					<R02>-0.337361217</R02>
-					<R10>-0</R10>
-					<R11>0.913542211</R11>
-					<R12>0.406744182</R12>
-					<R20>0.36928919</R20>
-					<R21>-0.377993315</R21>
-					<R22>0.848968029</R22>
+					<X>-38.0407104</X>
+					<Y>74.9321671</Y>
+					<Z>117.728279</Z>
+					<R00>0.999966085</R00>
+					<R01>0.00338803697</R01>
+					<R02>-0.00750350766</R02>
+					<R10>2.32830616e-10</R10>
+					<R11>0.911399901</R11>
+					<R12>0.411521822</R12>
+					<R20>0.00823294651</R20>
+					<R21>-0.411507875</R21>
+					<R22>0.911369085</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>-6.33392429</X>
-					<Y>69.0774307</Y>
-					<Z>98.1750488</Z>
+					<X>-38.0257034</X>
+					<Y>74.1091232</Y>
+					<Z>115.90554</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -107393,7 +107393,7 @@ gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP8=]]></BinaryS
 							<bool name="BreakJointsOnDeath">true</bool>
 							<token name="CollisionType">0</token>
 							<token name="DisplayDistanceType">0</token>
-							<string name="DisplayName">Vigia do cais</string>
+							<string name="DisplayName">Comerciante</string>
 							<bool name="EvaluateStateMachine">true</bool>
 							<float name="HealthDisplayDistance">100</float>
 							<token name="HealthDisplayType">2</token>
@@ -109388,7 +109388,7 @@ gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP8=]]></BinaryS
 							<bool name="BreakJointsOnDeath">true</bool>
 							<token name="CollisionType">0</token>
 							<token name="DisplayDistanceType">0</token>
-							<string name="DisplayName">Vigia do cais</string>
+							<string name="DisplayName">Habitante</string>
 							<bool name="EvaluateStateMachine">true</bool>
 							<float name="HealthDisplayDistance">100</float>
 							<token name="HealthDisplayType">2</token>
@@ -111383,7 +111383,7 @@ gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP+A/4D/gP8=]]></BinaryS
 							<bool name="BreakJointsOnDeath">true</bool>
 							<token name="CollisionType">0</token>
 							<token name="DisplayDistanceType">0</token>
-							<string name="DisplayName">Vigia do cais</string>
+							<string name="DisplayName">Cavaleiro</string>
 							<bool name="EvaluateStateMachine">true</bool>
 							<float name="HealthDisplayDistance">100</float>
 							<token name="HealthDisplayType">2</token>
@@ -113177,6 +113177,7 @@ gui.Parent = playerGui
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 
 local jogador = Players.LocalPlayer
@@ -113636,6 +113637,7 @@ local personagem = jogador.Character
 if personagem then task.spawn(acompanharVida, personagem) end
 apresentar()
 gui.Parent = playerGui
+StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
 ]]></ProtectedString>
 					<bool name="Disabled">false</bool>
 					<Content name="LinkedSource"><null></null></Content>

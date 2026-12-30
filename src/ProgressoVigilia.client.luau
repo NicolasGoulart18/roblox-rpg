@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 
 local jogador = Players.LocalPlayer
@@ -461,3 +462,4 @@ local personagem = jogador.Character
 if personagem then task.spawn(acompanharVida, personagem) end
 apresentar()
 gui.Parent = playerGui
+StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
