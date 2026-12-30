@@ -1,12 +1,19 @@
 # Estado atual do RPG
 
-## Etapa 04 · revisão do Gate A
+## Etapa 04 · Gate B aguardando aceite
+
+- O proprietário aprovou o Gate A revisado em `aa62857`. O Gate B está salvo em `game/Ilhas-graybox.rbxlx`, no branch `etapa/04-graybox`. O terreno e os 15 fontes são idênticos aos do Gate A. O mapa anterior segue recuperável em `70e0811` e no acervo em ServerStorage da cópia.
+- Nascimento e vigia no porto, três moradores na vila, primeiro saqueador no bosque e patrulha no acampamento. A vigia está a 409 studs do encontro mais próximo. As pedras de passagem reaproveitadas sinalizam o trajeto da ronda pelas trilhas existentes.
+- Play confirmou 10 XP e 5 moedas no primeiro encontro e um total de 55 XP e 20 moedas após a entrega, sem duplicar na segunda conversa. Botas equipadas, retiradas e reequipadas mudaram a Defesa 0 → 4 → 0 → 4. A patrulha levou a 100 XP e nível 2. Vitalidade elevou a vida máxima a 108 e Fio afiado concedeu +3 de dano. Após renascer no porto, o perfil da sessão manteve missão, XP, moedas, habilidade, espada e botas.
+- No reteste salvo, a ida e a volta cruzaram a ponte oeste. O combo causou 18, 19 e 23 de dano efetivo. A aproximação automática em linha reta esbarrou na vigia no retorno. Contornei a NPC pelo oeste e entreguei a ronda a 4,1 studs com 100 de vida. A segunda conversa manteve a recompensa. Capturas em `.evidencias-alpha04.tmp/`. A promoção do graybox e a prova artística dependem do aceite do proprietário.
+
+## Histórico · Gate A revisado
 
 - Em `etapa/04-graybox`, o commit `9c83351` incorporou os cinco documentos de `origin/docs/direcao-alpha-20261230`. A versão de seis regiões é recuperável em `2784a01`. O Studio salvou a revisão em `game/Ilhas-graybox.rbxlx`. Os 15 fontes conferem com o mapa oficial e a cópia anterior. Gameplay suspenso apenas na cópia.
 - No terreno principal, a grade de raycasts a cada 4 studs estimou 956 × 920 studs e 635.888 studs² secos, excluindo ilhotas. Porto e vila ao sul, bosque costeiro com duas pontes, farol a leste e reserva do Santuário a noroeste, território dos saqueadores ao norte. O bosque usa 64 volumes provisórios para testar espaço e visibilidade. A reserva mede 113 × 104 studs em X/Z −273/−155.
 - Play a 16 studs/s, por trechos em duas sessões. Início → vila 8,5 s, vila → bosque 22,6 s, bosque → reserva 12,7 s, reserva → acampamento 23,2 s, acampamento → clareira 19,2 s, clareira → farol 14,7 s e farol → vila 30,8 s. Soma de 131,7 s. Atalho transversal 20,5 s e ligação leste 6 s.
 - O primeiro retorno do farol travou. Corrigido o meandro e repetida a caminhada nos dois sentidos. Pico amostrado da rota caiu de 68,9° para 14,4°. Máximo nas nove rotas de 16,9°. Em 2.772 sondagens no eixo e a ±5 studs, nenhum volume bloqueou a faixa. Retirado um gabarito sem apoio na margem. Nova checagem dos apoios terrestres em nove pontos por volume passou.
-- Aguardando o proprietário percorrer o novo Gate A e aprovar forma, distâncias, relevo e distribuição. Evidências em `.evidencias-alpha04.tmp/`, vistas Aerea9Final e Costa9Final. Gate B transferirá NPCs, zonas e sistemas, com regressão jogável antes do aceite. A prova artística de floresta junto ao porto virá depois. [Candidatos](assets-v03.md) sujeitos a avaliação no Studio e em celular.
+- O proprietário aprovou forma, distâncias, relevo e distribuição. Evidências em `.evidencias-alpha04.tmp/`, vistas Aerea9Final e Costa9Final.
 
 ## Histórico · primeira proposta do Gate A
 
