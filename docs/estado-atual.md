@@ -2,7 +2,11 @@
 
 ## Etapa 04 · revisão do Gate A
 
-Em 30/12/2026 a direção aprovada passou a três regiões e referência de 900 × 900 studs. O graybox anterior está preservado em `2784a01`. O novo percurso depende de aceite próprio antes do Gate B.
+- Em `etapa/04-graybox`, o commit `9c83351` incorporou os cinco documentos de `origin/docs/direcao-alpha-20261230`. A versão de seis regiões é recuperável em `2784a01`. O Studio salvou a revisão em `game/Ilhas-graybox.rbxlx`. Os 15 fontes conferem com o mapa oficial e a cópia anterior. Gameplay suspenso apenas na cópia.
+- No terreno principal, a grade de raycasts a cada 4 studs estimou 956 × 920 studs e 635.888 studs² secos, excluindo ilhotas. Porto e vila ao sul, bosque costeiro com duas pontes, farol a leste e reserva do Santuário a noroeste, território dos saqueadores ao norte. O bosque usa 64 volumes provisórios para testar espaço e visibilidade. A reserva mede 113 × 104 studs em X/Z −273/−155.
+- Play a 16 studs/s, por trechos em duas sessões. Início → vila 8,5 s, vila → bosque 22,6 s, bosque → reserva 12,7 s, reserva → acampamento 23,2 s, acampamento → clareira 19,2 s, clareira → farol 14,7 s e farol → vila 30,8 s. Soma de 131,7 s. Atalho transversal 20,5 s e ligação leste 6 s.
+- O primeiro retorno do farol travou. Corrigido o meandro e repetida a caminhada nos dois sentidos. Pico amostrado da rota caiu de 68,9° para 14,4°. Máximo nas nove rotas de 16,9°. Em 2.772 sondagens no eixo e a ±5 studs, nenhum volume bloqueou a faixa. Retirado um gabarito sem apoio na margem. Nova checagem dos apoios terrestres em nove pontos por volume passou.
+- Aguardando o proprietário percorrer o novo Gate A e aprovar forma, distâncias, relevo e distribuição. Evidências em `.evidencias-alpha04.tmp/`, vistas Aerea9Final e Costa9Final. Gate B transferirá NPCs, zonas e sistemas, com regressão jogável antes do aceite. A prova artística de floresta junto ao porto virá depois. [Candidatos](assets-v03.md) sujeitos a avaliação no Studio e em celular.
 
 ## Histórico · primeira proposta do Gate A
 

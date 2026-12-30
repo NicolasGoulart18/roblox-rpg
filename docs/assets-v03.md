@@ -6,6 +6,8 @@ Triagem de catálogo, sem importação no graybox. Licença e especificações c
 
 | Recurso | Crédito e condição | Avaliação para o porto |
 | --- | --- | --- |
+| [Forest Ground 01](https://polyhaven.com/a/forrest_ground_01) | Rob Tuytel, Poly Haven, CC0 | Testar folhas secas, gravetos e musgo na transição entre a trilha e a mata. Conferir repetição e custo em 1K junto à vila. |
+| [Pine Tree](https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478) | Wenedi, CC Attribution. Conferir versão e preparar atribuição antes do uso. | 1,7 mil triângulos e 1,4 mil vértices anunciados. Verificar recortes de folhagem, sobreposição de transparências, leitura a contraluz e colisão do tronco na prova do bosque. |
 | [Weathered Planks](https://polyhaven.com/a/weathered_planks) | Dimitrios Savva e Dario Barresi, CC0 | Testar textura de madeira no cais em 1K. Conferir orientação das normais e escala do padrão de 2 m. |
 | [Coastal Cliff 01](https://polyhaven.com/a/coastal_cliff_01) | Rob Tuytel e Rico Cilliers, CC0 | A malha de 866 mil triângulos exige recorte, retopologia e bake no Blender antes de testar FBX com colisão simplificada. |
 | [Wooden Barrel](https://sketchfab.com/3d-models/wooden-barrel-game-ready-asset-327709ad4fb84207bfc38d388a946163) | Aparicio Silva 3D, CC Attribution. Confirmar versão e incluir crédito, licença e alterações antes do uso. | 4,4 mil triângulos e 2,5 mil vértices anunciados. Comparar custo de repetição, UV e aros com o barril atual. |
