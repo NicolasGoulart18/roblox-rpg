@@ -1,0 +1,17 @@
+# Créditos da V0.3
+
+## Quaternius
+
+Recursos gratuitos de Quaternius sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), com adaptação e uso comercial permitidos. As versões Standard dos kits incluem apenas parte do catálogo.
+
+- [Ultimate Nature](https://quaternius.itch.io/150-lowpoly-nature-models) forneceu BirchTree_Autumn_2, BushBerries_1, CommonTree_2, Flowers e PineTree_1.
+- [Medieval Village MegaKit](https://quaternius.itch.io/medieval-village-megakit) forneceu DoorFrame_Round_Brick e Window_Wide_Round1.
+- [Fantasy Props MegaKit](https://quaternius.itch.io/fantasy-props-megakit) forneceu Barrel, Bed_Twin1, Chair_1, Chest_Wood, Crate_Wooden e Table_Large. Os três pacotes usam geometria OBJ normalizada, com paleta local e malhas montadas no cliente.
+- [Modular Weapons](https://quaternius.itch.io/lowpoly-medieval-weapons) forneceu referências geométricas de Sword, Dagger, Axe, Bow_Golden e Shield_Heater. As formas foram simplificadas em peças articuladas. Os trajes são próprios do projeto.
+- [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) forneceu amostras de Sword_Idle, Walk_Loop, Sword_Attack, Death01, Roll e Hit_Chest, adaptadas às juntas R6 e R15. [Espelho do GLB Standard](https://github.com/WaviestSun/atelier-packs), SHA-256 `69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997`.
+
+## Lorc · Game-icons.net
+
+Ícones de Lorc sob [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). A licença permite uso comercial com atribuição. Ícones redimensionados para 24 × 24, convertidos para máscaras monocromáticas e recoloridos. Manter o crédito, a licença e a indicação de adaptação nas distribuições.
+
+[broadsword](https://game-icons.net/1x1/lorc/broadsword.html), [plain-dagger](https://game-icons.net/1x1/lorc/plain-dagger.html), [battle-axe](https://game-icons.net/1x1/lorc/battle-axe.html), [high-shot](https://game-icons.net/1x1/lorc/high-shot.html), [checked-shield](https://game-icons.net/1x1/lorc/checked-shield.html), [leather-boot](https://game-icons.net/1x1/lorc/leather-boot.html), [archery-target](https://game-icons.net/1x1/lorc/archery-target.html), [sword-wound](https://game-icons.net/1x1/lorc/sword-wound.html), [crown](https://game-icons.net/1x1/lorc/crown.html), [castle](https://game-icons.net/1x1/lorc/castle.html), [crossed-swords](https://game-icons.net/1x1/lorc/crossed-swords.html), [gem-pendant](https://game-icons.net/1x1/lorc/gem-pendant.html), [wingfoot](https://game-icons.net/1x1/lorc/wingfoot.html), [heart-bottle](https://game-icons.net/1x1/lorc/heart-bottle.html), [lightning-storm](https://game-icons.net/1x1/lorc/lightning-storm.html), [wave-crest](https://game-icons.net/1x1/lorc/wave-crest.html).

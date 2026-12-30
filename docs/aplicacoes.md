@@ -75,3 +75,5 @@ Cada entrada registra uma aplicação real, o que foi verificado e o resultado. 
 - 2026-12-30T06:36:03Z · roblox-characters-animation,roblox-combat-systems,roblox-game-systems · Integra moradores, arsenal e animações com riposta, rolamento e disparo validados no Studio
 
 - 2026-12-30T06:38:45Z · roblox-ui,rbx-device-simulator-lua,gamedev-craft-playtesting · Integra arsenal e ícones de Lorc com progressão e toque verificados em Play
+
+- 2026-12-30T06:39:25Z · continuidade-rpg · Registra checkpoint V0.3, licenças e adaptações de Quaternius e Lorc

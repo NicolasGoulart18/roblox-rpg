@@ -1,5 +1,12 @@
 # Estado atual do RPG
 
+## Checkpoint V0.3 · 30/12/2026
+
+- Studio local em Edit, 17 fontes integrados em `game/Ilhas.rbxlx`. A geometria Quaternius aparece em Play por meio de Acervo, AcervoVila e Cenario.client. Oito malhas compartilhadas ou agrupadas resolveram o limite encontrado no Studio. O personagem entrou na estalagem, no armazém e no moinho. [Fontes e créditos](assets-v03.md).
+- Cavaleiro, comerciante e habitante são NPCs de ambientação. Leonardo adaptou cinco categorias de equipamento e Rafael integrou movimentos, ataque pesado X, rolamento C e riposta com R após bloqueio. A distribuição inicial das armas e a raridade Comum são experimentais. Retire o escudo antes de equipar o arco.
+- Em Play, disparo de 18, riposta de 29 e pesado de 36. Com machado e escudo, a ronda entregou 55 XP, 20 moedas e botas. A patrulha levou ao nível 2. Pela interface de Sofia, Vitalidade elevou a vida máxima a 108 e Fio afiado foi aprendido. Toque virtual no Galaxy A06 equipou a adaga e iniciou a ronda. Victor revisou os fontes. Evidências locais em `.evidencias-v03.tmp/`.
+- Próximo teste em aparelho físico e multiplayer. Conferir orçamento de malhas em clientes de menor memória e permissões de malhas antes de uma publicação futura. Perfil ainda por sessão. Sem publicação no Roblox.
+
 ## Hotfix V0.2 · 29/12/2026
 
 - Corrigida a transformação que deslocava as 423 peças da expansão. As fundações, degraus, troncos, rochas, ruínas, tendas e passarela foram ajustados ao terreno. A comparação do XML confirmou o mesmo conjunto de instâncias e o terreno preservado.
