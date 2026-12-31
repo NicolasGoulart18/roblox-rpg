@@ -18,6 +18,23 @@ if ($LASTEXITCODE) { throw 'Falha ao empacotar' }
 
 Saídas locais regeneráveis fora do Git, inclusive para evitar caminhos pessoais em binários. Conferir Enseada.blend, Enseada.fbx, vista.png e quatro PNG. A cena reaberta contém as três malhas e quatro imagens empacotadas de 1024 × 512. O FBX usa metros, frente -Z e cima Y. A releitura no Blender verifica triângulos e extrai vértices e UVs de cada face em roundtrip.json. Os mapas da prévia vêm dos mesmos arrays originais, em RGBA 512 × 256. Não se presume que o importador nativo recupere PBR do FBX.
 
+## Integração permanente (31/12/2026)
+
+Variante gerada em `.evidencias-alpha05.tmp/BlenderV2`, sem sobrescrever a prova. O gerador também exporta `Enseada.glb`, com os quatro mapas embutidos em 2048 × 1024. Triângulos: Ardosia 8.764, Oficina 9.916, Fornalha 2.336.
+
+1. Studio, Início, Importar, escolher o GLB. Criador "Eu", somente como modelo, ancorado. O importador recuperou a SurfaceAppearance completa.
+2. Escalar com `ScaleTo(1/.28)` e posicionar pelo pivô na origem `CFrame.new(-58,18.45,190)*CFrame.Angles(0,math.rad(12),0)`.
+3. O importador vira o modelo 180° no eixo Y. Girar em torno da mesma origem antes de conferir com os colisores.
+4. Malhas sem colisão, consulta ou toque. Os 14 colisores são os da prova, com o topo do piso em 0,05.
+
+| Malha | ID |
+|---|---|
+| Ardosia | 101174860420735 |
+| Oficina | 73510140540896 |
+| Fornalha | 131508720060596 |
+
+Texturas: cor 130488423915554, normal 81430137926457, rugosidade 110304485944328, metal 138996068550846. Modelagem e texturas autorais, sem material de terceiros. A prévia descartável abaixo vale para o mapa anterior a esta integração, pois exige 355 descendentes.
+
 ## Prévia descartável
 
 1. Confirmar Ilhas.rbxlx local no MCP e 355 descendentes na forja original. Iniciar Play local. Registrar a base antes da transferência. Nunca executar a prévia em Edit ou servidor.
@@ -38,4 +55,4 @@ Forja com entorno em Workspace de 355 para 80 descendentes ativos (53 preservado
 
 ## Reuso proposto
 
-Separar casca, cobertura e interior por material e distância de leitura. Revisar juntas dos beirais e UV do piso antes da produção. Para armas, definir pivô na pega e validar escala na mão. Para armaduras, testar folgas e deformação no rig. Para embarcações, usar origem na linha de água e casco de colisão separado. Adaptar o leitor a cada caso. Esta prova estática não valida rig, física naval ou persistência.
+Separar casca, cobertura e interior por material e distância de leitura. Para armas, definir pivô na pega e validar escala na mão. Para armaduras, testar folgas e deformação no rig. Para embarcações, usar origem na linha de água e casco de colisão separado. Adaptar o leitor a cada caso. Esta prova estática não valida rig, física naval ou persistência.

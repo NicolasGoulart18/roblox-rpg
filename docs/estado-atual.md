@@ -1,5 +1,13 @@
 # Estado atual do RPG
 
+## Etapa 05 · Forja da Enseada em Blender integrada ao mapa (31/12/2026, Sabrina)
+
+- A forja aprovada na prova entrou de forma definitiva em `Workspace/Ponta da Vigília/Forja da Enseada`: três malhas em `Arquitetura`, 14 colisores simples em `Colisores`, plantas, rochas, fogo, luzes e fumaça mantidos. De 355 para 84 descendentes. A versão anterior completa está em `ServerStorage/Forja anterior ao Blender`.
+- Ajustes sobre a prova: piso em lajes, paredes sem frestas, textura de pedra sem esticar, telhado e oitão traseiro da ala de têmpera fechados. Detalhes em [fluxo Blender](blender-studio.md).
+- Envio pelo importador 3D do Studio para a conta do proprietário, com autorização dele. O jogo não foi publicado.
+- Play local: subida dos degraus, forno, bancada e saída percorridos; parede direita e do fundo bloqueiam; 60 FPS na saída da forja; console sem mensagens. Os 15 scripts têm o mesmo conteúdo do commit anterior. Não testados: celular, combate, missão e medição de triângulos e chamadas de desenho.
+- Pendente: aceite visual do proprietário. Revisão da Flávia, se ele quiser. Próximo passo proposto: encosta, marcadores claros da trilha e volumes cinza do porto; depois a estalagem.
+
 ## Sessão de 31/12/2026 · análise do projeto no Claude Code
 
 - O proprietário passou a usar o Claude Code e pediu commit e push de todas as alterações do projeto ao fim de cada tarefa, como já define o AGENTS.md.

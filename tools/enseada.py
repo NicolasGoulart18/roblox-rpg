@@ -19,7 +19,7 @@ nodes = mat.node_tree.nodes
 links = mat.node_tree.links
 bs = nodes.get("Principled BSDF")
 
-def atlas(n=256):
+def atlas(n=512):
     # Relevo, veio longitudinal e manchas em frequências distintas por material.
     r = np.random.default_rng(504)
     y,x = np.mgrid[0:n,0:n]/n
@@ -44,7 +44,7 @@ def atlas(n=256):
             h += .12*noise(10,8)
         part = np.s_[k//4*n:(k//4+1)*n,k%4*n:(k%4+1)*n,:3]
         maps["BaseColor"][part] = (1+h[:,:,None])*np.array(c)/255
-        dy,dx=np.gradient(h)
+        dy,dx=[g*n/256 for g in np.gradient(h)]
         normal=np.stack([-dx,-dy,np.full_like(x,.55)],axis=2)
         maps["Normal"][part] = .5+.5*normal/np.linalg.norm(normal,axis=2)[:,:,None]
         maps["Metallic"][part] = .85 if k in (iron,brass) else 0
@@ -56,8 +56,8 @@ def atlas(n=256):
         im.filepath_raw=str(out/(key+".png"))
         im.file_format="PNG"
         im.save()
-        # Prévia local em meia resolução. Inverter a origem vertical da imagem.
-        raw=data.reshape(n,2,2*n,2,4).mean(axis=(1,3))[::-1]
+        # Prévia local em 512 × 256. Inverter a origem vertical da imagem.
+        raw=data.reshape(n//2,4,n,4,4).mean(axis=(1,3))[::-1]
         (out/(key+".rgba")).write_bytes((np.clip(raw,0,1)*255).astype("uint8").tobytes())
         tex=nodes.new("ShaderNodeTexImage")
         tex.image=im
@@ -80,9 +80,11 @@ def face(ids,k):
     x,y=zip(*xy)
     w,h=max(x)-min(x),max(y)-min(y)
     assert w*h>1e-7
-    ox,oy=rng.random()*.12,rng.random()*.12
-    uvs.append([((k%4+.035+ox+.8*(xx-min(x))/w)/4,
-                 (k//4+.035+oy+.8*(yy-min(y))/h)/2) for xx,yy in xy])
+    # Densidade uniforme, 5 studs por célula. Faces maiores ocupam a célula inteira.
+    fw,fh=min(.93,w/5),min(.93,h/5)
+    ox,oy=rng.random()*(.93-fw),rng.random()*(.93-fh)
+    uvs.append([((k%4+.035+ox+fw*(xx-min(x))/w)/4,
+                 (k//4+.035+oy+fh*(yy-min(y))/h)/2) for xx,yy in xy])
     faces.append(ids)
 
 def solid(rings,k):
@@ -125,6 +127,8 @@ def curve(points,w,k):
         beam(a,b,w,w,k)
 
 def rubble(x1,x2,y,z,h,d,rows):
+    # Núcleo de argamassa recuado, sem frestas entre as pedras.
+    box((x1+x2)/2,y,z+rows*h/2-.03,x2-x1-.16,d-.34,rows*h-.1,stone)
     for row in range(rows):
         a=x1
         while x2-a>.12:
@@ -138,6 +142,33 @@ def rubble(x1,x2,y,z,h,d,rows):
                   y+rng.uniform(-.06,.06),d,stone)
             a=b
 
+def course(x,y1,y2,z,h,d,rows):
+    box(x,(y1+y2)/2,z+rows*h/2-.03,d-.24,y2-y1-.1,rows*h-.1,stone)
+    for row in range(rows):
+        a=y1
+        while y2-a>.12:
+            b=min(y2,a+rng.uniform(1.5,3.1))
+            if y2-b<.8: b=y2
+            beam((x+rng.uniform(-.04,.04),a+.02,z+(row+.5)*h),
+                 (x+rng.uniform(-.04,.04),b-.02,z+(row+.5)*h),d,h-.03,stone,True)
+            a=b
+
+def paving(x1,x2,y1,y2,top,rows):
+    # Lajes desencontradas com cantos gastos.
+    dy=(y2-y1)/rows
+    for row in range(rows):
+        a=x1
+        while x2-a>.12:
+            b=min(x2,a+rng.uniform(1.8,3.6))
+            if x2-b<1: b=x2
+            l,r,f,t=a+.03,b-.03,y1+row*dy+.03,y1+(row+1)*dy-.03
+            c=[rng.uniform(.08,.26) for _ in range(4)]
+            ring=[(l+c[0],f),(r-c[1],f),(r,f+c[1]),(r,t-c[2]),
+                  (r-c[2],t),(l+c[3],t),(l,t-c[3]),(l,f+c[0])]
+            z=top-rng.uniform(0,.035)
+            solid([[(x,y,q) for x,y in ring] for q in (top-.2,z)],stone)
+            a=b
+
 def arch(x,y,z,r,b,depth,k,n=12):
     for j in range(n):
         a=j*pi/n
@@ -145,11 +176,11 @@ def arch(x,y,z,r,b,depth,k,n=12):
         def pt(t,l): return (x+l*cos(t),z+l*sin(t))
         panel([pt(a,r),pt(a,r+b),pt(p,r+b),pt(p,r)],y,depth,k)
 
-def roof(x,z,side,run,drop,front,back,rows):
+def roof(x,z,side,run,drop,front,back,rows,used=None):
     # Coyau courbe, rangs décalés et nez brisé, égout irrégulier.
     def at(t,y,dh=0):
         return V((x+side*run*t,y,z-drop*(1.48*t-.48*t*t)+dh))
-    for j in range(rows):
+    for j in range(used or rows):
         a=j/rows
         b=(j+1)/rows
         beam(at(a,(front+back)/2),at(b,(front+back)/2),back-front,.32,wood)
@@ -164,6 +195,7 @@ def roof(x,z,side,run,drop,front,back,rows):
             if side<0: pts.reverse()
             solid([[at(u,y,.21+d+(u-a)*.69) for u,y in pts] for d in (0,.115)],slate)
             start=end
+    if used: return
     beam(at(1,front,-.19),at(1,back,-.19),.52,.58,wood)
 def flush(name):
     mesh=bpy.data.meshes.new(name)
@@ -185,17 +217,22 @@ roof(-4,21.1,-1,12,11.8,-12,11,10)
 roof(-4,21.1,1,15,11.8,-12,11,11)
 roof(9,14.7,-1,5.6,6,-13,-5,5)
 roof(9,14.7,1,6.7,6,-13,10,6)
-for x,z,y,end in [(-4,21.5,-12.6,11.4),(9,15.02,-13.6,-4)]:
+# Fecha o encontro com a água principal, sem descer para a oficina.
+roof(9,14.7,-1,5.6,6,-5,10,5,2)
+for x,z,y,end in [(-4,21.5,-12.6,11.4),(9,15.02,-13.6,10.4)]:
     beam((x,y,z),(x,end,z),.72,.64,iron,True)
     for s in [-1,1]:
         curve([(x,y,z),(x+.54*s,y-.32,z+.82),(x+.43*s,y-.54,z+1.53)],.22,brass)
 flush("Ardosia")
 
-box(0,0,-1.7,27,20,3.4,stone)
-for i in range(3): box(-1,-10.45-i*.82,-.3-i*.22,8+i*.44,1,.4,stone)
+box(0,0,-1.79,27,20,3.42,stone)
+paving(-13.5,13.5,-10,10,.05,10)
+for i in range(3):
+    w=(8+i*.44)/3
+    for j in (-1,0,1): box(-1+j*w,-10.45-i*.82,-.3-i*.22,w-.04,1,.4,stone)
 rubble(-13,13,9.46,0,1,.95,10)
 for side in [-13,13]:
-    box(side,0,1.28,.81,19,2.56,stone)
+    course(side,-9.5,9.5,0,.85,.86,3)
     for y in [-9,-1,8.9]:
         beam((side,y,.3),(side,y,10.5),.84,.84,wood,True)
     beam((side,-10,10),(side,10,10),1,.78)
@@ -205,11 +242,11 @@ for y in [-9,0,9]:
     box(-3,y,10.1,21,.73,.76,wood)
     for s in [-1,1]:
         end=-4+s*9.1
-        beam((end,y,10.1),(-4,y,20.5),.5,.5)
+        beam((end,y,9.6),(-4,y,19.8),.5,.5)
         curve([(end,y,5.4),(end-s*.42,y,7.38),(end-s*1.4,y,8.8),
                (end-s*2.7,y,9.58),(end-s*4.45,y,10)],.61,oak)
 for y in [-9.17,9.17]:
-    panel([(-13.5,10),(6.6,10),(1,15),(-4,20.9),(-8,15.6)],y,.34,lime)
+    panel([(-13.5,10),(9.2,10),(6.6,11.3),(1,15.5),(-4,20.9),(-8,15.6)],y,.34,lime)
     for x,height in [(-4,20.8),(-7,16.2),(-1,17.3),(-10,13),(2,14.2)]:
         beam((x,y-.33,10),(x,y-.33,height),.42,.42)
     for s in [-1,1]:
@@ -218,6 +255,10 @@ for x in [-13,5,13]:
     post(x,-9,[(0,1.1),(1.35,.95),(1.65,1.1),(1.96,.79)],stone,8)
     beam((x,-9,1.86),(x,-9,10.45),.97,.97,wood,True)
     for z in [2.2,6.1,9.7]: box(x,-9,z,1.08,1.12,.27,iron)
+# Oitão traseiro da ala de têmpera.
+panel([(6.7,10),(13.4,10),(11.4,11.45),(9,14.3),(6.7,11.4)],9.17,.34,lime)
+for x,top in [(9,14.2),(11.3,11.4)]:
+    beam((x,9.5,10),(x,9.5,top),.42,.42)
 # Insígnia com aro em bronze e dois martelos.
 for j in range(16):
     a=j*pi/8
@@ -230,7 +271,7 @@ for s in [-1,1]:
 # Ala de têmpera com janela saliente e treliça de chumbo.
 rubble(4.7,13.5,-9.2,0,.85,1.16,4)
 box(9,-9.22,6.65,8,.69,6.54,lime)
-panel([(4.45,9.6),(13.9,9.6),(9,14.52)],-9.3,.46,lime)
+panel([(4.45,9.6),(13.6,9.6),(11.4,11.6),(9,14.4)],-9.3,.46,lime)
 panel([(4.65,9.48),(13.52,9.48),(9,14.45)],-11.68,.47,lime)
 box(9,-11.77,9.48,9,.71,.51,wood)
 for x in [6.8,9,11.2]:
@@ -329,6 +370,8 @@ fbx=str(out/"Enseada.fbx")
 bpy.ops.export_scene.fbx(filepath=fbx,object_types={'MESH'},use_triangles=True,
                          axis_forward='-Z',axis_up='Y',bake_anim=False,
                          path_mode='COPY',embed_textures=True)
+bpy.ops.export_scene.gltf(filepath=str(out/"Enseada.glb"),export_format='GLB',
+                         use_visible=True,export_lights=False,export_cameras=False)
 # Releitura independente do arquivo exportado, em metros.
 if '--render' in sys.argv:
     bpy.ops.render.render(write_still=True)
