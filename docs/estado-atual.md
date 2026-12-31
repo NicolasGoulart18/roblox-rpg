@@ -2,6 +2,13 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Guias de animação, efeitos e recompensas (31/12/2026, Sabrina)
+
+- Com o aval do proprietário, entraram em `.agents/skills/` três guias de RoDesignerAI/roblox-skills (MIT): `roblox-character-motion`, `roblox-feel-audio-vfx` e `roblox-fun-effects`. Só os textos, sem scripts nem imagens. Créditos em `licenses/README.md`.
+- Uma nota no início de cada guia manda seguir as regras do projeto e ignorar as recomendações do serviço da RoDesigner. Vale o limite de duas skills por tarefa. Os guias são longos: abrir só a seção necessária.
+- Avaliados e não instalados: os pacotes completos de gamedev-skills e de brockmartin (este sem licença declarada). Para testar na etapa de animações, só com aval: Keywright, em cópia do mapa.
+- Nada mudou no jogo nem no mapa. Próximo passo: tela Evoluir, depois do aval do proprietário.
+
 ## Escolha de arma mais clara (31/12/2026, Sabrina)
 
 - Pedido do proprietário: a tela ficava escura por muito tempo. As cartas já estavam lá, mas as luzes da sala levam segundos para acender enquanto o mapa carrega; aos 4 segundos de jogo ainda estava quase preta.
