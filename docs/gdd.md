@@ -34,8 +34,9 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Bandidos** é o nome dos inimigos da ilha, no lugar de saqueadores. A troca nos textos e no mapa ainda não foi feita.
 - **Armas:** três tipos: espada, arco e machado. No começo o jogador escolhe espada ou arco em cartas medievais. As outras são liberadas jogando. A adaga sai das opções.
 - **Peças iniciais:** o jogador começa com peças gastas: espada enferrujada com escudo velho, ou arco de madeira. As melhores vêm depois, com as raridades.
-- **Lojas:** no futuro, o jogador verá e comprará peças em lojas dentro do jogo, com as moedas das missões. A mochila mostra só o que ele possui, sem itens bloqueados. O layout dela será refeito.
-- **Inventário:** equipar armas e armaduras conquistadas, no lugar da mochila que troca tudo livremente.
+- **Lojas:** no futuro, o jogador verá e comprará peças em lojas dentro do jogo, com as moedas das missões. O inventário mostra só o que ele possui, sem itens bloqueados.
+- **Inventário:** personagem no centro, equipamento à esquerda e itens à direita, no estilo medieval das cartas, com sala em 3D. Os números das armas aparecem só nele; as cartas da escolha usam losangos.
+- **Status das armas:** espada inicial com 5 de dano e arco inicial com 6. As próximas evoluem por raridade e nível. Os multiplicadores no Catálogo são proposta da Sabrina.
 - **Chefe dos bandidos:** ataque especial de soco no chão em área maior e com mais dano. Sorteio de item por vitória: 50% comum, 10% raro e 2% épico. São propostas da Sabrina, sem confirmação: item garantido na primeira vitória, épico garantido na 60ª e repetido virando moedas.
 - **Sacar e guardar armas** na cintura e nas costas: ideia do proprietário, pausada por ele.
 - **Ordem combinada:** cartas, vigia com missão e interface, inventário. Depois bosque e chefe.

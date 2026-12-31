@@ -534,7 +534,8 @@ function Combate.iniciar(
 			return
 		end
 		if bloqueou then
-			local fator = if ataque.forte then 0.6 elseif alvo:GetAttribute("Escudo") == true then 0.12 else 0.25
+			local escudo = Catalogo.itens[alvo:GetAttribute("EscudoItem")]
+			local fator = if ataque.forte then 0.6 elseif escudo then 1 - escudo.bloqueio else 0.25
 			dano = math.max(0, math.ceil(dano * fator) - bonus(alvo, "BloqueioExtra"))
 			if ataque.forte then
 				estado.guardaAte = 0

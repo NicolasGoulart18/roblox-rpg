@@ -1,5 +1,18 @@
 # Estado atual do RPG
 
+## Status das armas e inventário novo (31/12/2026, Sabrina)
+
+- Status: espada inicial com 5 de dano e 1,7 golpe por segundo; arco inicial com 6 e 1,1. `Catalogo.calcular` define as próximas armas por tipo, raridade e nível: Comum ×1,2, Raro ×1,5, Épico ×2 e mais 10% do dano de partida por nível. O bônus de Força virou porcentagem. A vida do saqueador baixou de 110 para 30, para a nova escala.
+- As cartas da escolha seguem com os losangos, sem números. Os números aparecem só no inventário.
+- `Inventario` substitui a mochila antiga: personagem no centro, equipamento e atributos à esquerda, itens e ficha da peça à direita. Abre com **B** ou pelo botão. O personagem repete a pose real, gira ao arrastar e muda na hora da troca. A ficha compara com a peça em uso.
+- O proprietário gostou das cores, do estilo, do fundo e das posições, e pediu mais personalidade. Entraram ferragens, fitas, pergaminho gasto, medalhão de nível, barra de XP, ícones de atributos, botas em 3D, placa com o nome e uma sala com armas na parede, livros, arca e velas que tremulam. Os ícones do inventário são desenhos próprios.
+- `SalaDaVigilia` guarda a sala, os sons e a luz comuns às cartas e ao inventário. A sala do inventário fica 110 studs acima do jogador e só existe no cliente dele.
+- Servidor: equipar o arco guarda o escudo; o bloqueio do escudo vem do Catálogo. O inventário fecha ao apanhar, morrer ou renascer.
+- Play local no computador: as duas cartas, troca de espada por arco e de volta, botas, giro, fechar por B, X, dano e morte, luz e câmera restauradas. Mediana de 16,6 ms por quadro com a tela aberta. iPhone 17 Pro simulado: visual em pé e deitado, seleção e fechamento por toque em pé. Console sem erros do jogo. Em uma das sessões, as capturas do Studio vieram sem o cenário 3D; ao reabrir voltou e a mesma sequência não repetiu o problema. Causa não identificada.
+- Não testados: celular físico, controle, dois jogadores, sons por escuta e bloqueio com escudo depois da mudança para o Catálogo.
+- Capacete, peitoral e calças ainda não existem como peças. O jogo segue sem salvamento.
+- Pendente: aceite do proprietário e revisão do Revisor pela Flávia (dano, equipar e bloqueio no servidor). Próximo passo: vigia novo com conversa, primeira missão com bandidos e interface no mesmo estilo.
+
 ## Peças iniciais e mochila (31/12/2026, Sabrina)
 
 - Pedido do proprietário antes do vigia: as armas das cartas pareciam as melhores do jogo. Agora são espada enferrujada, escudo velho e arco de madeira, sobre as mesmas malhas, com cor e material gastos.

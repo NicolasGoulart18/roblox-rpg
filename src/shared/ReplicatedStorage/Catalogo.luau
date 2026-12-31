@@ -31,10 +31,10 @@ local C = {
 	danoPorNivel = 0.1,
 	-- Peças que o jogador pode ter. O tipo define golpes e animação; a peça, nome e aparência.
 	itens = {
-		espada_enferrujada = { nome = "Espada enferrujada", espaco = "arma", tipo = "Espada", raridade = "Inicial", nivel = 1, ordem = 1 },
-		arco_madeira = { nome = "Arco de madeira", espaco = "arma", tipo = "Arco", raridade = "Inicial", nivel = 1, ordem = 2 },
-		escudo_velho = { nome = "Escudo velho", espaco = "escudo", tipo = "Escudo", raridade = "Inicial", ordem = 3 },
-		botas_couro = { nome = "Botas de couro", espaco = "Botas", tipo = "Botas", raridade = "Comum", ordem = 4 },
+		espada_enferrujada = { nome = "Espada enferrujada", espaco = "arma", tipo = "Espada", raridade = "Inicial", nivel = 1, texto = "Gasta, mas ainda firme de perto.", ordem = 1 },
+		arco_madeira = { nome = "Arco de madeira", espaco = "arma", tipo = "Arco", raridade = "Inicial", nivel = 1, texto = "Simples e leve. Acerta de longe.", ordem = 2 },
+		escudo_velho = { nome = "Escudo velho", espaco = "escudo", tipo = "Escudo", raridade = "Inicial", bloqueio = 0.88, texto = "Lascado, mas segura o golpe.", ordem = 3 },
+		botas_couro = { nome = "Botas de couro", espaco = "Botas", tipo = "Botas", raridade = "Comum", texto = "Couro bom para estrada longa.", ordem = 4 },
 	},
 	-- O que cada carta entrega na primeira entrada.
 	iniciais = {

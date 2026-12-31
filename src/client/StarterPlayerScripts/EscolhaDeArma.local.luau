@@ -3,13 +3,13 @@
 -- O servidor aceita uma única escolha e entrega a arma.
 local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
-local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
+local Sala = require(script.Parent:WaitForChild("SalaDaVigilia"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
@@ -52,9 +52,10 @@ if jogador:GetAttribute("ArmaInicial") then
 end
 
 local LARGURA, ALTURA = 4.2, 6.2
-local ORIGEM = cf(0, 3000, 0)
+local ORIGEM = Sala.ORIGEM
 local bronze, ouro, tinta = rgb(104, 84, 62), rgb(206, 168, 98), rgb(58, 34, 20)
 local metal, pano, couro = Enum.Material.Metal, Enum.Material.Fabric, Enum.Material.Leather
+local peca = Sala.peca
 
 local OPCOES = {
 	{
@@ -70,83 +71,9 @@ local OPCOES = {
 local cena = Instance.new("Folder")
 cena.Name = "Sala das cartas"
 
-local function peca(pai: Instance, nome: string, tamanho: Vector3, pose: CFrame, cor: Color3, material: Enum.Material, forma: Enum.PartType?): Part
-	local p = Instance.new("Part")
-	p.Name, p.Size, p.CFrame, p.Color, p.Material = nome, tamanho, ORIGEM * pose, cor, material
-	if forma then p.Shape = forma end
-	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery = true, false, false, false
-	p.Parent = pai
-	return p
-end
+local som = Sala.sonoplastia(cena)
 
--- SONS
-local saida = Instance.new("AudioDeviceOutput")
-saida.Parent = cena
-local sons = {
-	-- arquivo, volume, velocidade, início e fim em segundos
-	Papel = { "rbxassetid://9118835414", 0.8, 1.35, 0.1, 0.9 },
-	Toque = { "rbxassetid://9118835414", 0.25, 1.9, 0.1, 0.4 },
-	Fogo = { "rbxassetid://9114156391", 0.8, 0.55, 0.1, 1.3 },
-	Aco = { "rbxassetid://9119747120", 0.5, 0.85, 0, 0.68 },
-}
-local tocadores: { [string]: AudioPlayer } = {}
-for nome, dados in sons do
-	local t = Instance.new("AudioPlayer")
-	t.Name, t.Asset, t.Volume, t.PlaybackSpeed = nome, dados[1] :: string, dados[2] :: number, dados[3] :: number
-	t.Parent = cena
-	local fio = Instance.new("Wire")
-	fio.SourceInstance, fio.TargetInstance, fio.Parent = t, saida, t
-	tocadores[nome] = t
-end
-local function som(nome: string)
-	local t, dados = tocadores[nome], sons[nome]
-	t.Volume = dados[2] :: number
-	t.TimePosition = dados[4] :: number
-	t:Play()
-	task.delay(((dados[5] :: number) - (dados[4] :: number)) / (dados[3] :: number), function()
-		if t.Parent then TweenService:Create(t, TweenInfo.new(0.1), { Volume = 0 }):Play() end
-	end)
-end
-
--- SALA: parede de pedra, viga e velas
-do
-	local pedra = rgb(30, 29, 31)
-	peca(cena, "Fundo", v(70, 44, 1), cf(0, 0, -7), rgb(14, 13, 14), Enum.Material.Slate)
-	local sorte = Random.new(7)
-	for linha = -5, 5 do
-		for coluna = -7, 7 do
-			local largura = 3.5 + sorte:NextNumber(-0.25, 0.25)
-			peca(cena, "Pedra", v(largura, 1.85, 0.7 + sorte:NextNumber(0, 0.35)), cf(coluna * 3.7 + (linha % 2) * 1.85, linha * 1.98, -6.4)
-				* giro(0, 0, sorte:NextNumber(-0.6, 0.6)), pedra:Lerp(rgb(46, 43, 42), sorte:NextNumber(0, 0.6)), Enum.Material.Slate)
-		end
-	end
-	peca(cena, "Teto", v(70, 1, 50), cf(0, 22, 12), pedra, Enum.Material.Slate)
-	peca(cena, "Mesa", v(60, 0.6, 5), cf(0, -5.3, -4), rgb(46, 33, 25), Enum.Material.WoodPlanks)
-	peca(cena, "Beira da mesa", v(60, 0.35, 0.3), cf(0, -5.25, -1.4), rgb(34, 24, 18), Enum.Material.Wood)
-	for _, x in { -11.5, -8.4, -0.45, 0.6, 8.2, 11.8 } do
-		local alta = 1.1 + sorte:NextNumber(0, 1.3)
-		local z = -4.6 + sorte:NextNumber(-0.6, 0.6)
-		peca(cena, "Castiçal", v(0.22, 1.1, 1.1), cf(x, -4.9, z) * giro(0, 0, 90), bronze, metal, Enum.PartType.Cylinder)
-		peca(cena, "Vela", v(alta, 0.5, 0.5), cf(x, -4.8 + alta / 2, z) * giro(0, 0, 90), rgb(222, 203, 164), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
-		local chama = peca(cena, "Chama", v(0.2, 0.42, 0.2), cf(x, -4.55 + alta, z), rgb(255, 178, 84), Enum.Material.Neon, Enum.PartType.Ball)
-		chama.CastShadow = false
-		local luz = Instance.new("PointLight")
-		luz.Color, luz.Brightness, luz.Range, luz.Parent = rgb(255, 170, 100), 1.3, 11, chama
-		local fogo = Instance.new("ParticleEmitter")
-		fogo.Texture = "rbxasset://textures/particles/fire_main.dds"
-		fogo.Color = ColorSequence.new(rgb(255, 214, 140), rgb(255, 120, 40))
-		fogo.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.34), NumberSequenceKeypoint.new(0.3, 0.42), NumberSequenceKeypoint.new(1, 0) })
-		fogo.Transparency, fogo.LightEmission = NumberSequence.new(0.15, 0.9), 0.9
-		fogo.Lifetime, fogo.Speed, fogo.Rate = NumberRange.new(0.35, 0.5), NumberRange.new(1.2, 1.7), 26
-		fogo.SpreadAngle, fogo.LockedToPart, fogo.Parent = Vector2.new(4, 4), true, chama
-	end
-	local foco = peca(cena, "Luz das cartas", v(0.2, 0.2, 0.2), CFrame.lookAt(v(0, 5, 13), v(0, 0, 0)), rgb(255, 255, 255), Enum.Material.SmoothPlastic)
-	foco.Transparency = 1
-	local luz = Instance.new("SpotLight")
-	luz.Face, luz.Angle, luz.Range, luz.Brightness, luz.Color = Enum.NormalId.Front, 75, 40, 1.7, rgb(255, 240, 222)
-	luz.Shadows = true
-	luz.Parent = foco
-end
+Sala.montar(cena)
 
 -- CARTAS
 type Carta = {
@@ -243,7 +170,8 @@ local function criarCarta(dados: typeof(OPCOES[1]), indice: number): Carta
 		end
 	end
 
-	local arma, centro = mostrador(dados.id, if dados.id == "Espada" then 0.56 else 0.47)
+	local pecas = Catalogo.iniciais[dados.id]
+	local arma, centro = mostrador(pecas.arma, if dados.id == "Espada" then 0.56 else 0.47)
 	arma.Parent = cena
 	-- Luz própria: acende na carta em destaque e baixa na outra.
 	local x = if indice == 1 then -2.75 else 2.75
@@ -255,7 +183,7 @@ local function criarCarta(dados: typeof(OPCOES[1]), indice: number): Carta
 
 	-- Peça de trás do nicho: escudo com a espada, flecha com o arco
 	if dados.id == "Espada" then
-		local escudo, meio = mostrador("Escudo", 0.62)
+		local escudo, meio = mostrador(pecas.escudo, 0.62)
 		escudo:PivotTo(ORIGEM * cf(0, 1.2, 0.32) * giro(0, 180, 0) * cf(-meio))
 		escudo.Parent = modelo
 	else
@@ -518,13 +446,7 @@ local function atualizar(dt: number)
 	confirmar.Size, confirmar.TextSize = UDim2.fromOffset(largura, alto), alto * 0.66
 end
 
--- LUZ local da sala, devolvida ao fim
-local LUZ = {
-	Ambient = rgb(44, 42, 44), OutdoorAmbient = rgb(44, 42, 44), Brightness = 0, ExposureCompensation = 0.1,
-	EnvironmentDiffuseScale = 0.1, EnvironmentSpecularScale = 0.35,
-}
-local antes: { [string]: any } = {}
-for nome in LUZ do antes[nome] = (Lighting :: any)[nome] end
+local apagar: () -> ()
 local campoAntes = workspace.CurrentCamera.FieldOfView
 local toqueAntes = GuiService.TouchControlsEnabled
 
@@ -536,7 +458,7 @@ end
 
 local function voltarAoJogo()
 	RunService:UnbindFromRenderStep("CartasDaVigilia")
-	for nome, valor in antes do (Lighting :: any)[nome] = valor end
+	apagar()
 	GuiService.TouchControlsEnabled = toqueAntes
 	GuiService.SelectedObject = nil
 	cena:Destroy()
@@ -591,7 +513,7 @@ confirmar.Activated:Connect(function()
 end)
 
 cena.Parent = workspace
-for nome, valor in LUZ do (Lighting :: any)[nome] = valor end
+apagar = Sala.iluminar()
 GuiService.TouchControlsEnabled = false
 RunService:BindToRenderStep("CartasDaVigilia", Enum.RenderPriority.Camera.Value + 10, atualizar)
 pcall(function() ContentProvider:PreloadAsync({ vitrine, cena }) end)

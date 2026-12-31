@@ -2,6 +2,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Combate = require(script.Parent.Combate)
 local Progresso = require(script.Parent.ProgressoVigilia)
 local Trajes = require(script.Parent.Trajes)
@@ -23,8 +24,11 @@ equipamento.Name = "Equipamento"
 equipamento.Parent = rede
 local vitrine = Instance.new("Folder")
 vitrine.Name = "Vitrine"
-for tipo, item in { Espada = "espada_enferrujada", Escudo = "escudo_velho", Arco = "arco_madeira" } do
-	Trajes.vitrine(tipo, item).Parent = vitrine
+for id, item in Catalogo.itens do
+	if item.espaco ~= "arma" and item.espaco ~= "escudo" then continue end
+	local modelo = Trajes.vitrine(item.tipo, id)
+	modelo.Name = id
+	modelo.Parent = vitrine
 end
 vitrine.Parent = rede
 
