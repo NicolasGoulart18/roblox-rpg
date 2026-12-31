@@ -35,6 +35,19 @@ Variante gerada em `.evidencias-alpha05.tmp/BlenderV2`, sem sobrescrever a prova
 
 Texturas: cor 130488423915554, normal 81430137926457, rugosidade 110304485944328, metal 138996068550846. Modelagem e texturas autorais, sem material de terceiros. A prévia descartável abaixo vale para o mapa anterior a esta integração, pois exige 355 descendentes.
 
+## Casas e poço da vila (31/12/2026)
+
+`tools/kit_vila.py` reúne materiais e peças comuns. `tools/enseada.py` e `tools/vila.py` usam esse kit. Gerar com o mesmo comando da forja, trocando o script por `tools/vila.py` e a saída por `.evidencias-alpha05.tmp/Vila`. O `Vila.glb` sai sem texturas, pois as malhas usam cópias da SurfaceAppearance da forja. O telhado é malha separada para receber cor própria em `SurfaceAppearance.Color`. No arquivo, CasaA fica em 0, CasaB em 40 e o poço em 80 studs no eixo X. Vale o mesmo giro de 180° da importação.
+
+| Malha | Triângulos | ID |
+|---|---|---|
+| CasaA_Corpo | 4.548 | 81947597366425 |
+| CasaA_Telhado | 4.228 | 128350181772210 |
+| CasaB_Corpo | 9.868 | 93368381566954 |
+| CasaB_Telhado | 5.432 | 76663948518564 |
+| Poco_Corpo | 784 | 130306114446027 |
+| Poco_Telhado | 980 | 132226068705877 |
+
 ## Prévia descartável
 
 1. Confirmar Ilhas.rbxlx local no MCP e 355 descendentes na forja original. Iniciar Play local. Registrar a base antes da transferência. Nunca executar a prévia em Edit ou servidor.

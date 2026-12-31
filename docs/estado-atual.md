@@ -1,12 +1,21 @@
 # Estado atual do RPG
 
+## Etapa 05 · casas da vila, encosta e trilha (31/12/2026, Sabrina)
+
+- O proprietário aprovou a Forja da Enseada "por enquanto" e pediu continuidade.
+- `Ponta da Vigília/Vila da Enseada`: sete casas (dois modelos do Blender com telhados em tons variados) e o poço substituem os volumes Oficina, Casas 1, 2, 4, 5, 6, 8 e Poço. As casas são fechadas, sem interior. Casa 6 avançou para fora do morro e Casa 8 para longe do barranco. Reserva em `ServerStorage/Volumes antigos da vila`.
+- Encosta: grama nas partes suaves, rocha nas íngremes, árvores, arbustos e pedras do acervo já creditado, em `Ponta da Vigília/Entorno da vila`. Só o material do terreno mudou, sem alterar o relevo. Praça de pedra no poço e caminhos de terra até as portas.
+- As 64 placas `Pedra de passagem` saíram, com 31 pedras naturais na margem. Reserva em `ServerStorage/Pedras de passagem antigas`.
+- Play local: caminhada da vigia até as sete portas e o poço com 100 de vida, parede bloqueando, nenhuma peça atravessando os colisores, console sem mensagens, 15 scripts com o mesmo conteúdo do commit anterior. 60 FPS nas vistas forja (484.733 triângulos, 451 chamadas), praça (637.296, 608), encosta (805.510, 601) e aérea (1.317.707, 848). Sem medição anterior equivalente. Não testados: celular, combate e missão.
+- Pendente: aceite visual. No porto e vila restam em volume cinza a estalagem e, como colisores do cais, o píer e a doca; o molhe também segue provisório. Próximo passo proposto: estalagem no Blender.
+
 ## Etapa 05 · Forja da Enseada em Blender integrada ao mapa (31/12/2026, Sabrina)
 
 - A forja aprovada na prova entrou de forma definitiva em `Workspace/Ponta da Vigília/Forja da Enseada`: três malhas em `Arquitetura`, 14 colisores simples em `Colisores`, plantas, rochas, fogo, luzes e fumaça mantidos. De 355 para 84 descendentes. A versão anterior completa está em `ServerStorage/Forja anterior ao Blender`.
 - Ajustes sobre a prova: piso em lajes, paredes sem frestas, textura de pedra sem esticar, telhado e oitão traseiro da ala de têmpera fechados. Detalhes em [fluxo Blender](blender-studio.md).
 - Envio pelo importador 3D do Studio para a conta do proprietário, com autorização dele. O jogo não foi publicado.
 - Play local: subida dos degraus, forno, bancada e saída percorridos; parede direita e do fundo bloqueiam; 60 FPS na saída da forja; console sem mensagens. Os 15 scripts têm o mesmo conteúdo do commit anterior. Não testados: celular, combate, missão e medição de triângulos e chamadas de desenho.
-- Pendente: aceite visual do proprietário. Revisão da Flávia, se ele quiser. Próximo passo proposto: encosta, marcadores claros da trilha e volumes cinza do porto; depois a estalagem.
+- Aprovada pelo proprietário, por enquanto.
 
 ## Sessão de 31/12/2026 · análise do projeto no Claude Code
 
