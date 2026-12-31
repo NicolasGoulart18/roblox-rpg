@@ -217,10 +217,13 @@ posicionar()
 
 local function atualizarControles()
 	local emJogo = playerGui:GetAttribute("MochilaVigiliaAberta") ~= true and playerGui:GetAttribute("EvolucaoAberta") ~= true
+	emJogo = emJogo and playerGui:GetAttribute("EscolhaConcluida") == true
+	gui.Enabled = playerGui:GetAttribute("EscolhaConcluida") == true
 	contexto.Enabled = emJogo
 	acoes.Visible = emJogo
 end
 playerGui:GetAttributeChangedSignal("EvolucaoAberta"):Connect(atualizarControles)
+playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(atualizarControles)
 playerGui:GetAttributeChangedSignal("MochilaVigiliaAberta"):Connect(atualizarControles)
 atualizarControles()
 

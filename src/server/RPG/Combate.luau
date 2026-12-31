@@ -268,6 +268,7 @@ function Combate.iniciar(
 
 	local function prepararJogador(jogador: Player)
 		local function vestirArma(personagem: Model)
+			if not jogador:GetAttribute("ArmaInicial") then return end
 			Trajes.equipar(personagem, jogador:GetAttribute("Arma") or "Espada", jogador:GetAttribute("Escudo") == true)
 		end
 		local function prepararPersonagem(personagem: Model)
@@ -313,6 +314,7 @@ function Combate.iniciar(
 		if pedido ~= "Atacar" and pedido ~= "Defender" and pedido ~= "Esquivar" and pedido ~= "Pesado" and pedido ~= "Rolar" then
 			return
 		end
+		if not jogador:GetAttribute("ArmaInicial") then return end
 		local estado = lutadores[jogador]
 		local humanoide, raiz = vivo(jogador.Character)
 		if not estado or estado.personagem ~= jogador.Character or not humanoide or not raiz then

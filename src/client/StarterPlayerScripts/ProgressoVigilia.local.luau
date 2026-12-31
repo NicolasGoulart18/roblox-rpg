@@ -292,12 +292,13 @@ resumo.TextXAlignment = Enum.TextXAlignment.Center
 conteudo.Position = UDim2.fromOffset(11, 66)
 conteudo.Size = UDim2.new(1, -22, 1, -114)
 conteudo.ScrollBarThickness = 6
-local nomes = { "Espada", "Adaga", "Machado", "Arco", "Escudo", "botas_couro" }
+local nomes = { "Espada", "Arco", "Machado", "Escudo", "botas_couro" }
+local GLIFO = { Espada = 1, Arco = 4, Machado = 3, Escudo = 5, botas_couro = 6 }
 local pecas = {}
 local function emUso(id: string): boolean
 	if id == "botas_couro" then return jogador:GetAttribute("BotasEquipadas") == true end
 	if id == "Escudo" then return jogador:GetAttribute("Escudo") == true end
-	return (jogador:GetAttribute("Arma") or "Espada") == id
+	return jogador:GetAttribute("Arma") == id
 end
 
 for n, id in nomes do
@@ -331,7 +332,7 @@ for n, id in nomes do
 end
 
 local function atualizarEquipamentos()
-	local arma = jogador:GetAttribute("Arma") or "Espada"
+	local arma = jogador:GetAttribute("Arma") or ""
 	local escudo = emUso("Escudo")
 	local botas = emUso("botas_couro")
 	local defesaBotas = jogador:GetAttribute("DefesaBotas") or 0
@@ -339,16 +340,18 @@ local function atualizarEquipamentos()
 	for _, peca in pecas do
 		local id = peca.id
 		local ativo = emUso(id)
-		local falta = id == "botas_couro" and not jogador:GetAttribute("BotasDisponiveis")
+		local botasFaltam = id == "botas_couro" and not jogador:GetAttribute("BotasDisponiveis")
+		local falta = botasFaltam or (id ~= "botas_couro" and not jogador:GetAttribute("Tem" .. id))
 		local conflito = (id == "Escudo" and arma == "Arco") or (id == "Arco" and escudo)
-		local padrao = id == "Espada" and ativo
+		local padrao = ativo and id ~= "botas_couro" and id ~= "Escudo"
 		peca.linha.BackgroundColor3 = if ativo then Color3.fromRGB(34, 79, 74) else Color3.fromRGB(32, 50, 61)
 		peca.estado.TextColor3 = if ativo then ouro else cinza
-		peca.estado.Text = if falta then "Conclua a ronda"
+		peca.estado.Text = if botasFaltam then "Conclua a ronda"
+			elseif falta then "Ainda não liberado"
 			elseif conflito then (if escudo then "Retire o escudo" else "Troque o arco")
 			elseif id == "botas_couro" then string.format("◇ Comum  ·  +%d Defesa", defesaBotas)
 			else "◇ Comum"
-		peca.acao.Text = if falta then "Pendente" elseif conflito then "Incompatível" elseif padrao then "Em uso"
+		peca.acao.Text = if falta then "Bloqueado" elseif conflito then "Incompatível" elseif padrao then "Em uso"
 			elseif ativo then "Retirar" else "Equipar"
 		peca.acao.TextSize = if conflito then 11 else 13
 		peca.acao.Interactable = not (falta or conflito or padrao)
@@ -358,13 +361,13 @@ local function atualizarEquipamentos()
 end
 
 local function exibirMochila(visivel: boolean)
-	if playerGui:GetAttribute("EvolucaoAberta") then return end
+	if playerGui:GetAttribute("EvolucaoAberta") or not playerGui:GetAttribute("EscolhaConcluida") then return end
 	playerGui:SetAttribute("MochilaVigiliaAberta", visivel)
 	if visivel then
 		conteudo.CanvasPosition = Vector2.zero
-		for n, peca in pecas do
+		for _, peca in pecas do
 			if not peca.medalha:FindFirstChild("Selo") then
-				icone(peca.medalha, n, UDim2.fromScale(0.5, 0.5), ouro)
+				icone(peca.medalha, GLIFO[peca.id], UDim2.fromScale(0.5, 0.5), ouro)
 			end
 		end
 	end
@@ -375,9 +378,10 @@ local function exibirMochila(visivel: boolean)
 	conversar.Visible = conversa ~= nil and not visivel
 end
 local function sincronizarPainel()
-	gui.Enabled = playerGui:GetAttribute("EvolucaoAberta") ~= true
+	gui.Enabled = playerGui:GetAttribute("EvolucaoAberta") ~= true and playerGui:GetAttribute("EscolhaConcluida") == true
 end
 playerGui:GetAttributeChangedSignal("EvolucaoAberta"):Connect(sincronizarPainel)
+playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(sincronizarPainel)
 sincronizarPainel()
 
 abrir.Activated:Connect(function() exibirMochila(not inventario.Visible) end)
@@ -430,7 +434,7 @@ local function apresentar()
 	atualizarEquipamentos()
 end
 
-for _, atributo in { "Arma", "Escudo", "XP", "Nivel", "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "Defesa", "BotasDisponiveis", "BotasEquipadas", "DefesaBotas", "MissaoVigilia" } do
+for _, atributo in { "Arma", "TemEspada", "TemArco", "TemMachado", "TemEscudo", "Escudo", "XP", "Nivel", "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "Defesa", "BotasDisponiveis", "BotasEquipadas", "DefesaBotas", "MissaoVigilia" } do
 	jogador:GetAttributeChangedSignal(atributo):Connect(apresentar)
 end
 

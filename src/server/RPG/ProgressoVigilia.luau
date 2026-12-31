@@ -1,7 +1,8 @@
 --!strict
 local Players = game:GetService("Players")
 local Trajes = require(script.Parent.Trajes)
-local armas: {[string]: boolean} = { Espada = true, Adaga = true, Machado = true, Arco = true }
+local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
+local armas: {[string]: boolean} = { Espada = true, Machado = true, Arco = true }
 local Missao = require(script.Parent.MissaoVigilia)
 local Travessias = require(script.Parent.Travessias)
 local Evolucao = require(script.Parent.Evolucao)
@@ -85,7 +86,10 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		jogador:SetAttribute("BotasDisponiveis", (perfil.inventario[Missao.BOTAS] or 0) > 0)
 		jogador:SetAttribute("BotasEquipadas", Missao.estaComBotas(perfil))
 		jogador:SetAttribute("DefesaBotas", Missao.DEFESA_BOTAS)
-		jogador:SetAttribute("Arma", perfil.equipamentos.arma or "Espada")
+		jogador:SetAttribute("Arma", perfil.equipamentos.arma)
+		jogador:SetAttribute("ArmaInicial", perfil.armaInicial)
+		for id in armas do jogador:SetAttribute("Tem" .. id, (perfil.inventario[id] or 0) > 0) end
+		jogador:SetAttribute("TemEscudo", (perfil.inventario.Escudo or 0) > 0)
 		jogador:SetAttribute("Escudo", perfil.equipamentos.escudo == "Escudo")
 		Evolucao.publicar(jogador, perfil)
 		jogador:SetAttribute("Defesa", Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura)
@@ -100,6 +104,9 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		local function restaurarVisual(personagem: Model)
 			local humanoide = personagem:WaitForChild("Humanoid", 5)
 			if not humanoide or not humanoide:IsA("Humanoid") then return end
+			-- Fica parado até escolher a arma nas cartas.
+			local raiz = personagem:WaitForChild("HumanoidRootPart", 5)
+			if raiz and raiz:IsA("BasePart") and not perfil.armaInicial then raiz.Anchored = true end
 			local r6 = humanoide.RigType == Enum.HumanoidRigType.R6
 			personagem:WaitForChild(if r6 then "Left Leg" else "LeftFoot", 5)
 			personagem:WaitForChild(if r6 then "Right Leg" else "RightFoot", 5)
@@ -147,12 +154,21 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 	end)
 
 	equipamento.OnServerEvent:Connect(function(jogador: Player, acao: unknown, id: unknown)
-		if (acao ~= "Equipar" and acao ~= "Retirar") or typeof(id) ~= "string" then return end
+		if (acao ~= "Equipar" and acao ~= "Retirar" and acao ~= "Escolher") or typeof(id) ~= "string" then return end
 		local agora = os.clock()
 		local perfil = perfis[jogador]
 		local personagem = jogador.Character
 		local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
 		if not perfil or not personagem or not humanoide or humanoide.Health <= 0 or agora - (ultimaTroca[jogador] or -1) < 0.25 then
+			return
+		end
+		if acao == "Escolher" then
+			if not PerfilPersonagem.escolherArma(perfil, id) then return end
+			ultimaTroca[jogador] = agora
+			publicar(jogador, perfil)
+			Trajes.equipar(personagem, id, perfil.equipamentos.escudo == "Escudo")
+			local raiz = personagem:FindFirstChild("HumanoidRootPart")
+			if raiz and raiz:IsA("BasePart") then raiz.Anchored = false end
 			return
 		end
 		if (perfil.inventario[id] or 0) < 1 then return end
@@ -167,9 +183,10 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 				if slots.arma == "Arco" then return end
 				slots.escudo = if acao == "Equipar" then id else nil
 			elseif armas[id] then
-				if acao == "Retirar" and slots.arma ~= id then return end
+				-- Sempre há uma arma em uso. Para mudar, basta equipar outra.
+				if acao ~= "Equipar" then return end
 				if id == "Arco" and slots.escudo then return end
-				slots.arma = if acao == "Equipar" then id else "Espada"
+				slots.arma = id
 			else
 				return
 			end

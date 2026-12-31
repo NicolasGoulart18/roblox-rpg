@@ -1,5 +1,16 @@
 # Estado atual do RPG
 
+## Cartas de escolha da arma (31/12/2026, Sabrina)
+
+- O proprietário aprovou começar pelas cartas, depois vigia e inventário. É uma exceção à ordem do plano. As decisões da conversa estão no [GDD](gdd.md).
+- Novo `EscolhaDeArma` no cliente: sala com velas e duas cartas em 3D, montadas com peças nativas e as armas do jogo (`Trajes.vitrine`, copiadas para `ReplicatedStorage/Vigilia/Vitrine`). As cartas se viram, sobem no destaque e a recusada queima. Mouse, toque e controle. A luz do lugar muda só no cliente e volta ao fim.
+- Servidor: o perfil começa sem armas. `PerfilPersonagem.escolherArma` aceita uma única escolha, espada com escudo ou arco. O personagem fica parado e sem lutar até escolher. Só equipa o que está no inventário. A mochila mostra o restante como bloqueado.
+- Play local: escolha de espada e de arco, queima, volta ao jogo, tiro, renascimento com a mesma arma, segunda escolha e itens não liberados recusados. iPhone 17 Pro simulado: cartas vistas em pé e deitado, escolha completa por toque em pé. 60 FPS na tela das cartas. Console sem mensagens do jogo. Verificações de `tests/escolha-arma.luau` repetidas no servidor. 18 scripts no Studio, os 17 de `src/server` e `src/client` com o mesmo tamanho dos fontes.
+- **Sem salvamento:** o jogo ainda não grava progresso. Ao sair e voltar, a escolha aparece de novo.
+- Ainda não há como liberar o arco para quem escolheu espada, a espada para quem escolheu arco, nem o machado.
+- Não testados: celular físico, controle, dois jogadores, sons por escuta e `tests/missao-vigilia.luau`.
+- Pendente: aceite do proprietário e revisão do Revisor pela Flávia (inventário e escolha no servidor). Próximo passo: vigia novo com conversa, primeira missão e interface.
+
 ## Armas, arco, esquiva e rolagem (31/12/2026, Sabrina)
 
 - Pedido do proprietário depois de jogar: pega melhor, armas menos quadradas, arco que lança flecha, esquiva e rolagem com animação própria e para qualquer lado.

@@ -324,4 +324,29 @@ function Trajes.equipar(modelo: Model, arma: string, escudo: boolean): Motor6D?
 	return montar(modelo,arma)
 end
 
+-- Cópia parada da arma, para o cliente mostrar nas cartas.
+function Trajes.vitrine(tipo: string): Model
+	local modelo = Instance.new("Model")
+	modelo.Name = tipo
+	local cabo = Instance.new("Part")
+	cabo.Name, cabo.Size, cabo.Transparency, cabo.CFrame = "Eixo da pega", v(.2,.2,.2), 1, cf()
+	cabo.Parent = modelo
+	modelo.PrimaryPart = cabo
+	if tipo == "Arco" then
+		arco(modelo, cabo)
+	else
+		for _, parte in (armas:FindFirstChild(tipo) :: Instance):GetChildren() do
+			colocar(modelo, tipo, parte.Name, cabo, cf())
+		end
+	end
+	for _, item in modelo:GetDescendants() do
+		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
+			item:Destroy()
+		elseif item:IsA("BasePart") then
+			item.Anchored, item.CanCollide, item.CanTouch, item.CanQuery = true, false, false, false
+		end
+	end
+	return modelo
+end
+
 return Trajes

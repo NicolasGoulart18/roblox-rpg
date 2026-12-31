@@ -21,6 +21,10 @@ controle.Parent = rede
 local equipamento = Instance.new("RemoteEvent")
 equipamento.Name = "Equipamento"
 equipamento.Parent = rede
+local vitrine = Instance.new("Folder")
+vitrine.Name = "Vitrine"
+for _, tipo in { "Espada", "Escudo", "Arco" } do Trajes.vitrine(tipo).Parent = vitrine end
+vitrine.Parent = rede
 
 Trajes.vestir(vigia :: Model, "Vigia")
 Trajes.vestir(saqueador, "Saqueador")

@@ -30,6 +30,13 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Equipamentos:** armas e armaduras com raridades, obtidas em baús de bronze, prata e ouro. Quanto melhor o baú, melhores as peças possíveis.
 - **Árvore de habilidades:** será melhorada depois, junto com as classes.
 - **A definir:** o proprietário citou giros para obter classe ou linhagem melhor e depois preferiu a escolha livre de classe e raça. Falta decidir se haverá giros para algo raro. Giros comprados com Robux, ou com moeda comprada com Robux, exigem chances visíveis e checagem de restrição por jogador ([regras](https://create.roblox.com/docs/production/monetization/paid-random-items)).
+- **Missões com personagem:** o proprietário pediu depois um pequeno enredo por missão, com alguém que a entrega. O vigia do cais será refeito. O jogador segue livre, sem história geral.
+- **Bandidos** é o nome dos inimigos da ilha, no lugar de saqueadores. A troca nos textos e no mapa ainda não foi feita.
+- **Armas:** três tipos: espada, arco e machado. No começo o jogador escolhe espada ou arco em cartas medievais. As outras são liberadas jogando. A adaga sai das opções.
+- **Inventário:** equipar armas e armaduras conquistadas, no lugar da mochila que troca tudo livremente.
+- **Chefe dos bandidos:** ataque especial de soco no chão em área maior e com mais dano. Sorteio de item por vitória: 50% comum, 10% raro e 2% épico. São propostas da Sabrina, sem confirmação: item garantido na primeira vitória, épico garantido na 60ª e repetido virando moedas.
+- **Sacar e guardar armas** na cintura e nas costas: ideia do proprietário, pausada por ele.
+- **Ordem combinada:** cartas, vigia com missão e interface, inventário. Depois bosque e chefe.
 - **Nome do jogo:** "As Ilhas do Sino Partido" é provisório até o proprietário escolher outro.
 
 ## Direção aprovada em 30/12/2026

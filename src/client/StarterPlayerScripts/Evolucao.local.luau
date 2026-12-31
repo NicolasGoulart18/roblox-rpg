@@ -364,7 +364,7 @@ local function ampliar(delta)
 end
 
 local function mostrar(destino)
-	if tela:GetAttribute("MochilaVigiliaAberta") then return end
+	if tela:GetAttribute("MochilaVigiliaAberta") or not tela:GetAttribute("EscolhaConcluida") then return end
 	aba = destino or aba
 	sombra.Visible = destino ~= nil
 	tela:SetAttribute("EvolucaoAberta", sombra.Visible)
@@ -394,6 +394,9 @@ for destino, tecla in { Stats = Enum.KeyCode.T, Habilidades = Enum.KeyCode.H } d
 	acao.Parent = contexto
 end
 contexto.Parent = script
+local function aposEscolha() gui.Enabled = tela:GetAttribute("EscolhaConcluida") == true end
+tela:GetAttributeChangedSignal("EscolhaConcluida"):Connect(aposEscolha)
+aposEscolha()
 
 jogador.AttributeChanged:Connect(function(nome)
 	if nome ~= "Folego" then atualizar() end

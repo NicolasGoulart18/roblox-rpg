@@ -14,6 +14,7 @@ export type Dados = {
 	pontos: { atributos: number, habilidades: number, nivelCreditado: number },
 	saldos: { moedas: number, diamantes: number },
 	inventario: { [string]: number },
+	armaInicial: string?,
 	equipamentos: { [string]: string? },
 	missoes: { vigilia: EstadoMissao },
 }
@@ -26,10 +27,24 @@ function PerfilPersonagem.novo(): Dados
 		habilidades = {},
 		pontos = { atributos = 0, habilidades = 0, nivelCreditado = 1 },
 		saldos = { moedas = 0, diamantes = 0 },
-		inventario = { Espada = 1, Adaga = 1, Machado = 1, Arco = 1, Escudo = 1 },
-		equipamentos = { arma = "Espada" },
+		inventario = {},
+		equipamentos = {},
 		missoes = { vigilia = "Disponivel" },
 	}
+end
+
+-- Escolha única das cartas. A espada vem com o escudo e o arco ocupa as duas mãos.
+function PerfilPersonagem.escolherArma(dados: Dados, arma: unknown): boolean
+	if dados.armaInicial or (arma ~= "Espada" and arma ~= "Arco") then return false end
+	local id = arma :: string
+	dados.armaInicial = id
+	dados.inventario[id] = 1
+	dados.equipamentos.arma = id
+	if id == "Espada" then
+		dados.inventario.Escudo = 1
+		dados.equipamentos.escudo = "Escudo"
+	end
+	return true
 end
 
 return PerfilPersonagem
