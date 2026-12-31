@@ -1,5 +1,13 @@
 # Estado atual do RPG
 
+## Visual do baú e dos itens do chefe (31/12/2026, Sabrina)
+
+- `Baú do chefe` em `ServerStorage/Modelos da Vigília`: feito com partes do Studio, sem asset externo. `Tampa` é um grupo próprio, com o pivô na dobradiça, para abrir girando no eixo X.
+- Itens propostos: Elmo remendado e Calças de couro (Comum), Espada do saque e Arco do saque (Raro), Machado do chefe (Épico). As armas usam as malhas do projeto com acabamento próprio em `Trajes`. Elmo e calças têm `Trajes.capacete` e `Trajes.calcas`.
+- Conferido em Play: elmo e calças vestem o personagem, sem erros no console. O visual foi visto no Studio parado.
+- Ainda não ligados ao jogo: fichas no Catálogo, missão, sorteio, abertura do baú, equipar elmo e calças e participação mínima de 10%. Conferir o cabelo do jogador com o elmo.
+- Pendente: aprovação do visual pelo proprietário.
+
 ## Luta do chefe dos bandidos (31/12/2026, Sabrina)
 
 - Chefe de nível 10, vida 260 e 200 XP, valores em `Catalogo.inimigos.chefe`. Persegue o jogador pela arena inteira e volta 60 s depois de vencido. Se a arena esvaziar, volta ao trono e recupera a vida.
@@ -10,8 +18,8 @@
 - Play local no computador, com vida e deslocamento ajustados por script: soco dá 0 fora do círculo e 72 atrás dele; bloqueio, guarda quebrada, aparo e rolamento respondem; vitória no nível 3 em 88 s com 200 XP uma vez; retorno em cerca de 60 s; fuga cura o chefe. Primeira missão e bandidos sem regressão. 60 quadros por segundo no soco, sem erros no console.
 - Não testados: celular, dois jogadores, dificuldade com vida normal no nível 10, outras armas contra o chefe.
 - Revisor (subagente, só leitura): sem falha grave; dano, XP e crédito só no servidor. Corrigidos: jogador na frente protegia quem estava atrás do soco; chefe andava no meio do golpe sem alvo; golpe pesado empurrava o chefe preso; falta do modelo travava o servidor.
-- Decisão em aberto: um único acerto paga os 200 XP inteiros, como nos bandidos. Definir participação mínima antes do baú.
-- Luta aprovada pelo proprietário em 31/12/2026. Próximo passo: missão do chefe, baú e raridades, ainda não iniciados.
+- Hoje um único acerto paga os 200 XP inteiros. A participação mínima de 10% foi aprovada e entra com o baú.
+- Luta aprovada pelo proprietário em 31/12/2026. Próximo passo: missão do chefe, baú e raridades.
 
 ## Visual do chefe dos bandidos (31/12/2026, Sabrina)
 

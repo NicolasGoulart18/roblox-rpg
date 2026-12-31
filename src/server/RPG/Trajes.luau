@@ -247,6 +247,20 @@ local acabamentos: { [string]: Acabamento } = {
 		Aro = { rgb(74,70,68), Enum.Material.Metal }, Emblema = { rgb(62,46,34), madeira },
 		Face = { rgb(112,82,56), Enum.Material.WoodPlanks }, Costas = { rgb(88,64,44), madeira },
 	},
+	-- Peças do baú do chefe.
+	espada_saque = {
+		Lamina = { rgb(158,170,184), metal }, Ferragem = { rgb(122,82,48), metal },
+		Joia = { rgb(46,98,176), Enum.Material.Glass }, Cabo = { rgb(38,50,78), Enum.Material.Leather },
+	},
+	arco_saque = {
+		Braco = { rgb(66,42,30), madeira }, Punho = { rgb(52,34,26), madeira },
+		Couro = { rgb(38,56,92), Enum.Material.Leather }, Ferragem = { rgb(150,160,172), metal },
+	},
+	machado_chefe = {
+		Cabeca = { rgb(44,40,50), metal }, Fio = { rgb(206,190,224), metal },
+		Haste = { rgb(48,28,24), madeira }, Ferragem = { rgb(196,142,58), metal },
+		Cabo = { rgb(98,32,38), Enum.Material.Leather },
+	},
 }
 
 local function acabar(modelo: Model, item: string?)
@@ -429,6 +443,92 @@ function Trajes.peitoral(modelo: Model, item: string?)
 	grupo.Parent = modelo
 end
 
+-- Elmo de ferro remendado: calota, nervuras em cruz, aro de cobre e proteção no nariz.
+local function elmo(por: any, cabeca: BasePart)
+	local x, y, z = cabeca.Size.X, cabeca.Size.Y, cabeca.Size.Z
+	local chapa, escura, remendo, cobre = rgb(104,106,112), rgb(66,66,72), rgb(118,80,56), rgb(150,106,58)
+	local base = y*.1
+	-- Centro alto: a parte de baixo da calota some dentro da cabeça e o rosto fica livre.
+	local meio = base+y*.2
+	por(cabeca,"Calota",v(x*1.28,y*.98,z*1.32),cf(0,meio,0),chapa,metal,"oval")
+	-- As nervuras seguem a curva da calota, da testa à nuca e de um lado ao outro.
+	for n = 0, 10 do
+		local a = n*21-15
+		local s, c = math.sin(math.rad(a)), math.cos(math.rad(a))
+		por(cabeca,"Nervura",v(.19,.07,z*.25),cf(0,meio+s*y*.495,-c*z*.665)*giro(a-90,0,0),escura,metal)
+		if n ~= 5 then
+			por(cabeca,"Nervura",v(x*.25,.06,.16),cf(c*x*.645,meio+s*y*.49,0)*giro(0,0,a-90),escura,metal)
+		end
+	end
+	por(cabeca,"Pino",v(.24,.24,.24),cf(0,meio+y*.53,0),cobre,metal,"oval")
+	-- Remendo torto, preso com rebites.
+	local canto = cf(x*.36,meio+y*.27,-z*.37)*giro(0,-44,0)*giro(42,0,14)
+	por(cabeca,"Remendo",v(.44,.36,.07),canto,remendo,corroido)
+	for _, a in {-1,1} do
+		for _, b in {-1,1} do por(cabeca,"Rebite",v(.07,.07,.07),canto*cf(a*.16,b*.12,-.04),cobre,metal,"oval") end
+	end
+	-- Aro da testa em dezesseis trechos curtos.
+	for i = 0, 15 do
+		local a = math.rad(i*22.5)
+		local aqui = cf(math.sin(a)*x*.63,base,-math.cos(a)*z*.65)*giro(0,-i*22.5,0)
+		por(cabeca,"Aro",v(x*.27,.2,.09),aqui,cobre,metal)
+		if i%2 == 0 then por(cabeca,"Rebite",v(.08,.08,.08),aqui*cf(0,0,-.05),escura,metal,"oval") end
+	end
+	por(cabeca,"Nasal",v(.18,y*.42,.09),cf(0,base-y*.2,-z*.66),chapa,metal)
+	por(cabeca,"Fio do nasal",v(.06,y*.42,.05),cf(0,base-y*.2,-z*.66-.06),cobre,metal)
+	for _, lado in {-1,1} do
+		por(cabeca,"Face",v(.08,y*.5,z*.36),cf(lado*x*.61,base-y*.3,-z*.06),chapa,metal)
+		por(cabeca,"Barra da face",v(.1,.09,z*.38),cf(lado*x*.61,base-y*.54,-z*.06),cobre,metal)
+	end
+end
+
+-- Calças de couro com joelheiras redondas e tiras enroladas na canela.
+local function calcas(por: any, coxa: BasePart, canela: BasePart, lado: number)
+	local a, b, pele = coxa.Size, canela.Size, Enum.Material.Leather
+	local claro, medio, escuro, bronze = rgb(104,72,48), rgb(80,54,38), rgb(46,32,26), rgb(140,104,60)
+	por(coxa,"Couro",v(a.X+.07,a.Y*.98,a.Z+.07),cf(),medio,pele)
+	-- Tira de reforço só por fora, costurada de cima a baixo.
+	por(coxa,"Reforço",v(.09,a.Y*.94,a.Z*.62),cf(lado*(a.X/2+.05),0,0),claro,pele)
+	for n = -2, 2 do por(coxa,"Ponto",v(.05,.08,.06),cf(lado*(a.X/2+.1),n*a.Y*.18,-a.Z*.24),bronze,metal) end
+	por(coxa,"Correia",v(a.X+.13,.13,a.Z+.13),cf(0,a.Y*.12,0)*giro(0,0,lado*7),escuro,pele)
+	por(canela,"Couro",v(b.X+.06,b.Y*.78,b.Z+.06),cf(0,b.Y*.11,0),medio,pele)
+	por(canela,"Joelheira",v(b.X*.62,b.Y*.27,.12),cf(lado*.04,b.Y*.35,-b.Z/2-.06),claro,pele)
+	por(canela,"Correia do joelho",v(b.X+.1,.09,b.Z+.1),cf(0,b.Y*.35,0),escuro,pele)
+	-- Costura escura por dentro, para separar uma perna da outra.
+	por(coxa,"Entreperna",v(.13,a.Y,.06),cf(-lado*(a.X/2-.05),0,-a.Z/2-.05),escuro,pele)
+	por(canela,"Entreperna",v(.13,b.Y*.8,.06),cf(-lado*(b.X/2-.05),b.Y*.1,-b.Z/2-.05),escuro,pele)
+	-- Faixas cruzadas na canela.
+	for n = 0, 2 do
+		por(canela,"Faixa",v(b.X+.1,.11,b.Z+.1),cf(0,b.Y*(.1-n*.13),0)*giro(0,0,if n%2==0 then 9 else -9),escuro,pele)
+	end
+end
+
+function Trajes.capacete(modelo: Model, item: string?)
+	local anterior = modelo:FindFirstChild("Capacete da Vigília")
+	if anterior then anterior:Destroy() end
+	local cabeca = membro(modelo,"Head","Head")
+	if item ~= "elmo_remendado" or not cabeca then return end
+	local grupo = Instance.new("Model")
+	grupo.Name = "Capacete da Vigília"
+	elmo(oficina(grupo),cabeca)
+	grupo.Parent = modelo
+end
+
+function Trajes.calcas(modelo: Model, item: string?)
+	local anterior = modelo:FindFirstChild("Calças da Vigília")
+	if anterior then anterior:Destroy() end
+	if item ~= "calcas_couro" then return end
+	local grupo = Instance.new("Model")
+	grupo.Name = "Calças da Vigília"
+	for n, lado in {"Left","Right"} do
+		local coxa, canela = modelo:FindFirstChild(lado.."UpperLeg"), modelo:FindFirstChild(lado.."LowerLeg")
+		if coxa and canela and coxa:IsA("BasePart") and canela:IsA("BasePart") then
+			calcas(oficina(grupo),coxa,canela,if n == 1 then -1 else 1)
+		end
+	end
+	grupo.Parent = modelo
+end
+
 -- Cópia menor da carga, presa às costas de quem a leva.
 function Trajes.carregar(modelo: Model, carga: Model?)
 	local anterior = modelo:FindFirstChild("Carga nas costas")
@@ -466,6 +566,20 @@ function Trajes.vitrine(tipo: string, item: string?): Model
 	elseif tipo == "Colete" then
 		cabo.Size = v(2,1.7,1)
 		colete(oficina(modelo), cabo)
+	elseif tipo == "Elmo" then
+		cabo.Size = v(1.2,1.2,1.2)
+		elmo(oficina(modelo), cabo)
+	elseif tipo == "Calças" then
+		-- Moldes das pernas, só para medir. Somem no fim.
+		local por = oficina(modelo)
+		for _, lado in {-1,1} do
+			local coxa = por(cabo,"Molde",v(.84,1.35,.84),cf(lado*.55,.66,0)*giro(0,0,lado*4),sola,pano)
+			local canela = por(cabo,"Molde",v(.78,1.5,.78),cf(lado*.65,-.66,0)*giro(0,0,lado*4),sola,pano)
+			coxa.Transparency, canela.Transparency = 1, 1
+			calcas(por,coxa,canela,lado)
+		end
+		por(cabo,"Cós",v(1.98,.34,.98),cf(0,1.36,0),rgb(50,35,28),Enum.Material.Leather)
+		por(cabo,"Fivela do cós",v(.36,.28,.08),cf(0,1.36,-.52),rgb(150,112,62),metal)
 	else
 		for _, parte in (armas:FindFirstChild(tipo) :: Instance):GetChildren() do
 			colocar(modelo, tipo, parte.Name, cabo, cf())
