@@ -8,7 +8,7 @@
 - Terreno nivelado só na arena e na rampa. Quatro volumes cinza e o trecho da paliçada estão em `ServerStorage/Volumes antigos da arena`.
 - Play local no computador, com deslocamento e vida ajustados por script: ida do acampamento ao trono, volta interna completa e saída, sem travar. Seis tentativas de pular os muros, todas barradas. 60 quadros por segundo no meio da arena, medida curta. Console sem mensagens.
 - Não testados: celular, dois jogadores e o caminho a pé desde a vila. Alguns blocos cinza do bosque ainda aparecem ao fundo.
-- Pendente: aprovação do visual pelo proprietário. Chefe, luta, baú e raridades não foram iniciados e dependem dela.
+- Visual aprovado pelo proprietário em 31/12/2026. Próximo passo: chefe de nível 10 e a luta; depois baú e raridades. Nada disso foi iniciado.
 
 ## Segunda missão, a carga roubada (31/12/2026, Sabrina)
 
