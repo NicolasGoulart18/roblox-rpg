@@ -44,3 +44,7 @@ Efeitos da Pro Sound Effects, publicados na Creator Store do Roblox para uso em 
 ## Roupas do vigia do cais
 
 Peças publicadas pela conta Roblox no catálogo de avatar, aplicadas por `HumanoidDescription` e referenciadas por ID, sem arquivo próprio no repositório: Capuz de Druida (54925475), Barba de Bruxo Ancestral (461493477), Cavaleiro Oco - Casaco (131987233005366), Moletom tricotado bege (6984769289), Calças de motocicleta marrom (8721985925) e Botas militares pretas (9614836327 e 9614841343). Animação de repouso padrão da Roblox (507766388). Cajado e lanterna são próprios, feitos com peças nativas.
+
+## Roupas dos bandidos
+
+Também da conta Roblox, com o mesmo uso por ID. Os três usam Jaqueta de couro com colarinho marrom (7192547628), Calças de motocicleta marrom (8721985925) e Botas militares pretas (9614836327 e 9614841343). Bandido 1: Capuz Medieval do Mistério (617605556) e Barba descuidada (8666805867). Bandido 2: Capuz do Arqueiro das Florestas (292020534) e Barba do Bárbaro Bárbaro (3131065332). Bandido 3: Guarda Real (47256060), Barba do Andrew (158066137) e Capote do Arqueiro Ousado (221296891). O sabre é próprio.

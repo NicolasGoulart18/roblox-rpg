@@ -10,7 +10,9 @@ local Players = game:GetService("Players")
 local ilha = workspace:WaitForChild("Ponta da Vigília")
 local encontro = ilha:WaitForChild("Costa do Saqueador") :: Model
 local modelos = ServerStorage:WaitForChild("Modelos da Vigília")
-local saqueador = modelos:WaitForChild("Saqueador") :: Model
+-- Bonecos R15 comuns, vestidos no mapa com peças do catálogo da Roblox.
+local bandidos = {}
+for n = 1, 3 do bandidos[n] = modelos:WaitForChild("Bandido " .. n) :: Model end
 local vigia = ilha:WaitForChild("Vigia do cais")
 local prompt = vigia:WaitForChild("HumanoidRootPart"):WaitForChild("Falar com a vigia") :: ProximityPrompt
 
@@ -33,7 +35,6 @@ end
 vitrine.Parent = rede
 
 Trajes.sentinela(vigia :: Model)
-Trajes.vestir(saqueador, "Saqueador")
 for _, morador in ilha:WaitForChild("Moradores"):GetChildren() do
 	if not morador:IsA("Model") then continue end
 	if morador.Name == "Cavaleiro" then
@@ -60,5 +61,5 @@ Players.PlayerAdded:Connect(vestirJogador)
 for _, jogador in Players:GetPlayers() do vestirJogador(jogador) end
 
 local progresso = Progresso.iniciar(prompt, equipamento)
-Combate.iniciar(controle, encontro, saqueador, progresso.derrotar, progresso.defesa, progresso.emMissao)
+Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defesa, progresso.emMissao)
 rede.Parent = ReplicatedStorage

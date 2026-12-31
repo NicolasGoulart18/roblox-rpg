@@ -1,7 +1,7 @@
 --!strict
 -- Oficina da Vigília. Cada detalhe segue um único membro, sem unir articulações.
 local Trajes = {}
-type Papel = "Saqueador" | "Jogador" | "Cavaleiro" | "Comerciante" | "Habitante"
+type Papel = "Jogador" | "Cavaleiro" | "Comerciante" | "Habitante"
 local v, cf, rgb = Vector3.new, CFrame.new, Color3.fromRGB
 local metal, pano = Enum.Material.Metal, Enum.Material.Fabric
 local couro, sola = rgb(96, 55, 36), rgb(49, 33, 29)
@@ -47,13 +47,9 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 	local cabeca = membro(modelo, "Head", "Head")
 	if not tronco or not cintura or not cabeca then return end
 	local cavaleiro = papel == "Cavaleiro"
-	local bandido = papel == "Saqueador"
 	local civil = papel == "Habitante" or papel == "Comerciante"
 	local r6 = tronco == cintura
-	local cor = if bandido then rgb(168, 43, 32) else rgb(16, 126, 122)
-	local sombra = if bandido then rgb(62, 39, 36) else rgb(13, 65, 73)
-	local placa = if bandido then couro else ferro
-	local friso = if bandido then rgb(169, 126, 81) else ouro
+	local cor, sombra, placa, friso = rgb(16, 126, 122), rgb(13, 65, 73), ferro, ouro
 	if cavaleiro then
 		cor, sombra, placa = rgb(113,38,63), rgb(63,30,56), rgb(183,193,201)
 	elseif civil then
@@ -87,21 +83,21 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 	end
 
 	por(tronco, "Gibão", v(x+.04,y+.02,z+.06), cf(), sombra, pano)
-	por(tronco, "Peitoral", v(x*.93,y*.68,.17), cf(0,y*.09,frente-.09), placa, if bandido or civil then pano else metal)
+	por(tronco, "Peitoral", v(x*.93,y*.68,.17), cf(0,y*.09,frente-.09), placa, if civil then pano else metal)
 	por(tronco, "Bandoleira", v(.23,y*1.11,.09), cf(0,0,frente-.2)*giro(0,0,-32), couro,pano)
 	por(tronco, "Gola", v(x+.1,.3,z+.35), cf(0,topo-.1,0), cor,pano)
 	por(tronco, "Broche", v(.35,.35,.1), cf(.49,topo-.24,frente-.25)*giro(0,0,45),friso,metal)
 	por(tronco, "Pedra do broche", v(.23,.23,.13), cf(.49,topo-.24,frente-.32),sombra,metal,"oval")
 
-	local costas = cf(0,topo,.5*z+.14)*giro(-10,0,if bandido then -16 else 0)
-	local largura = x * (if bandido then .54 else .97)
-	local altura = if civil then 1.22 elseif cavaleiro then 3.29 elseif bandido then 1.95 else 2.74
+	local costas = cf(0,topo,.5*z+.14)*giro(-10,0,0)
+	local largura = x * .97
+	local altura = if civil then 1.22 elseif cavaleiro then 3.29 else 2.74
 	por(tronco,"Manto",v(largura,altura,.13),costas*cf(0,-altura/2,0),cor,pano)
 	por(tronco,"Bainha",v(largura,.13,.15),costas*cf(0,-altura+.12,0),friso,pano)
 	if civil then
 		por(tronco,"Avental",v(1.56,1.86,.09),cf(0,-.66,frente-.17),cor,pano)
 		por(tronco,"Bolso",v(.87,.48,.13),cf(.22,-1.27,frente-.22),sombra,pano)
-	elseif not bandido then
+	else
 		for _, lado in {-1,1} do
 			por(tronco,"Dobra",v(.24,altura,.18),costas*cf(lado*(largura/2-.11),-altura/2,.02),sombra,pano)
 		end
@@ -127,7 +123,7 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 		local a, b = braco.Size, pulso.Size
 		por(braco,"Manga",v(a.X+.06,a.Y*.73,a.Z+.06),cf(0,a.Y*.11,0),sombra,pano)
 		if not civil and (cavaleiro or lado == "Left") then
-			por(braco,"Espaldeira",v(a.X+.32,.78,a.Z+.37),cf(0,a.Y/2-.19,0),if bandido then ferro else aco,metal,"oval")
+			por(braco,"Espaldeira",v(a.X+.32,.78,a.Z+.37),cf(0,a.Y/2-.19,0),aco,metal,"oval")
 			por(braco,"Debrum",v(a.X+.18,.14,a.Z+.18),cf(0,a.Y/2-.39,0),friso,metal)
 		end
 		local punho = if r6 then -.49 else -.05
@@ -163,13 +159,6 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 		por(cabeca,"Viseira",v(1.26,.55,.28),cf(0,-.16,-.53),ferro,metal)
 		for i=-2,2 do
 			por(cabeca,"Grade",v(.083,.49,.09),cf(i*.22,-.17,-.68),aco,metal)
-		end
-	elseif bandido then
-		por(cabeca,"Capuz",v(1.57,1.51,1.51),cf(0,.14,.24),sombra,pano,"oval")
-		por(cabeca,"Aba do capuz",v(1.49,.45,1.26),cf(0,.4,-.09)*giro(0,0,-7),sombra,pano,"oval")
-		por(cabeca,"Máscara",v(1.32,.54,.94),cf(0,-.25,-.27),cor,pano,"oval")
-		for _, sinal in {-1,1} do
-			por(cabeca,"Cenho",v(.29,.065,.08),cf(sinal*.21,.145,-.59)*giro(0,0,sinal*19),sola,pano)
 		end
 	end
 	local anterior = modelo:FindFirstChild(traje.Name)
@@ -370,7 +359,7 @@ local function montar(modelo: Model, tipo: string, item: string?): Motor6D?
 	if tipo == "Arco" then
 		arco(arma,cabo)
 	else
-		local molde = if tipo == "Espada" and modelo.Name == "Saqueador" then "Sabre" else tipo
+		local molde = if tipo == "Espada" and modelo.Name == "Bandido" then "Sabre" else tipo
 		for _, parte in (armas:FindFirstChild(molde) :: Instance):GetChildren() do
 			colocar(arma, molde, parte.Name, cabo, cf())
 		end

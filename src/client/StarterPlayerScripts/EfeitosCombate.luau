@@ -395,9 +395,9 @@ local function barra(instancia: Instance)
 	local nome = Instance.new("TextLabel")
 	nome.Size = UDim2.new(1, 0, 0, 17)
 	nome.BackgroundTransparency = 1
-	nome.Font = Enum.Font.GothamBold
-	nome.Text = instancia.Name
-	nome.TextSize = 13
+	nome.Font = Enum.Font.GrenzeGotisch
+	nome.Text = humanoide.DisplayName
+	nome.TextSize = 19
 	nome.TextColor3 = Color3.fromRGB(253, 238, 210)
 	nome.TextStrokeTransparency = 0.35
 	nome.Parent = placa

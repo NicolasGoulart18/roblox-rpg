@@ -17,7 +17,7 @@ export type Dados = {
 	inventario: { [string]: number },
 	armaInicial: string?,
 	equipamentos: { [string]: string? },
-	missoes: { vigilia: EstadoMissao },
+	missoes: { vigilia: EstadoMissao, bandidos: number },
 }
 
 function PerfilPersonagem.novo(): Dados
@@ -30,7 +30,7 @@ function PerfilPersonagem.novo(): Dados
 		saldos = { moedas = 0, diamantes = 0 },
 		inventario = {},
 		equipamentos = {},
-		missoes = { vigilia = "Disponivel" },
+		missoes = { vigilia = "Disponivel", bandidos = 0 },
 	}
 end
 

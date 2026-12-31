@@ -8,6 +8,8 @@ local Evolucao = require(script.Parent.Evolucao)
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local Progresso = {}
+-- O jogador pode se mexer um pouco enquanto lê a conversa.
+local FOLGA_DA_CONVERSA = 4
 
 local function montarBotas(personagem: Model, equipadas: boolean)
 	local anterior = personagem:FindFirstChild("Botas da Vigília")
@@ -67,6 +69,9 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 	local pedido = Instance.new("RemoteEvent")
 	pedido.Name = "Evolucao"
 	pedido.Parent = equipamento.Parent
+	local conversa = Instance.new("RemoteEvent")
+	conversa.Name = "Conversa"
+	conversa.Parent = equipamento.Parent
 	local ultimaCompra: { [Player]: number } = {}
 	local perfis: { [Player]: Missao.Perfil } = {}
 	local ultimoUso: { [Player]: number } = {}
@@ -101,6 +106,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		jogador:SetAttribute("Itens", table.concat(possui, ","))
 		Evolucao.publicar(jogador, perfil)
 		jogador:SetAttribute("Defesa", Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura)
+		jogador:SetAttribute("BandidosVencidos", perfil.missoes.bandidos)
 		jogador:SetAttribute("MissaoVigilia", perfil.missoes.vigilia)
 	end
 
@@ -142,7 +148,9 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 	end)
 	for _, jogador in Players:GetPlayers() do carregar(jogador) end
 
-	prompt.Triggered:Connect(function(jogador: Player)
+	-- A janela de conversa abre no cliente. Aceitar e entregar só valem ao lado do vigia.
+	conversa.OnServerEvent:Connect(function(jogador: Player, resposta: unknown)
+		if resposta ~= "Aceitar" and resposta ~= "Entregar" then return end
 		local perfil = perfis[jogador]
 		local personagem = jogador.Character
 		local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
@@ -154,14 +162,14 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		end
 		ultimoUso[jogador] = agora
 		local direcao = raizVigia.Position - raiz.Position
-		if direcao.Magnitude > prompt.MaxActivationDistance + 0.7 then return end
+		if direcao.Magnitude > prompt.MaxActivationDistance + FOLGA_DA_CONVERSA then return end
 		local filtro = RaycastParams.new()
 		filtro.FilterType = Enum.RaycastFilterType.Exclude
 		filtro.FilterDescendantsInstances = { personagem, vigia }
 		filtro.RespectCanCollide = true
 		if workspace:Raycast(raiz.Position, direcao, filtro) then return end
 
-		if Missao.falar(perfil) then
+		if (if resposta == "Aceitar" then Missao.aceitar(perfil) else Missao.entregar(perfil)) then
 			publicar(jogador, perfil)
 		end
 	end)

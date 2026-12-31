@@ -1,5 +1,18 @@
 # Estado atual do RPG
 
+## Conversa, missão dos bandidos e painel do jogador (31/12/2026, Sabrina)
+
+- O proprietário aprovou o vigia idoso e pediu para continuar.
+- `Conversa` no cliente: janela de pergaminho com o retrato do vigia, falas curtas, recompensa à vista e respostas. Abre com **E** ou pelo botão. **E** adianta a fala e responde; **Q** recusa. Fecha ao andar para longe, apanhar, morrer ou renascer.
+- Missão "Bandidos da costa": três bandidos, em três pontos da costa. Cada vitória dá 10 XP e 5 moedas; a entrega dá 45 XP, 15 moedas e as botas. Total de 75 XP e 30 moedas. As quantidades ficam em `Catalogo.missoes` e são proposta da Sabrina. A contagem continua depois da morte.
+- Servidor: falar com o vigia não muda mais a missão sozinho. Aceitar e entregar chegam pelo RemoteEvent `Conversa` e só valem ao lado dele, com vida e linha de visão.
+- Os bandidos usam o boneco R15 comum com roupas do catálogo da Roblox, três aparências (`Bandido 1` a `3` em `ServerStorage/Modelos da Vigília`). O saqueador antigo saiu do mapa e de `Trajes.vestir`. Os locais do mapa mantêm "saqueador" no nome interno.
+- Painel do jogador refeito em madeira e pergaminho: nível, vida, fôlego, experiência, bolsa, missão com um losango por bandido e botões Inventário e Evoluir. Os botões de luta seguem o mesmo estilo. `PecasDaVigilia` reúne as peças visuais, antes dentro do inventário.
+- Play local no computador: missão completa, com aceite, três lutas, morte no meio, entrega e botas no inventário. Entrega de longe, repetida e aceite repetido recusados. Fechar com Q e por distância. Inventário e Evoluir abrem pelo painel. iPhone 17 Pro simulado: painel e conversa em pé e deitado, aceite por toque em pé. Verificações de `tests/missao-vigilia.luau` repetidas no servidor. Console sem erros.
+- Não testados: celular físico, controle, dois jogadores, sons por escuta e o caminho a pé do cais até a costa (o teste usou teletransporte).
+- A tela Evoluir segue no estilo antigo. A costa ainda tem pedras provisórias, em blocos.
+- Pendente: aceite do proprietário e revisão do Revisor pela Flávia (missão, conversa e pontos de luta no servidor). Próximo passo: segunda missão, recuperar a carga.
+
 ## Vigia idoso no cais (31/12/2026, Sabrina)
 
 - O inventário foi aprovado e o proprietário pediu para começar o vigia. Bonecos modelados no Blender foram recusados: ele quer o personagem comum do Roblox, com roupas melhores. Escolheu um só, idoso e barbudo.

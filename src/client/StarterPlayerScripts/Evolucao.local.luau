@@ -123,8 +123,6 @@ local function icone(pai: Instance, id: number, pos: UDim2, cor: Color3): Frame
 	return selo
 end
 
-local abrir = texto(gui, "AbrirEvolucao", px(0,0), px(105,44), "", 14, ouro, fundo)
-abrir.AnchorPoint = Vector2.new(1,0)
 local sombra = criar("Frame", gui, "Fundo", px(0,0), dim(1,0,1,0), tinta)
 sombra.BackgroundTransparency, sombra.Visible, sombra.Active = 0.22, false, true
 local painel = criar("Frame", sombra, "Livro", dim(0.5,0,0.5,0), dim(1,-14,1,-12), fundo)
@@ -249,8 +247,6 @@ atualizar = function()
 	local pa = jogador:GetAttribute("PontosAtributo") or 0
 	local ph = jogador:GetAttribute("PontosHabilidade") or 0
 	local teclado = Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-	abrir.Text = "Evoluir" .. (pa+ph > 0 and "  +"..(pa+ph) or (teclado and " [T]" or ""))
-	abrir.Visible = not sombra.Visible and not tela:GetAttribute("MochilaVigiliaAberta")
 	if not sombra.Visible then return end
 	local ficha = aba == "Stats"
 	stats.Text, arvore.Text = teclado and "Stats [T]" or "Stats", teclado and "Habilidades [H]" or "Habilidades"
@@ -308,15 +304,6 @@ end
 local function ajustar()
 	local largura = painel.AbsoluteSize.X
 	nivel.Visible = largura >= 470
-	local larguraBotao = math.clamp(gui.AbsoluteSize.X*0.33-28, 60, 105)
-	if gui.AbsoluteSize.X >= 900 then
-		abrir.Position = dim(0.5,-4,0,58)
-	elseif gui.AbsoluteSize.X >= 420 then
-		abrir.Position = dim(1,-20-larguraBotao,0,58)
-	else
-		abrir.Position = dim(1,-12,0,110)
-	end
-	abrir.Size = px(larguraBotao,44)
 	local lateral = largura >= 560 and painel.AbsoluteSize.Y < 450
 	if lateral then
 		mapa.Size = dim(1,-206,1,-108)
@@ -364,7 +351,10 @@ local function ampliar(delta)
 end
 
 local function mostrar(destino)
-	if tela:GetAttribute("MochilaVigiliaAberta") or not tela:GetAttribute("EscolhaConcluida") then return end
+	if tela:GetAttribute("MochilaVigiliaAberta") or tela:GetAttribute("ConversaAberta") or not tela:GetAttribute("EscolhaConcluida") then
+		tela:SetAttribute("EvolucaoAberta", sombra.Visible)
+		return
+	end
 	aba = destino or aba
 	sombra.Visible = destino ~= nil
 	tela:SetAttribute("EvolucaoAberta", sombra.Visible)
@@ -372,7 +362,10 @@ local function mostrar(destino)
 	atualizar()
 end
 
-abrir.Activated:Connect(function() mostrar("Stats") end)
+-- O botão "Evoluir" fica no painel do jogador e pede a abertura por este atributo.
+tela:GetAttributeChangedSignal("EvolucaoAberta"):Connect(function()
+	if tela:GetAttribute("EvolucaoAberta") and not sombra.Visible then mostrar("Stats") end
+end)
 fechar.Activated:Connect(function() mostrar(nil) end)
 stats.Activated:Connect(function() mostrar("Stats") end)
 arvore.Activated:Connect(function() mostrar("Habilidades") end)

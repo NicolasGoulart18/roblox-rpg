@@ -9,6 +9,7 @@ local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
 local rede = ReplicatedStorage:WaitForChild("Vigilia")
 local controle = rede:WaitForChild("Combate") :: RemoteEvent
+local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 local Postura = require(script.Parent:WaitForChild("PosturaCombate"))
 local moldeFlecha = ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model
@@ -18,22 +19,7 @@ gui.Name = "Vigilia"
 gui.ResetOnSpawn = false
 gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.DisplayOrder = 3
-
-local escuro = Color3.fromRGB(17, 31, 39)
-local borda = Color3.fromRGB(233, 190, 113)
-local texto = Color3.fromRGB(253, 238, 210)
-local jade = Color3.fromRGB(89, 213, 167)
-
-local function acabamento(objeto: GuiObject)
-	local raio = Instance.new("UICorner")
-	raio.CornerRadius = UDim.new(0, 6)
-	raio.Parent = objeto
-	local linha = Instance.new("UIStroke")
-	linha.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	linha.Color = borda
-	linha.Transparency = 0.28
-	linha.Parent = objeto
-end
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
 local function rotulo(nome: string, pai: Instance, tamanho: UDim2, posicao: UDim2, altura: number): TextLabel
 	local linha = Instance.new("TextLabel")
@@ -41,41 +27,17 @@ local function rotulo(nome: string, pai: Instance, tamanho: UDim2, posicao: UDim
 	linha.Size = tamanho
 	linha.Position = posicao
 	linha.BackgroundTransparency = 1
-	linha.Font = Enum.Font.GothamMedium
-	linha.TextColor3 = texto
+	linha.Font = Enum.Font.GrenzeGotisch
+	linha.TextColor3 = Pecas.cores.creme
 	linha.TextSize = altura
 	linha.Text = ""
 	linha.Parent = pai
 	return linha
 end
 
-local painel = Instance.new("Frame")
-painel.Name = "Folego"
-painel.Position = UDim2.fromOffset(12, 9)
-painel.Size = UDim2.fromOffset(170, 36)
-painel.BackgroundColor3 = escuro
-painel.BackgroundTransparency = 0.12
-painel.Parent = gui
-acabamento(painel)
-
-local barra = Instance.new("Frame")
-barra.Name = "Medidor"
-barra.Size = UDim2.new(1, -18, 0, 4)
-barra.Position = UDim2.new(0, 9, 1, -9)
-barra.BackgroundColor3 = Color3.fromRGB(72, 69, 56)
-barra.BorderSizePixel = 0
-barra.Parent = painel
-local preenchimento = Instance.new("Frame")
-preenchimento.BackgroundColor3 = jade
-preenchimento.BorderSizePixel = 0
-preenchimento.Parent = barra
-local valor = rotulo("Valor", painel, UDim2.new(1, -18, 0, 19), UDim2.fromOffset(9, 3), 13)
-valor.TextXAlignment = Enum.TextXAlignment.Left
-
-local aviso = rotulo("Resposta", gui, UDim2.new(0.9, 0, 0, 30), UDim2.new(0.5, 0, 0.65, 0), 16)
+local aviso = rotulo("Resposta", gui, UDim2.new(0.9, 0, 0, 30), UDim2.new(0.5, 0, 0.65, 0), 24)
 aviso.AnchorPoint = Vector2.new(0.5, 0.5)
 aviso.TextStrokeTransparency = 0.25
-aviso.TextColor3 = texto
 
 local acoes = Instance.new("Frame")
 acoes.Name = "Acoes"
@@ -148,25 +110,18 @@ for indice, acao in {
 } do
 	local nome = acao[1] :: string
 	local tecla = acao[2] :: Enum.KeyCode
-	local botao = Instance.new("TextButton")
-	botao.Name = nome
+	local botao = Pecas.botaoMadeira(acoes, nome, "")
 	botao.Position = UDim2.fromScale((indice - 1) / 5, 0)
 	botao.Size = UDim2.new(0.2,-3,1,0)
-	botao.BackgroundColor3 = escuro
-	botao.BackgroundTransparency = 0.10
-	botao.Font = Enum.Font.GothamBold
-	botao.TextColor3 = texto
-	botao.TextSize = 12
+	botao.TextSize, botao.LineHeight = 20, 0.86
 	local function rotuloAcao()
 		local toque = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		local titulo = if nome == "Atacar" and jogador:GetAttribute("Arma") == "Arco" then "Atirar" else nome
-		botao.Text = if toque then titulo else titulo .. "\n[" .. tecla.Name .. "]"
+		botao.Text = if toque then titulo else Pecas.comTecla(titulo, tecla.Name, 12, true)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotuloAcao)
 	jogador:GetAttributeChangedSignal("Arma"):Connect(rotuloAcao)
 	rotuloAcao()
-	botao.Parent = acoes
-	acabamento(botao)
 
 	local entrada = Instance.new("InputAction")
 	entrada.Name = nome
@@ -217,23 +172,16 @@ posicionar()
 
 local function atualizarControles()
 	local emJogo = playerGui:GetAttribute("MochilaVigiliaAberta") ~= true and playerGui:GetAttribute("EvolucaoAberta") ~= true
-	emJogo = emJogo and playerGui:GetAttribute("EscolhaConcluida") == true
+	emJogo = emJogo and playerGui:GetAttribute("ConversaAberta") ~= true and playerGui:GetAttribute("EscolhaConcluida") == true
 	gui.Enabled = playerGui:GetAttribute("EscolhaConcluida") == true and playerGui:GetAttribute("MochilaVigiliaAberta") ~= true
 	contexto.Enabled = emJogo
 	acoes.Visible = emJogo
 end
 playerGui:GetAttributeChangedSignal("EvolucaoAberta"):Connect(atualizarControles)
+playerGui:GetAttributeChangedSignal("ConversaAberta"):Connect(atualizarControles)
 playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(atualizarControles)
 playerGui:GetAttributeChangedSignal("MochilaVigiliaAberta"):Connect(atualizarControles)
 atualizarControles()
-
-local function atualizarFolego()
-	local pontos = jogador:GetAttribute("Folego")
-	local total = if typeof(pontos) == "number" then pontos else 100
-	local maximo = 100 + (jogador:GetAttribute("FolegoExtra") or 0)
-	valor.Text = string.format("Fôlego   %d / %d", total, maximo)
-	preenchimento.Size = UDim2.fromScale(math.min(1, total / maximo), 1)
-end
 
 -- Poses locais em eixos anatômicos. O servidor envia apenas a decisão e os
 -- marcos temporais. Nenhum Transform do cliente participa do cálculo de dano.
@@ -917,7 +865,4 @@ controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: an
 		if atual == revisao then aviso.Text = "" end
 	end)
 end)
-jogador:GetAttributeChangedSignal("FolegoExtra"):Connect(atualizarFolego)
-jogador:GetAttributeChangedSignal("Folego"):Connect(atualizarFolego)
-atualizarFolego()
 gui.Parent = playerGui

@@ -2,6 +2,10 @@
 local C = {
 	porNivel = { atributos = 3, habilidades = 1 },
 	xpPatrulha = 45,
+	-- Quanto cada missão pede e paga. O servidor entrega; o cliente só mostra.
+	missoes = {
+		vigilia = { titulo = "Bandidos da costa", alvo = 3, vitoria = { xp = 10, moedas = 5 }, entrega = { xp = 45, moedas = 15, item = "botas_couro" } },
+	},
 	atributos = {
 		{ "Vitalidade", "+8 de vida máxima", "Vida", 8 },
 		{ "Força", "+5% de dano", "DanoExtra", 5 },

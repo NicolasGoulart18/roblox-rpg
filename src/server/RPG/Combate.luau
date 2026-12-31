@@ -13,9 +13,9 @@ local DISTANCIA_DE_COMBATE = 4.1
 local DISTANCIA_MINIMA = 2.9
 -- O Humanoid ignora destinos a menos de um passo. Dentro deste limite o inimigo já golpeia.
 local DISTANCIA_DE_ATAQUE = 5.4
-local VIDA_SAQUEADOR = 30
+local VIDA_BANDIDO = 30
 local RECUPERACAO = 16
-local RETORNO_SAQUEADOR = 9
+local RETORNO_BANDIDO = 9
 -- Marcos em segundos, relativos à autorização do servidor, no ritmo de referência.
 -- A força multiplica o dano da arma. A velocidade da arma estica ou encurta os marcos.
 local COMBO = {
@@ -152,7 +152,7 @@ end
 function Combate.iniciar(
 	controle: RemoteEvent,
 	encontro: Model,
-	modelo: Model,
+	modelos: { Model },
 	aoDerrotar: ((Player) -> ())?,
 	lerDefesa: ((Player) -> number)?,
 	podeContribuir: ((Player) -> boolean)?
@@ -161,6 +161,12 @@ function Combate.iniciar(
 	local zonas: { Zona } = {
 		{ localidade = encontro, centro = (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame, novoApos = 0 },
 	}
+	-- Os outros bandidos da costa. Cada ponto cuida de um.
+	for _, extra in encontro:GetChildren() do
+		if extra:IsA("BasePart") and extra.Name == "Ponto do bandido" then
+			table.insert(zonas, { localidade = encontro, centro = extra.CFrame, novoApos = 0 })
+		end
+	end
 	local ilha = encontro.Parent
 	local vigia = ilha and ilha:FindFirstChild("Vigia do cais")
 	local trilha = ilha and ilha:FindFirstChild("Trilha do Farol")
@@ -245,14 +251,17 @@ function Combate.iniciar(
 		end)
 	end
 
-	local function nascerSaqueador(zona: Zona, agora: number): Inimigo
-		local novo = modelo:Clone()
+	-- Cada ponto tem sempre o mesmo bandido, com roupa própria.
+	local function nascerBandido(zona: Zona, agora: number): Inimigo
+		local molde = modelos[((table.find(zonas, zona) or 1) - 1) % #modelos + 1]
+		local novo = molde:Clone()
+		novo.Name = "Bandido"
 		local raiz = novo:FindFirstChild("HumanoidRootPart") :: BasePart
 		local humanoide = novo:FindFirstChildOfClass("Humanoid") :: Humanoid
 		local aviso = novo:FindFirstChild("Aviso de golpe", true) :: BillboardGui
 		local contorno = novo:FindFirstChildOfClass("Highlight") :: Highlight
-		humanoide.MaxHealth = VIDA_SAQUEADOR
-		humanoide.Health = VIDA_SAQUEADOR
+		humanoide.MaxHealth = VIDA_BANDIDO
+		humanoide.Health = VIDA_BANDIDO
 		humanoide.WalkSpeed = 9
 		prepararMorte(novo, humanoide)
 		novo:PivotTo(zona.centro)
@@ -424,7 +433,7 @@ function Combate.iniciar(
 					controle:FireClient(jogador, "Golpe sem efeito")
 					return
 				end
-				-- A primeira ronda exige o saqueador da costa. O campo só vale para patrulhas.
+				-- A primeira ronda exige os bandidos da costa. O campo só vale para patrulhas.
 				if (zona.localidade == encontro or jogador:GetAttribute("MissaoVigilia") == "Concluida")
 					and (not podeContribuir or podeContribuir(jogador)) then
 					atual.contribuicoes[jogador] = estado.personagem
@@ -582,7 +591,7 @@ function Combate.iniciar(
 			controle:FireAllClients("Impacto", "Derrota", atual.raiz.Position, { alvo = atual.modelo, dano = 0, forte = true, critico = false })
 			game:GetService("Debris"):AddItem(atual.modelo, 1.5)
 			zona.inimigo = nil
-			zona.novoApos = agora + RETORNO_SAQUEADOR
+			zona.novoApos = agora + RETORNO_BANDIDO
 			return
 		end
 
@@ -600,8 +609,8 @@ function Combate.iniciar(
 		end
 		if not alvo or not raizAlvo or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then
 			atual.humanoide:MoveTo(centro.Position)
-			if agora - atual.ultimaPresenca > 4 and atual.humanoide.Health < VIDA_SAQUEADOR then
-				atual.humanoide.Health = VIDA_SAQUEADOR
+			if agora - atual.ultimaPresenca > 4 and atual.humanoide.Health < VIDA_BANDIDO then
+				atual.humanoide.Health = VIDA_BANDIDO
 				table.clear(atual.contribuicoes)
 			end
 			return
@@ -676,7 +685,7 @@ function Combate.iniciar(
 				if atual then
 					atualizarInimigo(zona, atual, agora)
 				elseif agora >= zona.novoApos and zona.localidade.Parent then
-					zona.inimigo = nascerSaqueador(zona, agora)
+					zona.inimigo = nascerBandido(zona, agora)
 				end
 			end
 		end
