@@ -1,11 +1,17 @@
 # Estado atual do RPG
 
+## Direção revisada · próximo lote da etapa 05
+
+- Base remota revisada: `7c93c11` no branch `etapa/05-porto-vila`; master em `c6664a8`. O proprietário solicitou arquitetura mais personalizada e realista, sem aparência de brinquedo, e adotou Ascendia Online como referência de qualidade complementar (onboarding, prévia de personagem, interface, combate, animações e efeitos). Blox Fruits segue referência de escala e navegação; Skyrim de atmosfera e naturalidade. Ver [GDD](gdd.md) e [plano Alpha, etapa 05](PLANO-ALPHA-EXECUCAO.md).
+- Próximo lote: revisar **uma estrutura existente** como prova arquitetônica original, com entorno integrado. Avaliar Blender e malhas originais/licenciadas; não construir novas casas nem espalhar decoração até aceite visual da prova. Preservar 15 scripts, layout, três regiões, rotas e gameplay. Depois do aceite, retomar encosta, trilhas, estalagem e demais regiões por lote.
+- Esta revisão alterou apenas documentação remota. Nenhuma inspeção nova do Studio, alteração de mapa ou teste em Play/celular foi executado aqui. Flávia deve conferir estado local, sincronizar apenas com segurança, preservar alterações locais e seguir o gate. Classes, menu, UI e combate ficam para depois do mapa. Não publicar, integrar master ou chamar subagentes neste lote.
+
 ## Etapa 05 · porto e vila em execução
 
 - Refinamento da trilha e do acesso à ronda. Redução dos arbustos, revisão dos apoios no declive e retirada de 76 detalhes baixos sobrepostos. A mata passou de 420 para 344 modelos. Play confirmou interação com a vigia, entrada e saída da casa e passagem até a curva norte com 100 de vida.
 - O enquadramento local anterior está em `237c651`. Armazém da Maré (`e937c1e`) e Forja da Enseada (`aa7bf51`) substituem os volumes guardados em ServerStorage. No Cais das Lanternas (`1d8a95b`), o píer e a doca originais continuam como colisores invisíveis. Cabos decorativos não bloqueiam quedas.
 - Em Play, entrada e saída das duas construções e travessia do cais até a doca lateral e a ponta com 100 de vida. Os 15 scripts salvos conferem com `8de3efa` por classe, nome e fonte. Mata, armazém e forja a 60 FPS antes e depois no Studio (1736 × 764, 3 s por vista fixa após 1,2 s de espera). Teste em celular físico pendente.
-- Próximo lote sugerido: integrar a encosta nua ao lado do armazém à vegetação costeira e substituir os marcadores claros da trilha junto à forja antes da próxima casa da vila.
+- Pendência anterior: integrar a encosta nua ao lado do armazém e substituir os marcadores claros da trilha junto à forja; retomar após a prova arquitetônica indicada acima.
 
 ## Etapa 05 · Casa da Ronda aprovada (porto junto à vigia)
 
