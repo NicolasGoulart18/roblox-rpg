@@ -10,14 +10,14 @@
 
 ## Quebra-mar e pesca (31/12/2026, Sabrina)
 
-- À espera da aprovação visual do proprietário. Com ele, `Gate A` não tem mais nenhum bloco cinza visível: todas as partes do mapa têm acabamento.
+- Aprovado pelo proprietário em 31/12/2026, o que fecha o acabamento do mapa. Com ele, `Gate A` não tem mais nenhum bloco cinza visível: todas as partes do mapa têm acabamento.
 - Mapa, em `Ponta da Vigília/Quebra-mar`: trilha da vila até a encosta, escada de pedra de 16 degraus, calçada com murada, rochas na linha d'água e ponta redonda com lampião e três varas. Ele sai um pouco mais a leste do que o bloco cinza, para não encostar na doca. Uma árvore e doze pedras ou plantas foram afastadas da trilha e da escada. Peças travadas.
 - Mar: a grade quadriculada que aparecia na água era a textura do `Baseplate` padrão do Studio. Ficou invisível na ilha inteira.
 - Uso: o mesmo botão lança e puxa. A boia afunda entre 3 e 7 segundos, e há 1,6 segundo para puxar. Sardinha (60%) paga 2 moedas, robalo (32%) 4 e peixe dourado (8%) 15. Depois de três peixes, a espera é de 5 minutos por jogador. Valores em `Catalogo.lugares.pesca`, proposta da Sabrina. `Pesca.luau` sorteia, confere o tempo e paga; `LinhaDePesca.luau` só desenha. O Pescador da vila conta onde fica.
 - Conferido em Play no computador: caminhada da vila até a ponta, volta em torno do lampião, puxar cedo, deixar escapar, pegar os três tipos de peixe, 21 moedas creditadas, recusa com o cardume vazio, 61 quadros por segundo e console sem mensagens. Passaram os sete testes automáticos, com o novo `tests/pesca.luau`. Depois do último Play mudaram só a força do lampião e a textura do mar.
 - Revisor (subagente, só leitura): sem problema grave. Corrigidos: quem leva dano com a linha na água agora pode puxar, e o recado mostra o valor pago. Fica para o salvamento: guardar a espera do cardume, para trocar de servidor não zerar.
 - Não testados: fala nova do Pescador, dois jogadores, vara ocupada, morrer pescando, celular, controle e sons ouvidos por uma pessoa.
-- Próximo passo: aprovação do quebra-mar, que fecha o mapa; depois, tela Evoluir em estilo medieval.
+- Próximo passo: tela Evoluir em estilo medieval, depois do aval do proprietário.
 
 ## Acervo separado do mapa (31/12/2026, Sabrina)
 
