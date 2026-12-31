@@ -35,6 +35,9 @@ local sons: { [string]: { any } } = {
 	Aparo = { "rbxassetid://9119747163", 1, 1.12, 0.02, 0.75 },
 	Quebra = { "rbxassetid://9113224751", 1, 1, 0.1, 1.1 },
 	Alerta = { "rbxassetid://9116460378", 0.65, 0.8, 0.03, 0.6 },
+	Corda = { "rbxassetid://9120951616", 0.25, 1.7, 0, 0.4 },
+	Flecha = { "rbxassetid://9113160396", 0.9, 1.5, 0, 0.6 },
+	Cravar = { "rbxassetid://9113160396", 0.9, 1.3, 0.6, 1.2 },
 	Recompensa = { "rbxasset://sounds/electronicpingshort.wav", 0.35, 1.25, 0, 0.6 },
 }
 local moldes: { [string]: AudioPlayer } = {}

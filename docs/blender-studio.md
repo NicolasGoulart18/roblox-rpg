@@ -61,6 +61,42 @@ Gerar com `tools/estalagem.py` e saída em `.evidencias-alpha05.tmp/Estalagem`. 
 
 A câmera padrão ignora peças transparentes. Em construções com interior, usar peças opacas finas dentro das paredes no lugar de colisores invisíveis. Luzes internas fracas (0,28 de brilho), pois várias somadas estouram as cores.
 
+## Armas, flecha e escudo (31/12/2026)
+
+Gerar com `tools/armas.py` e saída em `.evidencias-alpha05.tmp/Armas`, que também recebe `armas.json` (medidas) e duas pranchas de conferência. Medidas em studs nos eixos da arma: Y segue a lâmina, X aponta para o fio e o arco dispara para -Z. A origem é o centro da pega. Uma malha por material, sem texturas no GLB: cor e material nativo são aplicados no Studio. Na importação, escala de 1/0,28 e giro de 180° em Y.
+
+Os moldes prontos ficam em `ServerStorage/Modelos da Vigília/Armas` e a flecha em `ReplicatedStorage/Flecha da Vigília`, para o cliente desenhar o voo. `Trajes.equipar` clona os moldes. O braço do arco é uma malha só, usada em cima e, girada, embaixo; a corda são dois `Beam`.
+
+| Malha | Triângulos | ID |
+|---|---|---|
+| Espada_Lamina | 856 | 98785752603971 |
+| Espada_Ferragem | 2.958 | 109252345556293 |
+| Espada_Cabo | 1.616 | 116726073903519 |
+| Espada_Joia | 656 | 74215356680542 |
+| Sabre_Lamina | 486 | 128257066060533 |
+| Sabre_Ferragem | 2.232 | 110509726352062 |
+| Adaga_Lamina | 688 | 94982532621843 |
+| Adaga_Ferragem | 1.458 | 124430573452618 |
+| Adaga_Cabo | 1.472 | 98819357610319 |
+| Machado_Haste | 1.368 | 105541287789370 |
+| Machado_Cabeca | 1.336 | 108375644632176 |
+| Machado_Fio | 300 | 122860944111745 |
+| Machado_Ferragem | 548 | 99575990475136 |
+| Machado_Cabo | 1.616 | 82424144427598 |
+| Arco_Punho | 248 | 106812060072802 |
+| Arco_Couro | 896 | 70992736242188 |
+| Arco_Braco | 1.368 | 113850055075094 |
+| Arco_Ferragem | 844 | 71001538180559 |
+| Flecha_Haste | 96 | 82282369312877 |
+| Flecha_Ponta | 132 | 94543239274812 |
+| Flecha_Penas | 48 | 139272000479566 |
+| Escudo_Face | 524 | 138550368307989 |
+| Escudo_Costas | 1.836 | 84838119811702 |
+| Escudo_Aro | 1.540 | 100184402732395 |
+| Escudo_Emblema | 1.244 | 88264332109301 |
+
+As mãos com luva testadas neste lote foram recusadas pelo proprietário e saíram do jogo e do gerador. A mão do avatar fica visível e o cabo passa por dentro dela.
+
 ## Prévia descartável
 
 1. Confirmar Ilhas.rbxlx local no MCP e 355 descendentes na forja original. Iniciar Play local. Registrar a base antes da transferência. Nunca executar a prévia em Edit ou servidor.

@@ -1,5 +1,16 @@
 # Estado atual do RPG
 
+## Armas, arco, esquiva e rolagem (31/12/2026, Sabrina)
+
+- Pedido do proprietário depois de jogar: pega melhor, armas menos quadradas, arco que lança flecha, esquiva e rolagem com animação própria e para qualquer lado.
+- Armas novas modeladas no Blender: espada, adaga, machado, arco, flecha, escudo e sabre do saqueador. IDs em [fluxo Blender](blender-studio.md). O cavaleiro da vila também usa. As mãos com luva foram recusadas e removidas; vale a mão normal do avatar.
+- Pega: novo módulo `PosturaCombate`. O cabo passa por dentro da mão, o pulso acompanha a lâmina e cada arma tem repouso próprio. O fio vai na frente do golpe. Na guarda, o escudo cobre o peito.
+- Arco na mão esquerda, com corda que estica, braços que flexionam e flecha encaixada. A flecha sempre sai, com ou sem alvo, crava no terreno ou no inimigo e o dano ocorre na chegada. O servidor valida alvo, alcance, ângulo e visão no disparo e confere na chegada se o inimigo segue vivo e na zona. Alcance de 16 para 28 studs, só com o jogador dentro da zona de luta de 14 studs. De fora, aparece "Longe demais • aproxime-se para acertar".
+- Esquiva e rolagem seguem o movimento. Parado, a esquiva recua e a rolagem avança. O servidor valida a direção, mede o trecho livre e decide fôlego e proteção; o cliente percorre o trecho. Distâncias: esquiva de 4,6 para 5,4 studs e rolagem de 6,5 para 8,2.
+- Play local: quatro direções de esquiva e quatro de rolagem pelo teclado, com distância percorrida igual à autorizada (diferença de até 0,7 stud); flecha sem alvo; flecha comum (18) e forte (30) no saqueador; aviso de longe; golpes, guarda com escudo e corrida vistos quadro a quadro. Mediana de 16,5 ms por quadro na costa. Console sem mensagens. 17 scripts no Studio, os 16 de `src/server` e `src/client` com o mesmo tamanho dos fontes.
+- Não testados: celular, controle, dois jogadores (o cliente move o próprio personagem na esquiva), som por escuta, missão completa e `tests/`.
+- Pendente: aceite do proprietário e revisão do Revisor pela Flávia, com atenção à direção enviada pelo cliente e ao dano da flecha na chegada.
+
 ## Luta contra o saqueador (31/12/2026, Sabrina)
 
 - O proprietário escolheu "começar pela luta" antes do bosque. É uma exceção à ordem do plano, limitada ao saqueador da costa e ao do acampamento, que usam o mesmo código.

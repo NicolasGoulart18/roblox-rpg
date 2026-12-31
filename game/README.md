@@ -32,9 +32,9 @@ O [checkpoint da etapa 02](../docs/estado-atual.md) registra o teste dos três v
 | --- | --- | --- |
 | `ReplicatedStorage` | `src/shared/ReplicatedStorage` | Catalogo |
 | `ServerScriptService.RPG` | `src/server/RPG` | Combate, Equipamentos, Evolucao, MissaoVigilia, PerfilPersonagem, ProgressoVigilia, Trajes, Travessias e Vigilia |
-| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | CameraDaVigilia, Combate, EfeitosCombate, Evolucao, LumeDaVigilia e ProgressoVigilia |
+| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | CameraDaVigilia, Combate, EfeitosCombate, Evolucao, LumeDaVigilia, PosturaCombate e ProgressoVigilia |
 
-Preservar os `require` e os remotes em seus caminhos atuais. Os cinco LocalScripts requerem extensão `.local.luau` no Script Sync. Vigilia é um Script com RunContext Legacy e requer `Vigilia.legacy.luau`. Módulos usam `.luau`, como `EfeitosCombate`. `Tecnicas.luau` não está no mapa e deve ficar fora dos diretórios sincronizados, junto da cobertura de testes existente.
+Preservar os `require` e os remotes em seus caminhos atuais. Os cinco LocalScripts requerem extensão `.local.luau` no Script Sync. Vigilia é um Script com RunContext Legacy e requer `Vigilia.legacy.luau`. Módulos usam `.luau`, como `EfeitosCombate` e `PosturaCombate`. `Tecnicas.luau` não está no mapa e deve ficar fora dos diretórios sincronizados, junto da cobertura de testes existente.
 
 Para configurar, usar **Sincronização de script → Sincronizar com…** no Explorer do Studio. O reteste usou diretório limpo sem ponto inicial, caminho com barras invertidas no seletor e fonte em UTF-8 sem BOM. O Studio criou uma subpasta com o nome da instância sob o diretório selecionado. Conferir o caminho criado antes de editar no disco, verificar a fonte pelo MCP, salvar e reabrir. Se houver conflito, revisar a lista de adições, alterações e remoções antes de confirmar qualquer lado. Na migração, exigir uma cópia recuperável e conferir todas as 15 instâncias antes e depois de vincular as três áreas reais.
 

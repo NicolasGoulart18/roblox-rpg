@@ -1,8 +1,8 @@
 --!strict
 local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local jogador = Players.LocalPlayer
@@ -10,6 +10,8 @@ local playerGui = jogador:WaitForChild("PlayerGui")
 local rede = ReplicatedStorage:WaitForChild("Vigilia")
 local controle = rede:WaitForChild("Combate") :: RemoteEvent
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
+local Postura = require(script.Parent:WaitForChild("PosturaCombate"))
+local moldeFlecha = ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Vigilia"
@@ -85,15 +87,11 @@ acoes.Parent = gui
 
 -- Ao atacar, o próprio personagem vira para o inimigo mais perto e fecha a distância curta.
 -- O servidor continua medindo alcance, ângulo e linha de visão no contato.
-type Mira = { alvo: BasePart, ate: number, avancar: boolean }
+type Mira = { alvo: BasePart?, frente: Vector3, ate: number, avancar: boolean }
 local mira: Mira? = nil
-local function mirar()
-	local personagem = jogador.Character
-	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
-	local ocupado = jogador:GetAttribute("OcupadoAte")
-	if not raiz or not raiz:IsA("BasePart") or (typeof(ocupado) == "number" and workspace:GetServerTimeNow() < ocupado) then return end
-	local arco = jogador:GetAttribute("Arma") == "Arco"
-	local perto: BasePart?, distancia = nil, if arco then 16 else 9
+
+local function inimigoPerto(raiz: BasePart, alcance: number): BasePart?
+	local perto: BasePart?, distancia = nil, alcance
 	for _, inimigo in CollectionService:GetTagged("InimigoVigilia") do
 		local corpo = inimigo:FindFirstChild("HumanoidRootPart")
 		local vida = inimigo:FindFirstChildOfClass("Humanoid")
@@ -102,7 +100,41 @@ local function mirar()
 			if d < distancia then perto, distancia = corpo, d end
 		end
 	end
-	if perto then mira = { alvo = perto, ate = os.clock() + 0.24, avancar = not arco } end
+	return perto
+end
+
+-- Referência de frente: o inimigo próximo ou, sem ele, para onde a câmera olha.
+local function frenteDaLuta(raiz: BasePart, alcance: number): (Vector3, BasePart?)
+	local alvo = inimigoPerto(raiz, alcance)
+	local camera = workspace.CurrentCamera
+	local rumo = if alvo then alvo.Position - raiz.Position elseif camera then camera.CFrame.LookVector else raiz.CFrame.LookVector
+	rumo *= Vector3.new(1, 0, 1)
+	return if rumo.Magnitude > 0.05 then rumo.Unit else raiz.CFrame.LookVector, alvo
+end
+
+local function mirar(pesado: boolean)
+	local personagem = jogador.Character
+	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	local ocupado = jogador:GetAttribute("OcupadoAte")
+	if not raiz or not raiz:IsA("BasePart") or (typeof(ocupado) == "number" and workspace:GetServerTimeNow() < ocupado) then return end
+	if jogador:GetAttribute("Arma") == "Arco" then
+		-- O arqueiro encara o alvo até soltar a corda, mesmo sem inimigo.
+		local frente, alvo = frenteDaLuta(raiz, 28)
+		mira = { alvo = alvo, frente = frente, ate = os.clock() + (if pesado then 0.86 else 0.53), avancar = false }
+		return
+	end
+	local alvo = inimigoPerto(raiz, 9)
+	if alvo then mira = { alvo = alvo, frente = raiz.CFrame.LookVector, ate = os.clock() + 0.24, avancar = true } end
+end
+
+-- Esquiva e rolamento seguem a direção do movimento. O servidor confere o caminho.
+local function evadir(nome: string)
+	local personagem = jogador.Character
+	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	local corpo = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	if not raiz or not raiz:IsA("BasePart") or not corpo then return end
+	local passo = corpo.MoveDirection * Vector3.new(1, 0, 1)
+	controle:FireServer(nome, if passo.Magnitude > 0.1 then passo.Unit else nil, (frenteDaLuta(raiz, 14)))
 end
 
 local contexto = Instance.new("InputContext")
@@ -145,7 +177,11 @@ for indice, acao in {
 	end
 	local function pedir()
 		if not UserInputService:GetFocusedTextBox() then
-			if nome == "Atacar" or nome == "Pesado" then mirar() end
+			if nome == "Esquivar" or nome == "Rolar" then
+				evadir(nome)
+				return
+			end
+			if nome == "Atacar" or nome == "Pesado" then mirar(nome == "Pesado") end
 			controle:FireServer(nome)
 		end
 	end
@@ -199,12 +235,16 @@ end
 -- Poses locais em eixos anatômicos. O servidor envia apenas a decisão e os
 -- marcos temporais. Nenhum Transform do cliente participa do cálculo de dano.
 type Pose = { [string]: CFrame }
-type Canal = { nome: string, inicio: number, contato: number, duracao: number }
+type Canal = { nome: string, inicio: number, contato: number, duracao: number, direcao: Vector3?, sentido: number? }
+-- Trecho autorizado pelo servidor e percorrido pelo dono do personagem.
+type Deslize = { inicio: number, tempo: number, origem: Vector3, percurso: Vector3, frente: Vector3, rolar: boolean, ate: number }
+local deslize: Deslize? = nil
 type Junta = Motor6D | AnimationConstraint
 type Osso = { junta: Junta, eixo: CFrame, original: CFrame? }
 type Rig = {
 	ossos: { [string]: Osso }, acao: Canal?, impacto: Canal?, rastro: Trail?,
-	perna: number?, parada: { fase: number, ate: number }?,
+	perna: number?, medidas: Postura.Medidas?, parada: { fase: number, ate: number }?,
+	flecha: Model?, no: number?,
 }
 local ativos: { [Model]: Rig } = {}
 local run = game:GetService("RunService")
@@ -229,13 +269,12 @@ local centro = pose(CFrame.new(0,-0.22,-0.24)*giro(-11,17,0), giro(75,0,-14), gi
 local erguido = pose(giro(13,-18,0), giro(149,0,8), giro(103,0,19), giro(-35,0,8), -20,21,86,64)
 local fim = pose(CFrame.new(0,-0.36,-0.22)*giro(-29,14,0), giro(48,0,-15), giro(-40,0,-20), giro(-71,0,9), 37,-16,18,56)
 local guarda = pose(CFrame.new(0,-0.16,0)*giro(-8,18,1), giro(54,0,-18), giro(59,0,20), giro(10,0,48), 16,-14,78,88)
-local desvio = pose(CFrame.new(0,-0.61,0)*giro(-37,-26,-20), giro(-26,0,58), giro(81,0,-22), giro(-10,0,-40), -27,52,46,62)
 local levantar = pose(giro(18,-25,-16),giro(158,0,27),giro(122,0,-16),giro(-25,0,8),-21,24,98,92)
 local estocada = pose(CFrame.new(0,-0.22,-0.5)*giro(-10,24,0),giro(91,0,-11),giro(-32,0,-28),giro(-106,0,12),30,-24,6,72)
-local puxar = pose(giro(0,37,0),giro(87,0,-21),giro(67,0,42),giro(-87,-12,21),12,-10,8,104)
-local soltar = pose(giro(1,38,0),giro(84,0,-23),giro(8,0,-42),giro(-84,-10,23),10,-8,8,26)
+local puxar = pose(giro(0,0,0),giro(0,0,0),giro(0,0,0),giro(0,0,0),-13,15,0,0)
+local soltar = pose(giro(0,0,0),giro(0,0,0),giro(0,0,0),giro(0,0,0),-11,12,0,0)
 local tonto = pose(CFrame.new(0,-0.2,0.1)*giro(17,14,9), giro(-9,0,30), giro(24,0,-36), giro(-54,0,24), 14,-20, 34,46)
-local esmagar = pose(CFrame.new(0,-0.75,-0.5)*giro(-46,6,0), giro(52,0,-10), giro(46,0,8), giro(-74,0,6), 52,-30, 10,14)
+local esmagar = pose(CFrame.new(0,-0.75,-0.5)*giro(-46,6,0), giro(52,0,-10), giro(46,0,8), giro(-46,0,6), 52,-30, 10,14)
 local cortes: { [string]: { Pose } } = {
 	Talho = { alto, centro, baixo },
 	["Revés"] = { baixo, centro, alto },
@@ -244,7 +283,7 @@ local cortes: { [string]: { Pose } } = {
 	Esmagar = { levantar, centro, esmagar },
 	Pesado = { levantar, centro, esmagar },
 	Riposta = { guarda, estocada, baixo },
-	Disparo = { puxar, puxar, soltar },
+	Disparo = { puxar, puxar, soltar }, -- tronco e braços vêm de Postura.atirar
 }
 
 -- Quaternius, Universal Animation Library Standard (CC0), UAL1_Standard.glb.
@@ -252,13 +291,6 @@ local cortes: { [string]: { Pose } } = {
 -- Amostras em graus relativas à A_TPose: tronco XYZ, braços XZ e quadris X.
 -- Cotovelos consolidados no vetor ombro–punho para os dois tipos de rig.
 local amostras: { [string]: { {number} } } = {
-	Sword_Idle = {
-		{-39, -40, 8, 23, 32, 50, -46, 65, 79},
-		{-39, -40, 8, 19, 31, 49, -47, 60, 73},
-		{-39, -40, 8, 23, 32, 48, -48, 62, 75},
-		{-39, -40, 8, 19, 31, 49, -47, 60, 73},
-		{-39, -40, 8, 23, 32, 50, -46, 65, 79},
-	},
 	Sword_Attack = {
 		{-41, -40, 8, 24, 32, 50, -46, 64, 77},
 		{-40, -46, 11, 23, 54, 45, -48, 59, 67},
@@ -278,17 +310,6 @@ local amostras: { [string]: { {number} } } = {
 		{-41, -42, 8, 24, 34, 50, -46, 65, 76},
 		{-41, -40, 8, 24, 32, 50, -46, 64, 77},
 	},
-	Walk_Loop = {
-		{-16, 7, 3, 42, 14, 12, -12, -4, 43},
-		{-19, 7, 2, 40, 14, 13, -12, 16, 44},
-		{-20, 2, 0, 25, 12, 22, -13, 51, 24},
-		{-17, -3, -3, 15, 13, 33, -13, 64, 17},
-		{-16, -6, -4, 11, 13, 43, -14, 43, 7},
-		{-19, -7, -3, 12, 13, 40, -13, 47, 14},
-		{-20, -3, 0, 20, 13, 25, -12, 31, 51},
-		{-17, 2, 2, 31, 13, 16, -12, 16, 64},
-		{-16, 7, 3, 42, 14, 12, -12, -4, 43},
-	},
 	Death01 = {
 		{-14, -13, 0, 14, 14, 12, -14, 10, 33},
 		{-19, -23, 0, 29, 28, 25, -18, 45, 62},
@@ -303,25 +324,6 @@ local amostras: { [string]: { {number} } } = {
 		{69, -1, -16, -167, 39, -133, -35, 39, 20},
 		{69, -1, -16, -167, 39, -133, -35, 39, 20},
 		{69, -1, -16, -167, 39, -133, -35, 39, 20},
-	},
-	Roll = {
-		{-48, -9, -1, 29, 29, 25, -20, 94, 135},
-		{-64, -10, -1, 146, 7, 127, -12, 29, 39},
-		{-78, -10, 0, 133, 7, 166, -10, 30, 33},
-		{-102, -9, 5, 102, 13, 170, -13, 36, 23},
-		{-144, -3, 8, 100, 13, 156, -18, 64, 54},
-		{155, 3, 9, 102, 12, 167, -30, 109, 115},
-		{112, 3, 4, 102, 12, 145, -39, 168, 179},
-		{72, 2, -5, 102, 12, 134, -44, 155, 167},
-		{5, -4, -6, 92, 17, 130, -38, -155, -168},
-		{-42, -10, -2, 55, 27, 113, -28, 169, 167},
-		{-53, -11, -2, 34, 26, 80, -21, 93, 136},
-		{-48, -12, -2, 22, 25, 54, -18, 64, 108},
-		{-35, -12, -1, 11, 24, 22, -15, 43, 80},
-		{-21, -13, 0, 10, 23, 13, -14, 24, 55},
-		{-13, -13, 0, 13, 23, 13, -15, 10, 38},
-		{-13, -13, 0, 15, 22, 13, -16, 6, 34},
-		{-13, -13, 0, 17, 22, 12, -17, 4, 32},
 	},
 	Hit_Chest = {
 		{12, -12, -7, 13, 16, 14, -17, -18, 11},
@@ -341,19 +343,13 @@ for nome, quadros in amostras do
 		local t = (i-1)/(#quadros-1)
 		local tronco = giro(q[1],q[2],q[3])
 		local arma = giro(-14,0,8)
-		if nome == "Roll" then
-			tronco = CFrame.new(0,-1.15*math.sin(t*math.pi),0)*tronco
-			arma = giro(-40,0,-55)
-		elseif nome == "Death01" then
+		if nome == "Death01" then
 			tronco = CFrame.new(0,-2.28*math.min(1,t*2),t*0.48)*tronco
 		elseif nome == "Sword_Attack" then
 			tronco = giro(-10,q[2]*0.75,q[3]*0.12)
 			arma = giro(-52,0,10)
-		elseif nome == "Sword_Idle" then
-			tronco = giro(q[1]*0.2,q[2]*0.38,q[3]*0.35)
 		end
 		local quadro = pose(tronco,giro(q[4],0,q[5]),giro(q[6],0,q[7]),arma,q[8],q[9])
-		if nome == "Roll" then quadro.Neck = giro(-26,0,0) end
 		if nome == "Death01" then quadro.Neck = giro(-8,0,0) end
 		table.insert(poses,quadro)
 	end
@@ -388,15 +384,13 @@ local function amostra(acao: Canal, t: number): (Pose, Pose, number, number)
 	elseif nome == "Queda" then
 		local a,b,alfa = quadro("Death01",t/(2*contato))
 		return a,b,alfa,suave(t/0.10)
-	elseif nome == "Rolamento" then
-		local a,b,alfa = quadro("Roll",1-t/acao.duracao)
-		return a,b,alfa,suave(t/0.08)*suave((acao.duracao-t)/0.08)
+	elseif nome == "Rolamento" or nome == "Esquiva" then
+		return guarda,guarda,0,suave(t/0.06)*suave((acao.duracao-t)/0.13)
 	end
 	if nome == "Tonto" then
 		return tonto, guarda, 0.12+0.12*math.sin(t*9), suave(t/contato)*suave((acao.duracao-t)/0.25)
 	end
-	local base = if nome == "Guarda" then guarda else desvio
-	return base, base, 0, suave(t/0.11)*suave((acao.duracao-t)/(acao.duracao-contato))
+	return guarda, guarda, 0, suave(t/0.11)*suave((acao.duracao-t)/(acao.duracao-contato))
 end
 
 local function anguloX(c: CFrame): number
@@ -417,7 +411,7 @@ local function articular(p: Pose, rig: Rig, solto: boolean): Pose
 		local meio = anguloX(p[lado .. "Elbow"]) / 2
 		d[lado .. "Shoulder"] = p[lado .. "Shoulder"] * CFrame.Angles(-meio, 0, 0)
 		if lado == "Right" and ossos.Punho then
-			local montagem = ossos.Punho.junta.C0.Rotation
+			local montagem = Postura.MONTAGEM
 			d.Punho = montagem:Inverse() * CFrame.Angles(-meio, 0, 0) * montagem * p.Punho
 		end
 	end
@@ -449,7 +443,7 @@ local function apoiar(d: Pose, original: Pose, rig: Rig)
 	end
 end
 
--- Rolamento, esquiva e queda usam pernas recolhidas em vez de apoio.
+-- Na queda as pernas ficam recolhidas em vez de apoiadas.
 local function recolher(d: Pose, original: Pose, dobra: number)
 	for _, lado in { "Right", "Left" } do
 		d[lado .. "Hip"] = original[lado .. "Hip"] * giro(dobra / 2, 0, 0)
@@ -472,7 +466,7 @@ local function andar(d: Pose, agora: number, velocidade: number)
 end
 
 local ARTICULACOES = {
-	Root = true, Neck = true, Waist = true, Punho = true, RightShoulder = true, LeftShoulder = true, RightElbow = true, LeftElbow = true,
+	Root = true, Neck = true, Waist = true, Punho = true, RightWrist = true, LeftWrist = true, RightShoulder = true, LeftShoulder = true, RightElbow = true, LeftElbow = true,
 	RightHip = true, LeftHip = true, RightKnee = true, LeftKnee = true, RightAnkle = true, LeftAnkle = true,
 }
 local PERNAS = { RightHip = true, LeftHip = true, RightKnee = true, LeftKnee = true, RightAnkle = true, LeftAnkle = true }
@@ -521,18 +515,36 @@ local function lerRig(modelo: Model): Rig
 		fita.Parent = arma
 		rastro = fita
 	end
-	return { ossos = ossos, rastro = rastro, perna = medirPerna(modelo) }
+	return { ossos = ossos, rastro = rastro, perna = medirPerna(modelo), medidas = Postura.medir(modelo) }
 end
 
-local function receberPose(modelo: Model?, nome: string, inicio: number, contato: number, duracao: number)
+local function receberPose(modelo: Model?, nome: string, inicio: number, contato: number, duracao: number, dados: any?)
 	if not modelo or not modelo:IsDescendantOf(workspace) then return end
 	local rig = ativos[modelo] or lerRig(modelo)
 	ativos[modelo] = rig
 	if rig.acao and rig.acao.nome == "Queda" then return end
-	local canal = { nome = nome, inicio = inicio, contato = contato, duracao = duracao }
+	local canal: Canal = { nome = nome, inicio = inicio, contato = contato, duracao = duracao }
 	local raiz = modelo:FindFirstChild("HumanoidRootPart")
+	if dados and dados.percurso and raiz and raiz:IsA("BasePart") then
+		local percurso, frente = dados.percurso :: Vector3, dados.frente :: Vector3
+		local rumo = percurso.Unit
+		local rolar = nome == "Rolamento"
+		if rolar then
+			-- Rola de frente para onde vai. Só o recuo direto vira cambalhota para trás.
+			canal.sentido = if rumo:Dot(frente) < -0.55 then -1 else 1
+			frente = rumo * canal.sentido :: number
+		end
+		canal.direcao = CFrame.lookAlong(Vector3.zero, frente):VectorToObjectSpace(rumo)
+		if modelo == jogador.Character then
+			local agora = os.clock()
+			mira = nil
+			deslize = { inicio = agora, tempo = dados.tempo, origem = raiz.Position, percurso = percurso, frente = frente, rolar = rolar, ate = agora + duracao - 0.12 }
+		end
+	end
 	if raiz and raiz:IsA("BasePart") then
-		if cortes[nome] then
+		if nome == "Disparo" then
+			Efeitos.som("Corda", raiz.Position, if contato > 0.6 then 0.8 else 1.15)
+		elseif cortes[nome] then
 			local pesado = nome == "Pesado" or nome == "Martelo" or nome == "Esmagar"
 			task.delay(math.max(0, inicio + contato - 0.13 - workspace:GetServerTimeNow()), function()
 				if rig.acao == canal then
@@ -558,6 +570,114 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 	end
 end
 
+-- Corda, flexão e flecha encaixada seguem o mesmo relógio da mão que puxa.
+local origemDaFlecha = moldeFlecha:GetAttribute("Origem") :: CFrame
+local function animarArco(rig: Rig, arma: Model, disparo: Canal?, t: number)
+	local cabo = arma.PrimaryPart
+	local no = cabo and cabo:FindFirstChild("Nó da corda")
+	if not cabo or not no or not no:IsA("Attachment") then return end
+	local puxada = if disparo then Postura.corda(t, disparo.contato) else Postura.NO_SOLTO
+	if rig.no ~= puxada then
+		rig.no = puxada
+		no.Position = Vector3.new(0, Postura.NO_ALTURA, puxada)
+		local flexao = Postura.flexao(puxada)
+		for nome, lado in { ["Braço superior"] = 1, ["Braço inferior"] = -1 } do
+			local braco = arma:FindFirstChild(nome)
+			local solda = braco and braco:FindFirstChild("Flexão")
+			if solda and solda:IsA("Weld") then
+				local reta = solda:GetAttribute("Reta") or solda.C0
+				solda:SetAttribute("Reta", reta)
+				local eixo = CFrame.new(0, 0.6 * lado, 0)
+				solda.C0 = eixo * CFrame.Angles(flexao * lado, 0, 0) * eixo:Inverse() * reta
+			end
+		end
+	end
+	local encaixada = disparo ~= nil and t > 0.1 and t < disparo.contato + 0.12
+	local flecha = rig.flecha
+	if encaixada and not flecha and disparo and t < disparo.contato then
+		local nova = moldeFlecha:Clone()
+		local solda = Instance.new("Weld")
+		solda.Name = "Encaixe"
+		solda.Part0, solda.Part1, solda.C1 = cabo, nova.PrimaryPart, origemDaFlecha
+		solda.Parent = nova
+		nova.Parent = arma
+		rig.flecha, flecha = nova, nova
+	elseif not encaixada and flecha then
+		flecha:Destroy()
+		rig.flecha, flecha = nil, nil
+	end
+	local encaixe = flecha and flecha:FindFirstChild("Encaixe")
+	if encaixe and encaixe:IsA("Weld") then
+		-- A flecha apoia ao lado do punho, por cima da mão.
+		encaixe.C0 = CFrame.lookAt(no.Position, Vector3.new(-0.2, Postura.NO_ALTURA, 0))
+	end
+end
+
+-- Voo visível para todos. A chegada coincide com o dano resolvido no servidor.
+local function voar(personagem: Model?, destino: Vector3, dados: any)
+	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	if not personagem or not raiz or not raiz:IsA("BasePart") then return end
+	local rig = ativos[personagem]
+	local saida = raiz.Position + raiz.CFrame.LookVector * 1.5 + Vector3.new(0, 0.7, 0)
+	if rig and rig.flecha then
+		local haste = rig.flecha.PrimaryPart
+		if haste then saida = (haste.CFrame * origemDaFlecha).Position end
+		rig.flecha:Destroy()
+		rig.flecha = nil
+	end
+	if (destino - saida).Magnitude < 0.5 then return end
+	local flecha = moldeFlecha:Clone()
+	local haste = flecha.PrimaryPart :: BasePart
+	haste.Anchored = true
+	local frente, tras = Instance.new("Attachment"), Instance.new("Attachment")
+	frente.Position, tras.Position = Vector3.new(0.06, 0, 0), Vector3.new(-0.06, 0, 0)
+	frente.Parent, tras.Parent = haste, haste
+	local fita = Instance.new("Trail")
+	fita.Attachment0, fita.Attachment1 = frente, tras
+	fita.Lifetime, fita.MinLength, fita.FaceCamera = 0.16, 0.05, true
+	fita.LightEmission, fita.LightInfluence = 0.4, 0.4
+	fita.Color = ColorSequence.new(Color3.fromRGB(255, 244, 220))
+	fita.Transparency = NumberSequence.new(0.45, 1)
+	fita.WidthScale = NumberSequence.new(1.4, 0.2)
+	fita.Parent = haste
+	-- A malha é medida do encaixe. A ponta fica 2,8 studs à frente.
+	local rumo = (destino - saida).Unit
+	local fim = destino - rumo * (if dados.alvo then 2.2 else 2.5)
+	local arco = math.min(1.1, (fim - saida).Magnitude * 0.025)
+	local inicio, tempo = os.clock(), math.max(0.03, dados.tempo)
+	local function em(u: number): Vector3
+		return saida:Lerp(fim, u) + Vector3.new(0, arco * 4 * u * (1 - u), 0)
+	end
+	local function por(u: number)
+		haste.CFrame = CFrame.lookAlong(em(u), em(u + 0.02) - em(u)) * origemDaFlecha:Inverse()
+	end
+	por(0)
+	flecha.Parent = workspace.CurrentCamera
+	Efeitos.som("Flecha", saida, 1)
+	local ligacao: RBXScriptConnection
+	ligacao = run.PreRender:Connect(function()
+		local u = (os.clock() - inicio) / tempo
+		por(math.min(u, 1))
+		if u < 1 then return end
+		ligacao:Disconnect()
+		local alvo = dados.alvo and dados.alvo:FindFirstChild("UpperTorso")
+		if alvo and alvo:IsA("BasePart") then
+			-- Cravada no alvo, acompanha o corpo.
+			local presa = Instance.new("WeldConstraint")
+			presa.Part0, presa.Part1, presa.Parent = alvo, haste, haste
+			haste.Anchored = false
+			Efeitos.som("Cravar", destino, 1.1)
+			Debris:AddItem(flecha, 2.5)
+		elseif dados.cravar then
+			Efeitos.som("Cravar", destino, 0.95)
+			Efeitos.poeira(destino, 5, 0.5)
+			Debris:AddItem(flecha, 5)
+		else
+			flecha:Destroy()
+		end
+	end)
+end
+
 -- Restaura antes de Animate para não acumular deslocamentos em NPCs parados.
 run.PreAnimation:Connect(function()
 	for _, rig in ativos do
@@ -568,19 +688,40 @@ run.PreAnimation:Connect(function()
 	end
 end)
 
-run.PreSimulation:Connect(function()
+run.PreSimulation:Connect(function(dt: number)
 	local agora = workspace:GetServerTimeNow()
 	local foco = mira
 	local eu = jogador.Character
 	local meuCorpo = eu and eu:FindFirstChildOfClass("Humanoid")
-	if foco and eu and meuCorpo then
+	local fuga = deslize
+	if fuga and eu and meuCorpo then
+		local minha = eu:FindFirstChild("HumanoidRootPart")
+		local passou = os.clock() - fuga.inicio
+		if os.clock() >= fuga.ate or meuCorpo.Health <= 0 or not minha or not minha:IsA("BasePart") then
+			deslize = nil
+			meuCorpo.AutoRotate = true
+		else
+			meuCorpo.AutoRotate = false
+			minha.CFrame = minha.CFrame:Lerp(CFrame.lookAlong(minha.Position, fuga.frente), 0.5)
+			if passou < fuga.tempo then
+				local u = math.clamp((passou + dt) / fuga.tempo, 0, 1)
+				local feito = if fuga.rolar then 0.35 * u + 0.65 * math.sin(u * math.pi / 2) else 1 - (1 - u) ^ 2
+				local falta = (fuga.origem + fuga.percurso * feito - minha.Position) * Vector3.new(1, 0, 1)
+				local v = falta / dt
+				if v.Magnitude > 44 then v = v.Unit * 44 end
+				minha.AssemblyLinearVelocity = v + Vector3.new(0, minha.AssemblyLinearVelocity.Y, 0)
+			elseif passou < fuga.tempo + 0.05 then
+				minha.AssemblyLinearVelocity *= Vector3.new(0.4, 1, 0.4)
+			end
+		end
+	elseif foco and eu and meuCorpo then
 		local minha = eu:FindFirstChild("HumanoidRootPart")
 		local resta = foco.ate - os.clock()
-		if resta <= 0 or meuCorpo.Health <= 0 or not foco.alvo:IsDescendantOf(workspace) or not minha or not minha:IsA("BasePart") then
+		if resta <= 0 or meuCorpo.Health <= 0 or (foco.alvo and not foco.alvo:IsDescendantOf(workspace)) or not minha or not minha:IsA("BasePart") then
 			mira = nil
 			meuCorpo.AutoRotate = true
 		else
-			local rumo = (foco.alvo.Position - minha.Position) * Vector3.new(1, 0, 1)
+			local rumo = if foco.alvo then (foco.alvo.Position - minha.Position) * Vector3.new(1, 0, 1) else foco.frente
 			if rumo.Magnitude > 0.5 then
 				meuCorpo.AutoRotate = false
 				minha.CFrame = minha.CFrame:Lerp(CFrame.lookAlong(minha.Position, rumo), 0.38)
@@ -610,6 +751,7 @@ run.PreSimulation:Connect(function()
 		local punho = rig.ossos.Punho
 		if armado and (not punho or not punho.junta:IsDescendantOf(armado)) then
 			if rig.rastro then rig.rastro:Destroy() end
+			if rig.flecha then rig.flecha:Destroy() end
 			rig = lerRig(modelo)
 			rig.acao, rig.impacto = acao, impacto
 			ativos[modelo] = rig
@@ -625,6 +767,7 @@ run.PreSimulation:Connect(function()
 		rig.acao, rig.impacto = acao, impacto
 		if not modelo:IsDescendantOf(workspace) or (not armado and not acao and not impacto) then
 			if rig.rastro then rig.rastro:Destroy() end
+			if rig.flecha then rig.flecha:Destroy() end
 			ativos[modelo] = nil
 			continue
 		end
@@ -635,23 +778,26 @@ run.PreSimulation:Connect(function()
 		if acao then a, b, alfa, peso = amostra(acao, t) end
 		local velocidade = if raiz and raiz:IsA("BasePart") then (raiz.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude else 0
 		local andando = velocidade > 1
-		local recolhido = acao ~= nil and (acao.nome == "Rolamento" or acao.nome == "Esquiva" or acao.nome == "Queda")
+		local evasiva = acao ~= nil and (acao.nome == "Rolamento" or acao.nome == "Esquiva")
+		local recolhido = acao ~= nil and (evasiva or acao.nome == "Queda")
+		local tipo = if armado then armado:GetAttribute("Tipo") or "Espada" else "Espada"
+		local medidas = rig.medidas
+		local comEscudo = modelo:FindFirstChild("Escudo da costa") ~= nil
 		-- Correndo, o golpe fica no tronco e as pernas seguem a corrida.
 		local correndo = velocidade > 3 and not recolhido
-		local apoioA, apoioB, passo = quadro(if andando then "Walk_Loop" else "Sword_Idle", agora*(if andando then 1.45 else 0.48)%1)
 		local talho = acao and (acao.nome == "Talho" or acao.nome == "Revés")
 		local fase = if talho and acao then math.clamp(t/acao.duracao,0,1) else 0
 		local corteA,corteB,fracao = quadro("Sword_Attack",if acao and acao.nome == "Revés" then 1-fase else fase)
 		local recuo = 0
 		local choque = CFrame.identity
 		if impacto then
-			local dt = agora - impacto.inicio
-			recuo = suave(dt/impacto.contato)*suave((impacto.duracao-dt)/(impacto.duracao-impacto.contato))
-			local um,dois,f = quadro("Hit_Chest",dt/impacto.duracao)
+			local fase = agora - impacto.inicio
+			recuo = suave(fase/impacto.contato)*suave((impacto.duracao-fase)/(impacto.duracao-impacto.contato))
+			local um,dois,f = quadro("Hit_Chest",fase/impacto.duracao)
 			choque = um.Root:Lerp(dois.Root,f)
 			if impacto.nome == "Aparo" then recuo *= 0.46 end
 		end
-		local bruta: Pose, repouso: Pose = {}, {}
+		local bruta: Pose = {}
 		for chave in a do
 			local d = a[chave]:Lerp(b[chave], alfa)
 			if talho and acao and chave ~= "RightElbow" and chave ~= "LeftElbow" then
@@ -659,15 +805,28 @@ run.PreSimulation:Connect(function()
 				d = d:Lerp(corteA[chave]:Lerp(corteB[chave],fracao),math.min(0.4,math.abs(t-acao.contato)*3))
 			end
 			bruta[chave] = d
-			repouso[chave] = apoioA[chave]:Lerp(apoioB[chave],passo)
 		end
 		local ativa = articular(bruta, rig, correndo and rig.perna ~= nil)
-		repouso = articular(repouso, rig, andando and rig.perna ~= nil)
-		if recolhido and acao then
-			local fator = if acao.nome == "Queda" then 26 elseif acao.nome == "Rolamento" then 112*math.sin(math.clamp(t/acao.duracao,0,1)*math.pi) else 48
-			if rig.perna then recolher(ativa, bruta, fator) end
+		local repouso = Postura.repouso(tipo, comEscudo, andando, inimigo, agora)
+		if evasiva and acao and medidas then
+			local u = math.clamp(t / acao.duracao, 0, 1)
+			ativa = if acao.nome == "Rolamento" then Postura.rolar(u, acao.sentido or 1, medidas, tipo == "Arco")
+				else Postura.esquivar(u, acao.direcao or Vector3.zAxis, medidas, tipo == "Arco")
+		elseif recolhido then
+			if rig.perna then recolher(ativa, bruta, 26) end
 		else
+			if acao and acao.nome == "Disparo" and medidas then
+				for chave, valor in Postura.atirar(t, acao.contato, medidas, correndo) do ativa[chave] = valor end
+			end
+			if acao and acao.nome == "Guarda" and comEscudo and medidas then
+				ativa.LeftShoulder, ativa.LeftElbow = Postura.guardarEscudo()
+			end
 			apoiar(ativa, bruta, rig)
+		end
+		if tipo == "Arco" then
+			ativa.Arma = ativa.Arma or repouso.Arma
+		else
+			ativa.Arma = ativa.Arma or Postura.daLamina(ativa.Punho or CFrame.identity)
 		end
 		if inimigo then
 			andar(repouso, agora, velocidade)
@@ -681,39 +840,43 @@ run.PreSimulation:Connect(function()
 			local base = junta.Transform
 			osso.original = base
 			local eixo = osso.eixo
-			if armado and (inimigo or not PERNAS[chave]) then
-				local apoio = repouso[chave] or CFrame.identity
-				if chave == "Punho" and not rig.rastro then apoio = CFrame.identity end
-				base = base:Lerp(eixo:Inverse()*apoio*eixo,if inimigo then 1 elseif andando then 0.46 else 0.66)
+			if armado and (inimigo or repouso[chave]) then
+				-- O braço da arma obedece à pega. O outro lado ainda balança com a corrida.
+				local direito = string.sub(chave, 1, 5) == "Right"
+				local daArma = if tipo == "Arco" then not direito else direito or comEscudo
+				local forca = if inimigo then 1 elseif andando then (if daArma then 0.8 else 0.5) else 0.94
+				base = base:Lerp(eixo:Inverse()*(repouso[chave] or CFrame.identity)*eixo, forca)
 			end
 			local alvo = base:Lerp(eixo:Inverse()*deslocamento*eixo, pesoJunta)
 			if recuo > 0 and (chave == "Neck" or chave == (if rig.ossos.Waist then "Waist" else "Root")) then
 				local forca = if chave == "Neck" then -0.7*recuo else recuo
 				alvo = eixo:Inverse()*giro(19*forca, -8*forca, 5*forca)*CFrame.identity:Lerp(choque,forca)*eixo*alvo
 			end
-			junta.Transform = alvo
+			if chave ~= "Punho" and chave ~= "RightWrist" and chave ~= "LeftWrist" then junta.Transform = alvo end
+		end
+		-- Mão e arma por último: o pulso acompanha a lâmina e o cabo fica dentro do punho.
+		local pega = rig.ossos.Punho
+		if armado and pega and pega.junta.Parent and repouso.Arma then
+			local arma = repouso.Arma:Lerp(ativa.Arma, peso)
+			local pulso = rig.ossos[if tipo == "Arco" then "LeftWrist" else "RightWrist"]
+			local dobra, cabo = Postura.empunhar(arma, pega.junta.C0, pulso ~= nil)
+			pega.junta.Transform = cabo
+			if pulso then pulso.junta.Transform = dobra end
+			local outro = rig.ossos[if tipo == "Arco" then "RightWrist" else "LeftWrist"]
+			if outro then outro.junta.Transform = CFrame.identity end
+			if tipo == "Arco" then animarArco(rig, armado :: Model, if acao and acao.nome == "Disparo" then acao else nil, t) end
 		end
 	end
 end)
 
 local revisao = 0
-controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: any, inicio: number, contato: number, duracao: number)
+controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: any, inicio: number, contato: number, duracao: number, dados: any?)
 	if mensagem == "Flecha" then
-		local flecha = Instance.new("Part")
-		flecha.Name = "Flecha"
-		flecha.Size = Vector3.new(0.085,0.085,2.1)
-		flecha.Color = Color3.fromRGB(188,131,68)
-		flecha.Material = Enum.Material.Wood
-		flecha.Anchored, flecha.CanCollide, flecha.CanQuery, flecha.CanTouch = true,false,false,false
-		flecha.CFrame = CFrame.lookAt(tipo + Vector3.new(0,0.45,0),posicao)
-		flecha.Parent = workspace.CurrentCamera
-		local voo = TweenService:Create(flecha,TweenInfo.new(0.065,Enum.EasingStyle.Linear),{CFrame = flecha.CFrame.Rotation + posicao})
-		voo.Completed:Once(function() flecha:Destroy() end)
-		voo:Play()
+		voar(tipo, posicao, inicio)
 		return
 	end
 	if mensagem == "Pose" then
-		receberPose(tipo, posicao, inicio, contato, duracao)
+		receberPose(tipo, posicao, inicio, contato, duracao, dados)
 		return
 	end
 	if mensagem == "Marca" then

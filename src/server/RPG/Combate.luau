@@ -6,6 +6,11 @@ local Combate = {}
 local FOLEGO_MAXIMO = 100
 local ALCANCE = 5.55
 local RAIO_DO_ENCONTRO = 14
+local DISTANCIA_ESQUIVA = 5.4
+local DISTANCIA_ROLAMENTO = 8.2
+-- A flecha cobre a zona de luta inteira. Fora dela não há dano.
+local ALCANCE_DO_ARCO = 28
+local VELOCIDADE_DA_FLECHA = 105
 local DISTANCIA_DE_COMBATE = 4.1
 local DISTANCIA_MINIMA = 2.9
 -- O Humanoid ignora destinos a menos de um passo. Dentro deste limite o inimigo já golpeia.
@@ -68,13 +73,6 @@ type Zona = {
 	novoApos: number,
 }
 
-local function montarEspada(personagem: Model)
-	local r6 = personagem:FindFirstChild("Right Arm") ~= nil
-	local pose = CFrame.new(0, if r6 then -0.76 else -0.12, -0.15)
-		* CFrame.Angles(math.rad(-68), 0, math.rad(-14))
-	Trajes.espada(personagem, pose)
-end
-
 local function bonus(jogador: Player, nome: string): number
 	local valor = jogador:GetAttribute(nome)
 	return if typeof(valor) == "number" then valor else 0
@@ -124,54 +122,30 @@ local function vivo(personagem: Model?): (Humanoid?, BasePart?)
 	return nil, nil
 end
 
-local function recuar(personagem: Model, humanoide: Humanoid, raiz: BasePart, outro: BasePart?, rolar: boolean): boolean
-	if humanoide.FloorMaterial == Enum.Material.Air then
-		return false
-	end
+-- Direção pedida pelo cliente. Só o rumo horizontal é aproveitado, sempre unitário.
+local function rumo(valor: unknown): Vector3?
+	if typeof(valor) ~= "Vector3" then return nil end
+	local plano = horizontal(valor)
+	local tamanho = plano.Magnitude
+	if tamanho ~= tamanho or tamanho < 0.1 or tamanho > 100 then return nil end
+	return plano.Unit
+end
 
+-- Mede o trecho livre no servidor. O cliente apenas percorre o caminho autorizado.
+local function trajeto(personagem: Model, humanoide: Humanoid, raiz: BasePart, direcao: Vector3, distancia: number): Vector3?
+	if humanoide.FloorMaterial == Enum.Material.Air then return nil end
 	local origem = raiz.Position
-	local direcao = if outro and (outro.Position - origem).Magnitude < 9
-		then horizontal(origem - outro.Position) else -horizontal(raiz.CFrame.LookVector)
-	if direcao.Magnitude < 0.15 then
-		return false
-	end
 	local filtro = parametros({ personagem })
-	local percurso = direcao.Unit * (if rolar then 6.5 else 4.6)
+	local percurso = direcao * distancia
 	local colisao = workspace:Blockcast(CFrame.new(origem), Vector3.new(2.3, 2.75, 2.3), percurso, filtro)
-	if colisao then
-		percurso = direcao.Unit * math.max(0, colisao.Distance - 0.35)
-	end
-	if percurso.Magnitude < 1.2 then
-		return false
-	end
+	if colisao then percurso = direcao * math.max(0, colisao.Distance - 0.35) end
+	if percurso.Magnitude < 1.2 then return nil end
 	local chao = workspace:Raycast(origem, Vector3.new(0, -6, 0), filtro)
 	local destino = workspace:Raycast(origem + percurso, Vector3.new(0, -6, 0), filtro)
 	if not chao or not destino or destino.Material == Enum.Material.Water or math.abs(destino.Position.Y - chao.Position.Y) > 2.4 then
-		return false
+		return nil
 	end
-
-	-- A origem, o trecho livre e o ponto de chegada são medidos no servidor.
-	local deslocamento = percurso + Vector3.new(0, destino.Position.Y - chao.Position.Y, 0)
-	if rolar then
-		-- A raiz avança só até o último trecho livre, mesmo com um obstáculo móvel.
-		local inicio = raiz.Position
-		local tempo = os.clock()
-		task.spawn(function()
-			while personagem.Parent and humanoide.Health > 0 and not raiz.Anchored do
-				local t = math.min(1, (os.clock() - tempo) / 0.42)
-				local passo = inicio + deslocamento * math.sin(t * math.pi * 0.5) - raiz.Position
-				if passo.Magnitude > 0.001 then
-					if workspace:Blockcast(raiz.CFrame, Vector3.new(2.3, 2.75, 2.3), passo, filtro) then break end
-					personagem:PivotTo(personagem:GetPivot() + passo)
-				end
-				if t >= 1 then break end
-				task.wait()
-			end
-		end)
-	else
-		personagem:PivotTo(personagem:GetPivot() + deslocamento)
-	end
-	return true
+	return percurso
 end
 
 function Combate.iniciar(
@@ -224,9 +198,9 @@ function Combate.iniciar(
 	end
 
 	-- Um relógio para o aviso, a trajetória da lâmina e a amostra da hitbox.
-	local function animar(personagem: Model, nome: string, contato: number, duracao: number, resolver: (() -> ())?)
+	local function animar(personagem: Model, nome: string, contato: number, duracao: number, resolver: (() -> ())?, dados: any?)
 		local inicio = workspace:GetServerTimeNow()
-		controle:FireAllClients("Pose", personagem, nome, inicio, contato, duracao)
+		controle:FireAllClients("Pose", personagem, nome, inicio, contato, duracao, dados)
 		if resolver then
 			task.delay(math.max(0, inicio + contato - workspace:GetServerTimeNow()), resolver)
 		end
@@ -281,7 +255,7 @@ function Combate.iniciar(
 		humanoide.WalkSpeed = 9
 		prepararMorte(novo, humanoide)
 		novo:PivotTo(zona.centro)
-		montarEspada(novo)
+		Trajes.equipar(novo, "Espada", false)
 		novo:AddTag("InimigoVigilia")
 		novo.Parent = zona.localidade
 		raiz:SetNetworkOwner(nil)
@@ -335,7 +309,7 @@ function Combate.iniciar(
 		prepararJogador(jogador)
 	end
 
-	controle.OnServerEvent:Connect(function(jogador: Player, pedido: unknown)
+	controle.OnServerEvent:Connect(function(jogador: Player, pedido: unknown, direcaoPedida: unknown, frentePedida: unknown)
 		if pedido ~= "Atacar" and pedido ~= "Defender" and pedido ~= "Esquivar" and pedido ~= "Pesado" and pedido ~= "Rolar" then
 			return
 		end
@@ -365,9 +339,21 @@ function Combate.iniciar(
 		end
 		local zona, atual = maisProximo(raiz.Position)
 		local evadir = pedido == "Esquivar" or pedido == "Rolar"
-		if evadir and not recuar(estado.personagem, humanoide, raiz, if atual then atual.raiz else nil, pedido == "Rolar") then
-			controle:FireClient(jogador, "Sem espaço para esquivar")
-			return
+		local percurso: Vector3? = nil
+		local frente = rumo(frentePedida) or rumo(raiz.CFrame.LookVector) or Vector3.zAxis
+		if evadir then
+			-- Sem direção, a esquiva recua e o rolamento avança.
+			local rolar = pedido == "Rolar"
+			local distancia = if rolar then DISTANCIA_ROLAMENTO else DISTANCIA_ESQUIVA
+			local direcao = rumo(direcaoPedida)
+			percurso = trajeto(estado.personagem, humanoide, raiz, direcao or (if rolar then frente else -frente), distancia)
+			if not percurso and not direcao and rolar then
+				percurso = trajeto(estado.personagem, humanoide, raiz, -frente, distancia)
+			end
+			if not percurso then
+				controle:FireClient(jogador, "Sem espaço para esquivar")
+				return
+			end
 		end
 		estado.folego -= custo
 		estado.recuperarApos = agora + 1.15
@@ -387,7 +373,8 @@ function Combate.iniciar(
 			estado.esquivaAte = agora + janela
 			estado.proximaAcao = agora + (if rolar then 0.93 else 0.72)
 			local nome = if rolar then "Rolamento" else "Esquiva"
-			animar(estado.personagem, nome, janela, if rolar then 0.72 else janela + 0.14, nil)
+			animar(estado.personagem, nome, janela, if rolar then 0.76 else 0.54, nil,
+				{ percurso = percurso, frente = frente, tempo = if rolar then 0.52 else 0.3 })
 			controle:FireClient(jogador, nome)
 		else
 			local golpe = PESADO
@@ -400,34 +387,25 @@ function Combate.iniciar(
 				golpe = COMBO[estado.combo]
 			end
 			local ritmo = if arma == "Adaga" then 0.82 elseif arma == "Machado" then 1.15 else 1
-			local alcance = if arco then 16 elseif arma == "Adaga" then 4.95 else ALCANCE
+			local alcance = if arco then ALCANCE_DO_ARCO elseif arma == "Adaga" then 4.95 else ALCANCE
 			local cone = if arco then 0.89 elseif golpe.nome == "Martelo" or golpe == PESADO then 0.78 else 0.41
 			estado.proximaAcao = agora + golpe.duracao * ritmo
-			if arco and zona and atual then
-				-- Antecipar apenas o voo visual. O servidor revalida o alvo no contato.
-				task.delay(golpe.contato - 0.065, function()
-					local _, origem = vivo(jogador.Character)
-					if not origem or lutadores[jogador] ~= estado or zona.inimigo ~= atual
-						or atual.humanoide.Health <= 0 or not emCombate(zona, origem.Position, RAIO_DO_ENCONTRO)
-						or (atual.raiz.Position - origem.Position).Magnitude > alcance
-						or not deFrente(origem, atual.raiz.Position, cone) or not emVista(origem, atual.raiz) then return end
-					controle:FireAllClients("Flecha", origem.Position, atual.raiz.Position)
-				end)
-			end
-			animar(estado.personagem, golpe.nome, golpe.contato * ritmo, golpe.duracao * ritmo, function()
+			local function lutando(): BasePart?
 				local _, raizContato = vivo(jogador.Character)
-				if lutadores[jogador] ~= estado or jogador.Character ~= estado.personagem or not raizContato then
-					return
-				end
-				if (jogador:GetAttribute("Arma") or "Espada") ~= arma then return end
-				if not zona or not atual or zona.inimigo ~= atual or atual.humanoide.Health <= 0
-					or not emCombate(zona, raizContato.Position, RAIO_DO_ENCONTRO)
-					or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1)
-					or (atual.raiz.Position - raizContato.Position).Magnitude > alcance
-					or not deFrente(raizContato, atual.raiz.Position, cone)
-					or not emVista(raizContato, atual.raiz) then
-					return
-				end
+				if lutadores[jogador] ~= estado or jogador.Character ~= estado.personagem or not raizContato
+					or (jogador:GetAttribute("Arma") or "Espada") ~= arma then return nil end
+				return raizContato
+			end
+			local function aoAlcance(raizContato: BasePart): boolean
+				return zona ~= nil and atual ~= nil and zona.inimigo == atual and atual.humanoide.Health > 0
+					and emCombate(zona, raizContato.Position, RAIO_DO_ENCONTRO)
+					and emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1)
+					and (atual.raiz.Position - raizContato.Position).Magnitude <= alcance
+					and deFrente(raizContato, atual.raiz.Position, cone)
+					and emVista(raizContato, atual.raiz)
+			end
+			local function acertar(raizContato: BasePart)
+				if not zona or not atual then return end
 				local vidaAntes = atual.humanoide.Health
 				local critico = math.random() < bonus(jogador, "CriticoExtra") / 100
 				local dano = golpe.dano + bonus(jogador, "DanoExtra") + (if arma == "Machado" then 5 elseif arma == "Adaga" then -3 else 0)
@@ -461,6 +439,46 @@ function Combate.iniciar(
 					alvo = atual.modelo, autor = estado.personagem, forte = forte, critico = critico,
 					dano = math.round(vidaAntes - atual.humanoide.Health),
 				})
+			end
+			animar(estado.personagem, golpe.nome, golpe.contato * ritmo, golpe.duracao * ritmo, function()
+				local raizContato = lutando()
+				if not raizContato then return end
+				local noAlvo = aoAlcance(raizContato)
+				if not arco then
+					if noAlvo then acertar(raizContato) end
+					return
+				end
+				-- A flecha sempre sai. Só causa dano se o alvo era válido no disparo e segue vivo na chegada.
+				local saida = raizContato.Position + Vector3.new(0, 0.7, 0)
+				local destino = saida + raizContato.CFrame.LookVector * 90 - Vector3.new(0, 7, 0)
+				local cravar = false
+				if noAlvo and atual then
+					destino = atual.raiz.Position + Vector3.new(0, 0.5, 0)
+				else
+					if atual and atual.humanoide.Health > 0 and deFrente(raizContato, atual.raiz.Position, cone) then
+						local mirado = atual.raiz.Position + Vector3.new(0, 0.5, 0) - saida
+						if mirado.Magnitude < 60 then destino = saida + mirado.Unit * 90 end
+					end
+					local batida = workspace:Raycast(saida, destino - saida, parametros({ estado.personagem }))
+					if batida then
+						destino = batida.Position
+						cravar = batida.Material ~= Enum.Material.Water
+						if atual and batida.Instance:IsDescendantOf(atual.modelo) then
+							controle:FireClient(jogador, "Longe demais • aproxime-se para acertar")
+						end
+					end
+				end
+				local tempo = (destino - saida).Magnitude / VELOCIDADE_DA_FLECHA
+				controle:FireAllClients("Flecha", estado.personagem, destino, {
+					tempo = tempo, cravar = cravar, alvo = if noAlvo and atual then atual.modelo else nil,
+				})
+				if noAlvo and atual then
+					task.delay(tempo, function()
+						local raizChegada = lutando()
+						if raizChegada and zona and zona.inimigo == atual and atual.humanoide.Health > 0
+							and emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then acertar(raizChegada) end
+					end)
+				end
 			end)
 		end
 		jogador:SetAttribute("OcupadoAte", workspace:GetServerTimeNow() + estado.proximaAcao - agora)

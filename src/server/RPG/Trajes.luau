@@ -185,104 +185,90 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 	traje.Parent = modelo
 end
 
--- Perfis reduzidos a partir dos OBJ de Quaternius, Modular Weapons Pack (CC0).
--- Y, limite esquerdo e direito da seção do OBJ, preservando apenas os pontos
--- de inflexão. A espessura foi ampliada para leitura na câmera do jogo.
-local perfis = {
-	Adaga = { { .307,-.152,.15 }, { .8,-.073,.192 }, { 1.3,-.064,.272 }, { 1.6,-.092,.206 }, { 1.8,-.106,.095 }, { 2.027,-.124,-.124 } },
-	Machado = { { 1.008,.227,.227 }, { 1.4,.35,.756 }, { 1.8,.07,.947 }, { 2.4,.07,1.031 }, { 2.8,.547,.888 }, { 3.2,.311,.71 }, { 3.54,.29,.29 } },
-	Arco = { { .451,-.069,.133 }, { .8,-.468,.185 }, { 1.2,-.299,-.019 }, { 1.6,-.128,.08 }, { 2,.168,.36 }, { 2.4,.379,.968 }, { 2.6,.409,1.091 } },
+-- Malhas próprias modeladas no Blender por tools/armas.py. A origem de cada
+-- molde é o centro da pega: Y segue a lâmina, X aponta para o fio.
+local armas = game:GetService("ServerStorage"):WaitForChild("Modelos da Vigília"):WaitForChild("Armas")
+local FIO = giro(0,90,0) -- leva o fio para o lado dos dedos
+-- Início e fim da lâmina no cabo, usados pelo rastro do golpe.
+local laminas: { [string]: { Vector3 } } = {
+	Espada = { v(0,.72,0), v(0,3.65,0) },
+	Sabre = { v(.1,.72,0), v(.2,3.4,0) },
+	Adaga = { v(0,.62,0), v(0,2.06,0) },
+	Machado = { v(.75,1.45,0), v(1.24,2.8,0) },
 }
-local fio = rgb(219,234,241)
-local esmalte = rgb(14,113,121)
-type Oficina = (BasePart,string,Vector3,CFrame,Color3,Enum.Material,("cunha" | "oval" | "livre")?) -> BasePart
+
+local function solda(base: BasePart, parte: BasePart)
+	local junta = Instance.new("WeldConstraint")
+	junta.Part0, junta.Part1 = base, parte
+	junta.Parent = parte
+end
+
+local function colocar(destino: Instance, molde: string, nome: string, base: BasePart, pose: CFrame): BasePart
+	local original = (armas:FindFirstChild(molde) :: Instance):FindFirstChild(nome) :: BasePart
+	local parte = original:Clone()
+	parte.CFrame = base.CFrame * pose * original.CFrame
+	solda(base, parte)
+	parte.Parent = destino
+	return parte
+end
 
 local function escudoDaCosta(modelo: Model)
 	local braco = membro(modelo,"LeftLowerArm","Left Arm")
 	if not braco then return end
 	local escudo = Instance.new("Model")
 	escudo.Name = "Escudo da costa"
-	local por = oficina(escudo)
-	-- Shield_Heater.obj: 2,006 × 2,563 studs, com bico e aro de aço.
-	local centro = cf(-braco.Size.X/2-.18,-.12,0)*giro(0,90,0)
-	local base = por(braco,"Aro",v(2.006,1.64,.21),centro*cf(0,.26,0),aco,metal)
-	escudo.PrimaryPart = base
-	por(braco,"Esmalte",v(1.78,1.49,.08),centro*cf(0,.29,-.136),esmalte,pano)
-	for _, s in {-1,1} do
-		local angulo = CFrame.fromMatrix(v(.501*s,-.93,0),v(0,0,-s),v(0,-1,0),v(-s,0,0))
-		por(braco,"Bico",v(.21,.75,1.003),centro*angulo,aco,metal,"cunha")
-		por(braco,"Divisa",v(.115,1.19,.09),centro*cf(.46*s,-.37,-.17)*giro(0,0,-s*51),ouro,metal)
-		por(braco,"Rebite",v(.14,.14,.13),centro*cf(.74*s,.84,-.19),ouro,metal,"oval")
+	-- No R15 o antebraço fica dobrado e o topo do escudo acompanha o lado do polegar.
+	local fora = -braco.Size.X/2
+	local centro = if braco.Name == "Left Arm" then cf(fora-.34,-.35,0)*giro(0,90,0)
+		else CFrame.fromMatrix(v(fora-.34,-.2,0), v(0,-1,0), v(0,0,-1), v(1,0,0))
+	for _, nome in { "Aro", "Face", "Costas", "Emblema" } do
+		colocar(escudo, "Escudo", nome, braco, centro)
 	end
-	por(braco,"Coroa",v(.95,.19,.22),centro*cf(0,1.16,0),ouro,metal)
-	por(braco,"Umbão",v(.74,.74,.11),centro*cf(0,.25,-.21)*giro(0,0,45),ouro,metal)
-	por(braco,"Núcleo",v(.62,.62,.3),centro*cf(0,.25,-.28),ferro,metal,"oval")
+	escudo.PrimaryPart = escudo:FindFirstChild("Aro") :: BasePart
 	escudo.Parent = modelo
 end
 
-local function segmento(por: Oficina, cabo: BasePart, a: Vector3, b: Vector3, largura: number, cor: Color3)
-	por(cabo,"Perfil",v(largura,.16,(b-a).Magnitude+.06),CFrame.lookAt((a+b)/2,b,Vector3.xAxis),cor,metal)
+local function ponto(nome: string, parte: BasePart, posicao: Vector3): Attachment
+	local a = Instance.new("Attachment")
+	a.Name, a.Position, a.Parent = nome, posicao, parte
+	return a
 end
 
-local function arco(por: Oficina, cabo: BasePart)
-	for _, lado in {-1,1} do
-		local ultimo = v(0,lado*.4,0)
-		for i, p in perfis.Arco do
-			local atual = v(0,p[1]*lado,(p[2]+p[3])*.5)
-			local cor = if i<=2 or i==6 then ouro else couro
-			segmento(por,cabo,ultimo,atual,math.clamp(p[3]-p[2],.14,.29),cor)
-			ultimo = atual
-		end
-		por(cabo,"Encaixe",v(.16,.25,.29),cf(0,lado*2.57,.92),ouro,metal)
-		por(cabo,"Nó",v(.21,.17,.24),cf(0,lado*.44,0),esmalte,metal)
-	end
-	por(cabo,"Corda",v(.035,5.1,.035),cf(0,0,1.032),rgb(209,181,126),pano)
-end
-
-local function laminaCurva(por: Oficina, cabo: BasePart, machado: boolean)
-	local perfil = if machado then perfis.Machado else perfis.Adaga
-	local escalaX = if machado then 1.35 else 1.3
-	for i=2,#perfil do
-		local a,b = perfil[i-1],perfil[i]
-		local x1,x2 = (a[2]+a[3])*.5*escalaX,(b[2]+b[3])*.5*escalaX
-		local largura = ((a[3]-a[2])+(b[3]-b[2]))*.5*escalaX
-		local pose = cf((x1+x2)/2,(b[1]+a[1])/2,0)*giro(0,0,-math.deg(math.atan2(x2-x1,b[1]-a[1])))
-		local altura = Vector2.new(x2-x1,b[1]-a[1]).Magnitude
-		por(cabo,"Lâmina",v(largura,altura+.065,.15),pose,if machado then ferro else aco,metal)
-		local xa,xb = a[3]*escalaX,b[3]*escalaX
-		local gume = cf((xa+xb)/2,(a[1]+b[1])/2,0)*giro(0,0,-math.deg(math.atan2(xb-xa,b[1]-a[1])))
-		por(cabo,"Gume",v(.084,Vector2.new(xb-xa,b[1]-a[1]).Magnitude+.05,.13),gume,fio,metal)
-	end
-	if machado then
-		por(cabo,"Haste",v(.214,4.16,.213),cf(0,.36,0),couro,Enum.Material.Wood)
-		por(cabo,"Olhal",v(.45,.84,.4),cf(0,2.07,0),aco,metal)
-		por(cabo,"Cravo",v(.27,.27,.45),cf(0,2.07,0)*giro(0,0,45),ouro,metal)
-		por(cabo,"Tala",v(.31,.28,.31),cf(0,-1.55,0),ouro,metal)
-	else
-		por(cabo,"Guarda",v(.78,.13,.24),cf(0,.324,0),ouro,metal)
-		por(cabo,"Pomo",v(.31,.26,.31),cf(0,-.53,0),ouro,metal,"oval")
+-- Cada braço do arco gira na emenda. O cliente move os braços e o nó da corda ao puxar.
+local function arco(arma: Model, cabo: BasePart)
+	colocar(arma, "Arco", "Punho", cabo, cf())
+	colocar(arma, "Arco", "Couro", cabo, cf())
+	local no = ponto("Nó da corda", cabo, v(0,.55,.62))
+	for nome, pose in { ["Braço superior"] = cf(), ["Braço inferior"] = giro(0,0,180) } do
+		local braco = colocar(arma, "Arco", "Braco", cabo, pose)
+		braco.Name = nome
+		local fixa = braco:FindFirstChildOfClass("WeldConstraint")
+		if fixa then fixa:Destroy() end
+		local flexao = Instance.new("Weld")
+		flexao.Name = "Flexão"
+		flexao.Part0, flexao.Part1 = cabo, braco
+		flexao.C0 = cabo.CFrame:ToObjectSpace(braco.CFrame)
+		flexao.Parent = braco
+		local ferragem = colocar(arma, "Arco", "Ferragem", cabo, pose)
+		local presa = ferragem:FindFirstChildOfClass("WeldConstraint")
+		if presa then presa.Part0 = braco end
+		local ponta = ponto("Ponta da corda", braco, braco.CFrame:PointToObjectSpace(cabo.CFrame * pose * v(0,2.95,.62)))
+		local corda = Instance.new("Beam")
+		corda.Name = "Corda"
+		corda.Attachment0, corda.Attachment1 = ponta, no
+		corda.Width0, corda.Width1, corda.Segments = .05, .05, 1
+		corda.FaceCamera, corda.LightInfluence = true, 1
+		corda.Color = ColorSequence.new(rgb(226,212,180))
+		corda.Transparency = NumberSequence.new(0)
+		corda.Parent = arma
 	end
 end
 
-local function espada(por: Oficina, cabo: BasePart, pirata: boolean)
-	local liga = if pirata then rgb(164,123,91) else ouro
-	-- Espada da Vigília preservada, com guarda e ponta ajustadas a Sword.obj.
-	por(cabo,"Pomo",v(.39,.39,.32),cf(0,-.56,0)*giro(0,0,45),liga,metal)
-	por(cabo,"Guarda de bronze",v(1.142,.17,.29),cf(0,.544,0),liga,metal)
-	por(cabo,"Lâmina",v(.38,2.44,.13),cf(0,1.77,0),if pirata then ferro else aco,metal)
-	por(cabo,"Canal central",v(.105,1.98,.15),cf(0,1.84,0),ferro,metal)
-	por(cabo,"Escudete",v(.44,.44,.32),cf(0,.51,0)*giro(0,0,45),liga,metal)
-	por(cabo,"Granada",v(.27,.27,.42),cf(0,.51,0),if pirata then rgb(152,36,24) else esmalte,metal,"oval")
-	for _, sinal in {-1,1} do
-		por(cabo,"Quilhão",v(.43,.15,.23),cf(sinal*.52,.7,0)*giro(0,0,sinal*66),liga,metal)
-		por(cabo,"Gume",v(.08,2.44,.085),cf(sinal*.22,1.77,0),fio,metal)
-		local ponta = CFrame.fromMatrix(v(sinal*.13,3.245,0),v(0,0,-sinal),v(sinal,0,0),v(0,-1,0))
-		por(cabo,"Ponta facetada",v(.11,.26,.51),ponta,fio,metal,"cunha")
-	end
-end
-
-local function montar(modelo: Model, tipo: string, pose: CFrame): Motor6D?
-	local mao = membro(modelo,"RightHand","Right Arm")
+local function montar(modelo: Model, tipo: string): Motor6D?
+	local r6 = modelo:FindFirstChild("Right Arm") ~= nil
+	-- O arco vai na mão esquerda. A direita puxa a corda.
+	local lado = if tipo == "Arco" then "Left" else "Right"
+	local mao = membro(modelo,lado .. "Hand",lado .. " Arm")
 	if not mao then return nil end
 	local anterior = modelo:FindFirstChild("Espada de guarda")
 	if anterior then
@@ -292,27 +278,28 @@ local function montar(modelo: Model, tipo: string, pose: CFrame): Motor6D?
 		end
 		anterior:Destroy()
 	end
+	-- O cabo atravessa a mão do personagem. A guarda e o pomo ficam para fora.
+	local e = mao.Size.X
+	local pose = if r6 then cf(0,-.8,-.42)*giro(-62,0,0)
+		else cf(0,-.08*e,0)*giro(-90,0,0)
+	if tipo ~= "Arco" then pose *= FIO end
 	local arma = Instance.new("Model")
 	-- A animação procura este mesmo ponto de montagem para todas as armas.
 	arma.Name = "Espada de guarda"
 	arma:SetAttribute("Tipo",tipo)
 	local por = oficina(arma)
-	local cabo = por(mao,"Cabo de couro",v(.23,if tipo=="Adaga" then .72 else 1,.23),pose,sola,pano,"livre")
+	local cabo = por(mao,"Eixo da pega",v(.2,1,.2),pose,sola,pano,"livre")
+	cabo.Transparency = 1
 	arma.PrimaryPart = cabo
 	if tipo == "Arco" then
-		arco(por,cabo)
+		arco(arma,cabo)
 	else
-		local base,ponta = .72,3.5
-		if tipo == "Espada" then
-			espada(por,cabo,modelo.Name=="Saqueador")
-		else
-			laminaCurva(por,cabo,tipo=="Machado")
-			if tipo=="Adaga" then base,ponta = .35,2.027 else base,ponta = 1.1,3.54 end
+		local molde = if tipo == "Espada" and modelo.Name == "Saqueador" then "Sabre" else tipo
+		for _, parte in (armas:FindFirstChild(molde) :: Instance):GetChildren() do
+			colocar(arma, molde, parte.Name, cabo, cf())
 		end
-		for nome,altura in {Base=base,Ponta=ponta} do
-			local ponto = Instance.new("Attachment")
-			ponto.Name, ponto.Position, ponto.Parent = nome,v(0,altura,0),cabo
-		end
+		ponto("Base", cabo, laminas[molde][1])
+		ponto("Ponta", cabo, laminas[molde][2])
 	end
 	local junta = Instance.new("Motor6D")
 	junta.Name = "Empunhadura da espada"
@@ -320,10 +307,6 @@ local function montar(modelo: Model, tipo: string, pose: CFrame): Motor6D?
 	junta.Parent = cabo
 	arma.Parent = modelo
 	return junta
-end
-
-function Trajes.espada(modelo: Model, pose: CFrame): Motor6D?
-	return montar(modelo,"Espada",pose)
 end
 
 function Trajes.equipar(modelo: Model, arma: string, escudo: boolean): Motor6D?
@@ -338,10 +321,7 @@ function Trajes.equipar(modelo: Model, arma: string, escudo: boolean): Motor6D?
 		end
 	end
 	if escudo and arma~="Arco" and not anterior then escudoDaCosta(modelo) end
-	local r6 = modelo:FindFirstChild("Right Arm") ~= nil
-	local pose = cf(0,if r6 then -.76 else -.12,-.15)
-	if arma~="Arco" then pose *= giro(-68,0,-14) end
-	return montar(modelo,arma,pose)
+	return montar(modelo,arma)
 end
 
 return Trajes
