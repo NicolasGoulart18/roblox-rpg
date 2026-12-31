@@ -12,11 +12,11 @@ Este é o plano operacional único. A visão de longo prazo permanece no GDD. O 
 
 Entregar uma Alpha privada, com uma ilha medieval original, visualmente consistente e divertida por 15–25 minutos, jogável por teclado e toque. O jogador deve descobrir a missão, dominar as mecânicas de combate, evoluir, ganhar equipamentos e derrotar um chefe.
 
-Preservar o progresso da V0.3: sete atributos existentes, 12 habilidades, cinco categorias de equipamento, combos, riposta, esquiva, inventário, missão inicial e mapa atual como referência recuperável.
+Preservar o progresso da V0.3: sete atributos existentes, habilidades (12 na V0.3; 39 na árvore pedida pelo proprietário em 31/12/2026), cinco categorias de equipamento, combos, riposta, esquiva, inventário, missão inicial e mapa atual como referência recuperável.
 
 Até a Alpha, salvo revisão explícita de escopo pelo proprietário, não implementar segunda ilha acessível, navegação funcional, Leviatã, monetização, novas habilidades, novos atributos ou economia adicional de diamantes. Ilhas distantes podem ser cenográficas. Ocultar diamantes do HUD e simplificar a interface é mudança de apresentação da Alpha, não exclusão do dado ou abandono do GDD. Registrar exceção de escopo no GDD antes de alterar a interface; manter a visão futura. Não reduzir os sete atributos sem decisão específica do dono.
 
-**Prioridade atual:** concluir 05 (arte e validação da ilha), preservando a estrutura aprovada na etapa 04. Não implementar classes, personalização, novas habilidades, reformulação de combate ou HUD neste lote. Após o aceite do mapa, definir e aprovar o escopo de classes e personalização (05-C) antes de novos sistemas. Preservar a ronda e a arquitetura existente.
+**Prioridade atual:** concluir 05 (arte e validação da ilha), preservando a estrutura aprovada na etapa 04. Em 31/12/2026 o proprietário autorizou a árvore de habilidades nova, horizontal e com mais nós, junto da tela Evoluir. Fora ela, não implementar classes, personalização, novas habilidades, reformulação de combate ou HUD neste lote. Após o aceite do mapa, definir e aprovar o escopo de classes e personalização (05-C) antes de novos sistemas. Preservar a ronda e a arquitetura existente.
 
 **Ordem aprovada pelo proprietário em 31/12/2026, dentro da etapa 05:** (1) níveis dos inimigos, com bandidos 1, guardas 5 e chefe 10, e mais XP na primeira missão; (2) acampamento e segunda missão; (3) arena, chefe, baú e raridades; (4) acabamento do restante do mapa; (5) tela Evoluir no estilo medieval. Cada missão sai com o visual do seu lugar. Classes, raças e personalização continuam para depois do mapa.
 
@@ -120,7 +120,7 @@ Etapa de design planejada, ainda sem autorização de implementação. Após o a
 ### 06 — Interface responsiva
 Modelo: Sol Medium. Branch etapa/06-ui.
 - Usar Ascendia como referência de polimento, não de layout. Projetar visual próprio medieval marítimo e, se aprovado em 05-C, menu inicial, prévia 3D, carregamento e fluxo de entrada. Criar módulo Tema para cores, fontes, espaçamento. Esboçar primeiro o HUD: nível, vida, fôlego, XP compactos no alto à esquerda; missão separada; mochila e evolução no alto à direita. Ações embaixo no PC; no celular, ataque em destaque à direita, outras ações em arco.
-- Ocultar retrato e diamantes no HUD da Alpha conforme decisão de escopo, sem apagar informações do perfil. Manter os sete atributos e as 12 habilidades existentes.
+- Ocultar retrato e diamantes no HUD da Alpha conforme decisão de escopo, sem apagar informações do perfil. Manter os sete atributos e a árvore de 39 habilidades.
 - Ícones ImageLabel licenciados com atribuição (Lorc ou aprovados), atalhos existentes, áreas seguras do Roblox, alvo de toque mínimo de 56 px na escala testada, analógico e pulo livres.
 **Gate A:** esboço aprovado. **Gate B:** capturas e testes de PC, celular pequeno e tablet (identificar emulação), menu Stats, habilidades, mochila e ações realmente funcionais.
 

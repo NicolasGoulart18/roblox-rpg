@@ -27,26 +27,25 @@ function E.gastar(p: Dados, tipo: unknown, id: unknown): boolean
 			end
 		end
 	elseif tipo == "Habilidade" and not p.habilidades[id] then
-		for _, h in C.habilidades do
-			if id == h.id and p.pontos.habilidades >= h.custo and (not h.anterior or p.habilidades[h.anterior]) then
-				p.habilidades[id] = true
-				p.pontos.habilidades -= h.custo
-				return true
-			end
+		local h = C.habilidade(id)
+		if h and p.pontos.habilidades >= h.custo and C.aberta(id, function(outro) return p.habilidades[outro] == true end) then
+			p.habilidades[id] = true
+			p.pontos.habilidades -= h.custo
+			return true
 		end
 	end
 	return false
 end
 
 function E.bonus(p: Dados): { [string]: number }
-	local b: { [string]: number } = { Vida = 0, Armadura = 0, Passo = 0, DanoExtra = 0, FolegoExtra = 0,
-		CriticoExtra = 0, RegenExtra = 0, EsquivaExtra = 0, BloqueioExtra = 0 }
+	local b: { [string]: number } = {}
+	for efeito in C.efeitos do b[efeito] = 0 end
 	for _, a in C.atributos do b[a[3]] += (p.atributos[a[1]] or 0) * a[4] end
 	for _, h in C.habilidades do
 		if p.habilidades[h.id] then b[h.efeito] += h.valor end
 	end
 	b.Passo = math.min(C.corrida.teto - C.corrida.base, b.Passo)
-	b.CriticoExtra = math.min(80, b.CriticoExtra)
+	b.CriticoExtra = math.min(C.efeitos.CriticoExtra.teto, b.CriticoExtra)
 	return b
 end
 

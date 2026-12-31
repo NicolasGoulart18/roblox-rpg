@@ -19,7 +19,7 @@ O mapa guarda a cena e uma cópia executável dos scripts. Os arquivos de `src` 
 5. Equipe novamente e renasça na mesma sessão. Confira se o progresso e as botas voltam. Revise os consoles do cliente e do servidor. A sessão de teste ainda usa perfil em memória.
 6. Após entregar a ronda, derrote outro bandido na costa ou no acampamento além das ruínas. Três ataques com cerca de 0,75 s de intervalo encadeiam Talho, Revés e Martelo. A patrulha concede 45 XP por bandido da costa e 70 XP pelo guarda do acampamento, que é nível 5.
 7. No nível 5, fale com o vigia e aceite "A carga roubada". Vença dois guardas no acampamento, pegue o caixote destacado perto da carroça e volte. A entrega dá 160 XP, 40 moedas e o Colete de couro, que soma 5 de Defesa. Falar com o vigia de novo não deve repetir o prêmio.
-8. No nível 2, abra Evoluir ou pressione **T** e invista em Vitalidade. Confira a vida máxima de 108. Abra Habilidades com **H** ou pela aba. Aprenda Fio afiado, verifique a liberação de Precisão e teste o aumento de dano. Use os botões de zoom e arraste a árvore no celular.
+8. No nível 2, abra Evoluir ou pressione **T** e invista em Vitalidade. Confira a vida máxima de 108. Abra Habilidades com **H** ou pela aba. Aprenda Fio afiado, verifique se Mão pesada e Ritmo se acendem e teste o aumento de dano. Use os botões de zoom e arraste a árvore com o mouse ou o dedo.
 
 ## Cenário estático
 
@@ -37,7 +37,7 @@ O [checkpoint da etapa 02](../docs/estado-atual.md) registra o teste dos três v
 | --- | --- | --- |
 | `ReplicatedStorage` | `src/shared/ReplicatedStorage` | Catalogo |
 | `ServerScriptService.RPG` | `src/server/RPG` | Combate, Equipamentos, Evolucao, MissaoVigilia, PerfilPersonagem, ProgressoVigilia, Trajes, Travessias e Vigilia |
-| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | CameraDaVigilia, Combate, Conversa, EfeitosCombate, EscolhaDeArma, Evolucao, Inventario, LumeDaVigilia, PecasDaVigilia, PosturaCombate, ProgressoVigilia e SalaDaVigilia |
+| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | CameraDaVigilia, Combate, Conversa, EfeitosCombate, EscolhaDeArma, Evolucao, GlifosDaArvore, Inventario, LumeDaVigilia, PecasDaVigilia, PosturaCombate, ProgressoVigilia e SalaDaVigilia |
 
 Preservar os `require` e os remotes em seus caminhos atuais. Os oito LocalScripts requerem extensão `.local.luau` no Script Sync. Vigilia é um Script com RunContext Legacy e requer `Vigilia.legacy.luau`. Módulos usam `.luau`, como `EfeitosCombate`, `PecasDaVigilia`, `PosturaCombate` e `SalaDaVigilia`. `Tecnicas.luau` não está no mapa e deve ficar fora dos diretórios sincronizados, junto da cobertura de testes existente.
 

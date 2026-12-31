@@ -1,17 +1,34 @@
--- Painel local. Cada compra envia somente uma intenção e aguarda a réplica do servidor.
+-- Tela Evoluir: atributos e árvore de habilidades em madeira e pergaminho.
+-- Cada compra envia só o pedido. O que aparece na tela vem da resposta do servidor.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
-local Storage = game:GetService("ReplicatedStorage")
-local Input = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
+local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+local Glifos = require(script.Parent:WaitForChild("GlifosDaArvore"))
+local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
+local Sala = require(script.Parent:WaitForChild("SalaDaVigilia"))
+
 local jogador = Players.LocalPlayer
-local tela = jogador:WaitForChild("PlayerGui")
-local C = require(Storage:WaitForChild("Catalogo"))
-local pedido = Storage:WaitForChild("Vigilia"):WaitForChild("Evolucao")
+local playerGui = jogador:WaitForChild("PlayerGui")
+local pedido = ReplicatedStorage:WaitForChild("Vigilia"):WaitForChild("Evolucao")
 local px, dim, rgb = UDim2.fromOffset, UDim2.new, Color3.fromRGB
-local tinta, fundo, ardosia = rgb(13, 23, 29), rgb(17, 31, 39), rgb(35, 55, 61)
-local ouro, marfim, prata = rgb(233, 190, 113), rgb(255, 245, 218), rgb(190, 207, 207)
-local cinza, bronze = rgb(112, 135, 139), rgb(182, 141, 78)
-local cores = { rgb(255, 151, 107), rgb(131, 207, 251), rgb(140, 226, 176) }
-local centro = Vector2.new(0.5, 0.5)
+local cores = Pecas.cores
+local quadro, traco, escrever, losango = Pecas.quadro, Pecas.traco, Pecas.escrever, Pecas.losango
+local MEIO = Vector2.new(0.5, 0.5)
+local ABERTA = "EvolucaoAberta" -- atributo lido pelas outras telas
+local GOTICA, LETRA = Enum.Font.GrenzeGotisch, Enum.Font.Merriweather
+local DESTAQUE = rgb(255, 222, 150)
+local VERDE = rgb(38, 98, 48)
+local NOITE = rgb(30, 21, 16)
+local APAGADO = rgb(146, 122, 96)
+local RAMOS = { rgb(214, 104, 70), rgb(104, 158, 206), rgb(118, 178, 104) }
+local ICONES = { "Vida", "Dano", "Defesa", "Crítico", "Fôlego", "gem-pendant", "Velocidade" }
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "Evolucao"
 gui.DisplayOrder = 9
@@ -19,385 +36,666 @@ gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.ResetOnSpawn = false
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
-local function criar(classe, pai, nome, pos, tamanho, cor)
-	local o = Instance.new(classe)
-	o.Name, o.Position, o.Size = nome, pos, tamanho
-	o.BorderSizePixel = 0
-	if cor then o.BackgroundColor3 = cor else o.BackgroundTransparency = 1 end
-	o.Parent = pai
-	return o
-end
-
-local function gradiente(o, a, b, rotacao)
-	local luz = Instance.new("UIGradient")
-	luz.Color = ColorSequence.new(a,b)
-	luz.Rotation = rotacao
-	luz.Parent = o
-	return luz
-end
-
-local function borda(o, cor, raio)
+local function redondo(alvo, raio)
 	local canto = Instance.new("UICorner")
-	canto.CornerRadius = UDim.new(0, raio or 6)
-	canto.Parent = o
-	local linha = Instance.new("UIStroke")
-	linha.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	linha.Color, linha.Parent = cor, o
-	return linha
+	canto.CornerRadius = raio or UDim.new(1, 0)
+	canto.Parent = alvo
 end
 
-local function texto(pai, nome, pos, tamanho, conteudo, fonte, cor, base)
-	local o = criar(base and "TextButton" or "TextLabel", pai, nome, pos, tamanho, base)
-	o.Text, o.TextSize, o.TextColor3 = conteudo, fonte, cor
-	o.Font = Enum.Font.GothamBold
-	if base then
-		borda(o, bronze)
-		gradiente(o, rgb(255,255,255), rgb(199,207,213), 90)
+local function texto(pai, nome, conteudo, tamanho, cor, fonte, alinhado)
+	local t = escrever(pai, nome, conteudo, fonte or LETRA, cor)
+	t.TextSize = tamanho
+	t.TextXAlignment = alinhado or Enum.TextXAlignment.Left
+	return t
+end
+
+local function desenhar(pai, nome, cor, lado)
+	if Glifos.tem(nome) then return Glifos.desenhar(pai, nome, cor, lado) end
+	return Pecas.desenharGlifo(pai, nome, cor, 0, lado)
+end
+
+local function pintar(selo, cor)
+	for _, t in selo:GetChildren() do
+		if t:IsA("Frame") then t.BackgroundColor3 = cor end
 	end
-	return o
 end
 
-local function lista(pai, nome)
-	local o = criar("ScrollingFrame", pai, nome, px(8, 100), dim(1, -16, 1, -108), tinta)
-	o.ScrollBarThickness, o.ScrollBarImageColor3 = 7, ouro
-	o.ElasticBehavior = Enum.ElasticBehavior.Never
-	o.Active = true
-	return o
-end
+local function numero(nome) return tonumber(jogador:GetAttribute(nome)) or 0 end
+local function tem(id) return jogador:GetAttribute("Hab_" .. id) == true end
+local function plural(n) return if n == 1 then "1 ponto" else n .. " pontos" end
 
--- Ícones de Lorc · https://game-icons.net/1x1/lorc/ · CC BY 3.0
--- https://creativecommons.org/licenses/by/3.0/ · adaptados para 24 × 24 e recoloridos.
-local glifos = {
-	"000000000000F800007C00006E00007700003B80001DC0000EE00007700003B80001DC2000EC30007F60003FC0000CC0000CC00007C0000FE000387000103C00001C00001C000000", -- broadsword
-	"00000000100000380000000000FE0003FF800783C00E00E00C7C601CFE7019C73019BB3019BB3019933019C7300CFE600E7CE00701C003C78001FF40067CE00E00E00C3860000000", -- archery-target
-	"0000004001007007005C0E08623C18293C7034BEF01A5FE00D2FC00697800B4B801DA4001ED2003769600FB4601FDA601FE9E03FC1E06F8FC01E0FA01C001030000C00000E000000", -- sword-wound
-	"0000000000000000000000000000000000000800008D11204D9B646DBB6C73D79C7BEFB83FFFF86FFFE06F7DE81EBAF03EBAF01FFFE003FF00000000000000000000000000000000", -- crown
-	"0000002000183FFFF83FF0083FF0083FF0083FF0083FF0083FF0083FF0083FF0083FF018301FF0101FF0101FF0101FE0081FE0081FE00C1FC0061F80031F00019E0000FC00001000", -- checked-shield
-	"00000000FE000383800610E0181830103818223808663C04477C84473CC6CFACC28F3DE2873DE287FDE2CFFDE247FFA647FFE467FFEC26FFE81FFFF80FFFF007FFC003FF80007C00", -- castle
-	"00000000000060000C3000183C00781E00F00F01E007C7E0066EC003198001B30000660000CC00319B181B33B00E6CE006C6C00783C00F836018EE30306C1860000C400004000000", -- crossed-swords
-	"0000005000147C005C0E00F00E00E007C3C001DF0000FF00002800003C0000D600019980066CC007D3C005F94005F94005FD40057D4007BBC00666C003398000D300007C00001000", -- gem-pendant
-	"0000007F0000FF8004FF801CFFC0F0FFCFCC7FDE381FDBE40FEF9803ECF001EFD800EC70006FE0006E20006DF000EFE000FFC000FE0001FE0003FC0003FC0007F0001FE000020000", -- wingfoot
-	"00000000000000F00007F000078000001600011F000300800F00C00F00401E0040180E401CDEE00DFEE00DFEE00EFDE0067DF0079BF007E7F007F7F003FFE003FFC001FC0000E000", -- heart-bottle
-	"0000000000000000000400000608007E0C00FF070041C3FE00FFFE001F0001F20001FE0003FC0007F80007F00001FE0001FE0003F80007E00007C0000F00001C0000100000000000", -- lightning-storm
-	"00000000400001F98013FE0003FFEC07FFE0087FFC007FDE0077FE1857FE1057BE60538E0093CE01BBC401325C02365C07265E1B245E704442C0CCC20188C60310C60631840C6104", -- wave-crest
-}
--- Une os segmentos horizontais coincidentes de linhas consecutivas.
-local function icone(pai: Instance, id: number, pos: UDim2, cor: Color3): Frame
-	local selo = Instance.new("Frame")
-	selo.Name = "Selo"
-	selo.BackgroundTransparency = 1
-	selo.AnchorPoint = Vector2.new(0.5, 0.5)
-	selo.Size = UDim2.fromOffset(24, 24)
-	selo.Position = pos
-	local anterior: { [number]: Frame } = {}
-	local dados = glifos[id]
-	for y = 0, 23 do
-		local faixa = tonumber(dados:sub(y*6+1, y*6+6), 16) or 0
-		local atual: { [number]: Frame } = {}
-		local x = 0
-		while x < 24 do
-			if bit32.extract(faixa, x) == 0 then
-				x += 1
-				continue
-			end
-			local inicio = x
-			repeat x += 1 until x == 24 or bit32.extract(faixa, x) == 0
-			local chave = inicio * 25 + x
-			local bloco = anterior[chave]
-			if bloco then
-				bloco.Size += UDim2.fromOffset(0, 1)
-			else
-				bloco = Instance.new("Frame")
-				bloco.Name = "Trama"
-				bloco.Position = UDim2.fromOffset(inicio, y)
-				bloco.Size = UDim2.fromOffset(x-inicio, 1)
-				bloco.BackgroundColor3 = cor
-				bloco.BorderSizePixel = 0
-				bloco.Parent = selo
-			end
-			atual[chave] = bloco
-		end
-		anterior = atual
+-- "Vida máxima", "100" e "108": o que o jogador tem agora e o que terá com o ganho.
+local function comparar(efeito, ganho)
+	local e = Catalogo.efeitos[efeito]
+	local agora = (e.base or 0) + numero(e.atributo or efeito)
+	local depois = agora + ganho
+	if e.teto then agora, depois = math.min(e.teto, agora), math.min(e.teto, depois) end
+	local function formar(v)
+		local n = string.gsub(tostring(math.round(v * 100) / 100), "%.", ",")
+		return (e.sinal or "") .. n .. (e.sufixo or "")
 	end
-	selo.Parent = pai
-	return selo
+	return e.nome, formar(agora), formar(depois), depois > agora
 end
 
-local sombra = criar("Frame", gui, "Fundo", px(0,0), dim(1,0,1,0), tinta)
+-- LIVRO
+local sombra = quadro(gui, "Fundo", rgb(12, 8, 6))
+-- Passa das bordas para cobrir também a faixa do topo.
+sombra.Position, sombra.Size = px(-120, -120), dim(1, 240, 1, 240)
 sombra.BackgroundTransparency, sombra.Visible, sombra.Active = 0.22, false, true
-local painel = criar("Frame", sombra, "Livro", dim(0.5,0,0.5,0), dim(1,-14,1,-12), fundo)
-painel.AnchorPoint = centro
-borda(painel, ouro, 9).Thickness = 2
-gradiente(painel, rgb(255,255,255), rgb(134,171,183), 90)
-local linhaOuro = criar("Frame", painel, "Filete", px(10,52), dim(1,-20,0,1), bronze)
-for _, x in {0, 0.5, 1} do
-	local joia = criar("Frame", linhaOuro, "Cravo", dim(x,0,0.5,0), px(5,5), ouro)
-	joia.AnchorPoint, joia.Rotation = centro, 45
-end
-local limite = Instance.new("UISizeConstraint")
-limite.MaxSize, limite.Parent = Vector2.new(812, 584), painel
-local stats = texto(painel, "Stats", px(8,6), px(92,44), "Stats", 15, marfim, ardosia)
-local arvore = texto(painel, "Habilidades", px(108,6), px(132,44), "Habilidades", 15, marfim, ardosia)
-local fechar = texto(painel, "Fechar", dim(1,-52,0,6), px(44,44), "×", 25, marfim, tinta)
-local nivel = texto(painel, "Nivel", dim(1,-238,0,6), px(174,44), "", 15, ouro)
-nivel.TextXAlignment = Enum.TextXAlignment.Right
-local saldo = texto(painel, "Saldo", px(12,53), dim(1,-120,0,44), "", 15, marfim)
-saldo.TextXAlignment = Enum.TextXAlignment.Left
-local menos = texto(painel, "Reduzir", dim(1,-102,0,53), px(44,44), "−", 23, ouro, tinta)
-local mais = texto(painel, "Ampliar", dim(1,-52,0,53), px(44,44), "+", 23, ouro, tinta)
+local livro, folha = Pecas.painel(sombra, "Livro")
+livro.AnchorPoint, livro.Position = MEIO, dim(0.5, 0, 0.5, 6)
+local fita = Pecas.fita(livro, "Evolução", 220)
 
-local linhas = {}
-local tabela = lista(painel, "Atributos")
-tabela.ScrollingDirection = Enum.ScrollingDirection.Y
-tabela.CanvasSize = px(0, #C.atributos * 60 + 6)
-tabela.Size = dim(1,-16,1,-152)
-local rodape = texto(painel, "PorNivel", dim(0,10,1,-50), dim(1,-20,0,48),
-	string.format("Por nível   ·   +%d atributos   ·   +%d habilidade", C.porNivel.atributos, C.porNivel.habilidades), 14, ouro)
+local abas = {}
+local function novaAba(nome, titulo, x, largura)
+	local b = Pecas.botaoMadeira(folha, nome, titulo)
+	b.Position, b.Size, b.TextSize = px(x, 16), px(largura, 44), 22
+	abas[nome] = b
+	return b
+end
+local abaAtributos = novaAba("Stats", "Atributos", 18, 160)
+local abaArvore = novaAba("Habilidades", "Habilidades", 186, 176)
+local fechar = Pecas.botaoVinho(folha, "Fechar", "×")
+fechar.AnchorPoint, fechar.Position, fechar.Size, fechar.TextSize = Vector2.new(1, 0), dim(1, -18, 0, 16), px(44, 44), 32
+local nivel = texto(folha, "Nivel", "", 32, cores.vinho, GOTICA, Enum.TextXAlignment.Right)
+nivel.AnchorPoint, nivel.Position, nivel.Size = Vector2.new(1, 0), dim(1, -74, 0, 16), px(110, 44)
+local saldo = quadro(folha, "Saldo", cores.vinho)
+saldo.AnchorPoint, saldo.Size = Vector2.new(1, 0), px(176, 36)
+Pecas.sombrear(saldo, rgb(190, 170, 164))
+local contornoSaldo = traco(saldo, cores.ouro, 1.5)
+local textoSaldo = texto(saldo, "Pontos", "", 16, cores.creme, LETRA, Enum.TextXAlignment.Center)
+textoSaldo.Size = UDim2.fromScale(1, 1)
+local escalaSaldo = Instance.new("UIScale")
+escalaSaldo.Parent = saldo
+
+local function rolagem(pai, nome)
+	local r = Instance.new("ScrollingFrame")
+	r.Name, r.BackgroundTransparency, r.BorderSizePixel = nome, 1, 0
+	r.ScrollBarThickness, r.ScrollBarImageColor3 = 7, cores.bronze
+	r.ElasticBehavior = Enum.ElasticBehavior.Never
+	r.Active = true
+	r.Parent = pai
+	return r
+end
+
+-- ATRIBUTOS
+local pagina = rolagem(folha, "Atributos")
+pagina.ScrollingDirection = Enum.ScrollingDirection.Y
+local rodape = texto(folha, "PorNivel", string.format("Cada nível dá %d pontos de atributo e %d de habilidade.",
+	Catalogo.porNivel.atributos, Catalogo.porNivel.habilidades), 16, cores.tintaFraca, LETRA, Enum.TextXAlignment.Center)
 rodape.TextWrapped = true
-for n, a in C.atributos do
-	local linha = criar("Frame", tabela, a[1], px(5,(n-1)*60+5), dim(1,-17,0,55), n%2 == 1 and ardosia or fundo)
-	local cor = cores[({2,1,2,1,3,2,3})[n]]
-	linha.BackgroundColor3 = cor:Lerp(fundo, 0.87)
-	gradiente(linha, rgb(255,255,255), rgb(140,163,172), 0)
-	criar("Frame", linha, "Faixa", px(0,0), dim(0,3,1,0), cor)
-	local nome = texto(linha, "Nome", px(48,3), dim(1,-148,0,21), a[1], 16, marfim)
-	nome.TextXAlignment = Enum.TextXAlignment.Left
-	local efeito = texto(linha, "Efeito", px(48,23), dim(1,-146,0,31), a[2], 13, prata)
-	efeito.TextXAlignment, efeito.TextWrapped, efeito.Font = Enum.TextXAlignment.Left, true, Enum.Font.GothamMedium
-	local valor = texto(linha, "Pontos", dim(1,-99,0,0), px(43,55), "", 20, cor)
-	local somar = texto(linha, "Somar", dim(1,-51,0,5), px(44,44), "+", 22, tinta, ouro)
+local linhas = {}
+for n, a in Catalogo.atributos do
+	local linha = quadro(pagina, a[1], rgb(226, 204, 162))
+	linha.BackgroundTransparency = 0.35
+	traco(linha, rgb(150, 104, 52), 1.5)
+	local selo = quadro(linha, "Medalha", cores.vinho)
+	selo.AnchorPoint, selo.Position, selo.Size = MEIO, dim(0, 42, 0.5, 0), px(54, 54)
+	redondo(selo)
+	Pecas.sombrear(selo, rgb(180, 150, 140))
+	traco(selo, cores.ouro, 2)
+	desenhar(selo, ICONES[n], cores.creme, 0.6)
+	local nome = texto(linha, "Nome", a[1], 34, cores.tinta, GOTICA)
+	nome.AnchorPoint, nome.Position, nome.Size = Vector2.new(0, 1), dim(0, 84, 0.5, 2), dim(1, -220, 0, 36)
+	local efeito = texto(linha, "Efeito", "", 17, cores.tinta)
+	efeito.Position, efeito.Size, efeito.RichText = dim(0, 84, 0.5, 6), dim(1, -220, 0.5, -8), true
+	efeito.TextWrapped, efeito.TextYAlignment = true, Enum.TextYAlignment.Top
+	local valor = texto(linha, "Pontos", "0", 42, cores.vinho, GOTICA, Enum.TextXAlignment.Center)
+	valor.AnchorPoint, valor.Position, valor.Size = Vector2.new(1, 0.5), dim(1, -76, 0.5, 0), px(56, 50)
+	local somar = Pecas.botaoVinho(linha, "Somar", "+")
+	somar.AnchorPoint, somar.Position, somar.Size, somar.TextSize = Vector2.new(1, 0.5), dim(1, -14, 0.5, 0), px(56, 56), 34
 	somar.Activated:Connect(function()
 		if somar.Interactable then pedido:FireServer("Atributo", a[1]) end
 	end)
-	linhas[n] = { valor = valor, somar = somar, painel = linha, cor = cor }
+	linhas[n] = { base = linha, efeito = efeito, valor = valor, somar = somar, selo = selo }
 end
 
-local mapa = lista(painel, "Arvore")
-mapa.Size = dim(1,-16,1,-198)
-gradiente(mapa, rgb(255,255,255), rgb(114,154,168), 90)
-local folha = criar("Frame", mapa, "Ramos", px(0,0), px(540,378))
+-- ÁRVORE
+local PASSO_X, PASSO_Y = 114, 74
+local LARGURA, ALTURA = 9 * PASSO_X + 190, 8 * PASSO_Y + 146
+local quadroArvore = quadro(folha, "Quadro", NOITE)
+traco(quadroArvore, rgb(38, 22, 14), 3)
+Pecas.envelhecer(quadroArvore, rgb(6, 4, 3), 0.7, 30)
+local mapa = rolagem(quadroArvore, "Arvore")
+mapa.Size, mapa.ZIndex = UDim2.fromScale(1, 1), 2
+local arvore = quadro(mapa, "Ramos", NOITE)
+arvore.BackgroundTransparency, arvore.Size = 1, px(LARGURA, ALTURA)
 local escala = Instance.new("UIScale")
-escala.Parent = folha
-local detalhe = criar("Frame", painel, "Detalhe", dim(0,8,1,-93), dim(1,-16,0,86), ardosia)
-local titulo = texto(detalhe, "Nome", px(10,3), dim(1,-140,0,22), "", 16, ouro)
-titulo.Font = Enum.Font.Antique
-titulo.TextSize = 20
-local descricao = texto(detalhe, "Descricao", px(10,23), dim(1,-136,0,38), "", 13, marfim)
-local requisito = texto(detalhe, "Requisito", px(10,60), dim(1,-136,0,22), "", 12, prata)
-for _, t in { titulo, descricao, requisito } do
-	t.TextXAlignment = Enum.TextXAlignment.Left
-	t.TextWrapped = true
-end
-descricao.Font = Enum.Font.GothamMedium
-local aprender = texto(detalhe, "Aprender", dim(1,-122,0,8), px(114,46), "", 14, tinta, ouro)
-local custo = texto(detalhe, "Custo", dim(1,-122,0,56), px(114,24), "", 12, prata)
-local nos, ramos, porId = {}, {}, {}
-local escolhido = C.habilidades[1]
-local aba, zoom = "Stats", 1
-local atualizar
+escala.Parent = arvore
 
-for r, nome in C.ramos do
-	local cor = cores[r]
-	ramos[r] = texto(folha, nome, px(0,0), px(110,28), nome, 20, cor)
-	ramos[r].Font = Enum.Font.Antique
-	local coluna = criar("Frame", ramos[r], "Estandarte", px(3,30), px(104,340), cor)
-	coluna.BackgroundTransparency = 0.88
-	local luz = gradiente(coluna, rgb(255,255,255), rgb(99,126,141), 90)
-	luz.Transparency = NumberSequence.new(0, 0.9)
-	criar("Frame", ramos[r], "Friso", px(3,27), px(104,1), cor)
+local function lugar(coluna, linha, ramo)
+	-- Um leve desalinho, para parecer desenhada à mão.
+	local solto = if coluna == 0 then 0 else math.sin(coluna * 2.3 + linha * 1.7) * 7
+	return Vector2.new(72 + coluna * PASSO_X + solto * 0.8, 44 + linha * PASSO_Y + ((ramo or 2) - 1) * 14 + solto)
 end
-for n, h in C.habilidades do
-	local cor = cores[h.ramo]
-	local elo = criar("Frame", folha, "Conexao", px(0,0), px(0,0), cinza)
-	elo.AnchorPoint = centro
-	local botao = texto(folha, h.id, px(0,0), px(48,48), "", 14, marfim, fundo)
-	botao.AnchorPoint, botao.ZIndex = centro, 2
-	botao.UICorner.CornerRadius = UDim.new(1,0)
-	local aro = criar("Frame", botao, "Engaste", dim(0.5,0,0.5,0), px(39,39))
-	aro.AnchorPoint = centro
-	borda(aro, cor, 24).Transparency = 0.42
-	local nome = texto(folha, "Nome", px(0,0), px(102,20), h.nome, 13, marfim, tinta)
-	nome.AnchorPoint, nome.ZIndex, nome.AutoButtonColor = centro, 3, false
-	nome.UIStroke.Enabled = false
-	local function selecionar()
+
+for r, nome in Catalogo.ramos do
+	local faixa = quadro(arvore, "Faixa", RAMOS[r])
+	faixa.Position, faixa.Size = px(20, 10 + (r - 1) * (3 * PASSO_Y + 14)), px(LARGURA - 34, 3 * PASSO_Y + 4)
+	local some = Instance.new("UIGradient")
+	some.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.97), NumberSequenceKeypoint.new(0.5, 0.92), NumberSequenceKeypoint.new(1, 0.8),
+	})
+	some.Parent = faixa
+	local letreiro = texto(arvore, "NomeDoRamo", nome, 42, RAMOS[r], GOTICA)
+	letreiro.ZIndex = 4
+	letreiro.Position, letreiro.Size = px(28, ({ 16, 3 * PASSO_Y + 30, 6 * PASSO_Y + 148 })[r]), px(190, 44)
+end
+
+local nos, porNome, elos = {}, {}, {}
+local escolhido = Catalogo.habilidades[1]
+local atualizar, tocar
+
+local function medalha(id, posicao, lado, ponta)
+	local botao = Instance.new("TextButton")
+	botao.Name, botao.Text, botao.AutoButtonColor, botao.BorderSizePixel = id, "", false, 0
+	botao.AnchorPoint, botao.Position, botao.Size, botao.ZIndex = MEIO, px(posicao.X, posicao.Y), px(lado, lado), 3
+	botao.BackgroundTransparency = 1
+	botao.Parent = arvore
+	local fundo = quadro(botao, "Corpo", cores.couro)
+	fundo.AnchorPoint, fundo.Position = MEIO, UDim2.fromScale(0.5, 0.5)
+	fundo.Size, fundo.Rotation = UDim2.fromScale(if ponta then 0.78 else 1, if ponta then 0.78 else 1), if ponta then 45 else 0
+	redondo(fundo, if ponta then UDim.new(0, 6) else nil)
+	Pecas.sombrear(fundo, rgb(170, 150, 140))
+	local aro = traco(fundo, cores.bronze, 2)
+	local halo = quadro(botao, "Halo", cores.couro)
+	halo.BackgroundTransparency, halo.AnchorPoint, halo.Position = 1, MEIO, UDim2.fromScale(0.5, 0.5)
+	halo.Size, halo.Rotation = fundo.Size + px(12, 12), fundo.Rotation
+	redondo(halo, if ponta then UDim.new(0, 9) else nil)
+	local brilho = traco(halo, DESTAQUE, 2)
+	brilho.Transparency = 1
+	return { botao = botao, corpo = fundo, aro = aro, brilho = brilho, posicao = posicao, lado = lado }
+end
+
+local inicio = medalha(Catalogo.INICIO, lugar(0, 4), 64, true)
+inicio.botao.Interactable, inicio.botao.Selectable = false, false
+inicio.corpo.BackgroundColor3, inicio.aro.Color, inicio.aro.Thickness = cores.vinho, DESTAQUE, 3
+porNome[Catalogo.INICIO] = inicio
+for n, h in Catalogo.habilidades do
+	local o = medalha(h.id, lugar(h.coluna, h.linha, h.ramo), if h.custo == 3 then 72 elseif h.custo == 2 then 56 else 48, h.custo == 3)
+	o.dados = h
+	local nome = texto(arvore, "Nome", h.nome, 16, cores.creme, LETRA, Enum.TextXAlignment.Center)
+	nome.AnchorPoint, nome.Size, nome.ZIndex = Vector2.new(0.5, 0), px(170, 20), 4
+	nome.Position = px(o.posicao.X, o.posicao.Y + o.lado / 2 + (if h.custo == 3 then 6 else 3))
+	nome.TextStrokeColor3, nome.TextStrokeTransparency = NOITE, 0.2
+	o.nome = nome
+	o.botao.Activated:Connect(function(entrada)
+		-- No controle, apertar de novo o nó já escolhido aprende, sem ir até o botão.
+		if escolhido == h and entrada and entrada.KeyCode == Enum.KeyCode.ButtonA and o.pulsa then
+			pedido:FireServer("Habilidade", h.id)
+			return
+		end
 		escolhido = h
+		if tocar then tocar("Toque") end
 		atualizar()
+	end)
+	nos[n], porNome[h.id] = o, o
+end
+for n, par in Catalogo.ligacoes do
+	local a, b = porNome[par[1]].posicao, porNome[par[2]].posicao
+	local elo = quadro(arvore, "Elo", APAGADO)
+	elo.AnchorPoint, elo.Position = MEIO, px((a.X + b.X) / 2, (a.Y + b.Y) / 2)
+	elo.Rotation, elo.Size, elo.ZIndex = math.deg(math.atan2(b.Y - a.Y, b.X - a.X)), px((b - a).Magnitude, 3), 2
+	elos[n] = { linha = elo, de = par[1], para = par[2], tamanho = (b - a).Magnitude }
+end
+
+-- Os desenhos somam milhares de traços. Entram aos poucos, na primeira vez que a árvore abre.
+local desenhada = false
+local function desenharArvore()
+	if desenhada then return end
+	desenhada = true
+	desenhar(inicio.botao, "crown", cores.creme, 0.42).ZIndex = 3
+	task.spawn(function()
+		for n, o in nos do
+			o.glifo = desenhar(o.botao, o.dados.icone, o.tom or APAGADO, if o.dados.custo == 3 then 0.42 else 0.6)
+			o.glifo.ZIndex = 3
+			if n % 4 == 0 then task.wait() end
+		end
+	end)
+end
+
+local menos = Pecas.botaoMadeira(quadroArvore, "Reduzir", "−")
+local mais = Pecas.botaoMadeira(quadroArvore, "Ampliar", "+")
+for n, b in { menos, mais } do
+	b.AnchorPoint, b.Position, b.Size, b.TextSize, b.ZIndex = Vector2.new(0, 1), dim(0, 14 + (n - 1) * 50, 1, -14), px(44, 44), 28, 6
+end
+
+-- FICHA DO NÓ
+local ficha = quadro(folha, "Detalhe", rgb(226, 204, 162))
+ficha.BackgroundTransparency = 0.25
+traco(ficha, rgb(150, 104, 52), 1.5)
+local medalhao = quadro(ficha, "Medalhao", cores.vinho)
+medalhao.AnchorPoint, medalhao.Size = Vector2.new(0.5, 0), px(84, 84)
+redondo(medalhao)
+Pecas.sombrear(medalhao, rgb(180, 150, 140))
+local aroMedalhao = traco(medalhao, cores.ouro, 3)
+local desenhado = nil
+local friso = quadro(ficha, "Friso", rgb(150, 104, 52))
+local titulo = texto(ficha, "Nome", "", 28, cores.vinho, GOTICA)
+titulo.TextWrapped = true
+local ramo = texto(ficha, "Ramo", "", 15, cores.tintaFraca)
+local descricao = texto(ficha, "Descricao", "", 17, cores.tinta)
+descricao.TextWrapped, descricao.TextYAlignment = true, Enum.TextYAlignment.Top
+local mudanca = texto(ficha, "Mudanca", "", 17, cores.tinta)
+mudanca.TextWrapped, mudanca.RichText, mudanca.TextYAlignment = true, true, Enum.TextYAlignment.Top
+local requisito = texto(ficha, "Requisito", "", 15, cores.tintaFraca)
+requisito.TextWrapped, requisito.TextYAlignment = true, Enum.TextYAlignment.Bottom
+local aprender = Pecas.botaoVinho(ficha, "Aprender", "Aprender")
+aprender.TextSize = 24
+
+local function ligarBotao(b, ativo)
+	b.Interactable, b.Selectable = ativo, ativo
+	b.TextTransparency, b.BackgroundTransparency = if ativo then 0 else 0.35, if ativo then 0 else 0.45
+end
+
+-- FESTA DO PONTO GASTO
+local function pular(alvo)
+	local e = alvo:FindFirstChildOfClass("UIScale")
+	if not e then
+		e = Instance.new("UIScale")
+		e.Parent = alvo
 	end
-	botao.Activated:Connect(selecionar)
-	nome.Activated:Connect(selecionar)
-	nos[n] = { botao = botao, aro = aro, nome = nome, elo = elo }
-	porId[h.id] = h
+	if GuiService.ReducedMotionEnabled then return end
+	e.Scale = 1.35
+	TweenService:Create(e, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 end
 
-local function tem(id)
-	return jogador:GetAttribute("Hab_"..id) == true
+local function faiscar(pai, posicao, cor, quantas, longe)
+	if GuiService.ReducedMotionEnabled then return end
+	local function luz(textura, lado, tom)
+		local i = Instance.new("ImageLabel")
+		i.BackgroundTransparency, i.Image, i.ImageColor3 = 1, "rbxasset://textures/particles/" .. textura, tom
+		i.AnchorPoint, i.Position, i.Size, i.ZIndex = MEIO, posicao, px(lado, lado), 8
+		i.Parent = pai
+		return i
+	end
+	local saida = TweenInfo.new(0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	local onda = luz("explosion01_shockwave_main.dds", 30, DESTAQUE)
+	TweenService:Create(onda, saida, { Size = px(longe * 2.6, longe * 2.6), ImageTransparency = 1 }):Play()
+	task.delay(0.7, onda.Destroy, onda)
+	for n = 1, quantas do
+		local f = luz("sparkles_main.dds", math.random(18, 34), if n % 2 == 0 then DESTAQUE else cor)
+		local a, d = (n + math.random() * 0.5) / quantas * math.pi * 2, longe * (0.6 + math.random() * 0.6)
+		TweenService:Create(f, saida, { Position = posicao + px(math.cos(a) * d, math.sin(a) * d), Size = px(3, 3), ImageTransparency = 1 }):Play()
+		task.delay(0.7, f.Destroy, f)
+	end
 end
 
-local function realcar(o, ativo)
-	o.BackgroundColor3 = ativo and ouro or fundo
-	o.TextColor3 = ativo and tinta or prata
+local function tilintar(tom, forca)
+	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+	if raiz then Efeitos.som("Tchim", raiz.Position, tom, forca) end
 end
 
-local function disponivel(o, ativo)
-	o.Interactable = ativo
-	realcar(o, ativo)
+local aba, zoom, inteira = "Stats", nil, 1
+local curta = false -- ficha baixa demais para mostrar a mudança e o requisito juntos
+
+local function festejarHabilidade(o)
+	local h = o.dados
+	pular(o.botao)
+	faiscar(arvore, px(o.posicao.X, o.posicao.Y), RAMOS[h.ramo], if h.custo == 3 then 22 else 12, 50 + h.custo * 24)
+	tilintar(1.1 + h.coluna * 0.05, 0.55 + h.custo * 0.15)
+	-- A luz corre pelas ligações que se acenderam.
+	for _, e in elos do
+		local outro = if e.de == h.id then e.para elseif e.para == h.id then e.de else nil
+		if outro and (outro == Catalogo.INICIO or tem(outro)) and not GuiService.ReducedMotionEnabled then
+			e.linha.Size = px(e.tamanho, 12)
+			TweenService:Create(e.linha, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = px(e.tamanho, 5) }):Play()
+		end
+	end
+end
+
+local function festejarAtributo(n)
+	local linha = linhas[n]
+	pular(linha.valor)
+	pular(linha.selo)
+	faiscar(linha.base, dim(0, 42, 0.5, 0), cores.ouro, 8, 40)
+	tilintar(1.25, 0.45)
+end
+
+-- ESTADO
+local function mostrarFicha()
+	local h = escolhido
+	local pontos = numero("PontosHabilidade")
+	local dela, aberta = tem(h.id), Catalogo.aberta(h.id, tem)
+	titulo.Text = h.nome
+	if desenhado ~= h.icone then
+		desenhado = h.icone
+		local antigo = medalhao:FindFirstChild("Selo")
+		if antigo then antigo:Destroy() end
+		desenhar(medalhao, h.icone, cores.creme, 0.58)
+	end
+	medalhao.BackgroundColor3 = if dela then RAMOS[h.ramo] else cores.vinho
+	aroMedalhao.Color = if dela then DESTAQUE else cores.ouro
+	ramo.Text = Catalogo.ramos[h.ramo] .. "  ·  custa " .. plural(h.custo)
+	ramo.TextColor3 = RAMOS[h.ramo]:Lerp(cores.tinta, 0.55)
+	descricao.Text = h.descricao
+	local nome, agora, depois, muda = comparar(h.efeito, h.valor)
+	if dela then
+		mudanca.Text = string.format("%s\n<b>%s</b>", nome, agora)
+		requisito.Text = ""
+		aprender.Text = "Aprendida"
+	else
+		mudanca.Text = if muda then string.format('%s\n%s  <font color="#%s"><b>» %s</b></font>', nome, agora, VERDE:ToHex(), depois)
+			else string.format("%s\n%s, já no máximo", nome, agora)
+		aprender.Text = "Aprender"
+		if not aberta then
+			local portas = {}
+			for _, par in Catalogo.ligacoes do
+				local outro = if par[1] == h.id then par[2] elseif par[2] == h.id then par[1] else nil
+				if outro then table.insert(portas, Catalogo.habilidade(outro).nome) end
+			end
+			requisito.Text = "Abre com: " .. table.concat(portas, ", ") .. "."
+		elseif pontos < h.custo then
+			requisito.Text = (if h.custo - pontos == 1 then "Falta " else "Faltam ") .. plural(h.custo - pontos) .. ". Suba de nível para ganhar mais."
+		else
+			requisito.Text = ""
+		end
+	end
+	mudanca.Visible = not curta or requisito.Text == ""
+	ligarBotao(aprender, not dela and aberta and pontos >= h.custo and muda)
 end
 
 atualizar = function()
-	local pa = jogador:GetAttribute("PontosAtributo") or 0
-	local ph = jogador:GetAttribute("PontosHabilidade") or 0
-	local teclado = Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	if not sombra.Visible then return end
-	local ficha = aba == "Stats"
-	stats.Text, arvore.Text = teclado and "Stats [T]" or "Stats", teclado and "Habilidades [H]" or "Habilidades"
-	realcar(stats, ficha)
-	realcar(arvore, not ficha)
-	nivel.Text = "NÍVEL   "..(jogador:GetAttribute("Nivel") or 1)
-	tabela.Visible, rodape.Visible = ficha, ficha
-	menos.Visible, mais.Visible, mapa.Visible, detalhe.Visible = not ficha, not ficha, not ficha, not ficha
-	if ficha then
-		saldo.Text = "Atributos    /    "..pa..(pa == 1 and " ponto" or " pontos")
+	local ehArvore = aba == "Habilidades"
+	local teclado = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+	abaAtributos.Text = if teclado then Pecas.comTecla("Atributos", "T", 14) else "Atributos"
+	abaArvore.Text = if teclado then Pecas.comTecla("Habilidades", "H", 14) else "Habilidades"
+	for nome, b in abas do b.BackgroundColor3 = if nome == aba then cores.vinho else cores.madeira end
+	nivel.Text = "Nível " .. math.max(1, numero("Nivel"))
+	local pontos = numero(if ehArvore then "PontosHabilidade" else "PontosAtributo")
+	textoSaldo.Text = if saldo.Size.X.Offset < 80 then tostring(pontos)
+		else plural(pontos) .. (if pontos == 0 then "" else " para usar")
+	contornoSaldo.Color = if pontos > 0 then DESTAQUE else cores.bronze
+	saldo.BackgroundColor3 = if pontos > 0 then cores.vinho else cores.madeira
+	pagina.Visible, rodape.Visible = not ehArvore, not ehArvore
+	quadroArvore.Visible, ficha.Visible = ehArvore, ehArvore
+	if not ehArvore then
 		for n, linha in linhas do
-			if not linha.icone then
-				linha.icone = icone(linha.painel, ({10,1,5,2,9,8,11})[n], dim(0,24,0.5,0), linha.cor)
-			end
-			linha.valor.Text = tostring(jogador:GetAttribute("Stat"..n) or 0)
-			local maximo = C.atributos[n][5]
-			local cheio = maximo and (jogador:GetAttribute("Stat"..n) or 0) >= maximo
-			linha.somar.Text = cheio and "Máx." or "+"
-			linha.somar.TextSize = cheio and 12 or 22
-			disponivel(linha.somar, pa > 0 and not cheio)
+			local a = Catalogo.atributos[n]
+			local tenho = numero("Stat" .. n)
+			local nome, agora, depois, muda = comparar(a[3], a[4])
+			local cheio = (a[5] ~= nil and tenho >= a[5]) or not muda
+			linha.valor.Text = tostring(tenho)
+			linha.efeito.Text = if cheio then string.format("%s: <b>%s</b>, no máximo", nome, agora)
+				else string.format('%s: %s  <font color="#%s"><b>» %s</b></font>', nome, agora, VERDE:ToHex(), depois)
+			linha.somar.Text, linha.somar.TextSize = if cheio then "Máx." else "+", if cheio then 18 else 34
+			ligarBotao(linha.somar, pontos > 0 and not cheio)
 		end
 		return
 	end
-	saldo.Text = "Árvore    /    "..ph..(ph == 1 and " ponto" or " pontos")
-	for n, h in C.habilidades do
-		local o, cor = nos[n], cores[h.ramo]
-		local livre = not h.anterior or tem(h.anterior)
-		local ativa = tem(h.id)
-		o.elo.BackgroundColor3 = livre and cor or ardosia
-		o.botao.BackgroundColor3 = ativa and cor or fundo
-		o.botao.UIStroke.Color = escolhido == h and ouro or (livre and cor or cinza)
-		o.botao.UIStroke.Thickness = escolhido == h and 4 or 1.5
-		o.nome.TextColor3 = escolhido == h and ouro or (livre and marfim or prata)
-		o.nome.Text = (ativa and "✓ " or "")..h.nome
-		o.aro.UIStroke.Color = ativa and tinta or (livre and cor or cinza)
-		local tom = ativa and tinta or (livre and cor or cinza)
-		if not ficha and not o.glifo then
-			o.glifo = icone(o.botao, n, dim(0.5,0,0.5,0), tom)
-			o.tom = tom
-		elseif o.glifo and o.tom ~= tom then
-			for _, t in o.glifo:GetChildren() do t.BackgroundColor3 = tom end
-			o.tom = tom
-		end
+	desenharArvore()
+	for _, o in nos do
+		local h, cor = o.dados, RAMOS[o.dados.ramo]
+		local dela = tem(h.id)
+		local aberta = dela or Catalogo.aberta(h.id, tem)
+		o.pulsa = aberta and not dela and pontos >= h.custo
+		o.corpo.BackgroundColor3 = if dela then cor elseif aberta then cor:Lerp(NOITE, 0.72) else cores.couro
+		o.aro.Color = if dela then DESTAQUE elseif aberta then cor else APAGADO
+		o.aro.Thickness = if dela then 3 else 2
+		o.brilho.Color = if escolhido == h then cores.creme else cor
+		o.brilho.Thickness = if escolhido == h then 3 else 2
+		o.brilho.Transparency = if escolhido == h then 0 else 1
+		o.nome.TextColor3 = if dela then DESTAQUE elseif aberta then cores.creme else rgb(196, 174, 144)
+		local tom = if dela then rgb(255, 246, 222) elseif aberta then cor:Lerp(Color3.new(1, 1, 1), 0.35) else APAGADO
+		if o.glifo and o.tom ~= tom then pintar(o.glifo, tom) end
+		o.tom = tom
 	end
-	local h = escolhido
-	local livre = not h.anterior or tem(h.anterior)
-	titulo.Text, titulo.TextColor3, descricao.Text = h.nome, cores[h.ramo], h.descricao
-	requisito.Text = h.anterior and "Requer "..porId[h.anterior].nome or "Sem pré-requisito"
-	custo.Text = "Custo  ·  "..h.custo.." pt"
-	local ativa = tem(h.id)
-	aprender.Text = ativa and "Aprendida" or (not livre and "Bloqueada" or (ph >= h.custo and "Aprender" or "Sem pontos"))
-	disponivel(aprender, not ativa and livre and ph >= h.custo)
+	for _, e in elos do
+		local a, b = e.de == Catalogo.INICIO or tem(e.de), tem(e.para)
+		e.linha.BackgroundColor3 = if a and b then DESTAQUE elseif a or b then rgb(176, 134, 78) else rgb(104, 82, 62)
+		e.linha.Size = px(e.tamanho, if a and b then 5 else 3)
+	end
+	mostrarFicha()
 end
 
+-- MEDIDAS
 local function ajustar()
-	local largura = painel.AbsoluteSize.X
-	nivel.Visible = largura >= 470
-	local lateral = largura >= 560 and painel.AbsoluteSize.Y < 450
-	if lateral then
-		mapa.Size = dim(1,-206,1,-108)
-		detalhe.Position, detalhe.Size = dim(1,-190,0,100), dim(0,182,1,-108)
-		titulo.Size, descricao.Size, requisito.Size = px(162,22), px(162,38), px(162,22)
-		aprender.Position, custo.Position = dim(0.5,-57,1,-71), dim(0,10,1,-25)
-		custo.Size = px(162,24)
+	local tam = gui.AbsoluteSize
+	local largura, altura = math.min(1280, tam.X - 24), math.min(780, tam.Y - 34)
+	livro.Size = px(largura, altura)
+	local dentro = Vector2.new(largura - 16, altura - 16)
+	local baixa, estreita = altura < 480, largura < 760
+	local topo = if baixa then 8 else 20
+	fita.Visible = not baixa
+	for _, b in { abaAtributos, abaArvore, fechar, nivel } do b.Position = dim(b.Position.X.Scale, b.Position.X.Offset, 0, topo) end
+	nivel.Visible = not estreita
+	-- Celular em pé: as abas encolhem e o saldo mostra só o número.
+	local magra = largura < 520
+	abaAtributos.Size, abaArvore.Size = px(if magra then 100 elseif estreita then 118 else 160, 44), px(if magra then 116 elseif estreita then 130 else 176, 44)
+	abaArvore.Position = px(if magra then 122 elseif estreita then 142 else 186, topo)
+	saldo.Position = dim(1, if estreita then -70 else -196, 0, topo + 4)
+	saldo.Size = px(if magra then dentro.X - 70 - 244 elseif estreita then dentro.X - 360 else 176, 36)
+	textoSaldo.TextWrapped = estreita
+	textoSaldo.TextSize = if estreita then 14 else 16
+	local y = topo + 54
+	local corpo = Vector2.new(dentro.X - 36, dentro.Y - y - (if baixa then 12 else 20))
+
+	-- Duas colunas de atributos quando cabe.
+	local pe = if baixa then 0 else 34
+	rodape.Position, rodape.Size = px(18, y + corpo.Y - pe + 6), px(corpo.X, pe)
+	rodape.TextTransparency = if baixa then 1 else 0
+	pagina.Position, pagina.Size = px(18, y), px(corpo.X, corpo.Y - pe)
+	local colunas = if corpo.X >= 760 then 2 else 1
+	local filas = math.ceil(#linhas / colunas)
+	local w = (corpo.X - 14 - (colunas - 1) * 14) / colunas
+	local passo = math.clamp((corpo.Y - pe - 4) / filas, 92, 134)
+	for n, linha in linhas do
+		local coluna, fila = (n - 1) % colunas, (n - 1) // colunas
+		linha.base.Position, linha.base.Size = px(3 + coluna * (w + 14), 3 + fila * passo),
+			-- O último, sozinho na fila, ocupa a largura toda.
+			px(if n == #linhas and coluna == 0 then corpo.X - 14 else w, passo - 10)
+	end
+	pagina.CanvasSize = px(0, filas * passo)
+
+	-- A ficha fica ao lado. Em tela em pé, vai para baixo.
+	local lado = corpo.X >= 560
+	local fw, fh = if lado then math.clamp(corpo.X * 0.24, 190, 280) else corpo.X, if lado then corpo.Y else 176
+	quadroArvore.Position = px(18, y)
+	quadroArvore.Size = if lado then px(corpo.X - fw - 14, corpo.Y) else px(corpo.X, corpo.Y - fh - 12)
+	ficha.Position = if lado then px(18 + corpo.X - fw, y) else px(18, y + corpo.Y - fh)
+	ficha.Size = px(fw, fh)
+	local apertada = fh < 340
+	curta = lado and fh < 250
+	titulo.TextSize, descricao.TextSize, mudanca.TextSize = if apertada then 24 else 38, if apertada then 14 else 18, if apertada then 14 else 18
+	requisito.TextSize, ramo.TextSize = if apertada then 13 else 15, if apertada then 13 else 15
+	local m = if apertada then 10 else 18
+	local grande = lado and fh >= 480
+	medalhao.Visible, friso.Visible = grande, grande
+	titulo.TextXAlignment = if grande then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
+	ramo.TextXAlignment, descricao.TextXAlignment, mudanca.TextXAlignment = titulo.TextXAlignment, titulo.TextXAlignment, titulo.TextXAlignment
+	requisito.TextXAlignment = titulo.TextXAlignment
+	if lado then
+		local botao = if apertada then 44 else 54
+		local desce = if grande then 100 else 0
+		medalhao.Position = dim(0.5, 0, 0, 22)
+		titulo.Position, titulo.Size = px(m, m - 4 + desce), dim(1, -2 * m, 0, if apertada then 26 else 56)
+		ramo.Position, ramo.Size = px(m, if apertada then 32 else 70 + desce), dim(1, -2 * m, 0, 18)
+		descricao.Position, descricao.Size = px(m, if apertada then 54 else 100 + desce), dim(1, -2 * m, 0, if apertada then 54 else 74)
+		friso.Position, friso.Size = dim(0.2, 0, 0, 180 + desce), dim(0.6, 0, 0, 1)
+		mudanca.Position, mudanca.Size = px(m, if apertada then 110 else 190 + desce), dim(1, -2 * m, 0, if apertada then 38 else 52)
+		requisito.Position, requisito.Size = dim(0, m, 1, -botao - m - (if apertada then 42 else 92)), dim(1, -2 * m, 0, if apertada then 38 else 82)
+		aprender.AnchorPoint, aprender.Position, aprender.Size = Vector2.new(0, 1), dim(0, m, 1, -m), dim(1, -2 * m, 0, botao)
 	else
-		mapa.Size = dim(1,-16,1,-198)
-		detalhe.Position, detalhe.Size = dim(0,8,1,-93), dim(1,-16,0,86)
-		titulo.Size, descricao.Size, requisito.Size = dim(1,-140,0,22), dim(1,-136,0,38), dim(1,-136,0,22)
-		aprender.Position, custo.Position = dim(1,-122,0,8), dim(1,-122,0,56)
-		custo.Size = px(114,24)
+		titulo.Position, titulo.Size = px(m, 4), dim(1, -2 * m, 0, 26)
+		ramo.Position, ramo.Size = px(m, 30), dim(1, -2 * m, 0, 18)
+		descricao.Position, descricao.Size = px(m, 50), dim(1, -2 * m, 0, 36)
+		mudanca.Position, mudanca.Size = px(m, 88), dim(0.5, -m, 0, 38)
+		requisito.Position, requisito.Size = px(m, 128), dim(1, -2 * m, 0, 40)
+		aprender.AnchorPoint, aprender.Position, aprender.Size = Vector2.new(1, 1), dim(1, -m, 1, -44), px(130, 44)
 	end
-	local area = largura - (lateral and 190 or 0)
-	local w = math.clamp(area-28, 360, 770)
-	local col = w / 3
-	folha.Size = px(w,378)
-	escala.Scale = zoom
-	folha.Position = px(math.max(0, (area-25-w*zoom)/2),0)
-	mapa.CanvasSize = px(w*zoom+8,378*zoom+8)
-	for r, nome in ramos do nome.Position = px(col*(r-0.5)-55,2) end
-	for n, h in C.habilidades do
-		local o = nos[n]
-		local ordem = (n-1)%4
-		local base = col*(h.ramo-0.5)
-		local dx = math.min(0.10*col, (col-106)/2)
-		local x, y = base + (ordem%2 == 0 and -dx or dx), 62 + ordem*86
-		o.botao.Position, o.nome.Position = px(x,y), px(x,y+36)
-		local a = h.anterior and Vector2.new(2*base-x,y-86) or Vector2.new(base,30)
-		local b = Vector2.new(x,y)
-		o.elo.Position = px((a.X+b.X)/2,(a.Y+b.Y)/2)
-		o.elo.Rotation = math.deg(math.atan2(b.Y-a.Y,b.X-a.X))
-		o.elo.Size = px((b-a).Magnitude, 2)
-	end
+
+	local janela = Vector2.new(quadroArvore.Size.X.Offset, quadroArvore.Size.Y.Offset)
+	inteira = math.min((janela.X - 4) / LARGURA, (janela.Y - 4) / ALTURA, 1.25)
+	-- No toque, abre maior, para o dedo acertar o nó.
+	local z = zoom or math.max(if UserInputService.PreferredInput == Enum.PreferredInput.Touch then 1.17 else 0.62, inteira)
+	escala.Scale = z
+	arvore.Position = px(math.max(0, (janela.X - LARGURA * z) / 2), math.max(0, (janela.Y - ALTURA * z) / 2))
+	mapa.CanvasSize = px(LARGURA * z, ALTURA * z)
 end
 
 local function ampliar(delta)
-	local antes = zoom
-	local meio = mapa.AbsoluteWindowSize/2
+	local antes = escala.Scale
+	local meio = mapa.AbsoluteWindowSize / 2
 	local foco = mapa.CanvasPosition + meio
-	zoom = math.clamp(zoom + delta, 1, 2)
+	zoom = math.clamp(antes + delta, math.min(0.62, inteira), 1.6)
 	ajustar()
-	mapa.CanvasPosition = foco*(zoom/antes) - meio
+	mapa.CanvasPosition = foco * (escala.Scale / antes) - meio
 end
 
+local function centrar(o)
+	mapa.CanvasPosition = o.posicao * escala.Scale - mapa.AbsoluteWindowSize / 2
+end
+
+local pego = nil -- onde o mouse segurou a árvore
+-- Os nós que já podem ser aprendidos respiram.
+RunService.PreRender:Connect(function()
+	if not sombra.Visible or aba ~= "Habilidades" then return end
+	if pego then mapa.CanvasPosition = pego.tela - (UserInputService:GetMouseLocation() - pego.mouse) end
+	local t = if GuiService.ReducedMotionEnabled then 0.35 else 0.45 + 0.4 * math.sin(os.clock() * 3.2)
+	for _, o in nos do
+		if o.pulsa and escolhido ~= o.dados then o.brilho.Transparency = t end
+	end
+end)
+
+-- ABRIR E FECHAR
+local restaurar
+local contexto = Instance.new("InputContext")
+contexto.Name = "Evolucao"
+local saida = Instance.new("InputContext")
+saida.Name, saida.Enabled = "FecharEvolucao", false
+
 local function mostrar(destino)
-	if tela:GetAttribute("MochilaVigiliaAberta") or tela:GetAttribute("ConversaAberta") or not tela:GetAttribute("EscolhaConcluida") then
-		tela:SetAttribute("EvolucaoAberta", sombra.Visible)
+	local corpo = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
+	if destino and (playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("ConversaAberta")
+		or not playerGui:GetAttribute("EscolhaConcluida") or not corpo or corpo.Health <= 0) then
+		playerGui:SetAttribute(ABERTA, sombra.Visible)
 		return
 	end
 	aba = destino or aba
-	sombra.Visible = destino ~= nil
-	tela:SetAttribute("EvolucaoAberta", sombra.Visible)
+	if not destino then
+		if restaurar then
+			restaurar()
+			restaurar = nil
+		end
+		return
+	end
+	if not restaurar then
+		local toque, escondidos, vida = GuiService.TouchControlsEnabled, {}, corpo.Health
+		for _, tipo in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Chat } do
+			if StarterGui:GetCoreGuiEnabled(tipo) then
+				table.insert(escondidos, tipo)
+				StarterGui:SetCoreGuiEnabled(tipo, false)
+			end
+		end
+		GuiService.TouchControlsEnabled = false
+		-- Apanhar ou morrer devolve o jogador à luta.
+		local dano = corpo.HealthChanged:Connect(function(nova)
+			if nova < vida - 0.5 then mostrar(nil) end
+			vida = nova
+		end)
+		local troca = jogador.CharacterRemoving:Connect(function() mostrar(nil) end)
+		restaurar = function()
+			dano:Disconnect()
+			troca:Disconnect()
+			sombra.Visible, saida.Enabled = false, false
+			GuiService.TouchControlsEnabled = toque
+			GuiService.SelectedObject = nil
+			for _, tipo in escondidos do StarterGui:SetCoreGuiEnabled(tipo, true) end
+			playerGui:SetAttribute(ABERTA, false)
+		end
+		sombra.Visible, saida.Enabled = true, true
+		playerGui:SetAttribute(ABERTA, true)
+	end
+	if tocar then tocar("Papel") end
 	ajustar()
 	atualizar()
+	if aba == "Habilidades" then
+		-- Abre já olhando para o nó escolhido, quando a árvore não cabe inteira.
+		task.defer(function() centrar(porNome[escolhido.id]) end)
+	end
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		GuiService.SelectedObject = if aba == "Habilidades" then porNome[escolhido.id].botao else linhas[1].somar
+	end
 end
 
 -- O botão "Evoluir" fica no painel do jogador e pede a abertura por este atributo.
-tela:GetAttributeChangedSignal("EvolucaoAberta"):Connect(function()
-	if tela:GetAttribute("EvolucaoAberta") and not sombra.Visible then mostrar("Stats") end
+playerGui:GetAttributeChangedSignal(ABERTA):Connect(function()
+	local quer = playerGui:GetAttribute(ABERTA) == true
+	if quer and not sombra.Visible then mostrar("Stats") elseif not quer and sombra.Visible then mostrar(nil) end
 end)
 fechar.Activated:Connect(function() mostrar(nil) end)
-stats.Activated:Connect(function() mostrar("Stats") end)
-arvore.Activated:Connect(function() mostrar("Habilidades") end)
-menos.Activated:Connect(function() ampliar(-0.25) end)
-mais.Activated:Connect(function() ampliar(0.25) end)
+abaAtributos.Activated:Connect(function() mostrar("Stats") end)
+abaArvore.Activated:Connect(function() mostrar("Habilidades") end)
+menos.Activated:Connect(function() ampliar(-0.15) end)
+mais.Activated:Connect(function() ampliar(0.15) end)
 aprender.Activated:Connect(function()
 	if aprender.Interactable then pedido:FireServer("Habilidade", escolhido.id) end
 end)
-local contexto = Instance.new("InputContext")
+
+-- Arrastar a árvore com o mouse. No toque, a rolagem já faz isso.
+UserInputService.InputBegan:Connect(function(entrada)
+	if entrada.UserInputType ~= Enum.UserInputType.MouseButton1 or not sombra.Visible or aba ~= "Habilidades" then return end
+	local ponto = Vector2.new(entrada.Position.X, entrada.Position.Y)
+	local dentro, tamanho = ponto - mapa.AbsolutePosition, mapa.AbsoluteWindowSize
+	if dentro.X > 0 and dentro.Y > 0 and dentro.X < tamanho.X - 10 and dentro.Y < tamanho.Y - 10 then
+		for _, alvo in playerGui:GetGuiObjectsAtPosition(ponto.X, ponto.Y) do
+			if alvo:IsA("GuiButton") then return end
+		end
+		pego = { mouse = UserInputService:GetMouseLocation(), tela = mapa.CanvasPosition }
+	end
+end)
+UserInputService.InputEnded:Connect(function(entrada)
+	if entrada.UserInputType == Enum.UserInputType.MouseButton1 then pego = nil end
+end)
+
 for destino, tecla in { Stats = Enum.KeyCode.T, Habilidades = Enum.KeyCode.H } do
 	local acao = Instance.new("InputAction")
 	acao.Name = destino
-	local binding = Instance.new("InputBinding")
-	binding.KeyCode, binding.Parent = tecla, acao
+	local ligacao = Instance.new("InputBinding")
+	ligacao.KeyCode, ligacao.Parent = tecla, acao
 	acao.Pressed:Connect(function()
-		if Input:GetFocusedTextBox() then return end
+		if UserInputService:GetFocusedTextBox() then return end
 		if sombra.Visible and aba == destino then mostrar(nil) else mostrar(destino) end
 	end)
 	acao.Parent = contexto
 end
-contexto.Parent = script
-local function aposEscolha() gui.Enabled = tela:GetAttribute("EscolhaConcluida") == true end
-tela:GetAttributeChangedSignal("EscolhaConcluida"):Connect(aposEscolha)
+local voltar = Instance.new("InputAction")
+voltar.Name = "Voltar"
+local botaoB = Instance.new("InputBinding")
+botaoB.KeyCode, botaoB.Parent = Enum.KeyCode.ButtonB, voltar
+voltar.Pressed:Connect(function() mostrar(nil) end)
+voltar.Parent = saida
+contexto.Parent, saida.Parent = script, script
+
+local function aposEscolha() gui.Enabled = playerGui:GetAttribute("EscolhaConcluida") == true end
+playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(aposEscolha)
 aposEscolha()
 
+-- Vários atributos mudam juntos a cada compra. A tela se refaz uma vez só.
+local pendente = false
 jogador.AttributeChanged:Connect(function(nome)
-	if nome ~= "Folego" then atualizar() end
+	if not sombra.Visible or nome == "Folego" then return end
+	local id = string.match(nome, "^Hab_(.+)$")
+	if id and tem(id) and porNome[id] then task.delay(0.03, festejarHabilidade, porNome[id]) end
+	local n = tonumber(string.match(nome, "^Stat(%d+)$"))
+	if n and linhas[n] and numero(nome) > 0 then task.delay(0.03, festejarAtributo, n) end
+	if pendente then return end
+	pendente = true
+	task.defer(function()
+		pendente = false
+		atualizar()
+	end)
 end)
-tela:GetAttributeChangedSignal("MochilaVigiliaAberta"):Connect(atualizar)
-Input:GetPropertyChangedSignal("PreferredInput"):Connect(atualizar)
-painel:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
-gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
-gui.Parent = tela
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+	ajustar()
+	atualizar()
+end)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	zoom = nil
+	ajustar()
+	atualizar()
+end)
+gui.Parent = playerGui
+tocar = Sala.sonoplastia(gui)
 ajustar()
-atualizar()

@@ -2,6 +2,18 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Tela Evoluir e árvore de habilidades (31/12/2026, Sabrina)
+
+- Aguarda aprovação do proprietário, que pediu a árvore horizontal, com muitos nós ligados entre si. Isso libera só a árvore; classes seguem sem autorização.
+- Tela refeita em madeira e pergaminho, com as peças do inventário. Cada atributo e habilidade mostra antes e depois. Gastar ponto dá brilho, salto do número e som. Regras e valores dos sete atributos não mudaram.
+- Árvore em `Catalogo.luau`: 39 nós, três ramos, três finais e pontes entre ramos. Custos de 1 a 3 pontos, 57 no total. `Catalogo.aberta` decide a vizinhança; `Evolucao.luau` confere e cobra no servidor.
+- Efeitos novos em `Combate.luau`: golpe pesado e tiro forte, riposta, força do crítico, arco, vida no golpe final, fôlego poupado na esquiva e na guarda, fôlego do aparo. Marcha passou de 2 para 1 de velocidade, com outro nó dando o resto. O teto de 24 segue igual.
+- Conferido em Play no computador: compra pelos botões, ponte entre ramos, recusa de pedidos inválidos, dano pesado, crítico, riposta e arco, custo da guarda, aparo, vida no golpe final com e sem missão, arrasto, zoom, 61 quadros por segundo, console sem mensagens do jogo e os sete testes automáticos. No simulador de iPhone: deitado e em pé.
+- Revisor (subagente, só leitura): sem problema grave. Corrigidos: textos dos nós que não valem com arco, cura dada só no golpe final, zoom maior no toque, texto do crítico e repintura dos ícones.
+- Para decidir no balanceamento: Força não tem teto e cada nível custa sempre 100 de XP. Muito acima do nível 20, um golpe pesado derruba o chefe. Já era assim antes da árvore.
+- Não testados: celular e controle de verdade, compra pelo botão A, custo da esquiva em jogo, dois jogadores e sons ouvidos por uma pessoa. Não há como devolver pontos gastos.
+- Próximo passo: aprovação do proprietário e depois plano curto de classes, raças e personalização.
+
 ## Guias de animação, efeitos e recompensas (31/12/2026, Sabrina)
 
 - Com o aval do proprietário, entraram em `.agents/skills/` três guias de RoDesignerAI/roblox-skills (MIT): `roblox-character-motion`, `roblox-feel-audio-vfx` e `roblox-fun-effects`. Só os textos, sem scripts nem imagens. Créditos em `licenses/README.md`.

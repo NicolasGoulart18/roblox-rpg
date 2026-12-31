@@ -631,8 +631,9 @@ function Combate.iniciar(
 		if not status then return end
 		local arco = arma == "Arco"
 		local riposta = pedido == "Atacar" and agora < estado.ripostaAte and not arco
-		local custo = if pedido == "Pesado" then 26 elseif pedido == "Rolar" then 28
-			elseif pedido == "Esquivar" then 20 elseif pedido == "Defender" then 14
+		local custo = if pedido == "Pesado" then 26 elseif pedido == "Rolar" then 28 - bonus(jogador, "EsquivaFolego")
+			elseif pedido == "Esquivar" then 20 - bonus(jogador, "EsquivaFolego")
+			elseif pedido == "Defender" then 14 - bonus(jogador, "GuardaFolego")
 			else status.folego
 		if estado.folego < custo then
 			controle:FireClient(jogador, "Sem fôlego")
@@ -714,8 +715,12 @@ function Combate.iniciar(
 				-- DanoExtra é a porcentagem somada de Força e habilidades.
 				-- A bênção da fonte do santuário soma enquanto durar.
 				local bencao = if workspace:GetServerTimeNow() < bonus(jogador, "AbencoadoAte") then Catalogo.lugares.fonte.dano else 0
-				local dano = status.dano * golpe.forca * (1 + (bonus(jogador, "DanoExtra") + bencao) / 100)
-				if critico then dano *= 1.5 end
+				local extra = bonus(jogador, "DanoExtra") + bencao
+				if golpe == PESADO or golpe == TIRO_FORTE then extra += bonus(jogador, "PesadoExtra") end
+				if golpe == RIPOSTA then extra += bonus(jogador, "RipostaExtra") end
+				if arco then extra += bonus(jogador, "ArcoExtra") end
+				local dano = status.dano * golpe.forca * (1 + extra / 100)
+				if critico then dano *= 1.5 + bonus(jogador, "CriticoForca") / 100 end
 				dano = math.round(dano * 10) / 10
 				-- O dono da casa se rende com um fio de vida.
 				local morador = zona.tipo == "morador"
@@ -725,6 +730,12 @@ function Combate.iniciar(
 				if atual.humanoide.Health >= vidaAntes then
 					controle:FireClient(jogador, "Golpe sem efeito")
 					return
+				end
+				-- Habilidades que devolvem vida a quem dá o golpe final, com ou sem missão.
+				local cura = bonus(jogador, "CuraVitoria")
+				if cura > 0 and atual.humanoide.Health <= 0 then
+					local corpo = vivo(estado.personagem)
+					if corpo then corpo.Health = math.min(corpo.MaxHealth, corpo.Health + cura) end
 				end
 				-- A primeira ronda exige os bandidos da costa. O campo só vale para patrulhas.
 				local patrulha = emPatrulha(jogador)
@@ -854,7 +865,7 @@ function Combate.iniciar(
 			-- Aparo no tempo certo: sem dano, devolve o fôlego da guarda e abre a riposta.
 			-- Só o primeiro golpe de cada guarda conta como aparo. Os seguintes são bloqueio comum.
 			estado.aparou = true
-			estado.folego = math.min(FOLEGO_MAXIMO + bonus(alvo, "FolegoExtra"), estado.folego + 14)
+			estado.folego = math.min(FOLEGO_MAXIMO + bonus(alvo, "FolegoExtra"), estado.folego + 14 + bonus(alvo, "AparoFolego"))
 			alvo:SetAttribute("Folego", math.round(estado.folego))
 			estado.ripostaAte = agora + 1.2
 			estado.proximaAcao = agora + 0.09

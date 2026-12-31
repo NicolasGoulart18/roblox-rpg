@@ -173,24 +173,128 @@ function C.numero(valor)
 	return (string.gsub(tostring(math.round(valor * 10) / 10), "%.", ","))
 end
 
-local function no(ramo, id, nome, descricao, anterior, efeito, valor)
-	table.insert(C.habilidades, {
-		ramo = ramo, id = id, nome = nome, descricao = descricao,
-		anterior = anterior, custo = 1, efeito = efeito, valor = valor,
-	})
+-- Como cada efeito aparece para o jogador. "base" soma ao que veio de pontos e habilidades;
+-- "teto" é o limite da soma no servidor.
+C.efeitos = {
+	Vida = { nome = "Vida máxima", base = 100 },
+	Armadura = { nome = "Defesa", atributo = "Defesa" },
+	Passo = { nome = "Velocidade", base = C.corrida.base, teto = C.corrida.teto },
+	DanoExtra = { nome = "Dano", sinal = "+", sufixo = "%" },
+	FolegoExtra = { nome = "Fôlego máximo", base = 100 },
+	CriticoExtra = { nome = "Chance de crítico", sufixo = "%", teto = 80 },
+	RegenExtra = { nome = "Fôlego por segundo", base = 16 },
+	EsquivaExtra = { nome = "Proteção na esquiva", sinal = "+", sufixo = " s" },
+	BloqueioExtra = { nome = "Dano barrado na guarda", sinal = "+" },
+	PesadoExtra = { nome = "Golpe pesado e tiro forte", sinal = "+", sufixo = "%" },
+	RipostaExtra = { nome = "Dano da riposta", sinal = "+", sufixo = "%" },
+	CriticoForca = { nome = "Força do crítico", base = 50, sinal = "+", sufixo = "%" },
+	ArcoExtra = { nome = "Dano com arco", sinal = "+", sufixo = "%" },
+	CuraVitoria = { nome = "Vida por inimigo derrubado", sinal = "+" },
+	EsquivaFolego = { nome = "Fôlego poupado na esquiva" },
+	GuardaFolego = { nome = "Fôlego poupado na guarda" },
+	AparoFolego = { nome = "Fôlego do aparo perfeito", base = 14, sinal = "+" },
+}
+
+-- Árvore de habilidades, da esquerda para a direita. Coluna e linha são a posição na tela.
+-- Um nó abre quando qualquer vizinho dele já foi aprendido. INICIO vale sempre como aprendido.
+-- Os efeitos de Passo e Crítico somam o que falta para o teto depois dos pontos de atributo.
+C.INICIO = "inicio"
+C.ligacoes = {}
+local porId = {}
+local vizinhos = { [C.INICIO] = {} }
+local function no(ramo, id, coluna, linha, nome, descricao, efeito, valor, icone, custo)
+	local h = {
+		ramo = ramo, id = id, coluna = coluna, linha = linha, nome = nome, descricao = descricao,
+		efeito = efeito, valor = valor, icone = icone, custo = custo or 1,
+	}
+	table.insert(C.habilidades, h)
+	porId[id], vizinhos[id] = h, {}
+end
+local function ligar(a, ...)
+	for _, b in { ... } do
+		table.insert(C.ligacoes, { a, b })
+		table.insert(vizinhos[a], b)
+		table.insert(vizinhos[b], a)
+	end
 end
 
-no(1, "g1", "Fio afiado", "+15% de dano em cada golpe.", nil, "DanoExtra", 15)
-no(1, "g2", "Precisão", "+8% de chance de crítico.", "g1", "CriticoExtra", 8)
-no(1, "g3", "Ritmo", "+4 de fôlego por segundo.", "g2", "RegenExtra", 4)
-no(1, "g4", "Aço real", "+30% de dano em cada golpe.", "g3", "DanoExtra", 30)
-no(2, "d1", "Couraça", "Reduz o dano recebido em 2.", nil, "Armadura", 2)
-no(2, "d2", "Bastião", "+20 de vida máxima.", "d1", "Vida", 20)
-no(2, "d3", "Aparo", "Reduz em 2 o dano na guarda.", "d2", "BloqueioExtra", 2)
-no(2, "d4", "Fortaleza", "+36 de vida máxima.", "d3", "Vida", 36)
-no(3, "e1", "Marcha", "+2 de velocidade ao caminhar.", nil, "Passo", 2)
-no(3, "e2", "Pulmão", "+20 de fôlego máximo.", "e1", "FolegoExtra", 20)
-no(3, "e3", "Reflexo", "+0,08 s de proteção na esquiva.", "e2", "EsquivaExtra", 0.08)
-no(3, "e4", "Maré", "+8 de fôlego por segundo.", "e3", "RegenExtra", 8)
+no(1, "g1", 1, 1, "Fio afiado", "+8% de dano em cada golpe.", "DanoExtra", 8, "broadsword")
+no(1, "g5", 2, 0, "Mão pesada", "+15% de dano no golpe pesado e no tiro forte.", "PesadoExtra", 15, "Dano")
+no(1, "g3", 2, 2, "Ritmo", "+3 de fôlego por segundo.", "RegenExtra", 3, "sword-wound")
+no(1, "g6", 3, 1, "Golpe firme", "+8% de dano em cada golpe.", "DanoExtra", 8, "Espada")
+no(1, "g2", 4, 0, "Precisão", "+4% de chance de crítico.", "CriticoExtra", 4, "archery-target")
+no(1, "g7", 4, 2, "Contra-ataque", "+20% de dano na riposta, o golpe logo depois da defesa. Não vale com arco.", "RipostaExtra", 20, "crossed-swords")
+no(1, "g8", 5, 1, "Sangue quente", "O golpe que derruba um inimigo devolve 6 de vida.", "CuraVitoria", 6, "Vida")
+no(1, "g9", 6, 0, "Olho clínico", "+4% de chance de crítico.", "CriticoExtra", 4, "Crítico")
+no(1, "g10", 6, 2, "Fôlego de guerra", "+15 de fôlego máximo.", "FolegoExtra", 15, "Fôlego", 2)
+no(1, "g11", 7, 1, "Ponto fraco", "O golpe crítico soma mais 25% de dano.", "CriticoForca", 25, "sword-wound", 2)
+no(1, "g12", 8, 0, "Peso do aço", "+25% de dano no golpe pesado e no tiro forte.", "PesadoExtra", 25, "Dano", 2)
+no(1, "g13", 8, 2, "Troco dobrado", "+30% de dano na riposta. Não vale com arco.", "RipostaExtra", 30, "crossed-swords", 2)
+no(1, "g4", 9, 1, "Aço real", "+25% de dano em cada golpe.", "DanoExtra", 25, "crown", 3)
+
+no(2, "d1", 1, 4, "Couraça", "Reduz em 2 o dano recebido.", "Armadura", 2, "checked-shield")
+no(2, "d5", 2, 3, "Punho firme", "Erguer a guarda gasta 4 a menos de fôlego.", "GuardaFolego", 4, "Escudo")
+no(2, "d2", 2, 5, "Bastião", "+15 de vida máxima.", "Vida", 15, "castle")
+no(2, "d6", 3, 4, "Casca grossa", "+15 de vida máxima.", "Vida", 15, "Vida")
+no(2, "d3", 4, 3, "Aparo", "Reduz em 2 o dano na guarda.", "BloqueioExtra", 2, "crossed-swords")
+no(2, "d7", 4, 5, "Respiração calma", "+3 de fôlego por segundo.", "RegenExtra", 3, "Fôlego")
+no(2, "d8", 5, 4, "Juramento", "O golpe que derruba um inimigo devolve 8 de vida.", "CuraVitoria", 8, "gem-pendant")
+no(2, "d9", 6, 3, "Aparo limpo", "O aparo perfeito devolve 10 a mais de fôlego. Não vale com arco.", "AparoFolego", 10, "Escudo")
+no(2, "d10", 6, 5, "Fôlego de pedra", "+15 de fôlego máximo.", "FolegoExtra", 15, "Fôlego", 2)
+no(2, "d11", 7, 4, "Coração de carvalho", "+25 de vida máxima.", "Vida", 25, "heart-bottle", 2)
+no(2, "d12", 8, 3, "Muralha", "Reduz em mais 2 o dano na guarda.", "BloqueioExtra", 2, "castle", 2)
+no(2, "d13", 8, 5, "Guarda leve", "Erguer a guarda gasta 4 a menos de fôlego.", "GuardaFolego", 4, "Defesa", 2)
+no(2, "d4", 9, 4, "Fortaleza", "+45 de vida máxima.", "Vida", 45, "checked-shield", 3)
+
+no(3, "e1", 1, 7, "Marcha", "+1 de velocidade.", "Passo", 1, "wingfoot")
+no(3, "e2", 2, 6, "Pulmão", "+15 de fôlego máximo.", "FolegoExtra", 15, "heart-bottle")
+no(3, "e5", 2, 8, "Mão de arqueiro", "+10% de dano com arco.", "ArcoExtra", 10, "archery-target")
+no(3, "e6", 3, 7, "Pés leves", "Esquivar e rolar gastam 4 a menos de fôlego.", "EsquivaFolego", 4, "Botas")
+no(3, "e3", 4, 6, "Reflexo", "+0,05 s de proteção na esquiva.", "EsquivaExtra", 0.05, "lightning-storm")
+no(3, "e7", 4, 8, "Corda tensa", "+10% de dano com arco.", "ArcoExtra", 10, "archery-target")
+no(3, "e8", 5, 7, "Passo largo", "+1 de velocidade.", "Passo", 1, "Velocidade")
+no(3, "e9", 6, 6, "Segundo fôlego", "+4 de fôlego por segundo.", "RegenExtra", 4, "Fôlego")
+no(3, "e10", 6, 8, "Caçador", "O golpe que derruba um inimigo devolve 6 de vida.", "CuraVitoria", 6, "Vida", 2)
+no(3, "e11", 7, 7, "Sombra", "+0,05 s de proteção na esquiva.", "EsquivaExtra", 0.05, "lightning-storm", 2)
+no(3, "e12", 8, 6, "Corpo leve", "Esquivar e rolar gastam 4 a menos de fôlego.", "EsquivaFolego", 4, "Botas", 2)
+no(3, "e13", 8, 8, "Flecha pesada", "+15% de dano com arco.", "ArcoExtra", 15, "Crítico", 2)
+no(3, "e4", 9, 7, "Maré", "+8 de fôlego por segundo.", "RegenExtra", 8, "wave-crest", 3)
+
+ligar(C.INICIO, "g1", "d1", "e1")
+-- Cada ramo abre em dois caminhos e volta a se juntar.
+for _, r in {
+	{ "g1", "g5", "g3", "g6", "g2", "g7", "g8", "g9", "g10", "g11", "g12", "g13", "g4" },
+	{ "d1", "d5", "d2", "d6", "d3", "d7", "d8", "d9", "d10", "d11", "d12", "d13", "d4" },
+	{ "e1", "e2", "e5", "e6", "e3", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e4" },
+} do
+	for n = 1, 10, 3 do
+		ligar(r[n], r[n + 1], r[n + 2])
+		ligar(r[n + 1], r[n + 3])
+		ligar(r[n + 2], r[n + 3])
+	end
+end
+-- Pontes entre os ramos.
+ligar("g3", "d5")
+ligar("d2", "e2")
+ligar("g7", "d3")
+ligar("d7", "e3")
+ligar("g10", "d9")
+ligar("d10", "e9")
+ligar("g13", "d12")
+ligar("d13", "e12")
+ligar("g4", "d4")
+ligar("d4", "e4")
+
+function C.habilidade(id)
+	return porId[id]
+end
+
+-- "aprendida" responde se o jogador já tem o nó.
+function C.aberta(id, aprendida)
+	for _, outro in vizinhos[id] or {} do
+		if outro == C.INICIO or aprendida(outro) then return true end
+	end
+	return false
+end
 
 return C

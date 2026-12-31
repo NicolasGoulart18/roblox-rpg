@@ -28,7 +28,7 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Classe:** escolha livre do jogador, sem sorteio. Quem quer ser arqueiro começa como arqueiro.
 - **Raça:** escolhida pelo jogador, com bônus em atributos e habilidades. Exemplo dado: elfo. Demais raças, valores e combinações a definir.
 - **Equipamentos:** armas e armaduras com raridades, obtidas em baús de bronze, prata e ouro. Quanto melhor o baú, melhores as peças possíveis.
-- **Árvore de habilidades:** será melhorada depois, junto com as classes.
+- **Árvore de habilidades:** pedido do proprietário em 31/12/2026, antes das classes: horizontal, com vários nós e ligações entre todos os caminhos. São 39 nós em três ramos (Guerreiro, Guardião e Explorador). Um nó abre quando qualquer vizinho já foi aprendido, e há pontes entre os ramos. Nomes, efeitos, valores e custos em `Catalogo.luau` são proposta da Sabrina.
 - **A definir:** o proprietário citou giros para obter classe ou linhagem melhor e depois preferiu a escolha livre de classe e raça. Falta decidir se haverá giros para algo raro. Giros comprados com Robux, ou com moeda comprada com Robux, exigem chances visíveis e checagem de restrição por jogador ([regras](https://create.roblox.com/docs/production/monetization/paid-random-items)).
 - **Missões com personagem:** o proprietário pediu depois um pequeno enredo por missão, com alguém que a entrega. O vigia do cais é um idoso de barba branca, com cajado e lanterna. Os personagens usam o boneco comum do Roblox com roupas melhores, sem corpos modelados. O jogador segue livre, sem história geral.
 - **Bandidos** é o nome dos inimigos da ilha, no lugar de saqueadores. Os textos já mudaram. Os nomes internos dos locais do mapa continuam.
@@ -73,7 +73,7 @@ A análise das capturas e dos dois vídeos enviados pelo proprietário identific
 
 ## Implementação atual
 
-Atualização V0.2 autorizada pelo proprietário. Os sete atributos são Vitalidade, Força, Defesa, Destreza, Resistência, Inteligência e Agilidade. Cada nível ganho concede inicialmente 3 pontos de atributo e 1 de habilidade, configuráveis. A árvore começa com Guerreiro, Guardião e Explorador. A versão jogável inclui 12 habilidades, dois encontros, combo de três golpes, trajes, espada e a ilha ampliada. Valores de efeitos, tetos, XP de patrulha e custos são experimentais. Consulte o [checkpoint](estado-atual.md) para testes e limites.
+Atualização V0.2 autorizada pelo proprietário. Os sete atributos são Vitalidade, Força, Defesa, Destreza, Resistência, Inteligência e Agilidade. Cada nível ganho concede inicialmente 3 pontos de atributo e 1 de habilidade, configuráveis. A árvore começa com Guerreiro, Guardião e Explorador. A versão jogável incluía 12 habilidades (39 desde 31/12/2026), dois encontros, combo de três golpes, trajes, espada e a ilha ampliada. Valores de efeitos, tetos, XP de patrulha e custos são experimentais. Consulte o [checkpoint](estado-atual.md) para testes e limites.
 
 ### Base da V0.1
 
