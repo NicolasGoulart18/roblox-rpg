@@ -1,10 +1,21 @@
 # Estado atual do RPG
 
+## Luta contra o saqueador (31/12/2026, Sabrina)
+
+- O proprietário escolheu "começar pela luta" antes do bosque. É uma exceção à ordem do plano, limitada ao saqueador da costa e ao do acampamento, que usam o mesmo código.
+- Servidor (`Combate`): golpe rápido e, a cada três, golpe forte com aviso maior; aparo perfeito (guarda erguida até 0,28 s antes do contato) que atordoa e abre a riposta; guarda quebrada pelo golpe forte; pesado e riposta interrompem o golpe rápido. Vida do saqueador de 60 para 110. Zona de luta de 11 para 14 studs. Esquiva aceita desnível de até 2,4 studs, antes 1,45. Dano, fôlego, XP e moedas seguem no servidor.
+- Cliente (`Combate` e o novo módulo `EfeitosCombate`): cotovelos, joelhos, tornozelos e cintura articulados, aceleração do golpe, pausa curta no contato, rastro, marca no chão com o setor real do golpe, números de dano, barra de vida do inimigo, sons e bolinhas de recompensa. O clique do mouse também ataca, e o ataque vira o personagem para o inimigo próximo.
+- `ServerStorage/Modelos da Vigília/Saqueador` agora é R15. O anterior está em `ServerStorage/Saqueador anterior (R6)`.
+- Corrigido durante o teste: inimigo parado entre 4,4 e 5,1 studs do jogador e corpo R15 caindo pelo chão na morte.
+- Play local: combo, pesado, clique, golpe correndo, rolamento, esquiva, aparo, guarda quebrada, arco, morte do inimigo, missão com 10 XP e 5 moedas, renascimento do jogador e inimigo do acampamento. Mediana de 16,7 ms por quadro na costa (400.794 triângulos, 490 chamadas). Console sem erros do jogo. 16 scripts do Studio com o mesmo tamanho dos fontes, com Script Sync ativo.
+- Não testados: celular, dois jogadores, bloqueio comum e riposta no código novo, volume dos sons por escuta e `tests/`.
+- Pendente: revisão do perfil Revisor pela Flávia (dano, fôlego e recompensa) e aceite do proprietário. O saqueador só dá XP depois da conversa com a vigia; dar XP sempre é proposta. Próximo passo proposto: ajustar a luta com o retorno do proprietário e seguir para o bosque.
+
 ## Direção do proprietário · jogo sem história (31/12/2026, Sabrina)
 
 - Decidido: sem história, liberdade de rumo no espírito de Skyrim, classe e raça escolhidas pelo jogador, raça com bônus de atributos, equipamentos com raridade em baús de bronze, prata e ouro. Registrado no [GDD](gdd.md), que prevalece. Nada foi implementado e o mapa não mudou.
 - A definir: giros para algo raro, novo nome do jogo e lista de raças. O letreiro e o sino da estalagem ainda precisam sair do mapa.
-- Proposta aguardando resposta: antes do bosque, fazer uma luta completa contra o saqueador da costa, o que altera a ordem do plano (mapa inteiro primeiro).
+- A luta contra o saqueador da costa antes do bosque foi aceita e está registrada acima.
 
 ## Etapa 05 · Estalagem do Sino Partido (31/12/2026, Sabrina)
 

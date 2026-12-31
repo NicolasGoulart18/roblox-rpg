@@ -5,11 +5,12 @@ local Trajes = require(script.Parent.Trajes)
 local Combate = {}
 local FOLEGO_MAXIMO = 100
 local ALCANCE = 5.55
-local ALCANCE_INIMIGO = 6.2
-local RAIO_DO_ENCONTRO = 11
+local RAIO_DO_ENCONTRO = 14
 local DISTANCIA_DE_COMBATE = 4.1
-local DISTANCIA_MINIMA = 3.25
-local VIDA_SAQUEADOR = 60
+local DISTANCIA_MINIMA = 2.9
+-- O Humanoid ignora destinos a menos de um passo. Dentro deste limite o inimigo já golpeia.
+local DISTANCIA_DE_ATAQUE = 5.4
+local VIDA_SAQUEADOR = 110
 local RECUPERACAO = 16
 local RETORNO_SAQUEADOR = 9
 -- Marcos em segundos, relativos à autorização do servidor.
@@ -24,7 +25,13 @@ local RIPOSTA = { nome = "Riposta", contato = 0.16, duracao = 0.51, dano = 29 }
 local TIRO = { nome = "Disparo", contato = 0.42, duracao = 0.79, dano = 18 }
 local TIRO_FORTE = { nome = "Disparo", contato = 0.75, duracao = 1.22, dano = 30 }
 local GUARDA = 0.95
-local AVISO_SAQUEADOR = 0.87
+local APARO = 0.28 -- guarda erguida até este tempo antes do contato
+-- O cliente desenha no chão o mesmo setor que o servidor testa.
+local ATAQUES = {
+	Rapido = { nome = "Emboscada", aviso = 0.72, recuperacao = 0.42, alcance = 6.4, angulo = 52, dano = 14, pausa = 1, forte = false },
+	Forte = { nome = "Esmagar", aviso = 1.15, recuperacao = 0.7, alcance = 8, angulo = 30, dano = 30, pausa = 1.6, forte = true },
+}
+type Ataque = typeof(ATAQUES.Rapido)
 
 type Lutador = {
 	personagem: Model,
@@ -46,6 +53,10 @@ type Inimigo = {
 	contorno: Highlight,
 	contribuicoes: { [Player]: Model },
 	atacando: boolean,
+	golpe: number,
+	sequencia: number,
+	golpeForte: boolean,
+	atordoadoAte: number,
 	proximoGolpe: number,
 	ultimaPresenca: number,
 }
@@ -95,6 +106,13 @@ local function deFrente(raiz: BasePart, alvo: Vector3, minimo: number?): boolean
 	return deslocamento.Magnitude < 0.3 or horizontal(raiz.CFrame.LookVector):Dot(deslocamento.Unit) > (minimo or 0.06)
 end
 
+local function noSetor(origem: CFrame, alvo: Vector3, ataque: Ataque): boolean
+	local deslocamento = horizontal(alvo - origem.Position)
+	if deslocamento.Magnitude > ataque.alcance or math.abs(alvo.Y - origem.Position.Y) > 5 then return false end
+	return deslocamento.Magnitude < 1
+		or horizontal(origem.LookVector).Unit:Dot(deslocamento.Unit) >= math.cos(math.rad(ataque.angulo))
+end
+
 local function vivo(personagem: Model?): (Humanoid?, BasePart?)
 	if personagem then
 		local humanoide = personagem:FindFirstChildOfClass("Humanoid")
@@ -128,7 +146,7 @@ local function recuar(personagem: Model, humanoide: Humanoid, raiz: BasePart, ou
 	end
 	local chao = workspace:Raycast(origem, Vector3.new(0, -6, 0), filtro)
 	local destino = workspace:Raycast(origem + percurso, Vector3.new(0, -6, 0), filtro)
-	if not chao or not destino or destino.Material == Enum.Material.Water or math.abs(destino.Position.Y - chao.Position.Y) > 1.45 then
+	if not chao or not destino or destino.Material == Enum.Material.Water or math.abs(destino.Position.Y - chao.Position.Y) > 2.4 then
 		return false
 	end
 
@@ -214,6 +232,22 @@ function Combate.iniciar(
 		end
 	end
 
+	local function cancelarGolpe(atual: Inimigo)
+		atual.golpe += 1
+		atual.atacando = false
+		atual.aviso.Enabled = false
+		atual.contorno.Enabled = false
+		controle:FireAllClients("Cancelar", atual.modelo)
+	end
+
+	local function atordoar(atual: Inimigo, tempo: number)
+		local agora = os.clock()
+		cancelarGolpe(atual)
+		atual.atordoadoAte = agora + tempo
+		atual.proximoGolpe = agora + tempo + 0.35
+		animar(atual.modelo, "Tonto", 0.12, tempo, nil)
+	end
+
 	local function prepararMorte(personagem: Model, humanoide: Humanoid)
 		humanoide.BreakJointsOnDeath = false
 		humanoide.Died:Once(function()
@@ -226,6 +260,12 @@ function Combate.iniciar(
 					parte.CanCollide = false
 				end
 			end
+			-- O motor solta as juntas articuladas na morte. Mantê-las segura o corpo para a queda.
+			task.defer(function()
+				for _, junta in personagem:GetDescendants() do
+					if junta:IsA("AnimationConstraint") then junta.Enabled = true end
+				end
+			end)
 			animar(personagem, "Queda", 0.57, 1.5, nil)
 		end)
 	end
@@ -242,11 +282,12 @@ function Combate.iniciar(
 		prepararMorte(novo, humanoide)
 		novo:PivotTo(zona.centro)
 		montarEspada(novo)
+		novo:AddTag("InimigoVigilia")
 		novo.Parent = zona.localidade
 		raiz:SetNetworkOwner(nil)
 		return {
 			modelo = novo, humanoide = humanoide, raiz = raiz, aviso = aviso, contorno = contorno,
-			contribuicoes = {}, atacando = false, proximoGolpe = agora + 1,
+			contribuicoes = {}, atacando = false, golpe = 0, sequencia = 0, golpeForte = false, atordoadoAte = 0, proximoGolpe = agora + 1,
 			ultimaPresenca = agora,
 		}
 	end
@@ -385,7 +426,6 @@ function Combate.iniciar(
 					or (atual.raiz.Position - raizContato.Position).Magnitude > alcance
 					or not deFrente(raizContato, atual.raiz.Position, cone)
 					or not emVista(raizContato, atual.raiz) then
-					controle:FireClient(jogador, "Golpe no vazio")
 					return
 				end
 				local vidaAntes = atual.humanoide.Health
@@ -401,21 +441,36 @@ function Combate.iniciar(
 					and (not podeContribuir or podeContribuir(jogador)) then
 					atual.contribuicoes[jogador] = estado.personagem
 				end
+				local pesado = golpe == PESADO or golpe == RIPOSTA
+				local forte = pesado or golpe == TIRO_FORTE or golpe.nome == "Martelo"
 				if atual.humanoide.Health > 0 then
-					animar(atual.modelo, "Recuo", 0.075, 0.29, nil)
+					-- O golpe pesado e a riposta interrompem o ataque rápido. O forte continua.
+					if pesado and atual.atacando and not atual.golpeForte then
+						atordoar(atual, 0.9)
+					else
+						animar(atual.modelo, "Recuo", 0.075, if forte then 0.4 else 0.29, nil)
+					end
+					if forte and not atual.atacando then
+						local empurrao = horizontal(atual.raiz.Position - raizContato.Position)
+						if empurrao.Magnitude > 0.1 then
+							atual.raiz.AssemblyLinearVelocity += empurrao.Unit * 18
+						end
+					end
 				end
-				local resumo = string.format("%s  •  %d%s", golpe.nome, vidaAntes - atual.humanoide.Health, if critico then " crítico" else "")
-				controle:FireClient(jogador, resumo, "Acerto", atual.raiz.Position)
+				controle:FireAllClients("Impacto", "Acerto", atual.raiz.Position:Lerp(raizContato.Position, 0.2), {
+					alvo = atual.modelo, autor = estado.personagem, forte = forte, critico = critico,
+					dano = math.round(vidaAntes - atual.humanoide.Health),
+				})
 			end)
 		end
 		jogador:SetAttribute("OcupadoAte", workspace:GetServerTimeNow() + estado.proximaAcao - agora)
 	end)
 
-	local function resolverGolpe(zona: Zona, atual: Inimigo, alvo: Player, personagemAlvo: Model?, agora: number)
+	local function resolverGolpe(zona: Zona, atual: Inimigo, ataque: Ataque, origem: CFrame, alvo: Player, personagemAlvo: Model?, agora: number)
 		atual.aviso.Enabled = false
 		atual.contorno.Enabled = false
 		atual.atacando = false
-		atual.proximoGolpe = agora + 1.3
+		atual.proximoGolpe = agora + ataque.pausa
 		local estado = lutadores[alvo]
 		local humanoide, raiz = vivo(alvo.Character)
 		if not estado or estado.personagem ~= personagemAlvo or personagemAlvo ~= alvo.Character or not humanoide or not raiz
@@ -423,32 +478,59 @@ function Combate.iniciar(
 			or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then
 			return
 		end
-		if agora < estado.esquivaAte then
-			controle:FireClient(alvo, "Golpe esquivado")
+		local function impacto(tipo: string, dano: number)
+			controle:FireAllClients("Impacto", tipo, raiz.Position:Lerp(atual.raiz.Position, if tipo == "Ferida" then 0.1 else 0.33), {
+				alvo = estado.personagem, autor = atual.modelo, dano = dano, forte = ataque.forte, critico = false,
+			})
+		end
+		local atingido = noSetor(origem, raiz.Position, ataque) and emVista(atual.raiz, raiz)
+		if agora < estado.esquivaAte + (if atingido then 0 else 0.3) then
+			impacto("Esquiva", 0)
 			return
 		end
-		if (raiz.Position - atual.raiz.Position).Magnitude > ALCANCE_INIMIGO
-			or not deFrente(atual.raiz, raiz.Position) or not emVista(atual.raiz, raiz) then
-			return
-		end
-		local dano = math.max(1, 18 - (if lerDefesa then lerDefesa(alvo) else 0))
+		if not atingido then return end
+
+		local dano = math.max(1, ataque.dano - (if lerDefesa then lerDefesa(alvo) else 0))
 		local bloqueou = agora < estado.guardaAte and deFrente(raiz, atual.raiz.Position)
+		local arco = alvo:GetAttribute("Arma") == "Arco"
+		if bloqueou and not ataque.forte and not arco and agora - (estado.guardaAte - GUARDA) <= APARO then
+			-- Aparo no tempo certo: sem dano, devolve o fôlego da guarda e abre a riposta.
+			estado.folego = math.min(FOLEGO_MAXIMO + bonus(alvo, "FolegoExtra"), estado.folego + 14)
+			alvo:SetAttribute("Folego", math.round(estado.folego))
+			estado.ripostaAte = agora + 1.2
+			estado.proximaAcao = agora + 0.09
+			alvo:SetAttribute("OcupadoAte", workspace:GetServerTimeNow() + 0.09)
+			animar(estado.personagem, "Aparo", 0.075, 0.29, nil)
+			atordoar(atual, 1.2)
+			impacto("Aparo", 0)
+			controle:FireClient(alvo, "Aparo perfeito • ataque agora")
+			return
+		end
 		if bloqueou then
-			local fator = if alvo:GetAttribute("Escudo") == true then 0.12 else 0.25
+			local fator = if ataque.forte then 0.6 elseif alvo:GetAttribute("Escudo") == true then 0.12 else 0.25
 			dano = math.max(0, math.ceil(dano * fator) - bonus(alvo, "BloqueioExtra"))
-			if alvo:GetAttribute("Arma") ~= "Arco" then
+			if ataque.forte then
+				estado.guardaAte = 0
+				estado.proximaAcao = agora + 0.5
+			elseif not arco then
 				estado.ripostaAte = agora + 0.8
 				estado.proximaAcao = agora + 0.09
 			end
+			alvo:SetAttribute("OcupadoAte", workspace:GetServerTimeNow() + math.max(0, estado.proximaAcao - agora))
 		end
 		local vidaAntes = humanoide.Health
 		humanoide:TakeDamage(dano)
 		if humanoide.Health < vidaAntes or (bloqueou and dano == 0) then
+			local defendeu = bloqueou and not ataque.forte
 			if humanoide.Health > 0 then
-				animar(estado.personagem, if bloqueou then "Aparo" else "Recuo", 0.075, 0.29, nil)
+				animar(estado.personagem, if defendeu then "Aparo" else "Recuo", 0.075, if ataque.forte then 0.45 else 0.29, nil)
 			end
-			controle:FireClient(alvo, if estado.ripostaAte > agora then "Bloqueado • ataque para ripostar" elseif bloqueou then "Golpe bloqueado" else "Saqueador acertou",
-				if bloqueou then "Bloqueio" else "Ferida", raiz.Position:Lerp(atual.raiz.Position, if bloqueou then 0.33 else 0))
+			impacto(if defendeu then "Bloqueio" elseif bloqueou then "Quebra" else "Ferida", math.round(vidaAntes - humanoide.Health))
+			if bloqueou and ataque.forte then
+				controle:FireClient(alvo, "Guarda quebrada • esquive dos golpes fortes")
+			elseif estado.ripostaAte > agora then
+				controle:FireClient(alvo, "Bloqueado • ataque para ripostar")
+			end
 		end
 	end
 
@@ -459,12 +541,17 @@ function Combate.iniciar(
 				for jogador, participante in atual.contribuicoes do
 					local _, raiz = vivo(jogador.Character)
 					if jogador.Character == participante and raiz and emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO + 1) then
+						local xp, moedas = bonus(jogador, "XP"), bonus(jogador, "Moedas")
 						aoDerrotar(jogador)
+						-- Só apresentação. O crédito já foi feito no perfil.
+						controle:FireClient(jogador, "Recompensa", atual.raiz.Position, {
+							xp = bonus(jogador, "XP") - xp, moedas = bonus(jogador, "Moedas") - moedas,
+						})
 					end
 				end
 			end
-			atual.aviso.Enabled = false
-			atual.contorno.Enabled = false
+			cancelarGolpe(atual)
+			controle:FireAllClients("Impacto", "Derrota", atual.raiz.Position, { alvo = atual.modelo, dano = 0, forte = true, critico = false })
 			game:GetService("Debris"):AddItem(atual.modelo, 1.5)
 			zona.inimigo = nil
 			zona.novoApos = agora + RETORNO_SAQUEADOR
@@ -493,9 +580,14 @@ function Combate.iniciar(
 		end
 
 		atual.ultimaPresenca = agora
+		if agora < atual.atordoadoAte then
+			atual.humanoide:MoveTo(atual.raiz.Position)
+			return
+		end
 		local separacao = horizontal(atual.raiz.Position - raizAlvo.Position)
-		if (not atual.atacando and separacao.Magnitude > DISTANCIA_DE_COMBATE + 0.3)
-			or separacao.Magnitude < DISTANCIA_MINIMA then
+		local pronto = agora >= atual.proximoGolpe
+		if not atual.atacando and (separacao.Magnitude > DISTANCIA_DE_ATAQUE
+			or (separacao.Magnitude < DISTANCIA_MINIMA and not pronto)) then
 			local direcao = if separacao.Magnitude > 0.05 then separacao.Unit else -horizontal(raizAlvo.CFrame.LookVector).Unit
 			local destino = raizAlvo.Position + direcao * DISTANCIA_DE_COMBATE
 			local filtro = parametros({ atual.modelo, raizAlvo.Parent :: Model })
@@ -508,19 +600,29 @@ function Combate.iniciar(
 			end
 		else
 			atual.humanoide:MoveTo(atual.raiz.Position)
-			if not atual.atacando and agora >= atual.proximoGolpe then
-				local direcao = horizontal(raizAlvo.Position - atual.raiz.Position)
+			local direcao = horizontal(raizAlvo.Position - atual.raiz.Position)
+			if not atual.atacando and not pronto and direcao.Magnitude > 0.1 then
+				atual.raiz.CFrame = atual.raiz.CFrame:Lerp(CFrame.lookAlong(atual.raiz.Position, direcao), 0.5)
+			elseif not atual.atacando and pronto then
 				if direcao.Magnitude > 0.1 then
 					atual.raiz.CFrame = CFrame.lookAt(atual.raiz.Position, atual.raiz.Position + direcao)
 				end
 				atual.atacando = true
 				local alvoDoGolpe = alvo
 				local personagemAlvo = alvoDoGolpe.Character
-				atual.aviso.Enabled = true
-				atual.contorno.Enabled = true
-				animar(atual.modelo, "Emboscada", AVISO_SAQUEADOR, AVISO_SAQUEADOR + 0.42, function()
-					if zona.inimigo == atual and atual.humanoide.Health > 0 and atual.modelo.Parent then
-						resolverGolpe(zona, atual, alvoDoGolpe, personagemAlvo, os.clock())
+				atual.sequencia += 1
+				atual.golpe += 1
+				local golpe = atual.golpe
+				local ataque: Ataque = if atual.sequencia % 3 == 0 then ATAQUES.Forte else ATAQUES.Rapido
+				local origem = atual.raiz.CFrame
+				atual.golpeForte = ataque.forte
+				atual.aviso.Enabled = ataque.forte
+				atual.contorno.Enabled = ataque.forte
+				controle:FireAllClients("Marca", atual.modelo, origem, workspace:GetServerTimeNow(), ataque.aviso,
+					{ alcance = ataque.alcance, angulo = ataque.angulo, forte = ataque.forte })
+				animar(atual.modelo, ataque.nome, ataque.aviso, ataque.aviso + ataque.recuperacao, function()
+					if zona.inimigo == atual and atual.golpe == golpe and atual.humanoide.Health > 0 and atual.modelo.Parent then
+						resolverGolpe(zona, atual, ataque, origem, alvoDoGolpe, personagemAlvo, os.clock())
 					end
 				end)
 			end
