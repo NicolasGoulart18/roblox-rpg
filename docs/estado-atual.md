@@ -6,6 +6,7 @@
 - Análise em leitura do repositório e do Studio em Edit: só o porto tem acabamento e o restante segue em volumes cinza. Os 15 scripts do Studio têm o mesmo tamanho dos fontes (conteúdo não comparado). O mapa oficial mantém a forja feita no Studio; a prova Blender ainda não foi integrada. Play e testes de `tests/` não foram executados.
 - Sem agente próprio para o Claude Code nesta fase. O AGENTS.md é carregado; os perfis em `.codex/agents` não valem nele.
 - Habblaud local reiniciado, com o mod de uso no Claude Code, sem os plugins de permissões e mensagens. A porcentagem de uso do Claude ainda não foi conferida no painel.
+- Capturas e vídeos do Ascendia Online analisados em [referência própria](referencia-ascendia.md). Classes, tela inicial, interface e efeitos seguem como propostas para depois do mapa.
 - Próximo passo proposto: integração permanente da forja aprovada, preservando a atual e confirmando permissões antes do upload. Os arquivos da prova seguem apenas no PC, fora do Git.
 
 ## Etapa 05 · prova artística e técnica do Blender aprovada pelo proprietário

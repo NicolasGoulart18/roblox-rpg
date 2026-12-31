@@ -31,7 +31,7 @@ O jogador explora, enfrenta desafios, recebe recompensas, desenvolve seu persona
 
 ## Referências complementares e direção de qualidade — 30/12/2026
 
-As três referências têm funções diferentes; nenhuma é especificação de cópia.
+As três referências têm funções diferentes; nenhuma é especificação de cópia. A análise detalhada das capturas e dos vídeos está em [referência Ascendia](referencia-ascendia.md), com propostas ainda sujeitas a aprovação.
 
 | Referência | O que estudar | Limite |
 | --- | --- | --- |
