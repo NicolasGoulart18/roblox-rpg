@@ -1,4 +1,4 @@
-# Game Design Document — As Ilhas do Sino Partido
+# Game Design Document — RPG medieval de ilhas (nome a definir)
 
 ## Autoridade e estado
 
@@ -24,7 +24,7 @@ O jogador explora, enfrenta desafios, recebe recompensas, desenvolve seu persona
 
 Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 
-- **Sem história:** retirar a história do sino, reis, ordens e enredo semelhante. A pessoa entra, joga, luta, evolui e se equipa, com liberdade para seguir o próprio rumo, no espírito de Skyrim. Missões são tarefas curtas com recompensa, sem enredo.
+- **Sem história:** não há enredo geral, reis, ordens nem nada semelhante. O sino partido era só um nome antigo e não faz parte do jogo: não usar em itens, lugares, chefes ou textos. A pessoa entra, joga, luta, evolui e se equipa, com liberdade para seguir o próprio rumo, no espírito de Skyrim. Missões são tarefas curtas com recompensa, sem enredo.
 - **Classe:** escolha livre do jogador, sem sorteio. Quem quer ser arqueiro começa como arqueiro.
 - **Raça:** escolhida pelo jogador, com bônus em atributos e habilidades. Exemplo dado: elfo. Demais raças, valores e combinações a definir.
 - **Equipamentos:** armas e armaduras com raridades, obtidas em baús de bronze, prata e ouro. Quanto melhor o baú, melhores as peças possíveis.
@@ -42,7 +42,7 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Chefe dos bandidos:** ataque especial de soco no chão em área maior e com mais dano. Sorteio de item por vitória: 50% comum, 10% raro e 2% épico. Regras aprovadas pelo proprietário em 31/12/2026: item garantido na primeira vitória, épico garantido na 60ª vitória sem épico, repetido vira moedas, e XP e baú só para quem tirar pelo menos 10% da vida do chefe.
 - **Sacar e guardar armas** na cintura e nas costas: ideia do proprietário, pausada por ele.
 - **Ordem combinada:** cartas, vigia com missão e interface, inventário. Depois bosque e chefe.
-- **Nome do jogo:** "As Ilhas do Sino Partido" é provisório até o proprietário escolher outro.
+- **Nome do jogo:** a definir pelo proprietário. O nome antigo foi descartado por ele em 31/12/2026.
 
 ## Direção aprovada em 30/12/2026
 

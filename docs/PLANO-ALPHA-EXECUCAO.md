@@ -1,4 +1,4 @@
-# As Ilhas do Sino Partido — Plano de execução da Alpha
+# RPG medieval de ilhas (nome a definir) — Plano de execução da Alpha
 
 **Consolidação dos três documentos do Claude: PLANO-COMPLETO.md, plano-alpha.md e AGENTS.md.**
 Base remota consultada: V0.3, commit ca3c8ece028fd96c90b9915b6900007d6c733ae0, em 30/12/2026.

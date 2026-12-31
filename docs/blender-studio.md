@@ -48,7 +48,7 @@ Texturas: cor 130488423915554, normal 81430137926457, rugosidade 110304485944328
 | Poco_Corpo | 784 | 130306114446027 |
 | Poco_Telhado | 980 | 132226068705877 |
 
-## Estalagem do Sino Partido (31/12/2026)
+## Estalagem da Enseada (31/12/2026)
 
 Gerar com `tools/estalagem.py` e saída em `.evidencias-alpha05.tmp/Estalagem`. Frente em -Y, sem texturas no GLB, mesma SurfaceAppearance da forja e mesmo giro de 180° na importação. Térreo no nível 0, andar em 10,6 studs, paredes até 18,9 e cumeeira em 29.
 

@@ -1,6 +1,6 @@
 # Regras do projeto
 
-Trabalhe em português do Brasil. As Ilhas do Sino Partido é um RPG de fantasia medieval original, sem estética de anime. Preserve o trabalho do proprietário. Use conteúdo próprio ou autorizado com licença e créditos verificados.
+Trabalhe em português do Brasil. O projeto é um RPG de fantasia medieval original, ainda sem nome definitivo, sem história geral e sem estética de anime. Preserve o trabalho do proprietário. Use conteúdo próprio ou autorizado com licença e créditos verificados.
 
 - O [plano de execução da Alpha](docs/PLANO-ALPHA-EXECUCAO.md) é a referência operacional. Leia a etapa em curso e siga seus limites, protocolo de cota e aceite. O [GDD](docs/gdd.md) é a referência da visão de longo prazo. Mudanças na visão, na identidade ou nas mecânicas fundamentais exigem aprovação do proprietário. Identifique propostas como propostas.
 - Prioridade atual: etapa 05, concluir mapa antes de classes e personalização. A Ponta da Vigília é uma floresta medieval semirrealista, com três regiões. Leia a direção de referências no GDD (Blox Fruits: escala e navegação; Skyrim: atmosfera e arquitetura; Ascendia Online: acabamento de onboarding, UI, classes/armas, animações e feedback). Revisar uma construção existente como prova artística antes de expandir, avaliando Blender e malhas originais/licenciadas; evitar aparência blocada/de brinquedo. O plano contém os gates. Não iniciar novos sistemas neste lote nem copiar mapas, interfaces, animações ou assets de outros jogos.

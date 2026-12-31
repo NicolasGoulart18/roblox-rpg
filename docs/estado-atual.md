@@ -1,5 +1,11 @@
 # Estado atual do RPG
 
+## Sino partido fora do jogo (31/12/2026, Sabrina)
+
+- O proprietário descartou o sino partido: era só um nome antigo e não entra em itens, lugares, chefes ou textos.
+- Trocados: a arma épica virou Martelo de bronze (`martelo_bronze`), a estalagem virou Estalagem da Enseada no mapa e no letreiro, e o nome saiu dos documentos. Nomes escolhidos pela Sabrina, podem mudar.
+- Falta: tirar o sino pequeno pendurado na fachada da estalagem, que faz parte da malha `Casca`. Sai quando a estalagem receber as interações, com nova exportação do Blender. As malhas do martelo seguem com o nome interno `Sino`.
+
 ## Direção do mapa: lugares interativos (31/12/2026, Sabrina)
 
 - Pedido do proprietário: todo lugar visitado precisa ter algo para usar, inclusive a forja, as casas e a estalagem de dois andares. Vale para o acabamento do mapa.
@@ -28,7 +34,7 @@
 | Alfanje do porto | 8, Comum | 10,2 · 1,7 | Loja, 200 moedas |
 | Espada do cavaleiro | 12, Raro | 15,8 · 1,79 | Loja, 900 moedas |
 | Lâmina da maré | 15, Épico | 24 · 1,87 | Chefe do mar |
-| Martelo do sino partido | 20, Épico | 46,4 · 1,21 | Guardião da torre do sino |
+| Martelo de bronze | 20, Épico | 46,4 · 1,21 | Chefe de nível 20, a definir |
 | Montante das brasas | 25, Épico | 54,4 · 1,21 | Ferreiro das brasas |
 
 - O martelo e o montante usam o tipo Machado (golpe pesado). O nível da ficha só define o dano: ainda não impede equipar.
@@ -212,13 +218,13 @@
 ## Direção do proprietário · jogo sem história (31/12/2026, Sabrina)
 
 - Decidido: sem história, liberdade de rumo no espírito de Skyrim, classe e raça escolhidas pelo jogador, raça com bônus de atributos, equipamentos com raridade em baús de bronze, prata e ouro. Registrado no [GDD](gdd.md), que prevalece. Nada foi implementado e o mapa não mudou.
-- A definir: giros para algo raro, novo nome do jogo e lista de raças. O letreiro e o sino da estalagem ainda precisam sair do mapa.
+- A definir: giros para algo raro, novo nome do jogo e lista de raças.
 - A luta contra o saqueador da costa antes do bosque foi aceita e está registrada acima.
 
-## Etapa 05 · Estalagem do Sino Partido (31/12/2026, Sabrina)
+## Etapa 05 · Estalagem da Enseada (31/12/2026, Sabrina)
 
-- O proprietário pediu a estalagem depois de ouvir a proposta de nome, salão, quartos e varanda. Construção em `Ponta da Vigília/Vila da Enseada/Estalagem do Sino Partido`, com a frente para a trilha. O volume cinza está em `ServerStorage/Volumes antigos da vila`.
-- Térreo com lareira, três mesas, balcão, prateleiras e barris. Escada para dois quartos, canto de leitura e varanda. Letreiro e sino partido na fachada. Sem função de jogo: descanso, missões e comércio seguem fora do escopo do mapa.
+- O proprietário pediu a estalagem depois de ouvir a proposta de nome, salão, quartos e varanda. Construção em `Ponta da Vigília/Vila da Enseada/Estalagem da Enseada`, com a frente para a trilha. O volume cinza está em `ServerStorage/Volumes antigos da vila`.
+- Térreo com lareira, três mesas, balcão, prateleiras e barris. Escada para dois quartos, canto de leitura e varanda. Letreiro na fachada. Sem função de jogo: descanso, missões e comércio seguem fora do escopo do mapa.
 - Paredes, pisos e telhado têm um núcleo opaco escondido nas malhas (`Núcleo das paredes`), que serve de colisão e impede a câmera de atravessar.
 - Play local: 20 pontos percorridos entre entrada, salão, balcão, escada, quartos e varanda com 100 de vida; parede do fundo e grade da varanda bloqueiam; câmera sempre dentro; 60 FPS no andar superior (506.785 triângulos, 509 chamadas); console sem mensagens; 15 scripts com o mesmo conteúdo do commit anterior. Não testados: celular, combate e missão.
 - Pendente: aceite visual da vila e da estalagem. As vigas do telhado podem aparecer perto da câmera no andar de cima. Próximo passo proposto: testar em celular e, com o aceite, iniciar o bosque costeiro.

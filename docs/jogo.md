@@ -1,10 +1,8 @@
-# As Ilhas do Sino Partido
+# RPG medieval de ilhas (nome a definir) — propostas antigas
 
-> **Descartado em 31/12/2026:** a história deste documento (sino, fragmentos, naufrágio, reis e desfecho). O jogo não tem enredo. Os baús passam a ser bronze, prata e ouro. Ver a direção atual no [GDD](gdd.md).
+> **Descartado em 31/12/2026:** toda a história deste documento. O jogo não tem enredo. Os baús passam a ser bronze, prata e ouro. Ver a direção atual no [GDD](gdd.md).
 
 > Documento de propostas e histórico. O [GDD](gdd.md) é a referência oficial da visão aprovada e prevalece em divergências. Nomes, história, quantidades, fórmulas, valores e sistemas futuros abaixo aguardam aprovação específica.
-
-A cada ano, a maré de inverno apaga a rota entre três ilhas. Na última travessia, o sino do farol rachou. Agora cada fortaleza usa um de seus fragmentos para atrair embarcações. O jogador é um sobrevivente de naufrágio que precisa reabrir as rotas.
 
 ## Escolha no cais
 
@@ -51,7 +49,7 @@ Proposta de uma peça por abertura. As porcentagens definem a raridade e, dentro
 | Ouro | Primeira vitória contra um chefe de ilha | 22% | 43% | 27% | 7% | 1% |
 | Diamante | Conclusão de uma cadeia avançada de exploração ou evento marítimo | 8% | 27% | 42% | 19% | 4% |
 
-Exemplos na mesma ordem: botas de couro, capacete de couro reforçado, espada de ferro temperado, couraça da Vigília e Lâmina do Sino Partido. O conjunto de cada baú segue a faixa da região e inclui somente peças elegíveis para aquela tabela. O cliente recebe do servidor as chances da tabela usada no sorteio. Após confirmação, o servidor valida a posse do baú, verifica espaço no inventário, decide a recompensa e persiste o consumo e a concessão no mesmo perfil. Um identificador por baú permite devolver o mesmo resultado em tentativas repetidas. A animação revela o resultado confirmado. Aquisição prevista por gameplay. Compras com Robux exigem uma discussão separada.
+Exemplos na mesma ordem: botas de couro, capacete de couro reforçado, espada de ferro temperado, couraça da Vigília e Lâmina da maré. O conjunto de cada baú segue a faixa da região e inclui somente peças elegíveis para aquela tabela. O cliente recebe do servidor as chances da tabela usada no sorteio. Após confirmação, o servidor valida a posse do baú, verifica espaço no inventário, decide a recompensa e persiste o consumo e a concessão no mesmo perfil. Um identificador por baú permite devolver o mesmo resultado em tentativas repetidas. A animação revela o resultado confirmado. Aquisição prevista por gameplay. Compras com Robux exigem uma discussão separada.
 
 ### Ordem de desenvolvimento
 

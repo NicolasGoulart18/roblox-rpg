@@ -132,27 +132,27 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>-35.2105064</X>
-					<Y>90.8767166</Y>
-					<Z>-213.559479</Z>
-					<R00>-0.185732335</R00>
-					<R01>-0.709116817</R01>
-					<R02>0.680188954</R02>
-					<R10>-0</R10>
-					<R11>0.692233622</R11>
-					<R12>0.721673608</R12>
-					<R20>-0.982600451</R20>
-					<R21>0.134038121</R21>
-					<R22>-0.128570154</R22>
+					<X>213.960846</X>
+					<Y>252.980835</Y>
+					<Z>-149.578369</Z>
+					<R00>-0.185732365</R00>
+					<R01>-0.709111392</R01>
+					<R02>0.680194497</R02>
+					<R10>7.4505806e-09</R10>
+					<R11>0.692239225</R11>
+					<R12>0.721668124</R12>
+					<R20>-0.982600391</R20>
+					<R21>0.134037122</R21>
+					<R22>-0.128571212</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>-36.5708885</X>
-					<Y>89.4333649</Y>
-					<Z>-213.302338</Z>
+					<X>212.600464</X>
+					<Y>251.537506</Y>
+					<Z>-149.321228</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -130827,7 +130827,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
 						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
-						<string name="Name">Estalagem do Sino Partido</string>
+						<string name="Name">Estalagem da Enseada</string>
 						<BinaryString name="SerializedOverrides"></BinaryString>
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
@@ -142210,7 +142210,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<int name="MaxVisibleGraphemes">-1</int>
 										<string name="OpenTypeFeatures"></string>
 										<bool name="RichText">false</bool>
-										<string name="Text">Estalagem do Sino Partido</string>
+										<string name="Text">Estalagem da Enseada</string>
 										<Color3 name="TextColor3">
 											<R>0.941176474</R>
 											<G>0.80392158</G>
@@ -432609,7 +432609,7 @@ local C = {
 		alfanje_porto = { nome = "Alfanje do porto", espaco = "arma", tipo = "Espada", raridade = "Comum", nivel = 8, texto = "Feito para cortar corda e confusão.", ordem = 12 },
 		espada_cavaleiro = { nome = "Espada do cavaleiro", espaco = "arma", tipo = "Espada", raridade = "Raro", nivel = 12, texto = "Longa, leve e bem cuidada.", ordem = 13 },
 		lamina_mare = { nome = "Lâmina da maré", espaco = "arma", tipo = "Espada", raridade = "Épico", nivel = 15, texto = "Cada golpe soa como onda na pedra.", ordem = 14 },
-		martelo_sino = { nome = "Martelo do sino partido", espaco = "arma", tipo = "Machado", raridade = "Épico", nivel = 20, texto = "O sino rachou, mas ainda responde.", ordem = 15 },
+		martelo_bronze = { nome = "Martelo de bronze", espaco = "arma", tipo = "Machado", raridade = "Épico", nivel = 20, texto = "Um golpe costuma bastar.", ordem = 15 },
 		montante_brasas = { nome = "Montante das brasas", espaco = "arma", tipo = "Machado", raridade = "Épico", nivel = 25, texto = "Pesado, e nunca esfria.", ordem = 16 },
 	},
 	-- O que cada carta entrega na primeira entrada.
@@ -434226,7 +434226,7 @@ return T
 					<ProtectedString name="Source"><![CDATA[-- Recompensas garantidas. Resolver somente a primeira vitória de cada ilha.
 local E={}
 E.armas={
-    espada={"Espada de guarda","Espada de ferro","Lâmina de maré","Montante do sino"},
+    espada={"Espada de guarda","Espada de ferro","Lâmina de maré","Montante de bronze"},
     arco={"Arco de caça","Arco de teixo","Arco do brejo","Arco de chifre"},
     cajado={"Vara de freixo","Báculo de sal","Cajado de âmbar","Cetro da geada"}
 }
@@ -435181,7 +435181,7 @@ local laminas: { [string]: { Vector3 } } = {
 -- Peças com malha própria. As outras usam a malha do tipo.
 local malhas: { [string]: string } = {
 	espada_ferreiro = "Ferreiro", alfanje_porto = "Alfanje", espada_cavaleiro = "Cavaleiro",
-	montante_brasas = "Brasas", lamina_mare = "Mare", martelo_sino = "Sino",
+	montante_brasas = "Brasas", lamina_mare = "Mare", martelo_bronze = "Sino",
 }
 
 -- Aparência de cada peça sobre a mesma malha: cor, material e brilho.

@@ -6,7 +6,7 @@ O Video Understanding extraiu quadros seletivos ao longo do curso, com janelas a
 
 ## O que o curso mostra e como aplicar
 
-| Tempo aproximado | Evidência na tela | Aplicação em As Ilhas do Sino Partido |
+| Tempo aproximado | Evidência na tela | Aplicação no nosso RPG |
 | --- | --- | --- |
 | 01:20–04:40 | Roblox Studio Assistant, Claude com Opus em projeto local, conexão Studio via MCP, salvamento em arquivo, briefing, `gameplan.md` e conceitos com Higgsfield. | O Codex já tem papéis personalizados, acesso ao Studio e documentos de projeto. Cada tarefa pode partir de um objetivo observável em `docs/jogo.md`, com decisões registradas na memória compartilhada. |
 | 05:30–11:20 | Mapa conceitual rotulado, percurso em blocos simples no Play, relato de correção de um vão de três studs, lista de peças para aprovar, kit modular e repetição do método no lobby. | Provar navegação, escala e colisão nas duas rotas da Vigília. Usar o mesmo método na próxima área, com kit original de cantaria, madeira do cais e lanternas âmbar depois que o percurso funcionar. |

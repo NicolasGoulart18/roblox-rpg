@@ -123,7 +123,7 @@ fechar("Mare_Ferragem", "Espuma", 45)
 esfera((0,-.93,0), .17, 18, 12); fechar("Mare_Perola", "Perola", 80)
 cabo("Mare_Cabo", -.68, .42, .125, 11); bpy.data.objects["Mare_Cabo"].data.materials[0] = bpy.data.materials.new("CouroAzul")
 
-# 6. Épica: Martelo do sino partido. A cabeça é um sino rachado que ainda ressoa.
+# 6. Épica: Martelo de bronze.
 tubo([(0,-1.9,0),(.02,-1,0),(0,0,0),(-.02,1.2,0),(0,2.2,0),(0,3.35,0)], [.125,.115,.115,.12,.12,.11], 14, .92, (0,0,1)); fechar("Sino_Haste", "Madeira", 50)
 cy = 2.75
 boca = [(-.42,.02),(-.42,.3),(-.36,.4),(-.2,.45),(.1,.475),(.45,.52),(.75,.60),(.95,.72),(1.08,.80),(1.15,.80),(1.15,.73),(1.0,.63),(.75,.5),(.6,.3),(.58,.02)]
@@ -196,4 +196,4 @@ def prancha(arquivo, armas):
     S.render.filepath = str(out/arquivo); bpy.ops.render.render(write_still=True)
     for o in feitos: bpy.data.objects.remove(o)
 prancha("lojas.png", [("Ferreiro","Espada do ferreiro"), ("Alfanje","Alfanje do porto"), ("Cavaleiro","Espada do cavaleiro")])
-prancha("epicas.png", [("Brasas","Montante das brasas"), ("Mare","Lâmina da maré"), ("Sino","Martelo do sino partido")])
+prancha("epicas.png", [("Brasas","Montante das brasas"), ("Mare","Lâmina da maré"), ("Sino","Martelo de bronze")])

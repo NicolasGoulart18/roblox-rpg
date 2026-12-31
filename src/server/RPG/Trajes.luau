@@ -239,7 +239,7 @@ local laminas: { [string]: { Vector3 } } = {
 -- Peças com malha própria. As outras usam a malha do tipo.
 local malhas: { [string]: string } = {
 	espada_ferreiro = "Ferreiro", alfanje_porto = "Alfanje", espada_cavaleiro = "Cavaleiro",
-	montante_brasas = "Brasas", lamina_mare = "Mare", martelo_sino = "Sino",
+	montante_brasas = "Brasas", lamina_mare = "Mare", martelo_bronze = "Sino",
 }
 
 -- Aparência de cada peça sobre a mesma malha: cor, material e brilho.

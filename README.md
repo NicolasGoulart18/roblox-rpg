@@ -1,8 +1,8 @@
-# As Ilhas do Sino Partido
+# RPG medieval de ilhas (nome a definir)
 
 O [GDD](docs/gdd.md) reúne a visão de produto e prevalece sobre os detalhes históricos deste documento. A experiência é um RPG de progressão contínua em um mundo medieval expansível.
 
-RPG de ação e fantasia medieval para Roblox, em desenvolvimento. Nome provisório.
+RPG de ação e fantasia medieval para Roblox, em desenvolvimento. Nome a definir.
 
 A pessoa entra, luta, abre baús, melhora o equipamento e evolui o personagem no próprio ritmo. Não há história a seguir. Classe e raça serão escolhas do jogador, e a raça dará bônus de atributos. Esses sistemas e os baús ainda não foram implementados.
 
