@@ -6,6 +6,7 @@ local C = {
 	inimigos = {
 		bandido = { nome = "Bandido", nivel = 1, vida = 30, forca = 1, xp = 45, retorno = 9 },
 		guarda = { nome = "Guarda", nivel = 5, vida = 70, forca = 1.6, xp = 70, retorno = 25 },
+		chefe = { nome = "Chefe dos bandidos", nivel = 10, vida = 260, forca = 1.9, xp = 200, retorno = 60 },
 	},
 	-- Quanto cada missão pede e paga. O servidor entrega; o cliente só mostra.
 	missoes = {

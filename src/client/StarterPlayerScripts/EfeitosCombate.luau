@@ -207,7 +207,6 @@ end)
 -- Marca no chão. O preenchimento chega à borda no instante do contato.
 type Marca = { base: Part, inicio: number, contato: number, setor: Setor, centro: Vector3, bordas: { Vector3 }, pontas: { Attachment }, feixes: { Beam } }
 local marcas: { [Model]: Marca } = {}
-local FATIAS = 8
 
 function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: number, setor: Setor)
 	Efeitos.cancelar(modelo)
@@ -252,10 +251,12 @@ function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: 
 		base = base, inicio = inicio, contato = contato, setor = setor, centro = centro, bordas = {}, pontas = {}, feixes = {},
 	}
 	local meia = math.rad(setor.angulo)
-	local passo = meia * 2 / FATIAS
+	local volta = setor.angulo >= 180
+	local fatias = if volta then 20 else 8
+	local passo = meia * 2 / fatias
 	local largura = 2 * setor.alcance * math.tan(passo / 2)
 	local anterior: Vector3? = nil
-	for i = 0, FATIAS do
+	for i = 0, fatias do
 		local lado = noChao(centro + CFrame.Angles(0, -meia + passo * i, 0) * frente * setor.alcance)
 		if anterior then
 			feixe(anterior, lado, 0.15, 0.15, 0.9)
@@ -266,11 +267,174 @@ function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: 
 			table.insert(marca.pontas, ponta)
 			table.insert(marca.feixes, cheio)
 		end
-		if i == 0 or i == FATIAS then feixe(centro, lado, 0.15, 0.15, 0.9) end
+		if not volta and (i == 0 or i == fatias) then feixe(centro, lado, 0.15, 0.15, 0.9) end
 		anterior = lado
 	end
 	marcas[modelo] = marca
 	if setor.forte then Efeitos.som("Alerta", origem.Position) end
+end
+
+-- CHÃO QUEBRADO. Peças só da tela, sem colisão, que afundam e somem depois.
+local function pedra(tamanho: Vector3, cor: Color3, material: Enum.Material, vida: number): Part
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery = true, false, false, false
+	p.CastShadow = tamanho.Y > 0.3
+	p.Size, p.Color, p.Material = tamanho, cor, material
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	Debris:AddItem(p, vida)
+	return p
+end
+local function sorteio(a: number, b: number): number
+	return a + (b - a) * math.random()
+end
+local function tomDePedra(): Color3
+	return Color3.fromRGB(122, 112, 98):Lerp(Color3.fromRGB(92, 74, 58), math.random())
+end
+local function abalar(posicao: Vector3, forca: number, alcance: number)
+	local camera = workspace.CurrentCamera
+	if camera then Efeitos.tremer(forca * math.clamp(1 - (camera.CFrame.Position - posicao).Magnitude / alcance, 0, 1)) end
+end
+local function altura(posicao: Vector3): number
+	local filtro = RaycastParams.new()
+	filtro.FilterType = Enum.RaycastFilterType.Include
+	filtro.FilterDescendantsInstances = { workspace.Terrain }
+	local chao = workspace:Raycast(posicao + Vector3.new(0, 2, 0), Vector3.new(0, -14, 0), filtro)
+	return if chao then chao.Position.Y else posicao.Y - 4
+end
+
+-- Rachadura em ziguezague que corre pelo chão a partir de um ponto.
+local function rachadura(inicio: Vector3, angulo: number, trechos: number, largura: number, vida: number)
+	local p = inicio
+	for i = 1, trechos do
+		angulo += sorteio(-0.5, 0.5)
+		local comprimento = sorteio(1.5, 2.7)
+		local rumo = Vector3.new(math.sin(angulo), 0, math.cos(angulo))
+		local fim = p + rumo * comprimento
+		local risco = pedra(Vector3.new(largura * (1 - (i - 1) / trechos) + 0.08, 0.05, comprimento + 0.25), Color3.fromRGB(26, 20, 17), Enum.Material.Slate, vida + 0.8)
+		risco.CFrame = CFrame.lookAlong((p + fim) / 2, rumo)
+		task.delay(i * 0.022, function() risco.Parent = pasta end)
+		task.delay(vida, function() TweenService:Create(risco, TweenInfo.new(0.7), { Transparency = 1 }):Play() end)
+		p = fim
+	end
+end
+
+-- Laje que salta do chão, inclinada para fora, e depois afunda.
+local function levantarLaje(posicao: Vector3, angulo: number, tamanho: Vector3, inclinacao: number, espera: number, vida: number)
+	local laje = pedra(tamanho, tomDePedra(), Enum.Material.Slate, vida + 1.2)
+	local certo = CFrame.new(posicao) * CFrame.Angles(0, angulo, 0) * CFrame.Angles(math.rad(inclinacao), sorteio(-0.3, 0.3), math.rad(sorteio(-12, 12)))
+	laje.CFrame = CFrame.new(posicao - Vector3.new(0, tamanho.Z + 0.5, 0)) * CFrame.Angles(0, angulo, 0)
+	task.delay(espera, function()
+		laje.Parent = pasta
+		TweenService:Create(laje, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = certo }):Play()
+	end)
+	task.delay(vida, function()
+		TweenService:Create(laje, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			CFrame = certo - Vector3.new(0, tamanho.Z + 0.8, 0),
+		}):Play()
+	end)
+end
+
+-- Pedaços que voam, caem e param no chão.
+local function estilhacos(centro: Vector3, quantos: number, forca: number)
+	local voando = {}
+	for _ = 1, quantos do
+		local lado = sorteio(0.3, 0.95)
+		local p = pedra(Vector3.new(lado, lado * 0.8, lado * 1.1), tomDePedra(), Enum.Material.Slate, 3.2)
+		p.CFrame = CFrame.new(centro)
+		p.Parent = pasta
+		local angulo = sorteio(0, 2 * math.pi)
+		local plano = sorteio(6, 17) * forca
+		table.insert(voando, {
+			p = p, chao = centro.Y + lado * 0.3, v = Vector3.new(math.sin(angulo) * plano, sorteio(18, 36) * forca, math.cos(angulo) * plano),
+			giro = Vector3.new(sorteio(-9, 9), sorteio(-9, 9), sorteio(-9, 9)),
+		})
+	end
+	local inicio, ligacao = os.clock(), nil :: RBXScriptConnection?
+	ligacao = RunService.PreRender:Connect(function()
+		local t = os.clock() - inicio
+		local ativo = false
+		for _, e in voando do
+			local pos = centro + e.v * t - Vector3.new(0, 45 * t * t, 0)
+			if pos.Y > e.chao or t < 0.1 then
+				ativo = true
+				e.p.CFrame = CFrame.new(pos) * CFrame.Angles(e.giro.X * t, e.giro.Y * t, e.giro.Z * t)
+			end
+		end
+		if not ativo or t > 2.5 then
+			if ligacao then ligacao:Disconnect() end
+			for _, e in voando do TweenService:Create(e.p, TweenInfo.new(0.6, Enum.EasingStyle.Linear, Enum.EasingDirection.In, 0, false, 1.2), { Transparency = 1 }):Play() end
+		end
+	end)
+end
+
+-- Especial do chefe: cratera no punho, rachaduras em todas as direções e lajes erguidas em anéis.
+function Efeitos.quebrarChao(corpo: Vector3, frente: Vector3)
+	local rumo = Vector3.new(frente.X, 0, frente.Z).Unit
+	local punho = corpo + rumo * 3
+	local chao = Vector3.new(punho.X, altura(punho) + 0.2, punho.Z)
+	local VIDA = 3.8
+	local cratera = pedra(Vector3.new(0.06, 6.5, 6.5), Color3.fromRGB(34, 26, 21), Enum.Material.Slate, VIDA + 0.8)
+	cratera.Shape = Enum.PartType.Cylinder
+	cratera.CFrame = CFrame.new(chao) * CFrame.Angles(0, 0, math.pi / 2)
+	cratera.Parent = pasta
+	task.delay(VIDA, function() TweenService:Create(cratera, TweenInfo.new(0.7), { Transparency = 1 }):Play() end)
+	for i = 1, 11 do
+		rachadura(chao + Vector3.new(0, 0.03, 0), i * 2 * math.pi / 11 + sorteio(-0.2, 0.2), if i % 2 == 0 then 6 else 4, 0.75, VIDA)
+	end
+	for _, anel in { { 3.6, 9, 1 }, { 7, 12, 0.85 }, { 10.8, 14, 0.62 } } do
+		local raio, quantas, escala = anel[1], anel[2], anel[3]
+		for i = 1, quantas do
+			if math.random() < 0.18 then continue end
+			local angulo = (i + sorteio(-0.3, 0.3)) * 2 * math.pi / quantas
+			local fora = Vector3.new(math.sin(angulo), 0, math.cos(angulo))
+			local p = chao + fora * (raio + sorteio(-0.6, 0.6))
+			-- Não nasce por dentro das pernas do chefe.
+			if (Vector3.new(p.X - corpo.X, 0, p.Z - corpo.Z)).Magnitude < 2.6 then continue end
+			levantarLaje(p, angulo, Vector3.new(sorteio(2, 3.2), sorteio(0.5, 0.8), sorteio(2, 3)) * escala, sorteio(-52, -28), raio * 0.014, VIDA + sorteio(-0.5, 0.4))
+			if i % 3 == 0 then task.delay(raio * 0.014, Efeitos.poeira, p + Vector3.new(0, 1, 0), 4, 1.7) end
+		end
+	end
+	estilhacos(chao, 20, 1)
+	Efeitos.poeira(chao + Vector3.new(0, 1, 0), 22, 2.6)
+	Efeitos.som("Quebra", chao, 0.5)
+	Efeitos.som("AcertoForte", chao, 0.5)
+	abalar(chao, 1.5, 70)
+end
+
+-- Machado cravado: uma fenda reta à frente, com lajes dos dois lados.
+function Efeitos.fenda(posicao: Vector3, frente: Vector3)
+	local rumo = Vector3.new(frente.X, 0, frente.Z).Unit
+	local chao = Vector3.new(posicao.X, altura(posicao) + 0.2, posicao.Z)
+	local angulo = math.atan2(rumo.X, rumo.Z)
+	rachadura(chao, angulo, 3, 0.7, 2.2)
+	rachadura(chao, angulo + 0.6, 2, 0.4, 2.2)
+	rachadura(chao, angulo - 0.6, 2, 0.4, 2.2)
+	for i = 1, 3 do
+		for _, lado in { -1, 1 } do
+			local p = chao + rumo * (i * 1.7 - 0.6) + rumo:Cross(Vector3.yAxis) * lado * 0.9
+			levantarLaje(p, angulo - lado * math.pi / 2, Vector3.new(1.6, 0.45, 1.3), sorteio(-42, -24), i * 0.03, 2.2)
+		end
+	end
+	estilhacos(chao + rumo, 8, 0.7)
+	Efeitos.poeira(chao + Vector3.new(0, 1, 0), 12, 1.6)
+	Efeitos.som("AcertoForte", chao, 0.7)
+	abalar(chao, 0.7, 50)
+end
+
+-- Rugido de entrada: anel de poeira, tom grave e tremor longo.
+function Efeitos.rugido(posicao: Vector3)
+	Efeitos.som("Alerta", posicao, 0.5)
+	for i = 0, 5 do
+		task.delay(i * 0.13, abalar, posicao, 0.35, 70)
+	end
+	for i = 1, 8 do
+		Efeitos.poeira(posicao + CFrame.Angles(0, i * math.pi / 4, 0).LookVector * 3, 3, 1.4)
+	end
+end
+
+function Efeitos.passo(posicao: Vector3)
+	Efeitos.poeira(posicao, 4, 0.9)
+	abalar(posicao, 0.13, 45)
 end
 
 function Efeitos.cancelar(modelo: Model)
@@ -290,7 +454,7 @@ RunService.PreRender:Connect(function()
 			continue
 		end
 		local fase = math.clamp(t, 0.02, 1)
-		local largura = 2 * marca.setor.alcance * math.tan(math.rad(marca.setor.angulo) / FATIAS) * fase
+		local largura = 2 * marca.setor.alcance * math.tan(math.rad(marca.setor.angulo) / #marca.bordas) * fase
 		for i, ponta in marca.pontas do
 			ponta.WorldPosition = marca.centro:Lerp(marca.bordas[i], fase)
 			marca.feixes[i].Width1 = largura
@@ -388,15 +552,18 @@ local function barra(instancia: Instance)
 	local placa = Instance.new("BillboardGui")
 	placa.Name = "Vida do inimigo"
 	placa.Adornee = cabeca
-	placa.Size = UDim2.fromOffset(180, 30)
-	placa.StudsOffset = Vector3.new(0, 1.75, 0)
-	placa.MaxDistance = 48
+	-- O chefe é maior e tem capacete alto: a placa sobe, cresce e aparece de mais longe.
+	local ehChefe = instancia.Name == "Chefe"
+	local largura = if ehChefe then 230 else 118
+	placa.Size = UDim2.fromOffset(if ehChefe then 300 else 180, 34)
+	placa.StudsOffset = Vector3.new(0, if ehChefe then 3.6 else 1.75, 0)
+	placa.MaxDistance = if ehChefe then 80 else 48
 	placa.Parent = pasta
 	local nome = Instance.new("TextLabel")
 	nome.Size = UDim2.new(1, 0, 0, 17)
 	nome.BackgroundTransparency = 1
 	nome.Font = Enum.Font.Merriweather
-	nome.TextSize = 17
+	nome.TextSize = if ehChefe then 20 else 17
 	nome.TextStrokeTransparency = 0.1
 	nome.Parent = placa
 	-- A cor avisa a diferença de nível: claro, âmbar para mais forte e vermelho para forte demais.
@@ -419,7 +586,7 @@ local function barra(instancia: Instance)
 		return f
 	end
 	local fundo = faixa(Color3.fromRGB(28, 20, 18), nome)
-	fundo.Position, fundo.Size = UDim2.new(0.5, -59, 0, 19), UDim2.fromOffset(118, 8)
+	fundo.Position, fundo.Size = UDim2.new(0.5, -largura / 2, 0, if ehChefe then 21 else 19), UDim2.fromOffset(largura, if ehChefe then 11 else 8)
 	local traco = Instance.new("UIStroke")
 	traco.Color, traco.Transparency = Color3.fromRGB(196, 150, 88), 0.25
 	traco.Parent = fundo

@@ -1,11 +1,23 @@
 # Estado atual do RPG
 
+## Luta do chefe dos bandidos (31/12/2026, Sabrina)
+
+- Chefe de nível 10, vida 260 e 200 XP, valores em `Catalogo.inimigos.chefe`. Persegue o jogador pela arena inteira e volta 60 s depois de vencido. Se a arena esvaziar, volta ao trono e recupera a vida.
+- Ordem dos golpes: dois talhos seguidos, machado cravado no chão, dois talhos, soco. O soco avisa por 1,7 s, atinge todos em um raio de 15 studs, inclusive atrás dele, e deixa o chefe preso por 1,9 s.
+- A pedido do proprietário, animações só do chefe em `PosturaChefe.luau`: repouso, passos pesados, rugido de entrada e golpes com salto. No soco, o chão racha e levanta lajes; tudo é apresentação do cliente, sem colisão, e some depois. Dano e XP continuam no servidor.
+- O XP do chefe exige a primeira missão concluída, igual ao guarda. Lutar antes do nível 10 é permitido.
+- Mapa: `Centro da arena` e `Ponto do chefe`, invisíveis, dentro de `Arena do chefe`.
+- Play local no computador, com vida e deslocamento ajustados por script: soco dá 0 fora do círculo e 72 atrás dele; bloqueio, guarda quebrada, aparo e rolamento respondem; vitória no nível 3 em 88 s com 200 XP uma vez; retorno em cerca de 60 s; fuga cura o chefe. Primeira missão e bandidos sem regressão. 60 quadros por segundo no soco, sem erros no console.
+- Não testados: celular, dois jogadores, dificuldade com vida normal no nível 10, outras armas contra o chefe.
+- Revisor (subagente, só leitura): sem falha grave; dano, XP e crédito só no servidor. Corrigidos: jogador na frente protegia quem estava atrás do soco; chefe andava no meio do golpe sem alvo; golpe pesado empurrava o chefe preso; falta do modelo travava o servidor.
+- Decisão em aberto: um único acerto paga os 200 XP inteiros, como nos bandidos. Definir participação mínima antes do baú.
+- Pendente: aceite da luta pelo proprietário. Próximo passo, só depois dele: missão do chefe, baú e raridades.
+
 ## Visual do chefe dos bandidos (31/12/2026, Sabrina)
 
 - `Chefe dos bandidos` em `ServerStorage/Modelos da Vigília`: boneco R15 comum com roupas da conta Roblox, listadas em [assets](assets-v03.md). Usa o Machado do projeto. O atributo `Escala` (1,35) deve ser aplicado depois de `Trajes.equipar`, para a arma crescer junto.
 - Conferido em Play na arena, parado ao lado do jogador. Console sem mensagens.
-- O modelo ainda não aparece no jogo. A luta não foi iniciada.
-- Pendente: aprovação do visual pelo proprietário. Próximo passo: golpes, soco no chão em área com aviso e nível 10, com revisão do Revisor. Depois, missão, baú e raridades.
+- Visual aprovado pelo proprietário em 31/12/2026.
 
 ## Visual da arena do chefe (31/12/2026, Sabrina)
 

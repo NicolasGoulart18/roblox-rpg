@@ -132,27 +132,27 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>9.32859802</X>
-					<Y>102.062912</Y>
-					<Z>-287.471527</Z>
-					<R00>0.65989095</R00>
-					<R01>-0.550384462</R01>
-					<R02>0.511488974</R02>
+					<X>-82.5424805</X>
+					<Y>82.9992752</Y>
+					<Z>-321.580719</Z>
+					<R00>0.420960784</R00>
+					<R01>-0.0852530822</R01>
+					<R02>0.903063655</R02>
 					<R10>-0</R10>
-					<R11>0.680749655</R11>
-					<R12>0.732516229</R12>
-					<R20>-0.751361489</R20>
-					<R21>-0.483380824</R21>
-					<R22>0.449220479</R22>
+					<R11>0.99557358</R11>
+					<R12>0.0939863995</R12>
+					<R20>-0.907078922</R20>
+					<R21>-0.0395645872</R21>
+					<R22>0.419097394</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>8.30562401</X>
-					<Y>100.597885</Y>
-					<Z>-288.369965</Z>
+					<X>-84.3486099</X>
+					<Y>82.8113022</Y>
+					<Z>-322.418915</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -299267,6 +299267,210 @@ YTI4ZGFmOTMw]]></BinaryString>
 						</Item>
 					</Item>
 				</Item>
+				<Item class="Part" referent="RBXACAD73411F3D4F0BB35DD5EF7120AD77">
+					<Properties>
+						<token name="shape">1</token>
+						<token name="formFactorRaw">1</token>
+						<bool name="Anchored">true</bool>
+						<bool name="AudioCanCollide">true</bool>
+						<float name="BackParamA">-0.5</float>
+						<float name="BackParamB">0.5</float>
+						<token name="BackSurface">0</token>
+						<token name="BackSurfaceInput">0</token>
+						<float name="BottomParamA">-0.5</float>
+						<float name="BottomParamB">0.5</float>
+						<token name="BottomSurface">4</token>
+						<token name="BottomSurfaceInput">0</token>
+						<CoordinateFrame name="CFrame">
+							<X>-92</X>
+							<Y>65</Y>
+							<Z>-327</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<bool name="CanCollide">false</bool>
+						<bool name="CanQuery">false</bool>
+						<bool name="CanTouch">false</bool>
+						<bool name="CastShadow">true</bool>
+						<string name="CollisionGroup">Default</string>
+						<int name="CollisionGroupId">0</int>
+						<Color3uint8 name="Color3uint8">4283914062</Color3uint8>
+						<PhysicalProperties name="CustomPhysicalProperties">
+							<CustomPhysics>false</CustomPhysics>
+						</PhysicalProperties>
+						<bool name="EnableFluidForces">true</bool>
+						<float name="FrontParamA">-0.5</float>
+						<float name="FrontParamB">0.5</float>
+						<token name="FrontSurface">0</token>
+						<token name="FrontSurfaceInput">0</token>
+						<float name="LeftParamA">-0.5</float>
+						<float name="LeftParamB">0.5</float>
+						<token name="LeftSurface">0</token>
+						<token name="LeftSurfaceInput">0</token>
+						<bool name="Locked">false</bool>
+						<bool name="Massless">false</bool>
+						<token name="Material">800</token>
+						<string name="MaterialVariantSerialized"></string>
+						<CoordinateFrame name="PivotOffset">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<float name="Reflectance">0</float>
+						<float name="RightParamA">-0.5</float>
+						<float name="RightParamB">0.5</float>
+						<token name="RightSurface">0</token>
+						<token name="RightSurfaceInput">0</token>
+						<int name="RootPriority">0</int>
+						<Vector3 name="RotVelocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<float name="TopParamA">-0.5</float>
+						<float name="TopParamB">0.5</float>
+						<token name="TopSurface">3</token>
+						<token name="TopSurfaceInput">0</token>
+						<float name="Transparency">1</float>
+						<Vector3 name="Velocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<Vector3 name="size">
+							<X>1</X>
+							<Y>1</Y>
+							<Z>1</Z>
+						</Vector3>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">606b9a6d3e9d5c6a0b40151e000045be</UniqueId>
+						<string name="Name">Centro da arena</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">585a9523a76f32ba0b47ef98000088e5</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="Part" referent="RBX713FBBD2EEAD4A33AF44E6441AAF3827">
+					<Properties>
+						<token name="shape">1</token>
+						<token name="formFactorRaw">1</token>
+						<bool name="Anchored">true</bool>
+						<bool name="AudioCanCollide">true</bool>
+						<float name="BackParamA">-0.5</float>
+						<float name="BackParamB">0.5</float>
+						<token name="BackSurface">0</token>
+						<token name="BackSurfaceInput">0</token>
+						<float name="BottomParamA">-0.5</float>
+						<float name="BottomParamB">0.5</float>
+						<token name="BottomSurface">4</token>
+						<token name="BottomSurfaceInput">0</token>
+						<CoordinateFrame name="CFrame">
+							<X>-113</X>
+							<Y>66.1999969</Y>
+							<Z>-327</Z>
+							<R00>0</R00>
+							<R01>0</R01>
+							<R02>-1</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>-0</R12>
+							<R20>1</R20>
+							<R21>0</R21>
+							<R22>-0</R22>
+						</CoordinateFrame>
+						<bool name="CanCollide">false</bool>
+						<bool name="CanQuery">false</bool>
+						<bool name="CanTouch">false</bool>
+						<bool name="CastShadow">true</bool>
+						<string name="CollisionGroup">Default</string>
+						<int name="CollisionGroupId">0</int>
+						<Color3uint8 name="Color3uint8">4283914062</Color3uint8>
+						<PhysicalProperties name="CustomPhysicalProperties">
+							<CustomPhysics>false</CustomPhysics>
+						</PhysicalProperties>
+						<bool name="EnableFluidForces">true</bool>
+						<float name="FrontParamA">-0.5</float>
+						<float name="FrontParamB">0.5</float>
+						<token name="FrontSurface">0</token>
+						<token name="FrontSurfaceInput">0</token>
+						<float name="LeftParamA">-0.5</float>
+						<float name="LeftParamB">0.5</float>
+						<token name="LeftSurface">0</token>
+						<token name="LeftSurfaceInput">0</token>
+						<bool name="Locked">false</bool>
+						<bool name="Massless">false</bool>
+						<token name="Material">800</token>
+						<string name="MaterialVariantSerialized"></string>
+						<CoordinateFrame name="PivotOffset">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<float name="Reflectance">0</float>
+						<float name="RightParamA">-0.5</float>
+						<float name="RightParamB">0.5</float>
+						<token name="RightSurface">0</token>
+						<token name="RightSurfaceInput">0</token>
+						<int name="RootPriority">0</int>
+						<Vector3 name="RotVelocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<float name="TopParamA">-0.5</float>
+						<float name="TopParamB">0.5</float>
+						<token name="TopSurface">3</token>
+						<token name="TopSurfaceInput">0</token>
+						<float name="Transparency">1</float>
+						<Vector3 name="Velocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<Vector3 name="size">
+							<X>1</X>
+							<Y>1</Y>
+							<Z>1</Z>
+						</Vector3>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">606b9a6d3e9d5c6a0b40151e000045be</UniqueId>
+						<string name="Name">Ponto do chefe</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">585a9523a76f32ba0b47ef98000088e6</UniqueId>
+					</Properties>
+				</Item>
 			</Item>
 		</Item>
 		<Item class="Folder" referent="RBXA6991D2F874241A5B5910BCFA13B5011">
@@ -399576,6 +399780,7 @@ local controle = rede:WaitForChild("Combate") :: RemoteEvent
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 local Postura = require(script.Parent:WaitForChild("PosturaCombate"))
+local Chefe = require(script.Parent:WaitForChild("PosturaChefe"))
 local moldeFlecha = ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model
 
 local gui = Instance.new("ScreenGui")
@@ -399750,7 +399955,7 @@ atualizarControles()
 -- Poses locais em eixos anatômicos. O servidor envia apenas a decisão e os
 -- marcos temporais. Nenhum Transform do cliente participa do cálculo de dano.
 type Pose = { [string]: CFrame }
-type Canal = { nome: string, inicio: number, contato: number, duracao: number, direcao: Vector3?, sentido: number? }
+type Canal = { nome: string, inicio: number, contato: number, duracao: number, direcao: Vector3?, sentido: number?, emendado: boolean? }
 -- Trecho autorizado pelo servidor e percorrido pelo dono do personagem.
 type Deslize = { inicio: number, tempo: number, origem: Vector3, percurso: Vector3, frente: Vector3, rolar: boolean, ate: number }
 local deslize: Deslize? = nil
@@ -399759,7 +399964,7 @@ type Osso = { junta: Junta, eixo: CFrame, original: CFrame? }
 type Rig = {
 	ossos: { [string]: Osso }, acao: Canal?, impacto: Canal?, rastro: Trail?,
 	perna: number?, medidas: Postura.Medidas?, parada: { fase: number, ate: number }?,
-	flecha: Model?, no: number?,
+	flecha: Model?, no: number?, fase: number?,
 }
 local ativos: { [Model]: Rig } = {}
 local run = game:GetService("RunService")
@@ -399797,6 +400002,8 @@ local cortes: { [string]: { Pose } } = {
 	Emboscada = { erguido, centro, fim },
 	Esmagar = { levantar, centro, esmagar },
 	Pesado = { levantar, centro, esmagar },
+	-- Do chefe. As poses vêm de PosturaChefe.
+	Varrer = {}, Volta = {}, Rachar = {}, Soco = {},
 	Riposta = { guarda, estocada, baixo },
 	Disparo = { puxar, puxar, soltar }, -- tronco e braços vêm de Postura.atirar
 }
@@ -399885,6 +400092,8 @@ end
 
 local function amostra(acao: Canal, t: number): (Pose, Pose, number, number)
 	local nome, contato = acao.nome, acao.contato
+	local um, dois, mistura, forca = Chefe.amostrar(nome, t, contato, acao.duracao, acao.emendado == true)
+	if um then return um, dois, mistura, forca end
 	local corte = cortes[nome]
 	if corte then
 		local inicio = contato - (if nome == "Emboscada" or nome == "Martelo" or nome == "Pesado" or nome == "Esmagar" then 0.16 else 0.095)
@@ -400038,7 +400247,7 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 	local rig = ativos[modelo] or lerRig(modelo)
 	ativos[modelo] = rig
 	if rig.acao and rig.acao.nome == "Queda" then return end
-	local canal: Canal = { nome = nome, inicio = inicio, contato = contato, duracao = duracao }
+	local canal: Canal = { nome = nome, inicio = inicio, contato = contato, duracao = duracao, emendado = nome == "Volta" and rig.acao ~= nil }
 	local raiz = modelo:FindFirstChild("HumanoidRootPart")
 	if dados and dados.percurso and raiz and raiz:IsA("BasePart") then
 		local percurso, frente = dados.percurso :: Vector3, dados.frente :: Vector3
@@ -400060,17 +400269,29 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 		if nome == "Disparo" then
 			Efeitos.som("Corda", raiz.Position, if contato > 0.6 then 0.8 else 1.15)
 		elseif cortes[nome] then
-			local pesado = nome == "Pesado" or nome == "Martelo" or nome == "Esmagar"
+			local pesado = nome == "Pesado" or nome == "Martelo" or nome == "Esmagar" or nome == "Soco" or nome == "Rachar"
 			task.delay(math.max(0, inicio + contato - 0.13 - workspace:GetServerTimeNow()), function()
 				if rig.acao == canal then
 					Efeitos.som(if pesado then "CortePesado" else "Corte", raiz.Position, if nome == "Emboscada" then 0.88 else 1)
 				end
 			end)
-			if nome == "Pesado" or nome == "Esmagar" then
+			if nome == "Soco" then
+				task.delay(math.max(0, inicio + contato - workspace:GetServerTimeNow()), function()
+					if rig.acao == canal then Efeitos.quebrarChao(raiz.Position, raiz.CFrame.LookVector) end
+				end)
+			elseif nome == "Rachar" then
+				task.delay(math.max(0, inicio + contato - workspace:GetServerTimeNow()), function()
+					if rig.acao == canal then Efeitos.fenda(raiz.Position + raiz.CFrame.LookVector * 3.2, raiz.CFrame.LookVector) end
+				end)
+			elseif nome == "Pesado" or nome == "Esmagar" then
 				task.delay(math.max(0, inicio + contato + 0.06 - workspace:GetServerTimeNow()), function()
 					if rig.acao == canal then Efeitos.poeira(raiz.Position + raiz.CFrame.LookVector * 3.4, 12, 1.3) end
 				end)
 			end
+		elseif nome == "Rugido" then
+			task.delay(math.max(0, inicio + contato - workspace:GetServerTimeNow()), function()
+				if rig.acao == canal then Efeitos.rugido(raiz.Position) end
+			end)
 		elseif nome == "Esquiva" or nome == "Rolamento" then
 			Efeitos.poeira(raiz.Position, if nome == "Rolamento" then 12 else 8, 1)
 			Efeitos.som("Corte", raiz.Position, 0.7)
@@ -400262,6 +400483,7 @@ run.PreSimulation:Connect(function(dt: number)
 		local acao, impacto = rig.acao, rig.impacto
 		local raiz = modelo:FindFirstChild("HumanoidRootPart")
 		local inimigo = modelo:HasTag("InimigoVigilia")
+		local chefe = inimigo and modelo.Name == "Chefe"
 		local armado = (inimigo or Players:GetPlayerFromCharacter(modelo) ~= nil) and modelo:FindFirstChild("Espada de guarda")
 		local punho = rig.ossos.Punho
 		if armado and (not punho or not punho.junta:IsDescendantOf(armado)) then
@@ -400287,7 +400509,7 @@ run.PreSimulation:Connect(function(dt: number)
 			continue
 		end
 		if rig.rastro then
-			rig.rastro.Enabled = acao ~= nil and cortes[acao.nome] ~= nil and t > acao.contato - 0.14 and t < acao.contato + 0.15
+			rig.rastro.Enabled = acao ~= nil and cortes[acao.nome] ~= nil and acao.nome ~= "Soco" and t > acao.contato - 0.16 and t < acao.contato + 0.15
 		end
 		local a, b, alfa, peso = alto, alto, 0, 0
 		if acao then a, b, alfa, peso = amostra(acao, t) end
@@ -400310,7 +400532,7 @@ run.PreSimulation:Connect(function(dt: number)
 			recuo = suave(fase/impacto.contato)*suave((impacto.duracao-fase)/(impacto.duracao-impacto.contato))
 			local um,dois,f = quadro("Hit_Chest",fase/impacto.duracao)
 			choque = um.Root:Lerp(dois.Root,f)
-			if impacto.nome == "Aparo" then recuo *= 0.46 end
+			if impacto.nome == "Aparo" or chefe then recuo *= 0.46 end
 		end
 		local bruta: Pose = {}
 		for chave in a do
@@ -400322,7 +400544,18 @@ run.PreSimulation:Connect(function(dt: number)
 			bruta[chave] = d
 		end
 		local ativa = articular(bruta, rig, correndo and rig.perna ~= nil)
-		local repouso = Postura.repouso(tipo, comEscudo, andando, inimigo, agora)
+		local repouso: Pose
+		if chefe then
+			local antes = rig.fase or 0
+			local fase = Chefe.fase(antes, velocidade, dt)
+			rig.fase = fase
+			repouso = Chefe.repouso(agora, fase, velocidade)
+			if not acao and raiz and raiz:IsA("BasePart") and math.floor(fase / math.pi) ~= math.floor(antes / math.pi) then
+				Efeitos.passo(raiz.Position)
+			end
+		else
+			repouso = Postura.repouso(tipo, comEscudo, andando, inimigo, agora)
+		end
 		if evasiva and acao and medidas then
 			local u = math.clamp(t / acao.duracao, 0, 1)
 			ativa = if acao.nome == "Rolamento" then Postura.rolar(u, acao.sentido or 1, medidas, tipo == "Arco")
@@ -400337,13 +400570,14 @@ run.PreSimulation:Connect(function(dt: number)
 				ativa.LeftShoulder, ativa.LeftElbow = Postura.guardarEscudo()
 			end
 			apoiar(ativa, bruta, rig)
+			if bruta.Salto and ativa.Root then ativa.Root += bruta.Salto.Position end
 		end
 		if tipo == "Arco" then
 			ativa.Arma = ativa.Arma or repouso.Arma
 		else
 			ativa.Arma = ativa.Arma or Postura.daLamina(ativa.Punho or CFrame.identity)
 		end
-		if inimigo then
+		if inimigo and not chefe then
 			andar(repouso, agora, velocidade)
 			if not rig.perna then repouso.RightHip, repouso.LeftHip = CFrame.identity, CFrame.identity end
 		end
@@ -401434,7 +401668,6 @@ end)
 -- Marca no chão. O preenchimento chega à borda no instante do contato.
 type Marca = { base: Part, inicio: number, contato: number, setor: Setor, centro: Vector3, bordas: { Vector3 }, pontas: { Attachment }, feixes: { Beam } }
 local marcas: { [Model]: Marca } = {}
-local FATIAS = 8
 
 function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: number, setor: Setor)
 	Efeitos.cancelar(modelo)
@@ -401479,10 +401712,12 @@ function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: 
 		base = base, inicio = inicio, contato = contato, setor = setor, centro = centro, bordas = {}, pontas = {}, feixes = {},
 	}
 	local meia = math.rad(setor.angulo)
-	local passo = meia * 2 / FATIAS
+	local volta = setor.angulo >= 180
+	local fatias = if volta then 20 else 8
+	local passo = meia * 2 / fatias
 	local largura = 2 * setor.alcance * math.tan(passo / 2)
 	local anterior: Vector3? = nil
-	for i = 0, FATIAS do
+	for i = 0, fatias do
 		local lado = noChao(centro + CFrame.Angles(0, -meia + passo * i, 0) * frente * setor.alcance)
 		if anterior then
 			feixe(anterior, lado, 0.15, 0.15, 0.9)
@@ -401493,11 +401728,174 @@ function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: 
 			table.insert(marca.pontas, ponta)
 			table.insert(marca.feixes, cheio)
 		end
-		if i == 0 or i == FATIAS then feixe(centro, lado, 0.15, 0.15, 0.9) end
+		if not volta and (i == 0 or i == fatias) then feixe(centro, lado, 0.15, 0.15, 0.9) end
 		anterior = lado
 	end
 	marcas[modelo] = marca
 	if setor.forte then Efeitos.som("Alerta", origem.Position) end
+end
+
+-- CHÃO QUEBRADO. Peças só da tela, sem colisão, que afundam e somem depois.
+local function pedra(tamanho: Vector3, cor: Color3, material: Enum.Material, vida: number): Part
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery = true, false, false, false
+	p.CastShadow = tamanho.Y > 0.3
+	p.Size, p.Color, p.Material = tamanho, cor, material
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	Debris:AddItem(p, vida)
+	return p
+end
+local function sorteio(a: number, b: number): number
+	return a + (b - a) * math.random()
+end
+local function tomDePedra(): Color3
+	return Color3.fromRGB(122, 112, 98):Lerp(Color3.fromRGB(92, 74, 58), math.random())
+end
+local function abalar(posicao: Vector3, forca: number, alcance: number)
+	local camera = workspace.CurrentCamera
+	if camera then Efeitos.tremer(forca * math.clamp(1 - (camera.CFrame.Position - posicao).Magnitude / alcance, 0, 1)) end
+end
+local function altura(posicao: Vector3): number
+	local filtro = RaycastParams.new()
+	filtro.FilterType = Enum.RaycastFilterType.Include
+	filtro.FilterDescendantsInstances = { workspace.Terrain }
+	local chao = workspace:Raycast(posicao + Vector3.new(0, 2, 0), Vector3.new(0, -14, 0), filtro)
+	return if chao then chao.Position.Y else posicao.Y - 4
+end
+
+-- Rachadura em ziguezague que corre pelo chão a partir de um ponto.
+local function rachadura(inicio: Vector3, angulo: number, trechos: number, largura: number, vida: number)
+	local p = inicio
+	for i = 1, trechos do
+		angulo += sorteio(-0.5, 0.5)
+		local comprimento = sorteio(1.5, 2.7)
+		local rumo = Vector3.new(math.sin(angulo), 0, math.cos(angulo))
+		local fim = p + rumo * comprimento
+		local risco = pedra(Vector3.new(largura * (1 - (i - 1) / trechos) + 0.08, 0.05, comprimento + 0.25), Color3.fromRGB(26, 20, 17), Enum.Material.Slate, vida + 0.8)
+		risco.CFrame = CFrame.lookAlong((p + fim) / 2, rumo)
+		task.delay(i * 0.022, function() risco.Parent = pasta end)
+		task.delay(vida, function() TweenService:Create(risco, TweenInfo.new(0.7), { Transparency = 1 }):Play() end)
+		p = fim
+	end
+end
+
+-- Laje que salta do chão, inclinada para fora, e depois afunda.
+local function levantarLaje(posicao: Vector3, angulo: number, tamanho: Vector3, inclinacao: number, espera: number, vida: number)
+	local laje = pedra(tamanho, tomDePedra(), Enum.Material.Slate, vida + 1.2)
+	local certo = CFrame.new(posicao) * CFrame.Angles(0, angulo, 0) * CFrame.Angles(math.rad(inclinacao), sorteio(-0.3, 0.3), math.rad(sorteio(-12, 12)))
+	laje.CFrame = CFrame.new(posicao - Vector3.new(0, tamanho.Z + 0.5, 0)) * CFrame.Angles(0, angulo, 0)
+	task.delay(espera, function()
+		laje.Parent = pasta
+		TweenService:Create(laje, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = certo }):Play()
+	end)
+	task.delay(vida, function()
+		TweenService:Create(laje, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			CFrame = certo - Vector3.new(0, tamanho.Z + 0.8, 0),
+		}):Play()
+	end)
+end
+
+-- Pedaços que voam, caem e param no chão.
+local function estilhacos(centro: Vector3, quantos: number, forca: number)
+	local voando = {}
+	for _ = 1, quantos do
+		local lado = sorteio(0.3, 0.95)
+		local p = pedra(Vector3.new(lado, lado * 0.8, lado * 1.1), tomDePedra(), Enum.Material.Slate, 3.2)
+		p.CFrame = CFrame.new(centro)
+		p.Parent = pasta
+		local angulo = sorteio(0, 2 * math.pi)
+		local plano = sorteio(6, 17) * forca
+		table.insert(voando, {
+			p = p, chao = centro.Y + lado * 0.3, v = Vector3.new(math.sin(angulo) * plano, sorteio(18, 36) * forca, math.cos(angulo) * plano),
+			giro = Vector3.new(sorteio(-9, 9), sorteio(-9, 9), sorteio(-9, 9)),
+		})
+	end
+	local inicio, ligacao = os.clock(), nil :: RBXScriptConnection?
+	ligacao = RunService.PreRender:Connect(function()
+		local t = os.clock() - inicio
+		local ativo = false
+		for _, e in voando do
+			local pos = centro + e.v * t - Vector3.new(0, 45 * t * t, 0)
+			if pos.Y > e.chao or t < 0.1 then
+				ativo = true
+				e.p.CFrame = CFrame.new(pos) * CFrame.Angles(e.giro.X * t, e.giro.Y * t, e.giro.Z * t)
+			end
+		end
+		if not ativo or t > 2.5 then
+			if ligacao then ligacao:Disconnect() end
+			for _, e in voando do TweenService:Create(e.p, TweenInfo.new(0.6, Enum.EasingStyle.Linear, Enum.EasingDirection.In, 0, false, 1.2), { Transparency = 1 }):Play() end
+		end
+	end)
+end
+
+-- Especial do chefe: cratera no punho, rachaduras em todas as direções e lajes erguidas em anéis.
+function Efeitos.quebrarChao(corpo: Vector3, frente: Vector3)
+	local rumo = Vector3.new(frente.X, 0, frente.Z).Unit
+	local punho = corpo + rumo * 3
+	local chao = Vector3.new(punho.X, altura(punho) + 0.2, punho.Z)
+	local VIDA = 3.8
+	local cratera = pedra(Vector3.new(0.06, 6.5, 6.5), Color3.fromRGB(34, 26, 21), Enum.Material.Slate, VIDA + 0.8)
+	cratera.Shape = Enum.PartType.Cylinder
+	cratera.CFrame = CFrame.new(chao) * CFrame.Angles(0, 0, math.pi / 2)
+	cratera.Parent = pasta
+	task.delay(VIDA, function() TweenService:Create(cratera, TweenInfo.new(0.7), { Transparency = 1 }):Play() end)
+	for i = 1, 11 do
+		rachadura(chao + Vector3.new(0, 0.03, 0), i * 2 * math.pi / 11 + sorteio(-0.2, 0.2), if i % 2 == 0 then 6 else 4, 0.75, VIDA)
+	end
+	for _, anel in { { 3.6, 9, 1 }, { 7, 12, 0.85 }, { 10.8, 14, 0.62 } } do
+		local raio, quantas, escala = anel[1], anel[2], anel[3]
+		for i = 1, quantas do
+			if math.random() < 0.18 then continue end
+			local angulo = (i + sorteio(-0.3, 0.3)) * 2 * math.pi / quantas
+			local fora = Vector3.new(math.sin(angulo), 0, math.cos(angulo))
+			local p = chao + fora * (raio + sorteio(-0.6, 0.6))
+			-- Não nasce por dentro das pernas do chefe.
+			if (Vector3.new(p.X - corpo.X, 0, p.Z - corpo.Z)).Magnitude < 2.6 then continue end
+			levantarLaje(p, angulo, Vector3.new(sorteio(2, 3.2), sorteio(0.5, 0.8), sorteio(2, 3)) * escala, sorteio(-52, -28), raio * 0.014, VIDA + sorteio(-0.5, 0.4))
+			if i % 3 == 0 then task.delay(raio * 0.014, Efeitos.poeira, p + Vector3.new(0, 1, 0), 4, 1.7) end
+		end
+	end
+	estilhacos(chao, 20, 1)
+	Efeitos.poeira(chao + Vector3.new(0, 1, 0), 22, 2.6)
+	Efeitos.som("Quebra", chao, 0.5)
+	Efeitos.som("AcertoForte", chao, 0.5)
+	abalar(chao, 1.5, 70)
+end
+
+-- Machado cravado: uma fenda reta à frente, com lajes dos dois lados.
+function Efeitos.fenda(posicao: Vector3, frente: Vector3)
+	local rumo = Vector3.new(frente.X, 0, frente.Z).Unit
+	local chao = Vector3.new(posicao.X, altura(posicao) + 0.2, posicao.Z)
+	local angulo = math.atan2(rumo.X, rumo.Z)
+	rachadura(chao, angulo, 3, 0.7, 2.2)
+	rachadura(chao, angulo + 0.6, 2, 0.4, 2.2)
+	rachadura(chao, angulo - 0.6, 2, 0.4, 2.2)
+	for i = 1, 3 do
+		for _, lado in { -1, 1 } do
+			local p = chao + rumo * (i * 1.7 - 0.6) + rumo:Cross(Vector3.yAxis) * lado * 0.9
+			levantarLaje(p, angulo - lado * math.pi / 2, Vector3.new(1.6, 0.45, 1.3), sorteio(-42, -24), i * 0.03, 2.2)
+		end
+	end
+	estilhacos(chao + rumo, 8, 0.7)
+	Efeitos.poeira(chao + Vector3.new(0, 1, 0), 12, 1.6)
+	Efeitos.som("AcertoForte", chao, 0.7)
+	abalar(chao, 0.7, 50)
+end
+
+-- Rugido de entrada: anel de poeira, tom grave e tremor longo.
+function Efeitos.rugido(posicao: Vector3)
+	Efeitos.som("Alerta", posicao, 0.5)
+	for i = 0, 5 do
+		task.delay(i * 0.13, abalar, posicao, 0.35, 70)
+	end
+	for i = 1, 8 do
+		Efeitos.poeira(posicao + CFrame.Angles(0, i * math.pi / 4, 0).LookVector * 3, 3, 1.4)
+	end
+end
+
+function Efeitos.passo(posicao: Vector3)
+	Efeitos.poeira(posicao, 4, 0.9)
+	abalar(posicao, 0.13, 45)
 end
 
 function Efeitos.cancelar(modelo: Model)
@@ -401517,7 +401915,7 @@ RunService.PreRender:Connect(function()
 			continue
 		end
 		local fase = math.clamp(t, 0.02, 1)
-		local largura = 2 * marca.setor.alcance * math.tan(math.rad(marca.setor.angulo) / FATIAS) * fase
+		local largura = 2 * marca.setor.alcance * math.tan(math.rad(marca.setor.angulo) / #marca.bordas) * fase
 		for i, ponta in marca.pontas do
 			ponta.WorldPosition = marca.centro:Lerp(marca.bordas[i], fase)
 			marca.feixes[i].Width1 = largura
@@ -401615,15 +402013,18 @@ local function barra(instancia: Instance)
 	local placa = Instance.new("BillboardGui")
 	placa.Name = "Vida do inimigo"
 	placa.Adornee = cabeca
-	placa.Size = UDim2.fromOffset(180, 30)
-	placa.StudsOffset = Vector3.new(0, 1.75, 0)
-	placa.MaxDistance = 48
+	-- O chefe é maior e tem capacete alto: a placa sobe, cresce e aparece de mais longe.
+	local ehChefe = instancia.Name == "Chefe"
+	local largura = if ehChefe then 230 else 118
+	placa.Size = UDim2.fromOffset(if ehChefe then 300 else 180, 34)
+	placa.StudsOffset = Vector3.new(0, if ehChefe then 3.6 else 1.75, 0)
+	placa.MaxDistance = if ehChefe then 80 else 48
 	placa.Parent = pasta
 	local nome = Instance.new("TextLabel")
 	nome.Size = UDim2.new(1, 0, 0, 17)
 	nome.BackgroundTransparency = 1
 	nome.Font = Enum.Font.Merriweather
-	nome.TextSize = 17
+	nome.TextSize = if ehChefe then 20 else 17
 	nome.TextStrokeTransparency = 0.1
 	nome.Parent = placa
 	-- A cor avisa a diferença de nível: claro, âmbar para mais forte e vermelho para forte demais.
@@ -401646,7 +402047,7 @@ local function barra(instancia: Instance)
 		return f
 	end
 	local fundo = faixa(Color3.fromRGB(28, 20, 18), nome)
-	fundo.Position, fundo.Size = UDim2.new(0.5, -59, 0, 19), UDim2.fromOffset(118, 8)
+	fundo.Position, fundo.Size = UDim2.new(0.5, -largura / 2, 0, if ehChefe then 21 else 19), UDim2.fromOffset(largura, if ehChefe then 11 else 8)
 	local traco = Instance.new("UIStroke")
 	traco.Color, traco.Transparency = Color3.fromRGB(196, 150, 88), 0.25
 	traco.Parent = fundo
@@ -404419,6 +404820,178 @@ tela.Parent = playerGui
 					<UniqueId name="UniqueId">2f29646868e7e4060b474d9c0001c49f</UniqueId>
 				</Properties>
 			</Item>
+			<Item class="ModuleScript" referent="RBXF62E4CAE8DAA4FCBB87DEC9F3EF5C48B">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- Animações próprias do chefe dos bandidos. Só apresentação: os tempos e o dano vêm do servidor.
+-- Eixos do personagem: X direita, Y cima, -Z frente. Ângulos em graus, distâncias em studs.
+local Chefe = {}
+
+export type Pose = { [string]: CFrame }
+-- u vai de 0 a 1 até o contato e de 1 a 2 na recuperação. "forca" acelera a chegada ao quadro.
+type Quadro = { u: number, forca: number, pose: Pose }
+
+local function giro(x: number, y: number, z: number): CFrame
+	return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
+end
+local function suave(t: number): number
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+type Corpo = {
+	corpo: { number }, -- deslocamento x, y, z e giro x, y, z do tronco
+	direito: { number }, esquerdo: { number }, arma: { number }, -- ombro x, z e cotovelo
+	pernas: { number }, salto: number?, cabeca: { number }?,
+}
+local function q(u: number, forca: number, c: Corpo): Quadro
+	local t, d, e, a = c.corpo, c.direito, c.esquerdo, c.arma
+	local rotacao = giro(t[4], t[5], t[6])
+	local pescoco = CFrame.identity:Lerp(rotacao:Inverse(), 0.65)
+	if c.cabeca then pescoco = giro(c.cabeca[1], c.cabeca[2], 0) end
+	return { u = u, forca = forca, pose = {
+		Root = CFrame.new(t[1], t[2], t[3]) * rotacao, Neck = pescoco,
+		RightShoulder = giro(d[1], 0, d[2]), RightElbow = giro(d[3], 0, 0),
+		LeftShoulder = giro(e[1], 0, e[2]), LeftElbow = giro(e[3], 0, 0),
+		Punho = giro(a[1], a[2], a[3]),
+		RightHip = giro(c.pernas[1], 0, 6), LeftHip = giro(c.pernas[2], 0, -6),
+		Salto = CFrame.new(0, c.salto or 0, 0),
+	} }
+end
+
+-- Fim do primeiro talho e começo da volta: o mesmo quadro, para os dois golpes emendarem.
+local aberto: Corpo = { corpo = { .1,-.55,-.35, -12,64,6 }, direito = { 84,-44,14 }, esquerdo = { -34,-48,30 }, arma = { -88,0,10 }, pernas = { -24,30 } }
+
+local clipes: { [string]: { Quadro } } = {
+	-- Talho largo, da direita para a esquerda, com o quadril puxando o machado.
+	Varrer = {
+		q(0, 1, { corpo = { 0,-.2,0, 0,-14,0 }, direito = { 40,30,60 }, esquerdo = { 30,-20,50 }, arma = { -60,0,8 }, pernas = { 8,-10 } }),
+		q(.45, 1, { corpo = { 0,-.45,.35, 8,-62,-6 }, direito = { 84,74,46 }, esquerdo = { 66,-6,58 }, arma = { -46,0,12 }, pernas = { -26,24 } }),
+		q(.8, 1, { corpo = { 0,-.6,.45, 10,-76,-8 }, direito = { 88,86,54 }, esquerdo = { 74,0,62 }, arma = { -36,0,14 }, pernas = { -30,27 } }),
+		q(1, 2.2, { corpo = { 0,-.6,-.5, -15,12,3 }, direito = { 88,8,8 }, esquerdo = { -8,-40,34 }, arma = { -96,0,8 }, pernas = { 32,-24 } }),
+		q(1.4, .5, aberto),
+		q(2, 1, { corpo = { 0,-.3,0, -4,24,0 }, direito = { 50,-8,60 }, esquerdo = { 10,-24,40 }, arma = { -66,0,8 }, pernas = { 10,-8 } }),
+	},
+	-- Volta de revés, com um passo à frente.
+	Volta = {
+		q(0, 1, aberto),
+		q(.5, 1, { corpo = { 0,-.6,.2, 4,78,8 }, direito = { 96,-56,40 }, esquerdo = { -40,-56,30 }, arma = { -60,0,4 }, pernas = { 26,-28 } }),
+		q(.8, 1, { corpo = { 0,-.7,.3, 7,86,9 }, direito = { 100,-62,50 }, esquerdo = { -46,-60,30 }, arma = { -48,0,2 }, pernas = { 28,-30 } }),
+		q(1, 2.2, { corpo = { 0,-.55,-.6, -16,-6,-4 }, direito = { 90,10,6 }, esquerdo = { 24,-50,50 }, arma = { -98,0,8 }, pernas = { -28,32 } }),
+		q(1.4, .5, { corpo = { 0,-.5,-.3, -8,-62,-8 }, direito = { 80,84,12 }, esquerdo = { 58,-16,58 }, arma = { -90,0,12 }, pernas = { -24,28 } }),
+		q(2, 1, { corpo = { 0,-.2,0, 0,-16,0 }, direito = { 40,30,60 }, esquerdo = { 24,-18,46 }, arma = { -60,0,8 }, pernas = { 8,-10 } }),
+	},
+	-- Machado acima da cabeça com as duas mãos, um salto curto e a lâmina cravada no chão.
+	Rachar = {
+		q(0, 1, { corpo = { 0,-.3,0, -6,-10,0 }, direito = { 50,10,60 }, esquerdo = { 50,8,60 }, arma = { -50,0,0 }, pernas = { 10,-12 } }),
+		q(.4, 1, { corpo = { 0,-.9,.3, 14,-14,0 }, direito = { 152,-4,64 }, esquerdo = { 150,18,72 }, arma = { -10,0,0 }, pernas = { 26,-30 } }),
+		q(.74, 1, { corpo = { 0,-1.1,.45, 26,-12,0 }, direito = { 178,-6,82 }, esquerdo = { 172,20,88 }, arma = { 14,0,0 }, pernas = { 28,-34 } }),
+		q(.89, .6, { corpo = { 0,-.2,-.2, 16,-4,0 }, direito = { 174,-6,44 }, esquerdo = { 168,18,50 }, arma = { -18,0,0 }, pernas = { 36,-30 }, salto = 1.9 }),
+		q(1, 2, { corpo = { 0,-1.3,-.8, -44,4,0 }, direito = { 68,-8,8 }, esquerdo = { 64,20,14 }, arma = { -84,0,0 }, pernas = { 44,-36 } }),
+		q(1.12, .5, { corpo = { 0,-1.6,-.9, -54,5,0 }, direito = { 60,-8,4 }, esquerdo = { 56,20,10 }, arma = { -80,0,0 }, pernas = { 48,-38 } }),
+		q(1.6, 1, { corpo = { 0,-1.5,-.8, -50,5,0 }, direito = { 58,-8,10 }, esquerdo = { 52,16,16 }, arma = { -78,0,0 }, pernas = { 46,-38 } }),
+		q(2, 1, { corpo = { 0,-.3,0, -8,0,0 }, direito = { 44,14,60 }, esquerdo = { 24,-18,46 }, arma = { -60,0,8 }, pernas = { 10,-10 } }),
+	},
+	-- Especial: ruge, agacha, salta alto e desce com o punho no chão. Fica preso e depois arranca o braço.
+	Soco = {
+		q(0, 1, { corpo = { 0,-.3,0, -8,0,0 }, direito = { 40,24,60 }, esquerdo = { 40,-24,60 }, arma = { -60,0,8 }, pernas = { 8,-10 } }),
+		q(.2, 1, { corpo = { 0,-.5,.3, 22,0,0 }, direito = { 34,78,44 }, esquerdo = { 34,-78,50 }, arma = { -70,0,8 }, pernas = { 14,-16 }, cabeca = { 26,0 } }),
+		q(.4, 1, { corpo = { 0,-.55,.35, 25,3,0 }, direito = { 38,84,50 }, esquerdo = { 38,-84,56 }, arma = { -70,0,8 }, pernas = { 14,-16 }, cabeca = { 30,6 } }),
+		q(.62, 1, { corpo = { 0,-1.7,.2, -30,-34,0 }, direito = { 30,50,40 }, esquerdo = { -46,-34,108 }, arma = { -60,0,8 }, pernas = { 40,-34 } }),
+		q(.68, 1, { corpo = { 0,-1.8,.2, -32,-36,0 }, direito = { 30,52,40 }, esquerdo = { -50,-34,112 }, arma = { -60,0,8 }, pernas = { 40,-34 } }),
+		q(.87, .5, { corpo = { 0,-1,0, 20,-34,0 }, direito = { 70,66,24 }, esquerdo = { 172,-14,74 }, arma = { -70,0,8 }, pernas = { 46,-30 }, salto = 6 }),
+		q(1, 2.4, { corpo = { 0,-2,-.7, -56,24,0 }, direito = { -34,64,18 }, esquerdo = { 78,2,2 }, arma = { -80,0,8 }, pernas = { 56,-40 } }),
+		q(1.06, .5, { corpo = { 0,-2.3,-.8, -64,28,0 }, direito = { -44,70,14 }, esquerdo = { 84,2,0 }, arma = { -80,0,8 }, pernas = { 58,-42 } }),
+		q(1.5, 1, { corpo = { 0,-2.2,-.8, -61,27,0 }, direito = { -38,64,18 }, esquerdo = { 82,2,2 }, arma = { -80,0,8 }, pernas = { 57,-42 } }),
+		q(1.72, 1, { corpo = { 0,-1.3,.1, -26,8,0 }, direito = { 20,44,40 }, esquerdo = { 26,-30,74 }, arma = { -66,0,8 }, pernas = { 34,-28 } }),
+		q(2, 1, { corpo = { 0,-.3,0, -4,0,0 }, direito = { 30,24,70 }, esquerdo = { 14,-20,40 }, arma = { -60,0,8 }, pernas = { 8,-10 } }),
+	},
+	-- Entrada na luta: abre os braços, ergue o machado e ruge.
+	Rugido = {
+		q(0, 1, { corpo = { 0,-.4,-.1, -16,0,0 }, direito = { 30,30,60 }, esquerdo = { 30,-30,60 }, arma = { -60,0,8 }, pernas = { 12,-12 } }),
+		q(.5, 1, { corpo = { 0,-1,-.2, -34,-8,0 }, direito = { 20,40,70 }, esquerdo = { 20,-40,80 }, arma = { -60,0,8 }, pernas = { 24,-24 } }),
+		q(1, 1.6, { corpo = { 0,-.4,.35, 24,0,0 }, direito = { 158,34,24 }, esquerdo = { 44,-86,54 }, arma = { -30,0,8 }, pernas = { 16,-18 }, cabeca = { 28,-6 } }),
+		q(1.2, 1, { corpo = { 0,-.45,.38, 27,4,0 }, direito = { 162,36,20 }, esquerdo = { 46,-90,60 }, arma = { -26,0,8 }, pernas = { 16,-18 }, cabeca = { 31,7 } }),
+		q(1.4, 1, { corpo = { 0,-.4,.35, 24,-3,0 }, direito = { 158,34,24 }, esquerdo = { 44,-86,54 }, arma = { -30,0,8 }, pernas = { 16,-18 }, cabeca = { 28,-7 } }),
+		q(1.6, 1, { corpo = { 0,-.45,.38, 27,3,0 }, direito = { 162,36,20 }, esquerdo = { 46,-90,60 }, arma = { -26,0,8 }, pernas = { 16,-18 }, cabeca = { 31,5 } }),
+		q(2, 1, { corpo = { 0,-.3,0, -4,0,0 }, direito = { 40,24,70 }, esquerdo = { 20,-20,46 }, arma = { -60,0,8 }, pernas = { 8,-10 } }),
+	},
+}
+
+-- Dois quadros, a mistura entre eles e o peso sobre o repouso. "emendado" evita soltar a pose entre golpes.
+function Chefe.amostrar(nome: string, t: number, contato: number, duracao: number, emendado: boolean): (Pose?, Pose, number, number)
+	local quadros = clipes[nome]
+	if not quadros then return nil, {}, 0, 0 end
+	local u = if t < contato then t / contato else 1 + (t - contato) / math.max(0.05, duracao - contato)
+	u = math.clamp(u, 0, 2)
+	local i = 1
+	while i < #quadros - 1 and u >= quadros[i + 1].u do i += 1 end
+	local a, b = quadros[i], quadros[i + 1]
+	local parte = math.clamp((u - a.u) / (b.u - a.u), 0, 1)
+	-- Acima de 1 acelera até o fim; abaixo de 1 chega rápido e freia; 1 é suave.
+	local alfa = if b.forca == 1 then suave(parte) else parte ^ b.forca
+	local entrada = if emendado then 1 else suave(t / 0.2)
+	return a.pose, b.pose, alfa, entrada * suave((duracao - t) / 0.3)
+end
+
+local FIO = giro(0, 90, 0)
+-- Fase da passada. O contato de cada pé acontece quando ela cruza um múltiplo de pi.
+function Chefe.fase(anterior: number, velocidade: number, dt: number): number
+	return if velocidade < 1 then anterior else anterior + dt * math.max(4.5, velocidade * 0.62)
+end
+
+-- Parado, respira fundo com o machado no ombro. Andando, balança o corpo em passos largos.
+function Chefe.repouso(agora: number, fase: number, velocidade: number): Pose
+	local ar = math.sin(agora * 1.5)
+	local s, c = math.sin(fase), math.cos(fase)
+	local andando = velocidade >= 1
+	local d: Pose = {
+		RightShoulder = giro(22 + ar * 2 + (if andando then s * 6 else 0), 0, 16),
+		RightElbow = giro(118 + ar * 2, 0, 0),
+		Arma = giro(0, 0, -6) * giro(-78 + ar * 2, 0, 0) * FIO,
+	}
+	if andando then
+		d.Root = CFrame.new(0, -0.22 - 0.16 * math.cos(2 * fase), 0) * giro(-7, 0, 0)
+		d.Waist = giro(-5, 11 * s, 5 * c)
+		d.Neck = giro(8, -9 * s, -4 * c)
+		d.LeftShoulder, d.LeftElbow = giro(-6 + 34 * s, 0, -20), giro(44, 0, 0)
+		for indice, lado in { "Right", "Left" } do
+			local f = fase + indice * math.pi
+			local passada, joelho = 34 * math.sin(f), 14 + 46 * math.max(0, math.cos(f))
+			d[lado .. "Hip"] = giro(passada + joelho / 2 + 7, 0, if indice == 1 then 7 else -7)
+			d[lado .. "Knee"] = giro(-joelho, 0, 0)
+			d[lado .. "Ankle"] = giro(joelho / 2 - passada, 0, 0)
+		end
+	else
+		local olhar = math.sin(agora * 0.45) * 14
+		d.Waist = giro(-3 + ar * 2.6, -10, 0)
+		d.Neck = giro(2 - ar * 1.6, 10 + olhar, 0)
+		d.LeftShoulder, d.LeftElbow = giro(4 + ar * 2, 0, -22 - ar * 2), giro(36 + ar * 3, 0, 0)
+		for indice, lado in { "Right", "Left" } do
+			local abre = if indice == 1 then 11 else -8
+			d[lado .. "Hip"] = giro(abre + 8, 0, if indice == 1 then 9 else -9)
+			d[lado .. "Knee"] = giro(-16, 0, 0)
+			d[lado .. "Ankle"] = giro(8 - abre, 0, if indice == 1 then -9 else 9)
+		end
+	end
+	return d
+end
+
+return Chefe
+]]></ProtectedString>
+					<string name="ScriptGuid">{F90487D7-F702-4EAB-AE51-E211CD3AF269}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">PosturaChefe</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">585a9523a76f32ba0b47ef980000a301</UniqueId>
+				</Properties>
+			</Item>
 		</Item>
 		<Item class="StarterCharacterScripts" referent="RBX9E35103F47234D679735F45806885F8A">
 			<Properties>
@@ -405051,6 +405624,7 @@ local C = {
 	inimigos = {
 		bandido = { nome = "Bandido", nivel = 1, vida = 30, forca = 1, xp = 45, retorno = 9 },
 		guarda = { nome = "Guarda", nivel = 5, vida = 70, forca = 1.6, xp = 70, retorno = 25 },
+		chefe = { nome = "Chefe dos bandidos", nivel = 10, vida = 260, forca = 1.9, xp = 200, retorno = 60 },
 	},
 	-- Quanto cada missão pede e paga. O servidor entrega; o cliente só mostra.
 	missoes = {
@@ -405773,10 +406347,25 @@ local GUARDA = 0.95
 local APARO = 0.28 -- guarda erguida até este tempo antes do contato
 -- O cliente desenha no chão o mesmo setor que o servidor testa.
 local ATAQUES = {
-	Rapido = { nome = "Emboscada", aviso = 0.72, recuperacao = 0.42, alcance = 6.4, angulo = 52, dano = 14, pausa = 1, forte = false },
-	Forte = { nome = "Esmagar", aviso = 1.15, recuperacao = 0.7, alcance = 8, angulo = 30, dano = 30, pausa = 1.6, forte = true },
+	Rapido = { nome = "Emboscada", aviso = 0.72, recuperacao = 0.42, alcance = 6.4, angulo = 52, dano = 14, pausa = 1, forte = false, area = false },
+	Forte = { nome = "Esmagar", aviso = 1.15, recuperacao = 0.7, alcance = 8, angulo = 30, dano = 30, pausa = 1.6, forte = true, area = false },
+	-- Só do chefe. O soco no chão atinge todos em volta e pode começar com o jogador mais longe.
+	-- Os nomes são os das animações em PosturaChefe. O Varrer emenda na Volta.
+	Varrer = { nome = "Varrer", aviso = 0.85, recuperacao = 0.6, alcance = 7.6, angulo = 60, dano = 14, pausa = 0.25, forte = false, area = false },
+	Volta = { nome = "Volta", aviso = 0.75, recuperacao = 0.6, alcance = 7.6, angulo = 60, dano = 14, pausa = 1.1, forte = false, area = false },
+	Rachar = { nome = "Rachar", aviso = 1.15, recuperacao = 1.1, alcance = 9.5, angulo = 32, dano = 28, pausa = 1.6, forte = true, area = false },
+	Soco = { nome = "Soco", aviso = 1.7, recuperacao = 1.9, alcance = 15, angulo = 180, dano = 38, pausa = 2.3, forte = true, area = true },
 }
 type Ataque = typeof(ATAQUES.Rapido)
+-- Cada inimigo repete a própria ordem de golpes.
+local SEQUENCIAS: { [string]: { Ataque } } = {
+	bandido = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
+	guarda = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
+	chefe = { ATAQUES.Varrer, ATAQUES.Volta, ATAQUES.Rachar, ATAQUES.Varrer, ATAQUES.Volta, ATAQUES.Soco },
+}
+local DISTANCIA_DO_SOCO = 11
+local RAIO_DA_ARENA = 36
+local RUGIDO = { contato = 0.55, duracao = 1.7 }
 
 type Lutador = {
 	personagem: Model,
@@ -405807,6 +406396,8 @@ type Inimigo = {
 	golpeForte: boolean,
 	atordoadoAte: number,
 	proximoGolpe: number,
+	presoAte: number, -- o chefe não anda enquanto termina um movimento
+	rugiu: boolean,
 	ultimaPresenca: number,
 }
 
@@ -405814,6 +406405,8 @@ type Zona = {
 	tipo: string,
 	localidade: Model,
 	centro: CFrame,
+	raio: number,
+	casa: CFrame, -- onde nasce e para onde volta
 	inimigo: Inimigo?,
 	novoApos: number,
 }
@@ -405839,8 +406432,11 @@ local function parametros(excluir: { Instance }): RaycastParams
 	return filtro
 end
 
-local function emVista(de: BasePart, para: BasePart): boolean
-	local filtro = parametros({ de.Parent :: Instance, para.Parent :: Instance })
+local function emVista(de: BasePart, para: BasePart, ignorar: { Instance }?): boolean
+	local excluir = if ignorar then table.clone(ignorar) else {}
+	table.insert(excluir, de.Parent :: Instance)
+	table.insert(excluir, para.Parent :: Instance)
+	local filtro = parametros(excluir)
 	return workspace:Raycast(de.Position, para.Position - de.Position, filtro) == nil
 end
 
@@ -405852,7 +406448,7 @@ end
 local function noSetor(origem: CFrame, alvo: Vector3, ataque: Ataque): boolean
 	local deslocamento = horizontal(alvo - origem.Position)
 	if deslocamento.Magnitude > ataque.alcance or math.abs(alvo.Y - origem.Position.Y) > 5 then return false end
-	return deslocamento.Magnitude < 1
+	return ataque.area or deslocamento.Magnitude < 1
 		or horizontal(origem.LookVector).Unit:Dot(deslocamento.Unit) >= math.cos(math.rad(ataque.angulo))
 end
 
@@ -405899,16 +406495,19 @@ function Combate.iniciar(
 	modelos: { Model },
 	aoDerrotar: ((Player, string) -> ())?,
 	lerDefesa: ((Player) -> number)?,
-	podeContribuir: ((Player) -> boolean)?
+	podeContribuir: ((Player) -> boolean)?,
+	chefe: Model?
 )
 	local lutadores: { [Player]: Lutador } = {}
-	local zonas: { Zona } = {
-		{ tipo = "bandido", localidade = encontro, centro = (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame, novoApos = 0 },
-	}
+	local zonas: { Zona } = {}
+	local function abrirZona(tipo: string, localidade: Model, centro: CFrame, raio: number?, casa: CFrame?)
+		table.insert(zonas, { tipo = tipo, localidade = localidade, centro = centro, raio = raio or RAIO_DO_ENCONTRO, casa = casa or centro, novoApos = 0 })
+	end
+	abrirZona("bandido", encontro, (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame)
 	-- Os outros bandidos da costa. Cada ponto cuida de um.
 	for _, extra in encontro:GetChildren() do
 		if extra:IsA("BasePart") and extra.Name == "Ponto do bandido" then
-			table.insert(zonas, { tipo = "bandido", localidade = encontro, centro = extra.CFrame, novoApos = 0 })
+			abrirZona("bandido", encontro, extra.CFrame)
 		end
 	end
 	local ilha = encontro.Parent
@@ -405929,9 +406528,16 @@ function Combate.iniciar(
 	if campo and campo:IsA("Model") then
 		for _, ponto in campo:GetChildren() do
 			if ponto:IsA("BasePart") and (ponto.Name == "Ponto do saqueador" or ponto.Name == "Ponto do guarda") then
-				table.insert(zonas, { tipo = "guarda", localidade = campo, centro = ponto.CFrame, novoApos = 0 })
+				abrirZona("guarda", campo, ponto.CFrame)
 			end
 		end
+	end
+	-- A luta do chefe vale na arena inteira. Ele espera diante do trono.
+	local arena = ilha and ilha:FindFirstChild("Arena do chefe")
+	local meio = arena and arena:FindFirstChild("Centro da arena")
+	local trono = arena and arena:FindFirstChild("Ponto do chefe")
+	if chefe and arena and arena:IsA("Model") and meio and meio:IsA("BasePart") and trono and trono:IsA("BasePart") then
+		abrirZona("chefe", arena, meio.CFrame, RAIO_DA_ARENA, trono.CFrame)
 	end
 
 	-- A ação trava em um único alvo. O contato revalida a mesma instância.
@@ -405989,7 +406595,7 @@ function Combate.iniciar(
 		for jogador, participante in participantes do
 			local _, raiz = vivo(jogador.Character)
 			if jogador.Character == participante.personagem and participante.patrulha == emPatrulha(jogador)
-				and raiz and emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO + 1) then
+				and raiz and emCombate(zona, raiz.Position, zona.raio + 1) then
 				local xp, moedas = bonus(jogador, "XP"), bonus(jogador, "Moedas")
 				aoDerrotar(jogador, zona.tipo)
 				-- Só apresentação. O crédito já foi feito no perfil.
@@ -406024,9 +406630,10 @@ function Combate.iniciar(
 
 	-- Cada ponto tem sempre o mesmo bandido, com roupa própria.
 	local function nascerBandido(zona: Zona, agora: number): Inimigo
-		local molde = modelos[((table.find(zonas, zona) or 1) - 1) % #modelos + 1]
+		local ehChefe = zona.tipo == "chefe" and chefe ~= nil
+		local molde = if ehChefe then chefe :: Model else modelos[((table.find(zonas, zona) or 1) - 1) % #modelos + 1]
 		local novo = molde:Clone()
-		novo.Name = "Bandido"
+		novo.Name = if ehChefe then "Chefe" else "Bandido"
 		local raiz = novo:FindFirstChild("HumanoidRootPart") :: BasePart
 		local humanoide = novo:FindFirstChildOfClass("Humanoid") :: Humanoid
 		local aviso = novo:FindFirstChild("Aviso de golpe", true) :: BillboardGui
@@ -406036,16 +406643,19 @@ function Combate.iniciar(
 		humanoide.MaxHealth = ficha.vida
 		humanoide.Health = ficha.vida
 		novo:SetAttribute("Nivel", ficha.nivel)
-		humanoide.WalkSpeed = 9
+		humanoide.WalkSpeed = if ehChefe then 13 else 9
 		prepararMorte(novo, humanoide)
-		novo:PivotTo(zona.centro)
-		Trajes.equipar(novo, "Espada", false)
+		Trajes.equipar(novo, if ehChefe then "Machado" else "Espada", false)
+		-- Depois de armar, para a arma crescer junto com o corpo.
+		local escala = molde:GetAttribute("Escala")
+		if typeof(escala) == "number" then novo:ScaleTo(escala) end
+		novo:PivotTo(zona.casa)
 		novo:AddTag("InimigoVigilia")
 		novo.Parent = zona.localidade
 		raiz:SetNetworkOwner(nil)
 		return {
 			modelo = novo, humanoide = humanoide, raiz = raiz, aviso = aviso, contorno = contorno,
-			contribuicoes = {}, atacando = false, golpe = 0, sequencia = 0, golpeForte = false, atordoadoAte = 0, proximoGolpe = agora + 1,
+			contribuicoes = {}, atacando = false, golpe = 0, sequencia = 0, golpeForte = false, atordoadoAte = 0, proximoGolpe = agora + 1, presoAte = 0, rugiu = not ehChefe,
 			ultimaPresenca = agora,
 		}
 	end
@@ -406189,8 +406799,8 @@ function Combate.iniciar(
 			end
 			local function aoAlcance(raizContato: BasePart): boolean
 				return zona ~= nil and atual ~= nil and zona.inimigo == atual and atual.humanoide.Health > 0
-					and emCombate(zona, raizContato.Position, RAIO_DO_ENCONTRO)
-					and emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1)
+					and emCombate(zona, raizContato.Position, zona.raio)
+					and emCombate(zona, atual.raiz.Position, zona.raio + 1)
 					and (atual.raiz.Position - raizContato.Position).Magnitude <= alcance
 					and deFrente(raizContato, atual.raiz.Position, cone)
 					and emVista(raizContato, atual.raiz)
@@ -406223,7 +406833,7 @@ function Combate.iniciar(
 					else
 						animar(atual.modelo, "Recuo", 0.075, if forte then 0.4 else 0.29, nil)
 					end
-					if forte and not atual.atacando then
+					if forte and not atual.atacando and agora >= atual.presoAte then
 						local empurrao = horizontal(atual.raiz.Position - raizContato.Position)
 						if empurrao.Magnitude > 0.1 then
 							atual.raiz.AssemblyLinearVelocity += empurrao.Unit * 18
@@ -406271,7 +406881,7 @@ function Combate.iniciar(
 					task.delay(tempo, function()
 						local raizChegada = lutando()
 						if raizChegada and zona and zona.inimigo == atual and atual.humanoide.Health > 0
-							and emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then acertar(raizChegada) end
+							and emCombate(zona, atual.raiz.Position, zona.raio + 1) then acertar(raizChegada) end
 					end)
 				end
 			end)
@@ -406279,16 +406889,21 @@ function Combate.iniciar(
 		jogador:SetAttribute("OcupadoAte", workspace:GetServerTimeNow() + estado.proximaAcao - agora)
 	end)
 
-	local function resolverGolpe(zona: Zona, atual: Inimigo, ataque: Ataque, origem: CFrame, alvo: Player, personagemAlvo: Model?, agora: number)
+	-- Encerra o golpe mesmo que ninguém esteja mais lá para ser atingido.
+	local function concluirGolpe(zona: Zona, atual: Inimigo, ataque: Ataque, agora: number)
 		atual.aviso.Enabled = false
 		atual.contorno.Enabled = false
 		atual.atacando = false
 		atual.proximoGolpe = agora + ataque.pausa
+		if zona.tipo == "chefe" then atual.presoAte = agora + math.min(ataque.recuperacao, ataque.pausa) end
+	end
+
+	local function resolverGolpe(zona: Zona, atual: Inimigo, ataque: Ataque, origem: CFrame, alvo: Player, personagemAlvo: Model?, agora: number)
 		local estado = lutadores[alvo]
 		local humanoide, raiz = vivo(alvo.Character)
 		if not estado or estado.personagem ~= personagemAlvo or personagemAlvo ~= alvo.Character or not humanoide or not raiz
-			or not emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO)
-			or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then
+			or not emCombate(zona, raiz.Position, zona.raio)
+			or not emCombate(zona, atual.raiz.Position, zona.raio + 1) then
 			return
 		end
 		local function impacto(tipo: string, dano: number)
@@ -406296,7 +406911,14 @@ function Combate.iniciar(
 				alvo = estado.personagem, autor = atual.modelo, dano = dano, forte = ataque.forte, critico = false,
 			})
 		end
-		local atingido = noSetor(origem, raiz.Position, ataque) and emVista(atual.raiz, raiz)
+		-- No soco, quem está longe não esquivou de nada.
+		if ataque.area and horizontal(raiz.Position - origem.Position).Magnitude > ataque.alcance + 5 then return end
+		-- No golpe em área, um jogador na frente não protege quem está atrás. Só o cenário protege.
+		local outros: { Instance } = {}
+		if ataque.area then
+			for _, outro in lutadores do table.insert(outros, outro.personagem) end
+		end
+		local atingido = noSetor(origem, raiz.Position, ataque) and emVista(atual.raiz, raiz, outros)
 		if agora < estado.esquivaAte + (if atingido then 0 else 0.3) then
 			impacto("Esquiva", 0)
 			return
@@ -406351,12 +406973,11 @@ function Combate.iniciar(
 	end
 
 	local function atualizarInimigo(zona: Zona, atual: Inimigo, agora: number)
-		local centro = zona.centro
 		if atual.humanoide.Health <= 0 then
 			creditarVitoria(zona, atual)
 			cancelarGolpe(atual)
 			controle:FireAllClients("Impacto", "Derrota", atual.raiz.Position, { alvo = atual.modelo, dano = 0, forte = true, critico = false })
-			game:GetService("Debris"):AddItem(atual.modelo, 1.5)
+			game:GetService("Debris"):AddItem(atual.modelo, if zona.tipo == "chefe" then 3.5 else 1.5)
 			zona.inimigo = nil
 			zona.novoApos = agora + Catalogo.inimigos[zona.tipo].retorno
 			return
@@ -406367,18 +406988,32 @@ function Combate.iniciar(
 		local maisPerto = math.huge
 		for jogador in lutadores do
 			local _, raiz = vivo(jogador.Character)
-			if raiz and emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO) then
+			if raiz and emCombate(zona, raiz.Position, zona.raio) then
 				local distancia = (raiz.Position - atual.raiz.Position).Magnitude
 				if distancia < maisPerto and emVista(atual.raiz, raiz) then
 					alvo, raizAlvo, maisPerto = jogador, raiz, distancia
 				end
 			end
 		end
-		if not alvo or not raizAlvo or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then
-			atual.humanoide:MoveTo(centro.Position)
-			if agora - atual.ultimaPresenca > 4 and atual.humanoide.Health < atual.humanoide.MaxHealth then
-				atual.humanoide.Health = atual.humanoide.MaxHealth
-				table.clear(atual.contribuicoes)
+		if not alvo or not raizAlvo or not emCombate(zona, atual.raiz.Position, zona.raio + 1) then
+			if zona.tipo == "chefe" and (atual.atacando or agora < atual.presoAte) then
+				-- Termina o golpe no lugar antes de voltar ao trono.
+				atual.humanoide:MoveTo(atual.raiz.Position)
+			elseif zona.casa ~= zona.centro and horizontal(atual.raiz.Position - zona.casa.Position).Magnitude < 2 then
+				-- O chefe espera de frente para a entrada.
+				atual.humanoide:MoveTo(atual.raiz.Position)
+				if not atual.atacando then
+					atual.raiz.CFrame = atual.raiz.CFrame:Lerp(CFrame.lookAlong(atual.raiz.Position, zona.casa.LookVector), 0.3)
+				end
+			else
+				atual.humanoide:MoveTo(zona.casa.Position)
+			end
+			if agora - atual.ultimaPresenca > 4 then
+				atual.rugiu = zona.tipo ~= "chefe"
+				if atual.humanoide.Health < atual.humanoide.MaxHealth then
+					atual.humanoide.Health = atual.humanoide.MaxHealth
+					table.clear(atual.contribuicoes)
+				end
 			end
 			return
 		end
@@ -406389,15 +407024,30 @@ function Combate.iniciar(
 			return
 		end
 		local separacao = horizontal(atual.raiz.Position - raizAlvo.Position)
+		if not atual.rugiu then
+			-- O chefe recebe quem entra na arena com um rugido, antes do primeiro golpe.
+			atual.rugiu = true
+			atual.presoAte = agora + RUGIDO.duracao - 0.2
+			atual.proximoGolpe = agora + RUGIDO.duracao
+			if separacao.Magnitude > 0.1 then atual.raiz.CFrame = CFrame.lookAlong(atual.raiz.Position, -separacao) end
+			animar(atual.modelo, "Rugido", RUGIDO.contato, RUGIDO.duracao, nil)
+		end
+		if agora < atual.presoAte then
+			atual.humanoide:MoveTo(atual.raiz.Position)
+			return
+		end
 		local pronto = agora >= atual.proximoGolpe
-		if not atual.atacando and (separacao.Magnitude > DISTANCIA_DE_ATAQUE
+		local ordem = SEQUENCIAS[zona.tipo]
+		local ataque = ordem[atual.sequencia % #ordem + 1]
+		local distanciaDeAtaque = if ataque.area and pronto then DISTANCIA_DO_SOCO else DISTANCIA_DE_ATAQUE
+		if not atual.atacando and (separacao.Magnitude > distanciaDeAtaque
 			or (separacao.Magnitude < DISTANCIA_MINIMA and not pronto)) then
 			local direcao = if separacao.Magnitude > 0.05 then separacao.Unit else -horizontal(raizAlvo.CFrame.LookVector).Unit
 			local destino = raizAlvo.Position + direcao * DISTANCIA_DE_COMBATE
 			local filtro = parametros({ atual.modelo, raizAlvo.Parent :: Model })
 			local chao = workspace:Raycast(destino + Vector3.new(0, 2, 0), Vector3.new(0, -8, 0), filtro)
 			if chao and chao.Material ~= Enum.Material.Water
-				and emCombate(zona, destino, RAIO_DO_ENCONTRO) then
+				and emCombate(zona, destino, zona.raio) then
 				atual.humanoide:MoveTo(chao.Position)
 			else
 				atual.humanoide:MoveTo(atual.raiz.Position)
@@ -406417,7 +407067,6 @@ function Combate.iniciar(
 				atual.sequencia += 1
 				atual.golpe += 1
 				local golpe = atual.golpe
-				local ataque: Ataque = if atual.sequencia % 3 == 0 then ATAQUES.Forte else ATAQUES.Rapido
 				local origem = atual.raiz.CFrame
 				atual.golpeForte = ataque.forte
 				atual.aviso.Enabled = ataque.forte
@@ -406426,7 +407075,14 @@ function Combate.iniciar(
 					{ alcance = ataque.alcance, angulo = ataque.angulo, forte = ataque.forte })
 				animar(atual.modelo, ataque.nome, ataque.aviso, ataque.aviso + ataque.recuperacao, function()
 					if zona.inimigo == atual and atual.golpe == golpe and atual.humanoide.Health > 0 and atual.modelo.Parent then
-						resolverGolpe(zona, atual, ataque, origem, alvoDoGolpe, personagemAlvo, os.clock())
+						concluirGolpe(zona, atual, ataque, os.clock())
+						if ataque.area then
+							for jogador, estado in table.clone(lutadores) do
+								resolverGolpe(zona, atual, ataque, origem, jogador, estado.personagem, os.clock())
+							end
+						else
+							resolverGolpe(zona, atual, ataque, origem, alvoDoGolpe, personagemAlvo, os.clock())
+						end
 					end
 				end)
 			end
@@ -406490,6 +407146,9 @@ local modelos = ServerStorage:WaitForChild("Modelos da Vigília")
 -- Bonecos R15 comuns, vestidos no mapa com peças do catálogo da Roblox.
 local bandidos = {}
 for n = 1, 3 do bandidos[n] = modelos:WaitForChild("Bandido " .. n) :: Model end
+-- Sem o chefe, o resto do jogo continua.
+local chefe = modelos:WaitForChild("Chefe dos bandidos", 10) :: Model?
+if not chefe then warn("Modelo do chefe não encontrado. A arena ficará vazia.") end
 local vigia = ilha:WaitForChild("Vigia do cais")
 local prompt = vigia:WaitForChild("HumanoidRootPart"):WaitForChild("Falar com a vigia") :: ProximityPrompt
 
@@ -406540,7 +407199,7 @@ Players.PlayerAdded:Connect(vestirJogador)
 for _, jogador in Players:GetPlayers() do vestirJogador(jogador) end
 
 local progresso = Progresso.iniciar(prompt, equipamento, carga)
-Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defesa, progresso.emMissao)
+Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defesa, progresso.emMissao, chefe)
 rede.Parent = ReplicatedStorage
 ]]></ProtectedString>
 					<bool name="Disabled">false</bool>
@@ -504069,7 +504728,7 @@ return Trajes
 							<G>0.592156887</G>
 							<B>0.301960796</B>
 						</Color3>
-						<float name="FillTransparency">0.649999976</float>
+						<float name="FillTransparency">0.860000014</float>
 						<Color3 name="OutlineColor">
 							<R>1</R>
 							<G>0.360784322</G>

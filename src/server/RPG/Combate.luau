@@ -32,10 +32,25 @@ local GUARDA = 0.95
 local APARO = 0.28 -- guarda erguida até este tempo antes do contato
 -- O cliente desenha no chão o mesmo setor que o servidor testa.
 local ATAQUES = {
-	Rapido = { nome = "Emboscada", aviso = 0.72, recuperacao = 0.42, alcance = 6.4, angulo = 52, dano = 14, pausa = 1, forte = false },
-	Forte = { nome = "Esmagar", aviso = 1.15, recuperacao = 0.7, alcance = 8, angulo = 30, dano = 30, pausa = 1.6, forte = true },
+	Rapido = { nome = "Emboscada", aviso = 0.72, recuperacao = 0.42, alcance = 6.4, angulo = 52, dano = 14, pausa = 1, forte = false, area = false },
+	Forte = { nome = "Esmagar", aviso = 1.15, recuperacao = 0.7, alcance = 8, angulo = 30, dano = 30, pausa = 1.6, forte = true, area = false },
+	-- Só do chefe. O soco no chão atinge todos em volta e pode começar com o jogador mais longe.
+	-- Os nomes são os das animações em PosturaChefe. O Varrer emenda na Volta.
+	Varrer = { nome = "Varrer", aviso = 0.85, recuperacao = 0.6, alcance = 7.6, angulo = 60, dano = 14, pausa = 0.25, forte = false, area = false },
+	Volta = { nome = "Volta", aviso = 0.75, recuperacao = 0.6, alcance = 7.6, angulo = 60, dano = 14, pausa = 1.1, forte = false, area = false },
+	Rachar = { nome = "Rachar", aviso = 1.15, recuperacao = 1.1, alcance = 9.5, angulo = 32, dano = 28, pausa = 1.6, forte = true, area = false },
+	Soco = { nome = "Soco", aviso = 1.7, recuperacao = 1.9, alcance = 15, angulo = 180, dano = 38, pausa = 2.3, forte = true, area = true },
 }
 type Ataque = typeof(ATAQUES.Rapido)
+-- Cada inimigo repete a própria ordem de golpes.
+local SEQUENCIAS: { [string]: { Ataque } } = {
+	bandido = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
+	guarda = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
+	chefe = { ATAQUES.Varrer, ATAQUES.Volta, ATAQUES.Rachar, ATAQUES.Varrer, ATAQUES.Volta, ATAQUES.Soco },
+}
+local DISTANCIA_DO_SOCO = 11
+local RAIO_DA_ARENA = 36
+local RUGIDO = { contato = 0.55, duracao = 1.7 }
 
 type Lutador = {
 	personagem: Model,
@@ -66,6 +81,8 @@ type Inimigo = {
 	golpeForte: boolean,
 	atordoadoAte: number,
 	proximoGolpe: number,
+	presoAte: number, -- o chefe não anda enquanto termina um movimento
+	rugiu: boolean,
 	ultimaPresenca: number,
 }
 
@@ -73,6 +90,8 @@ type Zona = {
 	tipo: string,
 	localidade: Model,
 	centro: CFrame,
+	raio: number,
+	casa: CFrame, -- onde nasce e para onde volta
 	inimigo: Inimigo?,
 	novoApos: number,
 }
@@ -98,8 +117,11 @@ local function parametros(excluir: { Instance }): RaycastParams
 	return filtro
 end
 
-local function emVista(de: BasePart, para: BasePart): boolean
-	local filtro = parametros({ de.Parent :: Instance, para.Parent :: Instance })
+local function emVista(de: BasePart, para: BasePart, ignorar: { Instance }?): boolean
+	local excluir = if ignorar then table.clone(ignorar) else {}
+	table.insert(excluir, de.Parent :: Instance)
+	table.insert(excluir, para.Parent :: Instance)
+	local filtro = parametros(excluir)
 	return workspace:Raycast(de.Position, para.Position - de.Position, filtro) == nil
 end
 
@@ -111,7 +133,7 @@ end
 local function noSetor(origem: CFrame, alvo: Vector3, ataque: Ataque): boolean
 	local deslocamento = horizontal(alvo - origem.Position)
 	if deslocamento.Magnitude > ataque.alcance or math.abs(alvo.Y - origem.Position.Y) > 5 then return false end
-	return deslocamento.Magnitude < 1
+	return ataque.area or deslocamento.Magnitude < 1
 		or horizontal(origem.LookVector).Unit:Dot(deslocamento.Unit) >= math.cos(math.rad(ataque.angulo))
 end
 
@@ -158,16 +180,19 @@ function Combate.iniciar(
 	modelos: { Model },
 	aoDerrotar: ((Player, string) -> ())?,
 	lerDefesa: ((Player) -> number)?,
-	podeContribuir: ((Player) -> boolean)?
+	podeContribuir: ((Player) -> boolean)?,
+	chefe: Model?
 )
 	local lutadores: { [Player]: Lutador } = {}
-	local zonas: { Zona } = {
-		{ tipo = "bandido", localidade = encontro, centro = (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame, novoApos = 0 },
-	}
+	local zonas: { Zona } = {}
+	local function abrirZona(tipo: string, localidade: Model, centro: CFrame, raio: number?, casa: CFrame?)
+		table.insert(zonas, { tipo = tipo, localidade = localidade, centro = centro, raio = raio or RAIO_DO_ENCONTRO, casa = casa or centro, novoApos = 0 })
+	end
+	abrirZona("bandido", encontro, (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame)
 	-- Os outros bandidos da costa. Cada ponto cuida de um.
 	for _, extra in encontro:GetChildren() do
 		if extra:IsA("BasePart") and extra.Name == "Ponto do bandido" then
-			table.insert(zonas, { tipo = "bandido", localidade = encontro, centro = extra.CFrame, novoApos = 0 })
+			abrirZona("bandido", encontro, extra.CFrame)
 		end
 	end
 	local ilha = encontro.Parent
@@ -188,9 +213,16 @@ function Combate.iniciar(
 	if campo and campo:IsA("Model") then
 		for _, ponto in campo:GetChildren() do
 			if ponto:IsA("BasePart") and (ponto.Name == "Ponto do saqueador" or ponto.Name == "Ponto do guarda") then
-				table.insert(zonas, { tipo = "guarda", localidade = campo, centro = ponto.CFrame, novoApos = 0 })
+				abrirZona("guarda", campo, ponto.CFrame)
 			end
 		end
+	end
+	-- A luta do chefe vale na arena inteira. Ele espera diante do trono.
+	local arena = ilha and ilha:FindFirstChild("Arena do chefe")
+	local meio = arena and arena:FindFirstChild("Centro da arena")
+	local trono = arena and arena:FindFirstChild("Ponto do chefe")
+	if chefe and arena and arena:IsA("Model") and meio and meio:IsA("BasePart") and trono and trono:IsA("BasePart") then
+		abrirZona("chefe", arena, meio.CFrame, RAIO_DA_ARENA, trono.CFrame)
 	end
 
 	-- A ação trava em um único alvo. O contato revalida a mesma instância.
@@ -248,7 +280,7 @@ function Combate.iniciar(
 		for jogador, participante in participantes do
 			local _, raiz = vivo(jogador.Character)
 			if jogador.Character == participante.personagem and participante.patrulha == emPatrulha(jogador)
-				and raiz and emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO + 1) then
+				and raiz and emCombate(zona, raiz.Position, zona.raio + 1) then
 				local xp, moedas = bonus(jogador, "XP"), bonus(jogador, "Moedas")
 				aoDerrotar(jogador, zona.tipo)
 				-- Só apresentação. O crédito já foi feito no perfil.
@@ -283,9 +315,10 @@ function Combate.iniciar(
 
 	-- Cada ponto tem sempre o mesmo bandido, com roupa própria.
 	local function nascerBandido(zona: Zona, agora: number): Inimigo
-		local molde = modelos[((table.find(zonas, zona) or 1) - 1) % #modelos + 1]
+		local ehChefe = zona.tipo == "chefe" and chefe ~= nil
+		local molde = if ehChefe then chefe :: Model else modelos[((table.find(zonas, zona) or 1) - 1) % #modelos + 1]
 		local novo = molde:Clone()
-		novo.Name = "Bandido"
+		novo.Name = if ehChefe then "Chefe" else "Bandido"
 		local raiz = novo:FindFirstChild("HumanoidRootPart") :: BasePart
 		local humanoide = novo:FindFirstChildOfClass("Humanoid") :: Humanoid
 		local aviso = novo:FindFirstChild("Aviso de golpe", true) :: BillboardGui
@@ -295,16 +328,19 @@ function Combate.iniciar(
 		humanoide.MaxHealth = ficha.vida
 		humanoide.Health = ficha.vida
 		novo:SetAttribute("Nivel", ficha.nivel)
-		humanoide.WalkSpeed = 9
+		humanoide.WalkSpeed = if ehChefe then 13 else 9
 		prepararMorte(novo, humanoide)
-		novo:PivotTo(zona.centro)
-		Trajes.equipar(novo, "Espada", false)
+		Trajes.equipar(novo, if ehChefe then "Machado" else "Espada", false)
+		-- Depois de armar, para a arma crescer junto com o corpo.
+		local escala = molde:GetAttribute("Escala")
+		if typeof(escala) == "number" then novo:ScaleTo(escala) end
+		novo:PivotTo(zona.casa)
 		novo:AddTag("InimigoVigilia")
 		novo.Parent = zona.localidade
 		raiz:SetNetworkOwner(nil)
 		return {
 			modelo = novo, humanoide = humanoide, raiz = raiz, aviso = aviso, contorno = contorno,
-			contribuicoes = {}, atacando = false, golpe = 0, sequencia = 0, golpeForte = false, atordoadoAte = 0, proximoGolpe = agora + 1,
+			contribuicoes = {}, atacando = false, golpe = 0, sequencia = 0, golpeForte = false, atordoadoAte = 0, proximoGolpe = agora + 1, presoAte = 0, rugiu = not ehChefe,
 			ultimaPresenca = agora,
 		}
 	end
@@ -448,8 +484,8 @@ function Combate.iniciar(
 			end
 			local function aoAlcance(raizContato: BasePart): boolean
 				return zona ~= nil and atual ~= nil and zona.inimigo == atual and atual.humanoide.Health > 0
-					and emCombate(zona, raizContato.Position, RAIO_DO_ENCONTRO)
-					and emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1)
+					and emCombate(zona, raizContato.Position, zona.raio)
+					and emCombate(zona, atual.raiz.Position, zona.raio + 1)
 					and (atual.raiz.Position - raizContato.Position).Magnitude <= alcance
 					and deFrente(raizContato, atual.raiz.Position, cone)
 					and emVista(raizContato, atual.raiz)
@@ -482,7 +518,7 @@ function Combate.iniciar(
 					else
 						animar(atual.modelo, "Recuo", 0.075, if forte then 0.4 else 0.29, nil)
 					end
-					if forte and not atual.atacando then
+					if forte and not atual.atacando and agora >= atual.presoAte then
 						local empurrao = horizontal(atual.raiz.Position - raizContato.Position)
 						if empurrao.Magnitude > 0.1 then
 							atual.raiz.AssemblyLinearVelocity += empurrao.Unit * 18
@@ -530,7 +566,7 @@ function Combate.iniciar(
 					task.delay(tempo, function()
 						local raizChegada = lutando()
 						if raizChegada and zona and zona.inimigo == atual and atual.humanoide.Health > 0
-							and emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then acertar(raizChegada) end
+							and emCombate(zona, atual.raiz.Position, zona.raio + 1) then acertar(raizChegada) end
 					end)
 				end
 			end)
@@ -538,16 +574,21 @@ function Combate.iniciar(
 		jogador:SetAttribute("OcupadoAte", workspace:GetServerTimeNow() + estado.proximaAcao - agora)
 	end)
 
-	local function resolverGolpe(zona: Zona, atual: Inimigo, ataque: Ataque, origem: CFrame, alvo: Player, personagemAlvo: Model?, agora: number)
+	-- Encerra o golpe mesmo que ninguém esteja mais lá para ser atingido.
+	local function concluirGolpe(zona: Zona, atual: Inimigo, ataque: Ataque, agora: number)
 		atual.aviso.Enabled = false
 		atual.contorno.Enabled = false
 		atual.atacando = false
 		atual.proximoGolpe = agora + ataque.pausa
+		if zona.tipo == "chefe" then atual.presoAte = agora + math.min(ataque.recuperacao, ataque.pausa) end
+	end
+
+	local function resolverGolpe(zona: Zona, atual: Inimigo, ataque: Ataque, origem: CFrame, alvo: Player, personagemAlvo: Model?, agora: number)
 		local estado = lutadores[alvo]
 		local humanoide, raiz = vivo(alvo.Character)
 		if not estado or estado.personagem ~= personagemAlvo or personagemAlvo ~= alvo.Character or not humanoide or not raiz
-			or not emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO)
-			or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then
+			or not emCombate(zona, raiz.Position, zona.raio)
+			or not emCombate(zona, atual.raiz.Position, zona.raio + 1) then
 			return
 		end
 		local function impacto(tipo: string, dano: number)
@@ -555,7 +596,14 @@ function Combate.iniciar(
 				alvo = estado.personagem, autor = atual.modelo, dano = dano, forte = ataque.forte, critico = false,
 			})
 		end
-		local atingido = noSetor(origem, raiz.Position, ataque) and emVista(atual.raiz, raiz)
+		-- No soco, quem está longe não esquivou de nada.
+		if ataque.area and horizontal(raiz.Position - origem.Position).Magnitude > ataque.alcance + 5 then return end
+		-- No golpe em área, um jogador na frente não protege quem está atrás. Só o cenário protege.
+		local outros: { Instance } = {}
+		if ataque.area then
+			for _, outro in lutadores do table.insert(outros, outro.personagem) end
+		end
+		local atingido = noSetor(origem, raiz.Position, ataque) and emVista(atual.raiz, raiz, outros)
 		if agora < estado.esquivaAte + (if atingido then 0 else 0.3) then
 			impacto("Esquiva", 0)
 			return
@@ -610,12 +658,11 @@ function Combate.iniciar(
 	end
 
 	local function atualizarInimigo(zona: Zona, atual: Inimigo, agora: number)
-		local centro = zona.centro
 		if atual.humanoide.Health <= 0 then
 			creditarVitoria(zona, atual)
 			cancelarGolpe(atual)
 			controle:FireAllClients("Impacto", "Derrota", atual.raiz.Position, { alvo = atual.modelo, dano = 0, forte = true, critico = false })
-			game:GetService("Debris"):AddItem(atual.modelo, 1.5)
+			game:GetService("Debris"):AddItem(atual.modelo, if zona.tipo == "chefe" then 3.5 else 1.5)
 			zona.inimigo = nil
 			zona.novoApos = agora + Catalogo.inimigos[zona.tipo].retorno
 			return
@@ -626,18 +673,32 @@ function Combate.iniciar(
 		local maisPerto = math.huge
 		for jogador in lutadores do
 			local _, raiz = vivo(jogador.Character)
-			if raiz and emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO) then
+			if raiz and emCombate(zona, raiz.Position, zona.raio) then
 				local distancia = (raiz.Position - atual.raiz.Position).Magnitude
 				if distancia < maisPerto and emVista(atual.raiz, raiz) then
 					alvo, raizAlvo, maisPerto = jogador, raiz, distancia
 				end
 			end
 		end
-		if not alvo or not raizAlvo or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then
-			atual.humanoide:MoveTo(centro.Position)
-			if agora - atual.ultimaPresenca > 4 and atual.humanoide.Health < atual.humanoide.MaxHealth then
-				atual.humanoide.Health = atual.humanoide.MaxHealth
-				table.clear(atual.contribuicoes)
+		if not alvo or not raizAlvo or not emCombate(zona, atual.raiz.Position, zona.raio + 1) then
+			if zona.tipo == "chefe" and (atual.atacando or agora < atual.presoAte) then
+				-- Termina o golpe no lugar antes de voltar ao trono.
+				atual.humanoide:MoveTo(atual.raiz.Position)
+			elseif zona.casa ~= zona.centro and horizontal(atual.raiz.Position - zona.casa.Position).Magnitude < 2 then
+				-- O chefe espera de frente para a entrada.
+				atual.humanoide:MoveTo(atual.raiz.Position)
+				if not atual.atacando then
+					atual.raiz.CFrame = atual.raiz.CFrame:Lerp(CFrame.lookAlong(atual.raiz.Position, zona.casa.LookVector), 0.3)
+				end
+			else
+				atual.humanoide:MoveTo(zona.casa.Position)
+			end
+			if agora - atual.ultimaPresenca > 4 then
+				atual.rugiu = zona.tipo ~= "chefe"
+				if atual.humanoide.Health < atual.humanoide.MaxHealth then
+					atual.humanoide.Health = atual.humanoide.MaxHealth
+					table.clear(atual.contribuicoes)
+				end
 			end
 			return
 		end
@@ -648,15 +709,30 @@ function Combate.iniciar(
 			return
 		end
 		local separacao = horizontal(atual.raiz.Position - raizAlvo.Position)
+		if not atual.rugiu then
+			-- O chefe recebe quem entra na arena com um rugido, antes do primeiro golpe.
+			atual.rugiu = true
+			atual.presoAte = agora + RUGIDO.duracao - 0.2
+			atual.proximoGolpe = agora + RUGIDO.duracao
+			if separacao.Magnitude > 0.1 then atual.raiz.CFrame = CFrame.lookAlong(atual.raiz.Position, -separacao) end
+			animar(atual.modelo, "Rugido", RUGIDO.contato, RUGIDO.duracao, nil)
+		end
+		if agora < atual.presoAte then
+			atual.humanoide:MoveTo(atual.raiz.Position)
+			return
+		end
 		local pronto = agora >= atual.proximoGolpe
-		if not atual.atacando and (separacao.Magnitude > DISTANCIA_DE_ATAQUE
+		local ordem = SEQUENCIAS[zona.tipo]
+		local ataque = ordem[atual.sequencia % #ordem + 1]
+		local distanciaDeAtaque = if ataque.area and pronto then DISTANCIA_DO_SOCO else DISTANCIA_DE_ATAQUE
+		if not atual.atacando and (separacao.Magnitude > distanciaDeAtaque
 			or (separacao.Magnitude < DISTANCIA_MINIMA and not pronto)) then
 			local direcao = if separacao.Magnitude > 0.05 then separacao.Unit else -horizontal(raizAlvo.CFrame.LookVector).Unit
 			local destino = raizAlvo.Position + direcao * DISTANCIA_DE_COMBATE
 			local filtro = parametros({ atual.modelo, raizAlvo.Parent :: Model })
 			local chao = workspace:Raycast(destino + Vector3.new(0, 2, 0), Vector3.new(0, -8, 0), filtro)
 			if chao and chao.Material ~= Enum.Material.Water
-				and emCombate(zona, destino, RAIO_DO_ENCONTRO) then
+				and emCombate(zona, destino, zona.raio) then
 				atual.humanoide:MoveTo(chao.Position)
 			else
 				atual.humanoide:MoveTo(atual.raiz.Position)
@@ -676,7 +752,6 @@ function Combate.iniciar(
 				atual.sequencia += 1
 				atual.golpe += 1
 				local golpe = atual.golpe
-				local ataque: Ataque = if atual.sequencia % 3 == 0 then ATAQUES.Forte else ATAQUES.Rapido
 				local origem = atual.raiz.CFrame
 				atual.golpeForte = ataque.forte
 				atual.aviso.Enabled = ataque.forte
@@ -685,7 +760,14 @@ function Combate.iniciar(
 					{ alcance = ataque.alcance, angulo = ataque.angulo, forte = ataque.forte })
 				animar(atual.modelo, ataque.nome, ataque.aviso, ataque.aviso + ataque.recuperacao, function()
 					if zona.inimigo == atual and atual.golpe == golpe and atual.humanoide.Health > 0 and atual.modelo.Parent then
-						resolverGolpe(zona, atual, ataque, origem, alvoDoGolpe, personagemAlvo, os.clock())
+						concluirGolpe(zona, atual, ataque, os.clock())
+						if ataque.area then
+							for jogador, estado in table.clone(lutadores) do
+								resolverGolpe(zona, atual, ataque, origem, jogador, estado.personagem, os.clock())
+							end
+						else
+							resolverGolpe(zona, atual, ataque, origem, alvoDoGolpe, personagemAlvo, os.clock())
+						end
 					end
 				end)
 			end

@@ -12,6 +12,7 @@ local controle = rede:WaitForChild("Combate") :: RemoteEvent
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 local Postura = require(script.Parent:WaitForChild("PosturaCombate"))
+local Chefe = require(script.Parent:WaitForChild("PosturaChefe"))
 local moldeFlecha = ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model
 
 local gui = Instance.new("ScreenGui")
@@ -186,7 +187,7 @@ atualizarControles()
 -- Poses locais em eixos anatômicos. O servidor envia apenas a decisão e os
 -- marcos temporais. Nenhum Transform do cliente participa do cálculo de dano.
 type Pose = { [string]: CFrame }
-type Canal = { nome: string, inicio: number, contato: number, duracao: number, direcao: Vector3?, sentido: number? }
+type Canal = { nome: string, inicio: number, contato: number, duracao: number, direcao: Vector3?, sentido: number?, emendado: boolean? }
 -- Trecho autorizado pelo servidor e percorrido pelo dono do personagem.
 type Deslize = { inicio: number, tempo: number, origem: Vector3, percurso: Vector3, frente: Vector3, rolar: boolean, ate: number }
 local deslize: Deslize? = nil
@@ -195,7 +196,7 @@ type Osso = { junta: Junta, eixo: CFrame, original: CFrame? }
 type Rig = {
 	ossos: { [string]: Osso }, acao: Canal?, impacto: Canal?, rastro: Trail?,
 	perna: number?, medidas: Postura.Medidas?, parada: { fase: number, ate: number }?,
-	flecha: Model?, no: number?,
+	flecha: Model?, no: number?, fase: number?,
 }
 local ativos: { [Model]: Rig } = {}
 local run = game:GetService("RunService")
@@ -233,6 +234,8 @@ local cortes: { [string]: { Pose } } = {
 	Emboscada = { erguido, centro, fim },
 	Esmagar = { levantar, centro, esmagar },
 	Pesado = { levantar, centro, esmagar },
+	-- Do chefe. As poses vêm de PosturaChefe.
+	Varrer = {}, Volta = {}, Rachar = {}, Soco = {},
 	Riposta = { guarda, estocada, baixo },
 	Disparo = { puxar, puxar, soltar }, -- tronco e braços vêm de Postura.atirar
 }
@@ -321,6 +324,8 @@ end
 
 local function amostra(acao: Canal, t: number): (Pose, Pose, number, number)
 	local nome, contato = acao.nome, acao.contato
+	local um, dois, mistura, forca = Chefe.amostrar(nome, t, contato, acao.duracao, acao.emendado == true)
+	if um then return um, dois, mistura, forca end
 	local corte = cortes[nome]
 	if corte then
 		local inicio = contato - (if nome == "Emboscada" or nome == "Martelo" or nome == "Pesado" or nome == "Esmagar" then 0.16 else 0.095)
@@ -474,7 +479,7 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 	local rig = ativos[modelo] or lerRig(modelo)
 	ativos[modelo] = rig
 	if rig.acao and rig.acao.nome == "Queda" then return end
-	local canal: Canal = { nome = nome, inicio = inicio, contato = contato, duracao = duracao }
+	local canal: Canal = { nome = nome, inicio = inicio, contato = contato, duracao = duracao, emendado = nome == "Volta" and rig.acao ~= nil }
 	local raiz = modelo:FindFirstChild("HumanoidRootPart")
 	if dados and dados.percurso and raiz and raiz:IsA("BasePart") then
 		local percurso, frente = dados.percurso :: Vector3, dados.frente :: Vector3
@@ -496,17 +501,29 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 		if nome == "Disparo" then
 			Efeitos.som("Corda", raiz.Position, if contato > 0.6 then 0.8 else 1.15)
 		elseif cortes[nome] then
-			local pesado = nome == "Pesado" or nome == "Martelo" or nome == "Esmagar"
+			local pesado = nome == "Pesado" or nome == "Martelo" or nome == "Esmagar" or nome == "Soco" or nome == "Rachar"
 			task.delay(math.max(0, inicio + contato - 0.13 - workspace:GetServerTimeNow()), function()
 				if rig.acao == canal then
 					Efeitos.som(if pesado then "CortePesado" else "Corte", raiz.Position, if nome == "Emboscada" then 0.88 else 1)
 				end
 			end)
-			if nome == "Pesado" or nome == "Esmagar" then
+			if nome == "Soco" then
+				task.delay(math.max(0, inicio + contato - workspace:GetServerTimeNow()), function()
+					if rig.acao == canal then Efeitos.quebrarChao(raiz.Position, raiz.CFrame.LookVector) end
+				end)
+			elseif nome == "Rachar" then
+				task.delay(math.max(0, inicio + contato - workspace:GetServerTimeNow()), function()
+					if rig.acao == canal then Efeitos.fenda(raiz.Position + raiz.CFrame.LookVector * 3.2, raiz.CFrame.LookVector) end
+				end)
+			elseif nome == "Pesado" or nome == "Esmagar" then
 				task.delay(math.max(0, inicio + contato + 0.06 - workspace:GetServerTimeNow()), function()
 					if rig.acao == canal then Efeitos.poeira(raiz.Position + raiz.CFrame.LookVector * 3.4, 12, 1.3) end
 				end)
 			end
+		elseif nome == "Rugido" then
+			task.delay(math.max(0, inicio + contato - workspace:GetServerTimeNow()), function()
+				if rig.acao == canal then Efeitos.rugido(raiz.Position) end
+			end)
 		elseif nome == "Esquiva" or nome == "Rolamento" then
 			Efeitos.poeira(raiz.Position, if nome == "Rolamento" then 12 else 8, 1)
 			Efeitos.som("Corte", raiz.Position, 0.7)
@@ -698,6 +715,7 @@ run.PreSimulation:Connect(function(dt: number)
 		local acao, impacto = rig.acao, rig.impacto
 		local raiz = modelo:FindFirstChild("HumanoidRootPart")
 		local inimigo = modelo:HasTag("InimigoVigilia")
+		local chefe = inimigo and modelo.Name == "Chefe"
 		local armado = (inimigo or Players:GetPlayerFromCharacter(modelo) ~= nil) and modelo:FindFirstChild("Espada de guarda")
 		local punho = rig.ossos.Punho
 		if armado and (not punho or not punho.junta:IsDescendantOf(armado)) then
@@ -723,7 +741,7 @@ run.PreSimulation:Connect(function(dt: number)
 			continue
 		end
 		if rig.rastro then
-			rig.rastro.Enabled = acao ~= nil and cortes[acao.nome] ~= nil and t > acao.contato - 0.14 and t < acao.contato + 0.15
+			rig.rastro.Enabled = acao ~= nil and cortes[acao.nome] ~= nil and acao.nome ~= "Soco" and t > acao.contato - 0.16 and t < acao.contato + 0.15
 		end
 		local a, b, alfa, peso = alto, alto, 0, 0
 		if acao then a, b, alfa, peso = amostra(acao, t) end
@@ -746,7 +764,7 @@ run.PreSimulation:Connect(function(dt: number)
 			recuo = suave(fase/impacto.contato)*suave((impacto.duracao-fase)/(impacto.duracao-impacto.contato))
 			local um,dois,f = quadro("Hit_Chest",fase/impacto.duracao)
 			choque = um.Root:Lerp(dois.Root,f)
-			if impacto.nome == "Aparo" then recuo *= 0.46 end
+			if impacto.nome == "Aparo" or chefe then recuo *= 0.46 end
 		end
 		local bruta: Pose = {}
 		for chave in a do
@@ -758,7 +776,18 @@ run.PreSimulation:Connect(function(dt: number)
 			bruta[chave] = d
 		end
 		local ativa = articular(bruta, rig, correndo and rig.perna ~= nil)
-		local repouso = Postura.repouso(tipo, comEscudo, andando, inimigo, agora)
+		local repouso: Pose
+		if chefe then
+			local antes = rig.fase or 0
+			local fase = Chefe.fase(antes, velocidade, dt)
+			rig.fase = fase
+			repouso = Chefe.repouso(agora, fase, velocidade)
+			if not acao and raiz and raiz:IsA("BasePart") and math.floor(fase / math.pi) ~= math.floor(antes / math.pi) then
+				Efeitos.passo(raiz.Position)
+			end
+		else
+			repouso = Postura.repouso(tipo, comEscudo, andando, inimigo, agora)
+		end
 		if evasiva and acao and medidas then
 			local u = math.clamp(t / acao.duracao, 0, 1)
 			ativa = if acao.nome == "Rolamento" then Postura.rolar(u, acao.sentido or 1, medidas, tipo == "Arco")
@@ -773,13 +802,14 @@ run.PreSimulation:Connect(function(dt: number)
 				ativa.LeftShoulder, ativa.LeftElbow = Postura.guardarEscudo()
 			end
 			apoiar(ativa, bruta, rig)
+			if bruta.Salto and ativa.Root then ativa.Root += bruta.Salto.Position end
 		end
 		if tipo == "Arco" then
 			ativa.Arma = ativa.Arma or repouso.Arma
 		else
 			ativa.Arma = ativa.Arma or Postura.daLamina(ativa.Punho or CFrame.identity)
 		end
-		if inimigo then
+		if inimigo and not chefe then
 			andar(repouso, agora, velocidade)
 			if not rig.perna then repouso.RightHip, repouso.LeftHip = CFrame.identity, CFrame.identity end
 		end
