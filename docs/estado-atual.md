@@ -1,5 +1,13 @@
 # Estado atual do RPG
 
+## Etapa 05 · Estalagem do Sino Partido (31/12/2026, Sabrina)
+
+- O proprietário pediu a estalagem depois de ouvir a proposta de nome, salão, quartos e varanda. Construção em `Ponta da Vigília/Vila da Enseada/Estalagem do Sino Partido`, com a frente para a trilha. O volume cinza está em `ServerStorage/Volumes antigos da vila`.
+- Térreo com lareira, três mesas, balcão, prateleiras e barris. Escada para dois quartos, canto de leitura e varanda. Letreiro e sino partido na fachada. Sem função de jogo: descanso, missões e comércio seguem fora do escopo do mapa.
+- Paredes, pisos e telhado têm um núcleo opaco escondido nas malhas (`Núcleo das paredes`), que serve de colisão e impede a câmera de atravessar.
+- Play local: 20 pontos percorridos entre entrada, salão, balcão, escada, quartos e varanda com 100 de vida; parede do fundo e grade da varanda bloqueiam; câmera sempre dentro; 60 FPS no andar superior (506.785 triângulos, 509 chamadas); console sem mensagens; 15 scripts com o mesmo conteúdo do commit anterior. Não testados: celular, combate e missão.
+- Pendente: aceite visual da vila e da estalagem. As vigas do telhado podem aparecer perto da câmera no andar de cima. Próximo passo proposto: testar em celular e, com o aceite, iniciar o bosque costeiro.
+
 ## Etapa 05 · casas da vila, encosta e trilha (31/12/2026, Sabrina)
 
 - O proprietário aprovou a Forja da Enseada "por enquanto" e pediu continuidade.

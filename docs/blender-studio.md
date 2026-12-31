@@ -48,6 +48,19 @@ Texturas: cor 130488423915554, normal 81430137926457, rugosidade 110304485944328
 | Poco_Corpo | 784 | 130306114446027 |
 | Poco_Telhado | 980 | 132226068705877 |
 
+## Estalagem do Sino Partido (31/12/2026)
+
+Gerar com `tools/estalagem.py` e saída em `.evidencias-alpha05.tmp/Estalagem`. Frente em -Y, sem texturas no GLB, mesma SurfaceAppearance da forja e mesmo giro de 180° na importação. Térreo no nível 0, andar em 10,6 studs, paredes até 18,9 e cumeeira em 29.
+
+| Malha | Triângulos | ID |
+|---|---|---|
+| Casca | 19.080 | 110359041113690 |
+| Telhado | 8.660 | 86956638891935 |
+| Interior | 5.132 | 111754700776515 |
+| Moveis | 4.424 | 113650240560677 |
+
+A câmera padrão ignora peças transparentes. Em construções com interior, usar peças opacas finas dentro das paredes no lugar de colisores invisíveis. Luzes internas fracas (0,28 de brilho), pois várias somadas estouram as cores.
+
 ## Prévia descartável
 
 1. Confirmar Ilhas.rbxlx local no MCP e 355 descendentes na forja original. Iniciar Play local. Registrar a base antes da transferência. Nunca executar a prévia em Edit ou servidor.
