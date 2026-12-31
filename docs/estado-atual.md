@@ -1,5 +1,13 @@
 # Estado atual do RPG
 
+## Efeitos do baú e do nível refeitos (31/12/2026, Sabrina)
+
+- A pedido do proprietário, o facho liso do baú virou um conjunto de luzes em `Brilhos.luau`: carga antes de abrir, coluna de bordas macias, círculo mágico no chão, raios, espirais, relâmpagos e clarão. A força segue a raridade. A peça surge como luz, gira e voa para o jogador.
+- Subir de nível ficou maior e mais brilhante, com relâmpago, coluna, anéis e som próprio. Quem ativa a redução de movimento no Roblox não vê o clarão.
+- Só apresentação no cliente; nada mudou no servidor. Usa texturas nativas do Roblox e três sons novos, creditados em [assets](assets-v03.md).
+- Visto em Play com valores forçados: épico, raro, comum, só moedas e nível. 60 quadros por segundo no épico, sem erros e sem restos de efeito no mapa.
+- Não testados: celular e o som ouvido por uma pessoa. O som antigo de recompensa, `electronicpingshort.wav`, não está na pasta do aplicativo dos jogadores e pode sair mudo fora do Studio; conferir e trocar.
+
 ## Proposta de armas para lojas e chefes futuros (31/12/2026, Sabrina)
 
 - Pedido do proprietário. Seis armas modeladas no Blender, malhas próprias em `tools/armas_futuras.py`, que também gera as imagens de prévia.

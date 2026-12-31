@@ -24,7 +24,7 @@ local brasa = Color3.fromRGB(255, 74, 38)
 local ouro = Color3.fromRGB(255, 208, 96)
 local jade = Color3.fromRGB(120, 231, 187)
 
--- Sons. Pro Sound Effects pela Creator Store e três sons nativos do Roblox.
+-- Sons. Pro Sound Effects e APM Music (Tchim e Sininhos) pela Creator Store e três sons nativos do Roblox.
 -- Campos: arquivo, volume, velocidade, início e fim do trecho em segundos.
 local sons: { [string]: { any } } = {
 	Corte = { "rbxassetid://9114159981", 0.8, 2.3, 0.17, 1.3 },
@@ -39,6 +39,9 @@ local sons: { [string]: { any } } = {
 	Corda = { "rbxassetid://9120951616", 0.25, 1.7, 0, 0.4 },
 	Flecha = { "rbxassetid://9113160396", 0.9, 1.5, 0, 0.6 },
 	Cravar = { "rbxassetid://9113160396", 0.9, 1.3, 0.6, 1.2 },
+	Tchim = { "rbxassetid://1839997929", 0.9, 1.5, 0.08, 2.6 },
+	Sininhos = { "rbxassetid://1839901334", 0.3, 1.25, 0, 3 },
+	Raio = { "rbxassetid://9116276051", 0.55, 1.15, 0, 1.1 },
 	Recompensa = { "rbxasset://sounds/electronicpingshort.wav", 0.35, 1.25, 0, 0.6 },
 }
 local moldes: { [string]: AudioPlayer } = {}

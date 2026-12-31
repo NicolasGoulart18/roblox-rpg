@@ -1,13 +1,13 @@
 --!strict
 -- Festa ao subir de nível: luz no personagem, faixa na tela e os pontos ganhos.
 -- O nível e os pontos vêm do servidor. Aqui é só apresentação.
-local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 
 local jogador = Players.LocalPlayer
@@ -27,28 +27,38 @@ tela.Enabled = false
 
 local base = quadro(tela, "Base", cores.couro)
 base.BackgroundTransparency, base.AnchorPoint = 1, Vector2.new(0.5, 0)
-base.Position, base.Size = UDim2.fromScale(0.5, 0.05), px(520, 270)
+base.Position, base.Size = UDim2.fromScale(0.5, 0.03), px(680, 350)
 local escala = Instance.new("UIScale")
 escala.Parent = base
 
 -- Raios que giram atrás do medalhão.
 local raios = quadro(base, "Raios", OURO)
 raios.BackgroundTransparency, raios.AnchorPoint = 1, Vector2.new(0.5, 0.5)
-raios.Position, raios.Size = UDim2.new(0.5, 0, 0, 72), px(10, 10)
-local fachos: { Frame } = {}
-for n = 1, 6 do
+raios.Position, raios.Size = UDim2.new(0.5, 0, 0, 100), px(10, 10)
+for n = 1, 8 do
 	local r = quadro(raios, "Raio", OURO)
 	r.AnchorPoint, r.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
-	r.Size, r.Rotation = px(if n % 2 == 0 then 300 else 230, if n % 2 == 0 then 9 else 16), n * 30
+	r.Size, r.Rotation = px(if n % 2 == 0 then 520 else 360, if n % 2 == 0 then 12 else 24), n * 22.5
 	local some = Instance.new("UIGradient")
 	some.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.35), NumberSequenceKeypoint.new(1, 1),
 	})
 	some.Parent = r
-	fachos[n] = r
 end
 
-local medalha = losango(base, UDim2.new(0.5, 0, 0, 72), 78, cores.vinho)
+-- Estrela de luz, círculo que gira e onda que se abre atrás do medalhão.
+local function imagem(textura: string, tamanho: number, cor: Color3): ImageLabel
+	local i = Instance.new("ImageLabel")
+	i.BackgroundTransparency, i.Image, i.ImageColor3 = 1, "rbxasset://textures/particles/" .. textura, cor
+	i.AnchorPoint, i.Position, i.Size = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0, 100), px(tamanho, tamanho)
+	i.Parent = base
+	return i
+end
+local estrela = imagem("sparkles_main.dds", 460, rgb(255, 214, 120))
+local circulo = imagem("forcefield_vortex_main.dds", 250, CLARO)
+local onda = imagem("explosion01_shockwave_main.dds", 100, CLARO)
+
+local medalha = losango(base, UDim2.new(0.5, 0, 0, 100), 104, cores.vinho)
 medalha.ZIndex = 2
 Pecas.sombrear(medalha, rgb(190, 160, 150))
 Pecas.traco(medalha, OURO, 4)
@@ -63,63 +73,60 @@ local function texto(nome: string, y: number, alto: number, tamanho: number, fon
 	t.TextStrokeColor3, t.TextStrokeTransparency = rgb(28, 14, 8), 0.15
 	return t
 end
-local numero = texto("Numero", 38, 68, 66, Enum.Font.GrenzeGotisch, CLARO)
-local chamada = texto("Chamada", 134, 46, 46, Enum.Font.GrenzeGotisch, OURO)
-local pontos = texto("Pontos", 180, 28, 23, Enum.Font.Merriweather, CLARO)
+local numero = texto("Numero", 54, 92, 90, Enum.Font.GrenzeGotisch, CLARO)
+local chamada = texto("Chamada", 184, 62, 62, Enum.Font.GrenzeGotisch, OURO)
+local pontos = texto("Pontos", 246, 36, 29, Enum.Font.Merriweather, CLARO)
 local gastar = Pecas.botaoVinho(base, "Gastar", "Usar pontos")
-gastar.AnchorPoint, gastar.Position, gastar.Size, gastar.ZIndex = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 218), px(220, 44), 3
-gastar.TextSize = 25
+gastar.AnchorPoint, gastar.Position, gastar.Size, gastar.ZIndex = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 292), px(240, 48), 3
+gastar.TextSize = 27
+-- Reflexo que passa pelas letras.
+local reflexo = Instance.new("UIGradient")
+reflexo.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, OURO), ColorSequenceKeypoint.new(0.42, OURO), ColorSequenceKeypoint.new(0.5, rgb(255, 255, 255)),
+	ColorSequenceKeypoint.new(0.58, OURO), ColorSequenceKeypoint.new(1, OURO),
+})
+reflexo.Rotation = 20
+reflexo.Parent = chamada
+chamada.TextColor3 = rgb(255, 255, 255)
+
+-- Centelhas que saltam do medalhão pela tela.
+local function salpicar()
+	for n = 1, 18 do
+		local f = imagem("sparkles_main.dds", math.random(26, 58), if n % 3 == 0 then CLARO else OURO)
+		local a, longe = n / 18 * math.pi * 2 + math.random() * 0.3, math.random(130, 330)
+		TweenService:Create(f, TweenInfo.new(0.7 + math.random() * 0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			Position = UDim2.new(0.5, math.cos(a) * longe, 0, 100 + math.sin(a) * longe * 0.6), Size = px(4, 4), ImageTransparency = 1, Rotation = 180,
+		}):Play()
+		task.delay(1.4, f.Destroy, f)
+	end
+end
 
 local function ajustar()
 	local tam = tela.AbsoluteSize
-	base:SetAttribute("Tamanho", if tam.X < 620 or tam.Y < 480 then 0.62 else 1)
+	base:SetAttribute("Tamanho", if tam.X < 620 or tam.Y < 480 then 0.52 else 1)
 end
 tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
 
--- Coluna de luz, anéis no chão e centelhas subindo em volta do personagem.
+-- Relâmpago que cai no personagem, coluna de luz, anéis, espirais e centelhas.
+local TOM: Brilhos.Tom = { claro = rgb(255, 250, 226), cor = rgb(255, 190, 70), fundo = rgb(214, 96, 16) }
 local function iluminar()
 	local personagem = jogador.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	local corpo = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	if not raiz or not raiz:IsA("BasePart") or not corpo then return end
 	local pes = raiz.Position - Vector3.new(0, raiz.Size.Y / 2 + corpo.HipHeight - 0.15, 0)
-	local function disco(tamanho: Vector3, posicao: Vector3, transparencia: number, tempo: number, final: Vector3, espera: number)
-		local p = Instance.new("Part")
-		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
-		p.Shape, p.Material, p.Color = Enum.PartType.Cylinder, Enum.Material.Neon, OURO
-		p.Size, p.Transparency = tamanho, transparencia
-		p.CFrame = CFrame.new(posicao) * CFrame.Angles(0, 0, math.pi / 2)
-		Debris:AddItem(p, tempo + espera + 0.2)
-		task.delay(espera, function()
-			p.Parent = workspace
-			TweenService:Create(p, TweenInfo.new(tempo, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = final, Transparency = 1 }):Play()
-		end)
-	end
-	disco(Vector3.new(16, 4.2, 4.2), pes + Vector3.new(0, 8, 0), 0.55, 1.3, Vector3.new(16, 0.2, 0.2), 0)
-	for n = 0, 2 do disco(Vector3.new(0.12, 2, 2), pes, 0.35, 0.8, Vector3.new(0.12, 16, 16), n * 0.16) end
-
-	local ponto = Instance.new("Attachment")
-	ponto.Position = Vector3.new(0, -raiz.Size.Y / 2 - corpo.HipHeight + 0.4, 0)
-	ponto.Parent = raiz
-	Debris:AddItem(ponto, 3.5)
-	local luz = Instance.new("PointLight")
-	luz.Color, luz.Range, luz.Brightness = OURO, 22, 5
-	luz.Parent = ponto
-	TweenService:Create(luz, TweenInfo.new(2), { Brightness = 0 }):Play()
-	local e = Instance.new("ParticleEmitter")
-	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	e.Color = ColorSequence.new(CLARO, OURO)
-	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.3, 0.55), NumberSequenceKeypoint.new(1, 0) })
-	e.Lifetime, e.Speed = NumberRange.new(0.9, 1.7), NumberRange.new(5, 11)
-	e.SpreadAngle, e.Acceleration, e.Drag = Vector2.new(28, 28), Vector3.new(0, 4, 0), 1
-	e.LightEmission, e.LightInfluence, e.Rate = 0.9, 0, 0
-	e.Shape, e.ShapeStyle = Enum.ParticleEmitterShape.Disc, Enum.ParticleEmitterShapeStyle.Volume
-	e.Parent = ponto
-	e:Emit(60)
-	-- Quatro notas subindo.
-	for n, tom in { 0.8, 1, 1.2, 1.6 } do task.delay((n - 1) * 0.11, Efeitos.som, "Recompensa", raiz.Position, tom) end
-	Efeitos.som("Aparo", raiz.Position, 0.7)
-	Efeitos.tremer(0.3)
+	Brilhos.relampago(pes + Vector3.new(math.random(-7, 7), 34, math.random(-7, 7)), pes, TOM, 0.16, 3)
+	Brilhos.clarao(TOM, 0.2, 0.7)
+	Brilhos.coluna(pes, TOM, 26, 4.6, 2.8)
+	Brilhos.aneis(pes, TOM, 10, 3, 3.2)
+	Brilhos.espirais(pes + Vector3.new(0, 0.4, 0), TOM, 3, 2.3, 4.4, 2.6)
+	Brilhos.centelhas(pes, TOM, 60, 1, 2)
+	Brilhos.lampada(raiz.Position, TOM.cor, 24, 1.6, 2.6)
+	Efeitos.som("Raio", raiz.Position)
+	Efeitos.som("Tchim", raiz.Position)
+	Efeitos.som("Sininhos", raiz.Position)
+	task.delay(0.35, Efeitos.som, "Tchim", raiz.Position, 1.5)
+	Efeitos.tremer(0.4)
 end
 
 local function ocupada(): boolean
@@ -150,6 +157,16 @@ local function festejar(antes: number, agora: number)
 	gastar.Visible = false
 	tela.Enabled = true
 	iluminar()
+	salpicar()
+	estrela.Rotation, estrela.Size, estrela.ImageTransparency = 0, px(760, 760), 0
+	circulo.Rotation, circulo.ImageTransparency = 0, 0.25
+	onda.Size, onda.ImageTransparency = px(100, 100), 0
+	reflexo.Offset = Vector2.new(-1, 0)
+	TweenService:Create(estrela, TweenInfo.new(0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Size = px(430, 430), ImageTransparency = 0.25 }):Play()
+	TweenService:Create(estrela, TweenInfo.new(DURACAO + 1, Enum.EasingStyle.Linear), { Rotation = 60 }):Play()
+	TweenService:Create(circulo, TweenInfo.new(DURACAO + 1, Enum.EasingStyle.Linear), { Rotation = -240 }):Play()
+	TweenService:Create(onda, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = px(900, 900), ImageTransparency = 1 }):Play()
+	TweenService:Create(reflexo, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut, 1, false, 0.5), { Offset = Vector2.new(1, 0) }):Play()
 	TweenService:Create(escala, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = tamanho }):Play()
 	TweenService:Create(raios, TweenInfo.new(DURACAO + 1, Enum.EasingStyle.Linear), { Rotation = 160 }):Play()
 
@@ -157,8 +174,8 @@ local function festejar(antes: number, agora: number)
 	task.wait(0.35)
 	for n = antes + 1, agora do
 		if vez ~= minha then return end
-		numero.Text, numero.TextSize = tostring(n), 96
-		TweenService:Create(numero, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { TextSize = 66 }):Play()
+		numero.Text, numero.TextSize = tostring(n), 100
+		TweenService:Create(numero, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { TextSize = 90 }):Play()
 		task.wait(math.min(0.22, 0.8 / ganhos))
 	end
 	if vez ~= minha then return end
