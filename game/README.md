@@ -36,8 +36,8 @@ O [checkpoint da etapa 02](../docs/estado-atual.md) registra o teste dos três v
 | Serviço ou pasta do Studio | Diretório criado pelo Studio | Instâncias atuais |
 | --- | --- | --- |
 | `ReplicatedStorage` | `src/shared/ReplicatedStorage` | Catalogo |
-| `ServerScriptService.RPG` | `src/server/RPG` | Combate, Equipamentos, Evolucao, MissaoVigilia, PerfilPersonagem, ProgressoVigilia, Trajes, Travessias e Vigilia |
-| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | CameraDaVigilia, Combate, Conversa, EfeitosCombate, EscolhaDeArma, Evolucao, GlifosDaArvore, Inventario, LumeDaVigilia, PecasDaVigilia, PosturaCombate, ProgressoVigilia e SalaDaVigilia |
+| `ServerScriptService.RPG` | `src/server/RPG` | Combate, Equipamentos, Evolucao, MissaoVigilia, PerfilPersonagem, ProgressoVigilia, Racas, Trajes, Travessias e Vigilia |
+| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | CameraDaVigilia, Combate, Conversa, EfeitosCombate, EscolhaDeArma, Evolucao, GlifosDaArvore, Inventario, LumeDaVigilia, PecasDaVigilia, PosturaCombate, ProgressoVigilia, SalaDaVigilia e TelaDaRaca |
 
 Preservar os `require` e os remotes em seus caminhos atuais. Os oito LocalScripts requerem extensão `.local.luau` no Script Sync. Vigilia é um Script com RunContext Legacy e requer `Vigilia.legacy.luau`. Módulos usam `.luau`, como `EfeitosCombate`, `PecasDaVigilia`, `PosturaCombate` e `SalaDaVigilia`. `Tecnicas.luau` não está no mapa e deve ficar fora dos diretórios sincronizados, junto da cobertura de testes existente.
 

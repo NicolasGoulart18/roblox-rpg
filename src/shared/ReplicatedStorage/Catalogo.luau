@@ -285,6 +285,26 @@ ligar("d13", "e12")
 ligar("g4", "d4")
 ligar("d4", "e4")
 
+-- Raças sorteadas nos giros. As chances somam 100 e aparecem na tela.
+-- Cada bônus usa os mesmos efeitos e limites dos atributos e habilidades.
+C.giros = 5 -- de presente, uma vez por jogador
+C.redefinicoes = 1 -- quantas vezes a árvore pode ser refeita de graça
+C.racas = {
+	{ id = "humano", nome = "Humano", raridade = "Comum", chance = 24, frase = "Bom em tudo um pouco.", bonus = { Vida = 5, FolegoExtra = 5, DanoExtra = 3 } },
+	{ id = "anao", nome = "Anão", raridade = "Comum", chance = 18, frase = "Barba trançada e couro grosso.", bonus = { Vida = 20, BloqueioExtra = 1 } },
+	{ id = "coelho", nome = "Coelho", raridade = "Comum", chance = 18, frase = "Orelhas em pé, sempre pronto para saltar.", bonus = { FolegoExtra = 10, EsquivaFolego = 2 } },
+	{ id = "elfo", nome = "Elfo", raridade = "Raro", chance = 14, frase = "Orelhas pontudas e mira de caçador.", bonus = { ArcoExtra = 12, FolegoExtra = 10 } },
+	{ id = "orc", nome = "Orc", raridade = "Raro", chance = 14, frase = "Presas, pele verde e mão pesada.", bonus = { PesadoExtra = 12, Vida = 12 }, pele = Color3.fromRGB(96, 122, 70) },
+	{ id = "lobo", nome = "Lobo", raridade = "Épico", chance = 5, frase = "Cada vitória devolve um pouco de vida.", bonus = { DanoExtra = 8, CuraVitoria = 4 } },
+	{ id = "raposa", nome = "Raposa", raridade = "Épico", chance = 5, frase = "Espera o erro e responde.", bonus = { RipostaExtra = 15, RegenExtra = 3, DanoExtra = 4 } },
+	{ id = "dragao", nome = "Dragão", raridade = "Lendário", chance = 2, frase = "Chifres, cauda e sangue quente.", bonus = { DanoExtra = 10, Vida = 20, CriticoForca = 10 } },
+}
+local racaPorId = {}
+for _, r in C.racas do racaPorId[r.id] = r end
+function C.raca(id)
+	return if id then racaPorId[id] else nil
+end
+
 function C.habilidade(id)
 	return porId[id]
 end

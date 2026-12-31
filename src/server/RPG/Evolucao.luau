@@ -37,12 +37,27 @@ function E.gastar(p: Dados, tipo: unknown, id: unknown): boolean
 	return false
 end
 
+-- Devolve todos os pontos da árvore. Os atributos ficam como estão.
+function E.redefinir(p: Dados): boolean
+	if p.redefinicoes < 1 or next(p.habilidades) == nil then return false end
+	for _, h in C.habilidades do
+		if p.habilidades[h.id] then p.pontos.habilidades += h.custo end
+	end
+	p.habilidades = {}
+	p.redefinicoes -= 1
+	return true
+end
+
 function E.bonus(p: Dados): { [string]: number }
 	local b: { [string]: number } = {}
 	for efeito in C.efeitos do b[efeito] = 0 end
 	for _, a in C.atributos do b[a[3]] += (p.atributos[a[1]] or 0) * a[4] end
 	for _, h in C.habilidades do
 		if p.habilidades[h.id] then b[h.efeito] += h.valor end
+	end
+	local raca = C.raca(p.raca)
+	if raca then
+		for efeito, valor in raca.bonus do b[efeito] += valor end
 	end
 	b.Passo = math.min(C.corrida.teto - C.corrida.base, b.Passo)
 	b.CriticoExtra = math.min(C.efeitos.CriticoExtra.teto, b.CriticoExtra)
@@ -53,15 +68,21 @@ function E.publicar(j: Player, p: Dados)
 	E.creditar(p)
 	j:SetAttribute("PontosAtributo", p.pontos.atributos)
 	j:SetAttribute("PontosHabilidade", p.pontos.habilidades)
+	j:SetAttribute("Raca", p.raca)
+	j:SetAttribute("Giros", p.giros)
+	j:SetAttribute("Redefinicoes", p.redefinicoes)
 	for i, a in C.atributos do j:SetAttribute("Stat"..i, p.atributos[a[1]] or 0) end
 	for _, h in C.habilidades do j:SetAttribute("Hab_"..h.id, p.habilidades[h.id] == true) end
 	local b = E.bonus(p)
 	for k, v in b do j:SetAttribute(k, v) end
 	local humanoide = j.Character and j.Character:FindFirstChildOfClass("Humanoid")
 	if humanoide and humanoide.Health > 0 then
-		local anterior = humanoide.MaxHealth
-		humanoide.MaxHealth = 100 + b.Vida
-		humanoide.Health += math.max(0, humanoide.MaxHealth - anterior)
+		-- A vida acompanha o teto na mesma proporção: trocar de raça ou redefinir não cura nem fere.
+		local parte = humanoide.Health / humanoide.MaxHealth
+		if humanoide.MaxHealth ~= 100 + b.Vida then
+			humanoide.MaxHealth = 100 + b.Vida
+			humanoide.Health = math.max(1, humanoide.MaxHealth * parte)
+		end
 		humanoide.WalkSpeed = C.corrida.base + b.Passo
 	end
 end

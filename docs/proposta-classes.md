@@ -1,14 +1,14 @@
 # Proposta: classes, raças e personalização
 
-Proposta da Sabrina, 31/12/2026. **Nada aqui está aprovado nem começou.** Nomes e números são ponto de partida para o proprietário mudar.
+Proposta da Sabrina, 31/12/2026. **As raças foram feitas por sorteio, a pedido do proprietário. Classes e personalização livre ainda não começaram.** Nomes e números são ponto de partida para o proprietário mudar.
 
 ## O que o jogador faz ao entrar
 
 1. **Aparência:** monta o personagem e o vê em 3D.
-2. **Raça:** escolhe uma, com o bônus escrito na carta.
+2. **Raça:** usa os 5 giros grátis. Hoje a tela abre logo depois da escolha da arma.
 3. **Classe:** as cartas de arma de hoje passam a ser cartas de classe. Quem quer ser arqueiro começa como arqueiro.
 
-Tudo é escolha livre, sem sorteio. Na mesma tela medieval das cartas, sem história nem texto longo.
+Aparência e classe são escolha livre nesta proposta. Na mesma tela medieval das cartas, sem história nem texto longo.
 
 ## Classes
 
@@ -25,18 +25,22 @@ A classe dá a arma inicial, **uma vantagem sempre ativa** e **um golpe especial
 - **Bruxa, assassino e ninja** ficam para depois da Alpha. Assassino e ninja são parecidos e podem virar uma classe só. A adaga saiu das opções, então essa classe também pede uma arma nova.
 - **Trocar de classe:** no santuário, por 200 moedas. Nível, pontos, árvore e itens ficam.
 
-## Raças
+## Raças (feitas, por sorteio)
 
-Bônus pequenos, para a escolha ter gosto sem existir uma raça certa. Nenhum mexe em velocidade nem em chance de crítico, que já chegam ao limite com pontos e árvore.
+O proprietário trocou a escolha livre por giros com raridades. Cada jogador tem 5 giros grátis, e a tela mostra todas as chances.
 
-| Raça | Visual | Bônus |
-| --- | --- | --- |
-| Humano | Comum | Começa com 3 pontos de atributo e 1 de habilidade |
-| Elfo | Orelhas pontudas | +8% de dano com arco e +10 de fôlego |
-| Anão | Mais baixo e largo, com barba opcional | +16 de vida e 1 de defesa |
-| Orc | Pele esverdeada e presas | +10% no golpe pesado e +8 de vida |
+| Raça | Raridade | Chance | Visual | Bônus |
+| --- | --- | --- | --- | --- |
+| Humano | Comum | 24% | Comum | +5 de vida, +5 de fôlego, +3% de dano |
+| Anão | Comum | 18% | Barba trançada | +20 de vida, 1 de dano barrado na guarda |
+| Coelho | Comum | 18% | Orelhas em pé e rabinho | +10 de fôlego, esquiva gasta 2 a menos |
+| Elfo | Raro | 14% | Orelhas pontudas | +12% com arco, +10 de fôlego |
+| Orc | Raro | 14% | Pele verde e presas | +12% no golpe pesado, +12 de vida |
+| Lobo | Épico | 5% | Orelhas e cauda | +8% de dano, 4 de vida no golpe final |
+| Raposa | Épico | 5% | Orelhas e cauda | +15% na riposta, +3 de fôlego por segundo, +4% de dano |
+| Dragão | Lendário | 2% | Chifres, escamas e cauda | +10% de dano, +20 de vida, +10% na força do crítico |
 
-A raça é definitiva na Alpha. O anão muda só no visual: a área em que ele é acertado fica igual à dos outros.
+Nenhum bônus mexe em velocidade nem em chance de crítico, que já chegam ao limite com pontos e árvore.
 
 ## Personalização
 
@@ -55,7 +59,7 @@ A raça é definitiva na Alpha. O anão muda só no visual: a área em que ele �
 
 Cada leva tem imagem cedo, testes, Revisor e aprovação antes da próxima.
 
-1. Aparência e raças.
+1. Raças por giros (feitas) e aparência.
 2. Guerreiro e arqueiro, com os golpes especiais e o santuário.
 3. Interface no celular, como já combinado, agora com o botão do golpe especial.
 4. Mago, junto da etapa de combate e animações.
@@ -71,8 +75,6 @@ Cada leva tem imagem cedo, testes, Revisor e aprovação antes da próxima.
 ## Decisões do proprietário
 
 1. Começar com guerreiro e arqueiro e deixar o mago para a segunda leva?
-2. As quatro raças: humano, elfo, anão e orc?
-3. Trocar de classe por 200 moedas, com a raça definitiva?
+2. As classes de combate serão escolha livre ou também por giros?
+3. Trocar de classe por 200 moedas?
 4. Aprovar os números acima como ponto de partida?
-
-Giros para algo raro continuam sem decisão e fora desta proposta.

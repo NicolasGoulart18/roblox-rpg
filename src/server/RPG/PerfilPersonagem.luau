@@ -21,6 +21,9 @@ export type Dados = {
 	-- Baús ganhos e ainda fechados, baús já abertos e quantos seguidos vieram sem épico.
 	chefe: { baus: number, abertos: number, semEpico: number },
 	semSaque: number, -- vitórias seguidas sem cair arma
+	raca: string?, -- nada até o primeiro giro
+	giros: number,
+	redefinicoes: number, -- quantas vezes ainda pode refazer a árvore
 }
 
 function PerfilPersonagem.novo(): Dados
@@ -36,6 +39,8 @@ function PerfilPersonagem.novo(): Dados
 		missoes = { vigilia = "Disponivel", bandidos = 0, carga = "Disponivel", guardas = 0, chefe = "Disponivel" },
 		chefe = { baus = 0, abertos = 0, semEpico = 0 },
 		semSaque = 0,
+		giros = Catalogo.giros,
+		redefinicoes = Catalogo.redefinicoes,
 	}
 end
 

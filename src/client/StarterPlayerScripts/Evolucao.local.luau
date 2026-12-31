@@ -1,4 +1,4 @@
--- Tela Evoluir: atributos e árvore de habilidades em madeira e pergaminho.
+-- Tela Evoluir: atributos, árvore de habilidades e raça em madeira e pergaminho.
 -- Cada compra envia só o pedido. O que aparece na tela vem da resposta do servidor.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -12,6 +12,7 @@ local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Glifos = require(script.Parent:WaitForChild("GlifosDaArvore"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 local Sala = require(script.Parent:WaitForChild("SalaDaVigilia"))
+local criarRaca = require(script.Parent:WaitForChild("TelaDaRaca"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
@@ -95,6 +96,7 @@ local function novaAba(nome, titulo, x, largura)
 end
 local abaAtributos = novaAba("Stats", "Atributos", 18, 160)
 local abaArvore = novaAba("Habilidades", "Habilidades", 186, 176)
+local abaRaca = novaAba("Raca", "Raça", 370, 110)
 local fechar = Pecas.botaoVinho(folha, "Fechar", "×")
 fechar.AnchorPoint, fechar.Position, fechar.Size, fechar.TextSize = Vector2.new(1, 0), dim(1, -18, 0, 16), px(44, 44), 32
 local nivel = texto(folha, "Nivel", "", 32, cores.vinho, GOTICA, Enum.TextXAlignment.Right)
@@ -260,6 +262,11 @@ for n, b in { menos, mais } do
 	b.AnchorPoint, b.Position, b.Size, b.TextSize, b.ZIndex = Vector2.new(0, 1), dim(0, 14 + (n - 1) * 50, 1, -14), px(44, 44), 28, 6
 end
 
+-- Refazer a árvore: um toque pergunta, o segundo confirma.
+local refazer = Pecas.botaoMadeira(quadroArvore, "Redefinir", "Redefinir")
+refazer.TextSize, refazer.ZIndex = 18, 6
+local querRefazer = false
+
 -- FICHA DO NÓ
 local ficha = quadro(folha, "Detalhe", rgb(226, 204, 162))
 ficha.BackgroundTransparency = 0.25
@@ -325,6 +332,16 @@ local function tilintar(tom, forca)
 	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
 	if raiz then Efeitos.som("Tchim", raiz.Position, tom, forca) end
 end
+
+local raca = criarRaca(folha, {
+	faiscar = faiscar, tilintar = tilintar, pular = pular,
+	tocar = function(nome) if tocar then tocar(nome) end end,
+	sininhos = function()
+		local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+		if raiz then Efeitos.som("Sininhos", raiz.Position, 1.1) end
+	end,
+	aoMudar = function() atualizar() end,
+})
 
 local aba, zoom, inteira = "Stats", nil, 1
 local curta = false -- ficha baixa demais para mostrar a mudança e o requisito juntos
@@ -397,19 +414,28 @@ end
 
 atualizar = function()
 	if not sombra.Visible then return end
-	local ehArvore = aba == "Habilidades"
+	local ehArvore, ehRaca = aba == "Habilidades", aba == "Raca"
+	local magra = livro.Size.X.Offset < 560
 	local teclado = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-	abaAtributos.Text = if teclado then Pecas.comTecla("Atributos", "T", 14) else "Atributos"
-	abaArvore.Text = if teclado then Pecas.comTecla("Habilidades", "H", 14) else "Habilidades"
+	abaAtributos.Text = if teclado then Pecas.comTecla("Atributos", "T", 14)
+		elseif magra and numero("PontosAtributo") > 0 then "Atributos " .. numero("PontosAtributo") else "Atributos"
+	abaArvore.Text = if teclado then Pecas.comTecla("Habilidades", "H", 14)
+		elseif magra and numero("PontosHabilidade") > 0 then "Habilidades " .. numero("PontosHabilidade") else "Habilidades"
+	saldo.Visible = not magra
 	for nome, b in abas do b.BackgroundColor3 = if nome == aba then cores.vinho else cores.madeira end
 	nivel.Text = "Nível " .. math.max(1, numero("Nivel"))
-	local pontos = numero(if ehArvore then "PontosHabilidade" else "PontosAtributo")
-	textoSaldo.Text = if saldo.Size.X.Offset < 80 then tostring(pontos)
+	local pontos = numero(if ehRaca then "Giros" elseif ehArvore then "PontosHabilidade" else "PontosAtributo")
+	textoSaldo.Text = if ehRaca then (if pontos == 1 then "1 giro" else pontos .. " giros")
 		else plural(pontos) .. (if pontos == 0 then "" else " para usar")
 	contornoSaldo.Color = if pontos > 0 then DESTAQUE else cores.bronze
 	saldo.BackgroundColor3 = if pontos > 0 then cores.vinho else cores.madeira
-	pagina.Visible, rodape.Visible = not ehArvore, not ehArvore
+	pagina.Visible, rodape.Visible = not ehArvore and not ehRaca, not ehArvore and not ehRaca
 	quadroArvore.Visible, ficha.Visible = ehArvore, ehArvore
+	refazer.Visible = false
+	if ehRaca then
+		raca.atualizar()
+		return
+	end
 	if not ehArvore then
 		for n, linha in linhas do
 			local a = Catalogo.atributos[n]
@@ -425,6 +451,12 @@ atualizar = function()
 		return
 	end
 	desenharArvore()
+	local resta, usou = numero("Redefinicoes"), false
+	for _, h in Catalogo.habilidades do usou = usou or tem(h.id) end
+	refazer.Text = if resta < 1 then "Redefinir: em breve" elseif querRefazer then "Devolver pontos?" else string.format("Redefinir (%d grátis)", resta)
+	ligarBotao(refazer, resta > 0 and usou)
+	-- Na tela pequena, o botão gasto só atrapalharia a árvore.
+	refazer.Visible = ehArvore and (resta > 0 and usou or refazer.Parent == folha)
 	for _, o in nos do
 		local h, cor = o.dados, RAMOS[o.dados.ramo]
 		local dela = tem(h.id)
@@ -455,21 +487,33 @@ local function ajustar()
 	local largura, altura = math.min(1280, tam.X - 24), math.min(780, tam.Y - 34)
 	livro.Size = px(largura, altura)
 	local dentro = Vector2.new(largura - 16, altura - 16)
-	local baixa, estreita = altura < 480, largura < 760
+	local baixa, estreita = altura < 480, largura < 880
 	local topo = if baixa then 8 else 20
 	fita.Visible = not baixa
-	for _, b in { abaAtributos, abaArvore, fechar, nivel } do b.Position = dim(b.Position.X.Scale, b.Position.X.Offset, 0, topo) end
+	for _, b in { abaAtributos, abaArvore, abaRaca, fechar, nivel } do b.Position = dim(b.Position.X.Scale, b.Position.X.Offset, 0, topo) end
 	nivel.Visible = not estreita
-	-- Celular em pé: as abas encolhem e o saldo mostra só o número.
-	local magra = largura < 520
-	abaAtributos.Size, abaArvore.Size = px(if magra then 100 elseif estreita then 118 else 160, 44), px(if magra then 116 elseif estreita then 130 else 176, 44)
-	abaArvore.Position = px(if magra then 122 elseif estreita then 142 else 186, topo)
+	-- Celular em pé: as abas encolhem e o saldo vai para o nome delas.
+	local magra = largura < 560
+	local cabe = math.min(1, (dentro.X - 90) / 264) -- as três abas param antes do botão de fechar
+	abaAtributos.Size, abaArvore.Size = px(if magra then 94 * cabe elseif estreita then 118 else 160, 44), px(if magra then 112 * cabe elseif estreita then 130 else 176, 44)
+	abaArvore.Position = px(if magra then 20 + 94 * cabe elseif estreita then 142 else 186, topo)
+	abaRaca.Position = px(if magra then 22 + 206 * cabe elseif estreita then 278 else 370, topo)
+	abaRaca.Size = px(if magra then 58 * cabe elseif estreita then 84 else 110, 44)
+	for _, b in abas do b.TextSize = if magra then 17 else 22 end
 	saldo.Position = dim(1, if estreita then -70 else -196, 0, topo + 4)
-	saldo.Size = px(if magra then dentro.X - 70 - 244 elseif estreita then dentro.X - 360 else 176, 36)
+	saldo.Size = px(if estreita then math.max(90, dentro.X - 446) else 176, 36)
 	textoSaldo.TextWrapped = estreita
 	textoSaldo.TextSize = if estreita then 14 else 16
 	local y = topo + 54
 	local corpo = Vector2.new(dentro.X - 36, dentro.Y - y - (if baixa then 12 else 20))
+
+	raca.ajustar(18, y, corpo.X, corpo.Y)
+	-- Com espaço, fica ao lado do saldo. Senão, no canto de baixo da árvore, que rola.
+	local folga = dentro.X >= 1080
+	refazer.Parent = if folga then folha else quadroArvore
+	refazer.AnchorPoint = if folga then Vector2.new(1, 0) else Vector2.one
+	refazer.Position = if folga then dim(1, -384, 0, topo) else dim(1, -10, 1, -10)
+	refazer.Size, refazer.TextSize = px(if folga then 190 else 140, 44), if folga then 18 else 16
 
 	-- Duas colunas de atributos quando cabe.
 	local pe = if baixa then 0 else 34
@@ -573,6 +617,7 @@ local function mostrar(destino)
 		return
 	end
 	aba = destino or aba
+	querRefazer = false
 	if not destino then
 		if restaurar then
 			restaurar()
@@ -581,7 +626,7 @@ local function mostrar(destino)
 		return
 	end
 	if not restaurar then
-		local toque, escondidos, vida = GuiService.TouchControlsEnabled, {}, corpo.Health
+		local toque, escondidos, parte = GuiService.TouchControlsEnabled, {}, corpo.Health / corpo.MaxHealth
 		for _, tipo in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Chat } do
 			if StarterGui:GetCoreGuiEnabled(tipo) then
 				table.insert(escondidos, tipo)
@@ -590,15 +635,22 @@ local function mostrar(destino)
 		end
 		GuiService.TouchControlsEnabled = false
 		-- Apanhar ou morrer devolve o jogador à luta.
-		local dano = corpo.HealthChanged:Connect(function(nova)
-			if nova < vida - 0.5 then mostrar(nil) end
-			vida = nova
+		-- Compara a fração, um instante depois: raça e árvore mudam o teto sem ferir ninguém.
+		local aberta = true
+		local dano = corpo.HealthChanged:Connect(function()
+			task.wait(0.1)
+			if not aberta then return end
+			local agora = corpo.Health / corpo.MaxHealth
+			if agora < parte - 0.004 then mostrar(nil) end
+			parte = agora
 		end)
 		local troca = jogador.CharacterRemoving:Connect(function() mostrar(nil) end)
 		restaurar = function()
+			aberta = false
 			dano:Disconnect()
 			troca:Disconnect()
 			sombra.Visible, saida.Enabled = false, false
+			raca.visivel(false)
 			GuiService.TouchControlsEnabled = toque
 			GuiService.SelectedObject = nil
 			for _, tipo in escondidos do StarterGui:SetCoreGuiEnabled(tipo, true) end
@@ -609,13 +661,15 @@ local function mostrar(destino)
 	end
 	if tocar then tocar("Papel") end
 	ajustar()
+	raca.visivel(aba == "Raca")
+	if aba == "Raca" then raca.mostrar() end
 	atualizar()
 	if aba == "Habilidades" then
 		-- Abre já olhando para o nó escolhido, quando a árvore não cabe inteira.
 		task.defer(function() centrar(porNome[escolhido.id]) end)
 	end
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
-		GuiService.SelectedObject = if aba == "Habilidades" then porNome[escolhido.id].botao else linhas[1].somar
+		GuiService.SelectedObject = if aba == "Habilidades" then porNome[escolhido.id].botao elseif aba == "Raca" then raca.botao() else linhas[1].somar
 	end
 end
 
@@ -627,9 +681,17 @@ end)
 fechar.Activated:Connect(function() mostrar(nil) end)
 abaAtributos.Activated:Connect(function() mostrar("Stats") end)
 abaArvore.Activated:Connect(function() mostrar("Habilidades") end)
+abaRaca.Activated:Connect(function() mostrar("Raca") end)
+refazer.Activated:Connect(function()
+	if not refazer.Interactable then return end
+	if querRefazer then pedido:FireServer("Redefinir") end
+	querRefazer = not querRefazer
+	atualizar()
+end)
 menos.Activated:Connect(function() ampliar(-0.15) end)
 mais.Activated:Connect(function() ampliar(0.15) end)
 aprender.Activated:Connect(function()
+	querRefazer = false
 	if aprender.Interactable then pedido:FireServer("Habilidade", escolhido.id) end
 end)
 
@@ -669,13 +731,26 @@ voltar.Parent = saida
 contexto.Parent, saida.Parent = script, script
 
 local function aposEscolha() gui.Enabled = playerGui:GetAttribute("EscolhaConcluida") == true end
-playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(aposEscolha)
+playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(function()
+	aposEscolha()
+	-- Primeira entrada: depois da arma, o jogador conhece os giros.
+	task.wait(1)
+	if gui.Enabled and not jogador:GetAttribute("Raca") and numero("Giros") > 0 and not sombra.Visible then mostrar("Raca") end
+end)
 aposEscolha()
 
 -- Vários atributos mudam juntos a cada compra. A tela se refaz uma vez só.
-local pendente = false
+local pendente, girosAntes = false, numero("Giros")
 jogador.AttributeChanged:Connect(function(nome)
+	if nome == "Giros" then
+		if numero("Giros") < girosAntes then task.defer(raca.resultado) end
+		girosAntes = numero("Giros")
+	end
 	if not sombra.Visible or nome == "Folego" then return end
+	if nome == "Redefinicoes" and numero("Redefinicoes") < Catalogo.redefinicoes then
+		tilintar(0.8, 0.7)
+		pular(saldo)
+	end
 	local id = string.match(nome, "^Hab_(.+)$")
 	if id and tem(id) and porNome[id] then task.delay(0.03, festejarHabilidade, porNome[id]) end
 	local n = tonumber(string.match(nome, "^Stat(%d+)$"))

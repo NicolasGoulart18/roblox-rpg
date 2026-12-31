@@ -1186024,7 +1186024,7 @@ StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
 			</Item>
 			<Item class="LocalScript" referent="RBX70960AE6D58347A99E737FD77934A967">
 				<Properties>
-					<ProtectedString name="Source"><![CDATA[-- Tela Evoluir: atributos e árvore de habilidades em madeira e pergaminho.
+					<ProtectedString name="Source"><![CDATA[-- Tela Evoluir: atributos, árvore de habilidades e raça em madeira e pergaminho.
 -- Cada compra envia só o pedido. O que aparece na tela vem da resposta do servidor.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -1186038,6 +1186038,7 @@ local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Glifos = require(script.Parent:WaitForChild("GlifosDaArvore"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 local Sala = require(script.Parent:WaitForChild("SalaDaVigilia"))
+local criarRaca = require(script.Parent:WaitForChild("TelaDaRaca"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
@@ -1186121,6 +1186122,7 @@ local function novaAba(nome, titulo, x, largura)
 end
 local abaAtributos = novaAba("Stats", "Atributos", 18, 160)
 local abaArvore = novaAba("Habilidades", "Habilidades", 186, 176)
+local abaRaca = novaAba("Raca", "Raça", 370, 110)
 local fechar = Pecas.botaoVinho(folha, "Fechar", "×")
 fechar.AnchorPoint, fechar.Position, fechar.Size, fechar.TextSize = Vector2.new(1, 0), dim(1, -18, 0, 16), px(44, 44), 32
 local nivel = texto(folha, "Nivel", "", 32, cores.vinho, GOTICA, Enum.TextXAlignment.Right)
@@ -1186286,6 +1186288,11 @@ for n, b in { menos, mais } do
 	b.AnchorPoint, b.Position, b.Size, b.TextSize, b.ZIndex = Vector2.new(0, 1), dim(0, 14 + (n - 1) * 50, 1, -14), px(44, 44), 28, 6
 end
 
+-- Refazer a árvore: um toque pergunta, o segundo confirma.
+local refazer = Pecas.botaoMadeira(quadroArvore, "Redefinir", "Redefinir")
+refazer.TextSize, refazer.ZIndex = 18, 6
+local querRefazer = false
+
 -- FICHA DO NÓ
 local ficha = quadro(folha, "Detalhe", rgb(226, 204, 162))
 ficha.BackgroundTransparency = 0.25
@@ -1186351,6 +1186358,16 @@ local function tilintar(tom, forca)
 	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
 	if raiz then Efeitos.som("Tchim", raiz.Position, tom, forca) end
 end
+
+local raca = criarRaca(folha, {
+	faiscar = faiscar, tilintar = tilintar, pular = pular,
+	tocar = function(nome) if tocar then tocar(nome) end end,
+	sininhos = function()
+		local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+		if raiz then Efeitos.som("Sininhos", raiz.Position, 1.1) end
+	end,
+	aoMudar = function() atualizar() end,
+})
 
 local aba, zoom, inteira = "Stats", nil, 1
 local curta = false -- ficha baixa demais para mostrar a mudança e o requisito juntos
@@ -1186423,19 +1186440,28 @@ end
 
 atualizar = function()
 	if not sombra.Visible then return end
-	local ehArvore = aba == "Habilidades"
+	local ehArvore, ehRaca = aba == "Habilidades", aba == "Raca"
+	local magra = livro.Size.X.Offset < 560
 	local teclado = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-	abaAtributos.Text = if teclado then Pecas.comTecla("Atributos", "T", 14) else "Atributos"
-	abaArvore.Text = if teclado then Pecas.comTecla("Habilidades", "H", 14) else "Habilidades"
+	abaAtributos.Text = if teclado then Pecas.comTecla("Atributos", "T", 14)
+		elseif magra and numero("PontosAtributo") > 0 then "Atributos " .. numero("PontosAtributo") else "Atributos"
+	abaArvore.Text = if teclado then Pecas.comTecla("Habilidades", "H", 14)
+		elseif magra and numero("PontosHabilidade") > 0 then "Habilidades " .. numero("PontosHabilidade") else "Habilidades"
+	saldo.Visible = not magra
 	for nome, b in abas do b.BackgroundColor3 = if nome == aba then cores.vinho else cores.madeira end
 	nivel.Text = "Nível " .. math.max(1, numero("Nivel"))
-	local pontos = numero(if ehArvore then "PontosHabilidade" else "PontosAtributo")
-	textoSaldo.Text = if saldo.Size.X.Offset < 80 then tostring(pontos)
+	local pontos = numero(if ehRaca then "Giros" elseif ehArvore then "PontosHabilidade" else "PontosAtributo")
+	textoSaldo.Text = if ehRaca then (if pontos == 1 then "1 giro" else pontos .. " giros")
 		else plural(pontos) .. (if pontos == 0 then "" else " para usar")
 	contornoSaldo.Color = if pontos > 0 then DESTAQUE else cores.bronze
 	saldo.BackgroundColor3 = if pontos > 0 then cores.vinho else cores.madeira
-	pagina.Visible, rodape.Visible = not ehArvore, not ehArvore
+	pagina.Visible, rodape.Visible = not ehArvore and not ehRaca, not ehArvore and not ehRaca
 	quadroArvore.Visible, ficha.Visible = ehArvore, ehArvore
+	refazer.Visible = false
+	if ehRaca then
+		raca.atualizar()
+		return
+	end
 	if not ehArvore then
 		for n, linha in linhas do
 			local a = Catalogo.atributos[n]
@@ -1186451,6 +1186477,12 @@ atualizar = function()
 		return
 	end
 	desenharArvore()
+	local resta, usou = numero("Redefinicoes"), false
+	for _, h in Catalogo.habilidades do usou = usou or tem(h.id) end
+	refazer.Text = if resta < 1 then "Redefinir: em breve" elseif querRefazer then "Devolver pontos?" else string.format("Redefinir (%d grátis)", resta)
+	ligarBotao(refazer, resta > 0 and usou)
+	-- Na tela pequena, o botão gasto só atrapalharia a árvore.
+	refazer.Visible = ehArvore and (resta > 0 and usou or refazer.Parent == folha)
 	for _, o in nos do
 		local h, cor = o.dados, RAMOS[o.dados.ramo]
 		local dela = tem(h.id)
@@ -1186481,21 +1186513,33 @@ local function ajustar()
 	local largura, altura = math.min(1280, tam.X - 24), math.min(780, tam.Y - 34)
 	livro.Size = px(largura, altura)
 	local dentro = Vector2.new(largura - 16, altura - 16)
-	local baixa, estreita = altura < 480, largura < 760
+	local baixa, estreita = altura < 480, largura < 880
 	local topo = if baixa then 8 else 20
 	fita.Visible = not baixa
-	for _, b in { abaAtributos, abaArvore, fechar, nivel } do b.Position = dim(b.Position.X.Scale, b.Position.X.Offset, 0, topo) end
+	for _, b in { abaAtributos, abaArvore, abaRaca, fechar, nivel } do b.Position = dim(b.Position.X.Scale, b.Position.X.Offset, 0, topo) end
 	nivel.Visible = not estreita
-	-- Celular em pé: as abas encolhem e o saldo mostra só o número.
-	local magra = largura < 520
-	abaAtributos.Size, abaArvore.Size = px(if magra then 100 elseif estreita then 118 else 160, 44), px(if magra then 116 elseif estreita then 130 else 176, 44)
-	abaArvore.Position = px(if magra then 122 elseif estreita then 142 else 186, topo)
+	-- Celular em pé: as abas encolhem e o saldo vai para o nome delas.
+	local magra = largura < 560
+	local cabe = math.min(1, (dentro.X - 90) / 264) -- as três abas param antes do botão de fechar
+	abaAtributos.Size, abaArvore.Size = px(if magra then 94 * cabe elseif estreita then 118 else 160, 44), px(if magra then 112 * cabe elseif estreita then 130 else 176, 44)
+	abaArvore.Position = px(if magra then 20 + 94 * cabe elseif estreita then 142 else 186, topo)
+	abaRaca.Position = px(if magra then 22 + 206 * cabe elseif estreita then 278 else 370, topo)
+	abaRaca.Size = px(if magra then 58 * cabe elseif estreita then 84 else 110, 44)
+	for _, b in abas do b.TextSize = if magra then 17 else 22 end
 	saldo.Position = dim(1, if estreita then -70 else -196, 0, topo + 4)
-	saldo.Size = px(if magra then dentro.X - 70 - 244 elseif estreita then dentro.X - 360 else 176, 36)
+	saldo.Size = px(if estreita then math.max(90, dentro.X - 446) else 176, 36)
 	textoSaldo.TextWrapped = estreita
 	textoSaldo.TextSize = if estreita then 14 else 16
 	local y = topo + 54
 	local corpo = Vector2.new(dentro.X - 36, dentro.Y - y - (if baixa then 12 else 20))
+
+	raca.ajustar(18, y, corpo.X, corpo.Y)
+	-- Com espaço, fica ao lado do saldo. Senão, no canto de baixo da árvore, que rola.
+	local folga = dentro.X >= 1080
+	refazer.Parent = if folga then folha else quadroArvore
+	refazer.AnchorPoint = if folga then Vector2.new(1, 0) else Vector2.one
+	refazer.Position = if folga then dim(1, -384, 0, topo) else dim(1, -10, 1, -10)
+	refazer.Size, refazer.TextSize = px(if folga then 190 else 140, 44), if folga then 18 else 16
 
 	-- Duas colunas de atributos quando cabe.
 	local pe = if baixa then 0 else 34
@@ -1186599,6 +1186643,7 @@ local function mostrar(destino)
 		return
 	end
 	aba = destino or aba
+	querRefazer = false
 	if not destino then
 		if restaurar then
 			restaurar()
@@ -1186607,7 +1186652,7 @@ local function mostrar(destino)
 		return
 	end
 	if not restaurar then
-		local toque, escondidos, vida = GuiService.TouchControlsEnabled, {}, corpo.Health
+		local toque, escondidos, parte = GuiService.TouchControlsEnabled, {}, corpo.Health / corpo.MaxHealth
 		for _, tipo in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Chat } do
 			if StarterGui:GetCoreGuiEnabled(tipo) then
 				table.insert(escondidos, tipo)
@@ -1186616,15 +1186661,22 @@ local function mostrar(destino)
 		end
 		GuiService.TouchControlsEnabled = false
 		-- Apanhar ou morrer devolve o jogador à luta.
-		local dano = corpo.HealthChanged:Connect(function(nova)
-			if nova < vida - 0.5 then mostrar(nil) end
-			vida = nova
+		-- Compara a fração, um instante depois: raça e árvore mudam o teto sem ferir ninguém.
+		local aberta = true
+		local dano = corpo.HealthChanged:Connect(function()
+			task.wait(0.1)
+			if not aberta then return end
+			local agora = corpo.Health / corpo.MaxHealth
+			if agora < parte - 0.004 then mostrar(nil) end
+			parte = agora
 		end)
 		local troca = jogador.CharacterRemoving:Connect(function() mostrar(nil) end)
 		restaurar = function()
+			aberta = false
 			dano:Disconnect()
 			troca:Disconnect()
 			sombra.Visible, saida.Enabled = false, false
+			raca.visivel(false)
 			GuiService.TouchControlsEnabled = toque
 			GuiService.SelectedObject = nil
 			for _, tipo in escondidos do StarterGui:SetCoreGuiEnabled(tipo, true) end
@@ -1186635,13 +1186687,15 @@ local function mostrar(destino)
 	end
 	if tocar then tocar("Papel") end
 	ajustar()
+	raca.visivel(aba == "Raca")
+	if aba == "Raca" then raca.mostrar() end
 	atualizar()
 	if aba == "Habilidades" then
 		-- Abre já olhando para o nó escolhido, quando a árvore não cabe inteira.
 		task.defer(function() centrar(porNome[escolhido.id]) end)
 	end
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
-		GuiService.SelectedObject = if aba == "Habilidades" then porNome[escolhido.id].botao else linhas[1].somar
+		GuiService.SelectedObject = if aba == "Habilidades" then porNome[escolhido.id].botao elseif aba == "Raca" then raca.botao() else linhas[1].somar
 	end
 end
 
@@ -1186653,9 +1186707,17 @@ end)
 fechar.Activated:Connect(function() mostrar(nil) end)
 abaAtributos.Activated:Connect(function() mostrar("Stats") end)
 abaArvore.Activated:Connect(function() mostrar("Habilidades") end)
+abaRaca.Activated:Connect(function() mostrar("Raca") end)
+refazer.Activated:Connect(function()
+	if not refazer.Interactable then return end
+	if querRefazer then pedido:FireServer("Redefinir") end
+	querRefazer = not querRefazer
+	atualizar()
+end)
 menos.Activated:Connect(function() ampliar(-0.15) end)
 mais.Activated:Connect(function() ampliar(0.15) end)
 aprender.Activated:Connect(function()
+	querRefazer = false
 	if aprender.Interactable then pedido:FireServer("Habilidade", escolhido.id) end
 end)
 
@@ -1186695,13 +1186757,26 @@ voltar.Parent = saida
 contexto.Parent, saida.Parent = script, script
 
 local function aposEscolha() gui.Enabled = playerGui:GetAttribute("EscolhaConcluida") == true end
-playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(aposEscolha)
+playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(function()
+	aposEscolha()
+	-- Primeira entrada: depois da arma, o jogador conhece os giros.
+	task.wait(1)
+	if gui.Enabled and not jogador:GetAttribute("Raca") and numero("Giros") > 0 and not sombra.Visible then mostrar("Raca") end
+end)
 aposEscolha()
 
 -- Vários atributos mudam juntos a cada compra. A tela se refaz uma vez só.
-local pendente = false
+local pendente, girosAntes = false, numero("Giros")
 jogador.AttributeChanged:Connect(function(nome)
+	if nome == "Giros" then
+		if numero("Giros") < girosAntes then task.defer(raca.resultado) end
+		girosAntes = numero("Giros")
+	end
 	if not sombra.Visible or nome == "Folego" then return end
+	if nome == "Redefinicoes" and numero("Redefinicoes") < Catalogo.redefinicoes then
+		tilintar(0.8, 0.7)
+		pular(saldo)
+	end
 	local id = string.match(nome, "^Hab_(.+)$")
 	if id and tem(id) and porNome[id] then task.delay(0.03, festejarHabilidade, porNome[id]) end
 	local n = tonumber(string.match(nome, "^Stat(%d+)$"))
@@ -1194420,6 +1194495,355 @@ return Glifos
 					<UniqueId name="UniqueId">585a9523a76f32ba0b47ef980004d8fa</UniqueId>
 				</Properties>
 			</Item>
+			<Item class="ModuleScript" referent="RBX525B662665B44BDA92A3E05AD639BEAF">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[-- Aba Raça da tela Evoluir: os giros, a roleta de cartas, a ficha e as chances.
+-- O servidor sorteia. A roleta só leva o olhar até o resultado que ele já mandou.
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
+local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+
+local jogador = Players.LocalPlayer
+local pedido = ReplicatedStorage:WaitForChild("Vigilia"):WaitForChild("Evolucao")
+local px, dim, rgb = UDim2.fromOffset, UDim2.new, Color3.fromRGB
+local cores, quadro, traco, escrever = Pecas.cores, Pecas.quadro, Pecas.traco, Pecas.escrever
+local GOTICA, LETRA = Enum.Font.GrenzeGotisch, Enum.Font.Merriweather
+local CENTRO = Enum.TextXAlignment.Center
+local MEIO = Vector2.new(0.5, 0.5)
+-- claro para fundo escuro, tinta para pergaminho
+local TOM = {
+	Comum = { claro = rgb(206, 190, 164), tinta = rgb(98, 80, 60) },
+	Raro = { claro = rgb(112, 172, 226), tinta = rgb(34, 84, 132) },
+	["Épico"] = { claro = rgb(190, 126, 232), tinta = rgb(108, 46, 146) },
+	["Lendário"] = { claro = rgb(255, 176, 62), tinta = rgb(160, 82, 10) },
+}
+local FESTA = { Comum = 1, Raro = 2, ["Épico"] = 3, ["Lendário"] = 4 }
+local CARTA, VAO, FILA, ALVO = 128, 10, 34, 30
+
+-- "festa" traz as funções da tela Evoluir: faiscar, tilintar, pular, tocar, comparar e aoMudar.
+return function(pai, festa)
+	local Tela = { girando = false }
+
+	local palco = quadro(pai, "Palco", rgb(30, 21, 16))
+	palco.ClipsDescendants = true
+	traco(palco, rgb(38, 22, 14), 3)
+	Pecas.envelhecer(palco, rgb(6, 4, 3), 0.7, 30)
+	local halo = Instance.new("ImageLabel")
+	halo.Name, halo.BackgroundTransparency, halo.Image = "Halo", 1, "rbxasset://textures/glow.png"
+	halo.AnchorPoint, halo.Position, halo.ImageTransparency, halo.ZIndex = MEIO, UDim2.fromScale(0.5, 0.62), 0.55, 2
+	halo.Parent = palco
+	local vista = Instance.new("ViewportFrame")
+	vista.Name, vista.BackgroundTransparency, vista.ZIndex = "Avatar", 1, 3
+	vista.Ambient, vista.LightColor, vista.LightDirection = rgb(150, 138, 126), rgb(255, 236, 208), Vector3.new(0.5, -0.6, 1)
+	vista.Parent = palco
+	local mundo = Instance.new("WorldModel")
+	mundo.Parent = vista
+	local camera = Instance.new("Camera")
+	camera.FieldOfView, camera.Parent = 30, vista
+	vista.CurrentCamera = camera
+
+	local trilho = quadro(palco, "Trilho", rgb(18, 12, 9))
+	trilho.ClipsDescendants, trilho.ZIndex = true, 4
+	traco(trilho, cores.bronze, 2)
+	local fila = quadro(trilho, "Fila", rgb(0, 0, 0))
+	fila.BackgroundTransparency = 1
+	local ponteiro = quadro(palco, "Ponteiro", cores.ouro)
+	ponteiro.AnchorPoint, ponteiro.ZIndex = Vector2.new(0.5, 0), 6
+	for _, y in { 0, 1 } do
+		local ponta = Pecas.losango(ponteiro, UDim2.fromScale(0.5, y), 13, cores.ouro)
+		ponta.ZIndex = 6
+	end
+	local clarao = quadro(palco, "Clarao", rgb(255, 255, 255))
+	clarao.Size, clarao.BackgroundTransparency, clarao.ZIndex = UDim2.fromScale(1, 1), 1, 9
+
+	local ficha = quadro(pai, "FichaDaRaca", rgb(226, 204, 162))
+	ficha.BackgroundTransparency = 0.25
+	traco(ficha, rgb(150, 104, 52), 1.5)
+	local rolo = Instance.new("ScrollingFrame")
+	rolo.Name, rolo.BackgroundTransparency, rolo.BorderSizePixel = "Conteudo", 1, 0
+	rolo.ScrollBarThickness, rolo.ScrollBarImageColor3, rolo.ScrollingDirection = 5, cores.bronze, Enum.ScrollingDirection.Y
+	rolo.AutomaticCanvasSize, rolo.CanvasSize = Enum.AutomaticSize.Y, UDim2.new()
+	rolo.Parent = ficha
+	local ordem = Instance.new("UIListLayout")
+	ordem.Padding, ordem.SortOrder, ordem.Parent = UDim.new(0, 5), Enum.SortOrder.LayoutOrder, rolo
+	local posicao = 0
+	local function linha(nome, tamanho, cor, fonte)
+		posicao += 1
+		local t = escrever(rolo, nome, "", fonte or LETRA, cor)
+		t.LayoutOrder, t.TextSize, t.TextXAlignment = posicao, tamanho, CENTRO
+		t.Size, t.AutomaticSize, t.TextWrapped, t.RichText = dim(1, -8, 0, 0), Enum.AutomaticSize.Y, true, true
+		return t
+	end
+	local nivel = linha("Raridade", 16, cores.tinta)
+	local nome = linha("Nome", 40, cores.vinho, GOTICA)
+	local frase = linha("Frase", 16, cores.tintaFraca)
+	local bonus = linha("Bonus", 17, cores.tinta)
+	local cabeca = linha("Chances", 16, cores.tintaFraca)
+	cabeca.Text = "Chances de cada giro"
+	local tabela = {}
+	for _, r in Catalogo.racas do
+		posicao += 1
+		local fundo = quadro(rolo, r.id, rgb(150, 104, 52))
+		fundo.LayoutOrder, fundo.Size = posicao, dim(1, -8, 0, 21)
+		local a = escrever(fundo, "Nome", r.nome, LETRA, TOM[r.raridade].tinta)
+		a.TextSize, a.TextXAlignment, a.Position, a.Size = 15, Enum.TextXAlignment.Left, px(8, 0), dim(0.7, -8, 1, 0)
+		local b = escrever(fundo, "Chance", r.chance .. "%", LETRA, TOM[r.raridade].tinta)
+		b.TextSize, b.TextXAlignment, b.Position, b.Size = 15, Enum.TextXAlignment.Right, UDim2.fromScale(0.7, 0), dim(0.3, -8, 1, 0)
+		tabela[r.id] = fundo
+	end
+	local girar = Pecas.botaoVinho(ficha, "Girar", "Girar")
+	girar.AnchorPoint = Vector2.new(0, 1)
+
+	local function giros() return tonumber(jogador:GetAttribute("Giros")) or 0 end
+	local mostrada = jogador:GetAttribute("Raca")
+	local confirmar, pedidoEm = false, -9
+	local boneco, nascido = nil, 0
+
+	-- AVATAR
+	local function retratar()
+		if boneco then
+			boneco:Destroy()
+			boneco = nil
+		end
+		local personagem = jogador.Character
+		if not personagem then return end
+		local antes = personagem.Archivable
+		personagem.Archivable = true
+		local copia = personagem:Clone()
+		personagem.Archivable = antes
+		for _, d in copia:GetDescendants() do
+			if d:IsA("LuaSourceContainer") or d:IsA("BillboardGui") or d:IsA("Highlight") then d:Destroy()
+			elseif d:IsA("BasePart") then d.Anchored = true end
+		end
+		-- Sem arma nem escudo, que tapariam o rosto.
+		for _, nome in { "Espada de guarda", "Escudo da costa" } do
+			local peca = copia:FindFirstChild(nome)
+			if peca then peca:Destroy() end
+		end
+		local humanoide = copia:FindFirstChildOfClass("Humanoid")
+		if humanoide then humanoide.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None end
+		copia:PivotTo(CFrame.identity)
+		copia.Parent = mundo
+		boneco, nascido = copia, os.clock()
+	end
+	RunService.PreRender:Connect(function()
+		if not palco.Visible or not boneco or not vista.Visible or vista.AbsoluteSize.Y < 1 then return end
+		local t = os.clock() - nascido
+		-- Entra dando uma volta e depois balança, para mostrar orelhas, chifres e rabo.
+		local volta = if GuiService.ReducedMotionEnabled then 0.35 else math.exp(-t * 2.2) * -7 + math.sin(t * 0.7) * 1.15
+		local longe = 13.5 * math.max(1, 0.62 * vista.AbsoluteSize.Y / math.max(1, vista.AbsoluteSize.X))
+		camera.CFrame = CFrame.lookAt(Vector3.new(math.sin(volta) * longe, 1.8, -math.cos(volta) * longe), Vector3.new(0, 0.35, 0))
+	end)
+
+	-- ESTADO
+	function Tela.atualizar()
+		local r = Catalogo.raca(mostrada)
+		local tom = TOM[r and r.raridade or "Comum"]
+		nivel.Text = if r then r.raridade else "Sem raça ainda"
+		nivel.TextColor3 = tom.tinta
+		nome.Text = if r then r.nome else "Quem é você?"
+		frase.Text = if r then r.frase else string.format("Você tem %d giros. Cada um sorteia uma raça, com visual e bônus próprios.", giros())
+		local textos = {}
+		if r then
+			for efeito, valor in r.bonus do
+				local e = Catalogo.efeitos[efeito]
+				table.insert(textos, string.format("<b>+%s%s</b> %s", tostring(valor), e.sufixo or "", string.lower(e.nome)))
+			end
+			table.sort(textos)
+		end
+		bonus.Text, bonus.Visible = table.concat(textos, "\n"), r ~= nil
+		for id, fundo in tabela do fundo.BackgroundTransparency = if id == mostrada then 0.55 else 1 end
+		halo.ImageColor3 = tom.claro
+		local resta = giros()
+		girar.Text = if Tela.girando then "Girando…" elseif resta < 1 then "Mais giros em breve"
+			elseif confirmar and r then "Trocar " .. r.nome .. "?" else string.format("Girar (%d)", resta)
+		-- O servidor recusa giros com menos de 2 segundos entre eles.
+		local ativo = resta > 0 and not Tela.girando and os.clock() - pedidoEm > 2.2
+		girar.Interactable, girar.Selectable = ativo, ativo or resta < 1
+		girar.TextTransparency, girar.BackgroundTransparency = if ativo then 0 else 0.35, if ativo then 0 else 0.45
+	end
+
+	function Tela.mostrar()
+		confirmar = false
+		if not Tela.girando then
+			mostrada = jogador:GetAttribute("Raca")
+			trilho.Visible, ponteiro.Visible = false, false
+			retratar()
+		end
+		Tela.atualizar()
+	end
+
+	function Tela.esconder()
+		if boneco then
+			boneco:Destroy()
+			boneco = nil
+		end
+	end
+
+	-- ROLETA
+	local function sortearCarta()
+		local ponto, soma = math.random() * 100, 0
+		for _, r in Catalogo.racas do
+			soma += r.chance
+			if ponto < soma then return r end
+		end
+		return Catalogo.racas[1]
+	end
+	local function carta(r, n, alto)
+		local tom = TOM[r.raridade]
+		local c = quadro(fila, "Carta", rgb(46, 32, 24))
+		c.Position, c.Size = px((n - 1) * (CARTA + VAO), 8), px(CARTA, alto - 16)
+		traco(c, tom.claro, 2)
+		Pecas.sombrear(c, tom.claro:Lerp(rgb(90, 74, 62), 0.45))
+		local a = escrever(c, "Nome", r.nome, GOTICA, rgb(255, 244, 220))
+		a.TextSize, a.TextXAlignment, a.Size, a.Position = 30, CENTRO, dim(1, 0, 0.6, 0), UDim2.fromScale(0, 0.06)
+		local b = escrever(c, "Raridade", r.raridade, LETRA, tom.claro)
+		b.TextSize, b.TextXAlignment, b.Size, b.Position = 14, CENTRO, dim(1, 0, 0.3, 0), UDim2.fromScale(0, 0.6)
+		return c
+	end
+
+	local function revelar(r)
+		local peso = FESTA[r.raridade]
+		mostrada = r.id
+		Tela.girando = false
+		if not palco.Visible then return end -- fechou no meio do giro
+		retratar()
+		Tela.atualizar()
+		festa.aoMudar()
+		festa.pular(nome)
+		festa.pular(nivel)
+		local tom = TOM[r.raridade].claro
+		festa.faiscar(palco, UDim2.fromScale(0.5, 0.6), tom, 8 + peso * 8, 70 + peso * 45)
+		festa.tilintar(1.3 - peso * 0.12, 0.5 + peso * 0.2)
+		if peso > 1 then festa.sininhos() end
+		if not GuiService.ReducedMotionEnabled then
+			clarao.BackgroundColor3, clarao.BackgroundTransparency = tom, 0.85 - peso * 0.13
+			TweenService:Create(clarao, TweenInfo.new(0.35 + peso * 0.12), { BackgroundTransparency = 1 }):Play()
+			local cheio = halo.Size
+			halo.Size = px(0, 0)
+			TweenService:Create(halo, TweenInfo.new(0.7, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = cheio }):Play()
+		end
+	end
+
+	-- Chamada quando o servidor avisa que um giro foi gasto.
+	function Tela.resultado()
+		local r = Catalogo.raca(jogador:GetAttribute("Raca"))
+		if not r then return end
+		Tela.girando, confirmar = true, false
+		if not palco.Visible or GuiService.ReducedMotionEnabled then
+			trilho.Visible, ponteiro.Visible = false, false
+			task.wait(0.3) -- as peças da raça ainda estão chegando do servidor
+			revelar(r)
+			return
+		end
+		Tela.esconder()
+		fila:ClearAllChildren()
+		local alto = trilho.AbsoluteSize.Y
+		local certa
+		for n = 1, FILA do
+			local c = carta(if n == ALVO then r else sortearCarta(), n, alto)
+			if n == ALVO then certa = c end
+		end
+		trilho.Visible, ponteiro.Visible = true, true
+		Tela.atualizar()
+		local meio = trilho.AbsoluteSize.X / 2
+		local de = meio - CARTA / 2 - 2 * (CARTA + VAO)
+		-- Para um pouco fora do centro da carta, como uma roleta de verdade.
+		local ate = meio - (ALVO - 1) * (CARTA + VAO) - CARTA / 2 + (math.random() - 0.5) * CARTA * 0.6
+		fila.Position = px(de, 0)
+		local inicio, tempo, ultima = os.clock(), 3.4, -1
+		while true do
+			local t = math.min(1, (os.clock() - inicio) / tempo)
+			local x = de + (ate - de) * TweenService:GetValue(t, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+			fila.Position = px(x, 0)
+			local passou = math.floor((meio - x) / (CARTA + VAO))
+			if passou ~= ultima then
+				ultima = passou
+				festa.tocar("Toque")
+			end
+			if t >= 1 then break end
+			if not palco.Visible then -- fechou ou trocou de aba no meio
+				revelar(r)
+				return
+			end
+			RunService.PreRender:Wait()
+		end
+		traco(certa, rgb(255, 240, 200), 4)
+		task.wait(0.25)
+		revelar(r)
+		-- A roleta sai da frente: orelhas e chifres ficam atrás dela.
+		task.wait(1)
+		if not Tela.girando then trilho.Visible, ponteiro.Visible = false, false end
+	end
+
+	girar.Activated:Connect(function()
+		if not girar.Interactable or Tela.girando then return end
+		-- Trocar uma raça boa pede um segundo toque.
+		local r = Catalogo.raca(mostrada)
+		if r and FESTA[r.raridade] > 1 and not confirmar then
+			confirmar = true
+			Tela.atualizar()
+			return
+		end
+		Tela.girando, pedidoEm = true, os.clock()
+		task.delay(2.3, Tela.atualizar)
+		Tela.atualizar()
+		local antes = giros()
+		pedido:FireServer("Girar")
+		-- Sem resposta do servidor, o botão volta.
+		task.delay(3, function()
+			if Tela.girando and giros() == antes then
+				Tela.girando = false
+				Tela.atualizar()
+			end
+		end)
+	end)
+
+	function Tela.botao() return girar end
+
+	function Tela.visivel(sim)
+		palco.Visible, ficha.Visible = sim, sim
+		if not sim then Tela.esconder() end
+	end
+
+	function Tela.ajustar(x, y, largura, altura)
+		local lado = largura >= 560
+		local fw, fh = if lado then math.clamp(largura * 0.27, 210, 310) else largura, if lado then altura else math.max(210, altura * 0.42)
+		local pw, ph = if lado then largura - fw - 14 else largura, if lado then altura else altura - fh - 12
+		palco.Position, palco.Size = px(x, y), px(pw, ph)
+		ficha.Position = if lado then px(x + largura - fw, y) else px(x, y + altura - fh)
+		ficha.Size = px(fw, fh)
+		local botao = if fh < 340 then 44 else 54
+		rolo.Position, rolo.Size = px(14, 10), px(fw - 24, fh - botao - 30)
+		girar.Position, girar.Size, girar.TextSize = dim(0, 14, 1, -12), px(fw - 28, botao), if fh < 340 then 22 else 28
+		nome.TextSize = if fh < 340 then 30 else 42
+		local faixa = math.clamp(ph * 0.2, 76, 112)
+		trilho.Position, trilho.Size = px(10, 12), px(pw - 20, faixa)
+		ponteiro.Position, ponteiro.Size = px(pw / 2, 12), px(3, faixa)
+		vista.Position, vista.Size = UDim2.new(), px(pw, ph)
+		halo.Size = px(ph * 1.25, ph * 1.25)
+	end
+
+	return Tela
+end
+]]></ProtectedString>
+					<string name="ScriptGuid">{C9C0DF4F-A68C-48DC-AD80-BB68BD277952}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">TelaDaRaca</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">585a9523a76f32ba0b47ef9800058da0</UniqueId>
+				</Properties>
+			</Item>
 		</Item>
 		<Item class="StarterCharacterScripts" referent="RBX9E35103F47234D679735F45806885F8A">
 			<Properties>
@@ -1195315,6 +1195739,26 @@ ligar("g13", "d12")
 ligar("d13", "e12")
 ligar("g4", "d4")
 ligar("d4", "e4")
+
+-- Raças sorteadas nos giros. As chances somam 100 e aparecem na tela.
+-- Cada bônus usa os mesmos efeitos e limites dos atributos e habilidades.
+C.giros = 5 -- de presente, uma vez por jogador
+C.redefinicoes = 1 -- quantas vezes a árvore pode ser refeita de graça
+C.racas = {
+	{ id = "humano", nome = "Humano", raridade = "Comum", chance = 24, frase = "Bom em tudo um pouco.", bonus = { Vida = 5, FolegoExtra = 5, DanoExtra = 3 } },
+	{ id = "anao", nome = "Anão", raridade = "Comum", chance = 18, frase = "Barba trançada e couro grosso.", bonus = { Vida = 20, BloqueioExtra = 1 } },
+	{ id = "coelho", nome = "Coelho", raridade = "Comum", chance = 18, frase = "Orelhas em pé, sempre pronto para saltar.", bonus = { FolegoExtra = 10, EsquivaFolego = 2 } },
+	{ id = "elfo", nome = "Elfo", raridade = "Raro", chance = 14, frase = "Orelhas pontudas e mira de caçador.", bonus = { ArcoExtra = 12, FolegoExtra = 10 } },
+	{ id = "orc", nome = "Orc", raridade = "Raro", chance = 14, frase = "Presas, pele verde e mão pesada.", bonus = { PesadoExtra = 12, Vida = 12 }, pele = Color3.fromRGB(96, 122, 70) },
+	{ id = "lobo", nome = "Lobo", raridade = "Épico", chance = 5, frase = "Cada vitória devolve um pouco de vida.", bonus = { DanoExtra = 8, CuraVitoria = 4 } },
+	{ id = "raposa", nome = "Raposa", raridade = "Épico", chance = 5, frase = "Espera o erro e responde.", bonus = { RipostaExtra = 15, RegenExtra = 3, DanoExtra = 4 } },
+	{ id = "dragao", nome = "Dragão", raridade = "Lendário", chance = 2, frase = "Chifres, cauda e sangue quente.", bonus = { DanoExtra = 10, Vida = 20, CriticoForca = 10 } },
+}
+local racaPorId = {}
+for _, r in C.racas do racaPorId[r.id] = r end
+function C.raca(id)
+	return if id then racaPorId[id] else nil
+end
 
 function C.habilidade(id)
 	return porId[id]
@@ -1197573,6 +1198017,7 @@ local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
 local Missao = require(script.Parent.MissaoVigilia)
 local Travessias = require(script.Parent.Travessias)
 local Evolucao = require(script.Parent.Evolucao)
+local Racas = require(script.Parent.Racas)
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local Progresso = {}
@@ -1197656,6 +1198101,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local perfis: { [Player]: Missao.Perfil } = {}
 	local ultimoUso: { [Player]: number } = {}
 	local ultimaTroca: { [Player]: number } = {}
+	local ultimoGiro: { [Player]: number } = {}
 	local vigia = assert(prompt:FindFirstAncestorOfClass("Model"))
 	local raizVigia = vigia:WaitForChild("HumanoidRootPart") :: BasePart
 
@@ -1197731,11 +1198177,14 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			if jogador.Character ~= personagem then return end
 			Evolucao.publicar(jogador, perfil)
 			vestirPecas(personagem, perfil)
+			Racas.vestir(personagem, perfil.raca)
 		end
 		jogador.CharacterAdded:Connect(restaurarVisual)
 		-- O cabelo pode chegar depois do elmo.
 		jogador.CharacterAppearanceLoaded:Connect(function(personagem)
-			if jogador.Character == personagem then Trajes.capacete(personagem, perfil.equipamentos.Capacete) end
+			if jogador.Character ~= personagem then return end
+			Trajes.capacete(personagem, perfil.equipamentos.Capacete)
+			Racas.vestir(personagem, perfil.raca)
 		end)
 		if jogador.Character then task.spawn(restaurarVisual, jogador.Character) end
 	end
@@ -1197746,6 +1198195,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		ultimoUso[jogador] = nil
 		ultimaTroca[jogador] = nil
 		ultimaCompra[jogador] = nil
+		ultimoGiro[jogador] = nil
 	end)
 	for _, jogador in Players:GetPlayers() do carregar(jogador) end
 
@@ -1197874,7 +1198324,20 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		if not perfil or agora - (ultimaCompra[jogador] or -1) < 0.1 then return end
 		ultimaCompra[jogador] = agora
 		local h = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
-		if h and h.Health > 0 and Evolucao.gastar(perfil, tipo, id) then publicar(jogador, perfil) end
+		if not h or h.Health <= 0 then return end
+		if tipo == "Girar" then
+			-- O intervalo cobre a animação e evita gastar dois giros num toque repetido.
+			if agora - (ultimoGiro[jogador] or -9) < 2 then return end
+			ultimoGiro[jogador] = agora
+			if Racas.girar(perfil, sortear()) then
+				publicar(jogador, perfil)
+				Racas.vestir(jogador.Character :: Model, perfil.raca)
+			end
+		elseif tipo == "Redefinir" then
+			if Evolucao.redefinir(perfil) then publicar(jogador, perfil) end
+		elseif Evolucao.gastar(perfil, tipo, id) then
+			publicar(jogador, perfil)
+		end
 	end)
 
 	return {
@@ -1197978,6 +1198441,9 @@ export type Dados = {
 	-- Baús ganhos e ainda fechados, baús já abertos e quantos seguidos vieram sem épico.
 	chefe: { baus: number, abertos: number, semEpico: number },
 	semSaque: number, -- vitórias seguidas sem cair arma
+	raca: string?, -- nada até o primeiro giro
+	giros: number,
+	redefinicoes: number, -- quantas vezes ainda pode refazer a árvore
 }
 
 function PerfilPersonagem.novo(): Dados
@@ -1197993,6 +1198459,8 @@ function PerfilPersonagem.novo(): Dados
 		missoes = { vigilia = "Disponivel", bandidos = 0, carga = "Disponivel", guardas = 0, chefe = "Disponivel" },
 		chefe = { baus = 0, abertos = 0, semEpico = 0 },
 		semSaque = 0,
+		giros = Catalogo.giros,
+		redefinicoes = Catalogo.redefinicoes,
 	}
 end
 
@@ -1198065,12 +1198533,27 @@ function E.gastar(p: Dados, tipo: unknown, id: unknown): boolean
 	return false
 end
 
+-- Devolve todos os pontos da árvore. Os atributos ficam como estão.
+function E.redefinir(p: Dados): boolean
+	if p.redefinicoes < 1 or next(p.habilidades) == nil then return false end
+	for _, h in C.habilidades do
+		if p.habilidades[h.id] then p.pontos.habilidades += h.custo end
+	end
+	p.habilidades = {}
+	p.redefinicoes -= 1
+	return true
+end
+
 function E.bonus(p: Dados): { [string]: number }
 	local b: { [string]: number } = {}
 	for efeito in C.efeitos do b[efeito] = 0 end
 	for _, a in C.atributos do b[a[3]] += (p.atributos[a[1]] or 0) * a[4] end
 	for _, h in C.habilidades do
 		if p.habilidades[h.id] then b[h.efeito] += h.valor end
+	end
+	local raca = C.raca(p.raca)
+	if raca then
+		for efeito, valor in raca.bonus do b[efeito] += valor end
 	end
 	b.Passo = math.min(C.corrida.teto - C.corrida.base, b.Passo)
 	b.CriticoExtra = math.min(C.efeitos.CriticoExtra.teto, b.CriticoExtra)
@@ -1198081,15 +1198564,21 @@ function E.publicar(j: Player, p: Dados)
 	E.creditar(p)
 	j:SetAttribute("PontosAtributo", p.pontos.atributos)
 	j:SetAttribute("PontosHabilidade", p.pontos.habilidades)
+	j:SetAttribute("Raca", p.raca)
+	j:SetAttribute("Giros", p.giros)
+	j:SetAttribute("Redefinicoes", p.redefinicoes)
 	for i, a in C.atributos do j:SetAttribute("Stat"..i, p.atributos[a[1]] or 0) end
 	for _, h in C.habilidades do j:SetAttribute("Hab_"..h.id, p.habilidades[h.id] == true) end
 	local b = E.bonus(p)
 	for k, v in b do j:SetAttribute(k, v) end
 	local humanoide = j.Character and j.Character:FindFirstChildOfClass("Humanoid")
 	if humanoide and humanoide.Health > 0 then
-		local anterior = humanoide.MaxHealth
-		humanoide.MaxHealth = 100 + b.Vida
-		humanoide.Health += math.max(0, humanoide.MaxHealth - anterior)
+		-- A vida acompanha o teto na mesma proporção: trocar de raça ou redefinir não cura nem fere.
+		local parte = humanoide.Health / humanoide.MaxHealth
+		if humanoide.MaxHealth ~= 100 + b.Vida then
+			humanoide.MaxHealth = 100 + b.Vida
+			humanoide.Health = math.max(1, humanoide.MaxHealth * parte)
+		end
 		humanoide.WalkSpeed = C.corrida.base + b.Passo
 	end
 end
@@ -1199817,6 +1200306,233 @@ return Pesca
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">585a9523a76f32ba0b47ef9800045ae9</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX5B2D84E90E224744A8AD2CAAC835813D">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- Raças: o sorteio dos giros e o que cada uma muda no avatar.
+-- As formas são ovais encadeados, presos a um membro só. Nada mexe no tamanho nem nas juntas do corpo.
+local C = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
+local Perfil = require(script.Parent.PerfilPersonagem)
+
+local Racas = {}
+local v, rgb = Vector3.new, Color3.fromRGB
+local GRUPO = "Raça da Vigília"
+
+-- "sorte" vai de 0 a menos de 1 e vem do servidor. Gasta um giro e troca a raça.
+function Racas.girar(p: Perfil.Dados, sorte: number): string?
+	if p.giros < 1 then return nil end
+	local ponto, soma = sorte * 100, 0
+	for _, r in C.racas do
+		soma += r.chance
+		if ponto < soma then
+			p.giros -= 1
+			p.raca = r.id
+			return r.id
+		end
+	end
+	return nil
+end
+
+local function oval(grupo: Model, base: BasePart, nome: string, tamanho: Vector3, pose: CFrame, cor: Color3, material: Enum.Material?)
+	local p = Instance.new("Part")
+	p.Name, p.Size, p.Color, p.Material = nome, tamanho, cor, material or Enum.Material.SmoothPlastic
+	p.CanCollide, p.CanTouch, p.CanQuery, p.Massless, p.CastShadow = false, false, false, true, false
+	local malha = Instance.new("SpecialMesh")
+	malha.MeshType, malha.Parent = Enum.MeshType.Sphere, p
+	p.CFrame = base.CFrame * pose
+	local junta = Instance.new("WeldConstraint")
+	junta.Part0, junta.Part1, junta.Parent = base, p, p
+	p.Parent = grupo
+end
+
+type Fio = {
+	caminho: { Vector3 }, -- em medidas do membro, com o centro dele em zero
+	raios: { number }, passos: number, chato: number?, frente: Vector3?,
+	cor: Color3, ponta: Color3?, corte: number?, material: Enum.Material?,
+}
+
+local function entre(lista: { any }, t: number): any
+	local x = t * (#lista - 1)
+	local i = math.min(#lista - 1, math.floor(x) + 1)
+	local a, b, u = lista[i], lista[i + 1], x - (i - 1)
+	if typeof(a) == "number" then return a + (b - a) * u end
+	-- Curva macia passando pelos pontos.
+	local antes, depois = lista[i - 1] or a * 2 - b, lista[i + 2] or b * 2 - a
+	return (a * 2 + (b - antes) * u + (antes * 2 - a * 5 + b * 4 - depois) * u ^ 2 + (a * 3 - antes - b * 3 + depois) * u ^ 3) * 0.5
+end
+
+-- Orelhas, chifres, barbas e rabos: ovais compridos que se sobrepõem numa curva, sem anéis aparentes.
+local function fio(grupo: Model, base: BasePart, nome: string, f: Fio)
+	local pontos = {}
+	for i, p in f.caminho do pontos[i] = p * base.Size end
+	local passos = math.ceil(f.passos * 1.7)
+	for n = 0, passos - 1 do
+		local t = n / (passos - 1)
+		local aqui, raio = entre(pontos, t) :: Vector3, entre(f.raios, t) :: number
+		local rumo = (entre(pontos, math.min(1, t + 0.03)) :: Vector3) - (entre(pontos, math.max(0, t - 0.03)) :: Vector3)
+		local passo = rumo.Magnitude / (math.min(1, t + 0.03) - math.max(0, t - 0.03)) / (passos - 1)
+		local pose = CFrame.lookAlong(aqui, f.frente or -Vector3.zAxis, rumo)
+		-- O comprimento segue a curva; a frente fica o mais perto possível da pedida.
+		local cima = rumo.Unit
+		local lado = cima:Cross(pose.LookVector * -1)
+		if lado.Magnitude > 0.05 then pose = CFrame.fromMatrix(aqui, lado.Unit, cima) end
+		oval(grupo, base, nome, v(raio * 2, passo * 5.5, raio * 2 * (f.chato or 1)), pose,
+			if f.ponta and t >= (f.corte or 0.7) then f.ponta else f.cor, f.material)
+	end
+end
+
+type Oficina = { grupo: Model, cabeca: BasePart, tronco: BasePart?, pele: Color3 }
+
+local function orelhasDeBicho(o: Oficina, pelo: Color3, dentro: Color3, alto: number, ponta: Color3?)
+	for _, l in { -1, 1 } do
+		local meio = v(l * 0.4, 0.42 + alto * 0.55, 0.06)
+		fio(o.grupo, o.cabeca, "Orelha", { caminho = { v(l * 0.3, 0.34, 0.04), meio, v(l * 0.45, 0.42 + alto, 0.1) },
+			raios = { 0.24, 0.17, 0.02 }, passos = 9, chato = 0.42, frente = v(l * 0.35, 0, -1), cor = pelo, ponta = ponta, corte = 0.7 })
+		fio(o.grupo, o.cabeca, "Dentro da orelha", { caminho = { v(l * 0.32, 0.4, -0.04), meio + v(l * 0.02, -0.03, -0.07), v(l * 0.45, 0.42 + alto * 0.8, 0.03) },
+			raios = { 0.13, 0.1, 0.015 }, passos = 7, chato = 0.3, frente = v(l * 0.35, 0, -1), cor = dentro })
+	end
+end
+
+local function rabo(o: Oficina, caminho: { Vector3 }, raios: { number }, cor: Color3, ponta: Color3?, passos: number?)
+	if not o.tronco then return end
+	fio(o.grupo, o.tronco, "Rabo", { caminho = caminho, raios = raios, passos = passos or 13, cor = cor, ponta = ponta, corte = 0.74 })
+end
+
+local VISUAL: { [string]: (Oficina) -> () } = {
+	humano = function() end,
+	anao = function(o)
+		local barba, clara, anel = rgb(128, 66, 34), rgb(152, 84, 44), rgb(196, 148, 72)
+		-- Um corpo cheio no queixo, afinando no peito, com mechas claras por cima.
+		fio(o.grupo, o.cabeca, "Barba", { caminho = { v(0, -0.22, -0.4), v(0, -0.62, -0.5), v(0, -1.12, -0.5) },
+			raios = { 0.4, 0.4, 0.06 }, passos = 10, chato = 0.5, cor = barba })
+		for _, x in { -0.2, 0, 0.2 } do
+			fio(o.grupo, o.cabeca, "Mecha", { caminho = { v(x, -0.36, -0.58), v(x * 0.9, -0.66, -0.67), v(x * 0.4, -1.08, -0.58) },
+				raios = { 0.05, 0.075, 0.02 }, passos = 8, chato = 0.7, cor = clara })
+		end
+		for _, l in { -1, 1 } do
+			fio(o.grupo, o.cabeca, "Costeleta", { caminho = { v(l * 0.49, 0.12, -0.1), v(l * 0.47, -0.16, -0.24), v(l * 0.36, -0.36, -0.42) },
+				raios = { 0.05, 0.11, 0.12 }, passos = 7, cor = barba })
+			fio(o.grupo, o.cabeca, "Bigode", { caminho = { v(l * 0.02, -0.12, -0.55), v(l * 0.2, -0.16, -0.58), v(l * 0.4, -0.34, -0.52) },
+				raios = { 0.07, 0.085, 0.02 }, passos = 8, cor = clara })
+			local fim = v(l * 0.24, -0.98, -0.58) * o.cabeca.Size
+			oval(o.grupo, o.cabeca, "Anel da barba", v(0.2, 0.1, 0.2), CFrame.new(fim), anel, Enum.Material.Metal)
+			fio(o.grupo, o.cabeca, "Trança", { caminho = { v(l * 0.22, -0.44, -0.6), v(l * 0.25, -0.8, -0.64), v(l * 0.24, -1.14, -0.56) },
+				raios = { 0.08, 0.075, 0.05 }, passos = 9, cor = barba })
+		end
+	end,
+	coelho = function(o)
+		local pelo, rosa = rgb(226, 214, 198), rgb(214, 150, 142)
+		for _, l in { -1, 1 } do
+			local topo = if l == 1 then v(0.42, 1.42, 0.2) else v(-0.3, 1.5, 0.08)
+			fio(o.grupo, o.cabeca, "Orelha", { caminho = { v(l * 0.2, 0.38, 0.02), v(l * 0.27, 0.92, 0.02), topo },
+				raios = { 0.1, 0.19, 0.17, 0.03 }, passos = 13, chato = 0.45, frente = v(l * 0.2, 0, -1), cor = pelo })
+			fio(o.grupo, o.cabeca, "Dentro da orelha", { caminho = { v(l * 0.2, 0.52, -0.05), v(l * 0.27, 0.92, -0.05), topo * v(0.99, 0.94, 1) - v(0, 0, 0.06) },
+				raios = { 0.04, 0.11, 0.09, 0.015 }, passos = 11, chato = 0.4, frente = v(l * 0.2, 0, -1), cor = rosa })
+		end
+		if o.tronco then
+			local z = o.tronco.Size.Z / 2
+			oval(o.grupo, o.tronco, "Rabo", v(0.56, 0.54, 0.5), CFrame.new(0, -0.02, z + 0.16), pelo)
+			oval(o.grupo, o.tronco, "Rabo", v(0.38, 0.38, 0.36), CFrame.new(0, 0.14, z + 0.3), rgb(240, 232, 220))
+		end
+	end,
+	elfo = function(o)
+		for _, l in { -1, 1 } do
+			fio(o.grupo, o.cabeca, "Orelha", { caminho = { v(l * 0.46, -0.02, 0.02), v(l * 0.66, 0.12, 0.12), v(l * 1.0, 0.42, 0.3) },
+				raios = { 0.13, 0.12, 0.012 }, passos = 12, chato = 0.42, frente = v(l * 0.5, 0.1, -1), cor = o.pele })
+			fio(o.grupo, o.cabeca, "Dentro da orelha", { caminho = { v(l * 0.52, 0, -0.03), v(l * 0.66, 0.11, 0.06), v(l * 0.88, 0.31, 0.2) },
+				raios = { 0.06, 0.06, 0.01 }, passos = 8, chato = 0.35, frente = v(l * 0.5, 0.1, -1), cor = o.pele:Lerp(rgb(150, 70, 56), 0.35) })
+			oval(o.grupo, o.cabeca, "Brinco", v(0.07, 0.12, 0.07), CFrame.new(v(l * 0.56, -0.16, 0) * o.cabeca.Size), rgb(222, 178, 86), Enum.Material.Metal)
+		end
+	end,
+	orc = function(o)
+		for _, l in { -1, 1 } do
+			fio(o.grupo, o.cabeca, "Presa", { caminho = { v(l * 0.17, -0.3, -0.47), v(l * 0.21, -0.18, -0.58), v(l * 0.23, 0.02, -0.56) },
+				raios = { 0.065, 0.055, 0.01 }, passos = 9, cor = rgb(232, 220, 186) })
+			fio(o.grupo, o.cabeca, "Orelha", { caminho = { v(l * 0.46, 0, 0.02), v(l * 0.62, 0.06, 0.1), v(l * 0.8, 0.2, 0.18) },
+				raios = { 0.14, 0.11, 0.015 }, passos = 9, chato = 0.45, frente = v(l * 0.5, 0, -1), cor = o.pele })
+		end
+	end,
+	lobo = function(o)
+		local pelo, claro = rgb(94, 92, 96), rgb(196, 190, 182)
+		orelhasDeBicho(o, pelo, rgb(150, 116, 110), 0.5)
+		rabo(o, { v(0, -0.05, 0.42), v(0, -0.5, 1.05), v(0, -1.6, 1.5), v(0, -2.6, 1.35) }, { 0.12, 0.25, 0.29, 0.24, 0.13, 0.02 }, pelo, claro)
+	end,
+	raposa = function(o)
+		local pelo, branco, preto = rgb(196, 92, 38), rgb(238, 226, 208), rgb(44, 32, 30)
+		orelhasDeBicho(o, pelo, branco, 0.62, preto)
+		rabo(o, { v(0, -0.05, 0.42), v(0.1, -0.7, 1.4), v(0.25, -0.9, 2.5), v(0.3, 0.5, 3.1) }, { 0.12, 0.27, 0.37, 0.33, 0.18, 0.02 }, pelo, branco, 16)
+	end,
+	dragao = function(o)
+		local escama, osso, brasa = rgb(116, 26, 24), rgb(54, 44, 42), rgb(232, 128, 48)
+		for _, l in { -1, 1 } do
+			fio(o.grupo, o.cabeca, "Chifre", { caminho = { v(l * 0.3, 0.36, -0.1), v(l * 0.46, 0.72, 0.16), v(l * 0.56, 0.86, 0.6), v(l * 0.5, 1.22, 0.9) },
+				raios = { 0.17, 0.14, 0.09, 0.012 }, passos = 16, cor = osso, ponta = brasa, corte = 0.86 })
+			fio(o.grupo, o.cabeca, "Chifre menor", { caminho = { v(l * 0.48, 0.08, 0.05), v(l * 0.66, 0.12, 0.3), v(l * 0.72, 0.3, 0.55) },
+				raios = { 0.1, 0.075, 0.01 }, passos = 9, cor = osso })
+			for n = 0, 2 do
+				oval(o.grupo, o.cabeca, "Escama", v(0.15, 0.2, 0.07) * (1 - n * 0.18), CFrame.new(v(l * (0.43 + n * 0.02), 0.02 - n * 0.14, -0.33 + n * 0.08) * o.cabeca.Size)
+					* CFrame.Angles(0, l * -0.9, l * 0.3), escama)
+			end
+		end
+		local curva = { v(0, -0.05, 0.4), v(0, -1.1, 1.3), v(0.1, -3.0, 2.2), v(0.3, -3.9, 3.6), v(0.4, -3.4, 4.6) }
+		rabo(o, curva, { 0.27, 0.24, 0.18, 0.11, 0.02 }, escama, nil, 20)
+		if o.tronco then
+			for n = 1, 8 do
+				local t = n / 9
+				local aqui, raio = (entre(curva, t) :: Vector3) * o.tronco.Size, entre({ 0.27, 0.24, 0.18, 0.11, 0.02 }, t) :: number
+				oval(o.grupo, o.tronco, "Espinho", v(0.07, 0.34 * (1 - t * 0.6), 0.16), CFrame.new(aqui + v(0, raio * 0.75, raio * 0.7)) * CFrame.Angles(0.7, 0, 0), osso)
+			end
+		end
+	end,
+}
+
+local CORPO = { "HeadColor3", "TorsoColor3", "LeftArmColor3", "RightArmColor3", "LeftLegColor3", "RightLegColor3" }
+
+-- Pode ser chamada de novo a qualquer momento: tira a raça anterior antes de vestir a nova.
+function Racas.vestir(personagem: Model, id: string?)
+	local anterior = personagem:FindFirstChild(GRUPO)
+	if anterior then anterior:Destroy() end
+	local corpo = personagem:FindFirstChildOfClass("BodyColors")
+	local r = C.raca(id)
+	if corpo then
+		for _, parte in CORPO do
+			local original = corpo:GetAttribute(parte)
+			if r and r.pele then
+				if original == nil then corpo:SetAttribute(parte, (corpo :: any)[parte]) end
+				(corpo :: any)[parte] = r.pele
+			elseif typeof(original) == "Color3" then
+				(corpo :: any)[parte] = original
+				corpo:SetAttribute(parte, nil)
+			end
+		end
+	end
+	local cabeca = personagem:FindFirstChild("Head")
+	local tronco = personagem:FindFirstChild("LowerTorso") or personagem:FindFirstChild("Torso")
+	if not r or not cabeca or not cabeca:IsA("BasePart") then return end
+	local grupo = Instance.new("Model")
+	grupo.Name = GRUPO
+	VISUAL[r.id]({
+		grupo = grupo, cabeca = cabeca, tronco = if tronco and tronco:IsA("BasePart") then tronco else nil,
+		pele = r.pele or (if corpo then corpo.HeadColor3 else cabeca.Color),
+	})
+	grupo.Parent = personagem
+end
+
+return Racas
+]]></ProtectedString>
+					<string name="ScriptGuid">{D8E27951-8800-46B0-A90E-A22BF37E6103}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Racas</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">585a9523a76f32ba0b47ef9800054adf</UniqueId>
 				</Properties>
 			</Item>
 		</Item>

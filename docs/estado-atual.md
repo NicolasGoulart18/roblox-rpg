@@ -2,6 +2,21 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Raças por giros e redefinição da árvore (31/12/2026, Sabrina)
+
+- Aguarda aprovação do proprietário. Pedido dele: 5 giros com raridades, cada resultado mudando o avatar, e uma redefinição grátis da árvore, com as próximas por Robux.
+- Aba Raça na tela Evoluir, que abre sozinha depois da escolha da arma. Roleta de cartas, avatar em 3D, bônus e todas as chances em %. Trocar uma raça rara ou melhor pede um segundo toque. A raça nova substitui a antiga.
+- Oito raças: humano, anão e coelho (comuns), elfo e orc (raros), lobo e raposa (épicos) e dragão (lendário). Chances, bônus e nomes em `Catalogo.racas` são proposta da Sabrina. Ele disse "classes" com exemplos de raças; confirmar se as classes de combate também serão sorteadas.
+- `Racas.luau` sorteia no servidor e monta orelhas, chifres, barba e caudas com formas próprias. `TelaDaRaca.luau` só anima o resultado recebido.
+- Redefinir: botão na aba Habilidades, com confirmação. Devolve os pontos gastos na árvore, não os de atributo.
+- Vida: ao mudar o teto, a vida agora mantém a proporção. Antes, subir o teto curava. Vale também para pontos de Vitalidade.
+- Robux: nada à venda e nenhum produto criado. Exige jogo publicado, salvamento e, para giros, checagem de restrição por jogador. Sem salvamento, sair e voltar devolve os 5 giros e a redefinição.
+- Conferido em Play no computador: giros pelos botões, confirmação, quatro pedidos juntos gastando um giro só, sexto giro recusado, argumentos falsos ignorados, raça mantida ao renascer, pele restaurada ao sair do orc, vida proporcional, tela que só fecha com dano, troca de aba no meio do giro, redefinição e recusa da segunda. Console sem mensagens do jogo e oito testes automáticos, com o novo `tests/racas.luau`. No simulador: iPhone deitado e em pé e, para as abas, um Android de 360 pixels.
+- Revisor (subagente, só leitura): cinco achados, todos corrigidos. O maior fechava a tela no meio da roleta quando o teto de vida caía.
+- Para medir depois: anão e dragão têm perto de 140 peças pequenas cada. Com servidor cheio, pode valer trocar por malhas únicas. Em 360 pixels, os textos da aba Atributos ficam espremidos; tratar na etapa da interface no celular.
+- Não testados: celular e controle de verdade, dois jogadores, orelhas com cada elmo, avatar R6, movimento reduzido, cada bônus de raça medido em luta e sons ouvidos por uma pessoa.
+- Próximo passo: aprovação do proprietário e a decisão sobre as classes de combate.
+
 ## Tela Evoluir e árvore de habilidades (31/12/2026, Sabrina)
 
 - Aprovada pelo proprietário em 31/12/2026. Ele pediu a árvore horizontal, com muitos nós ligados entre si. Isso libera só a árvore; classes seguem sem autorização.
@@ -11,7 +26,7 @@
 - Conferido em Play no computador: compra pelos botões, ponte entre ramos, recusa de pedidos inválidos, dano pesado, crítico, riposta e arco, custo da guarda, aparo, vida no golpe final com e sem missão, arrasto, zoom, 61 quadros por segundo, console sem mensagens do jogo e os sete testes automáticos. No simulador de iPhone: deitado e em pé.
 - Revisor (subagente, só leitura): sem problema grave. Corrigidos: textos dos nós que não valem com arco, cura dada só no golpe final, zoom maior no toque, texto do crítico e repintura dos ícones.
 - Para decidir no balanceamento: Força não tem teto e cada nível custa sempre 100 de XP. Muito acima do nível 20, um golpe pesado derruba o chefe. Já era assim antes da árvore.
-- Não testados: celular e controle de verdade, compra pelo botão A, custo da esquiva em jogo, dois jogadores e sons ouvidos por uma pessoa. Não há como devolver pontos gastos.
+- Não testados: celular e controle de verdade, compra pelo botão A, custo da esquiva em jogo, dois jogadores e sons ouvidos por uma pessoa.
 - Próximo passo: o proprietário decidir a [proposta de classes, raças e personalização](proposta-classes.md). Nada dela pode começar antes do aval.
 
 ## Guias de animação, efeitos e recompensas (31/12/2026, Sabrina)

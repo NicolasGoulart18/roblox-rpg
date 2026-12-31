@@ -5,6 +5,7 @@ local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
 local Missao = require(script.Parent.MissaoVigilia)
 local Travessias = require(script.Parent.Travessias)
 local Evolucao = require(script.Parent.Evolucao)
+local Racas = require(script.Parent.Racas)
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local Progresso = {}
@@ -88,6 +89,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local perfis: { [Player]: Missao.Perfil } = {}
 	local ultimoUso: { [Player]: number } = {}
 	local ultimaTroca: { [Player]: number } = {}
+	local ultimoGiro: { [Player]: number } = {}
 	local vigia = assert(prompt:FindFirstAncestorOfClass("Model"))
 	local raizVigia = vigia:WaitForChild("HumanoidRootPart") :: BasePart
 
@@ -163,11 +165,14 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			if jogador.Character ~= personagem then return end
 			Evolucao.publicar(jogador, perfil)
 			vestirPecas(personagem, perfil)
+			Racas.vestir(personagem, perfil.raca)
 		end
 		jogador.CharacterAdded:Connect(restaurarVisual)
 		-- O cabelo pode chegar depois do elmo.
 		jogador.CharacterAppearanceLoaded:Connect(function(personagem)
-			if jogador.Character == personagem then Trajes.capacete(personagem, perfil.equipamentos.Capacete) end
+			if jogador.Character ~= personagem then return end
+			Trajes.capacete(personagem, perfil.equipamentos.Capacete)
+			Racas.vestir(personagem, perfil.raca)
 		end)
 		if jogador.Character then task.spawn(restaurarVisual, jogador.Character) end
 	end
@@ -178,6 +183,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		ultimoUso[jogador] = nil
 		ultimaTroca[jogador] = nil
 		ultimaCompra[jogador] = nil
+		ultimoGiro[jogador] = nil
 	end)
 	for _, jogador in Players:GetPlayers() do carregar(jogador) end
 
@@ -306,7 +312,20 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		if not perfil or agora - (ultimaCompra[jogador] or -1) < 0.1 then return end
 		ultimaCompra[jogador] = agora
 		local h = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
-		if h and h.Health > 0 and Evolucao.gastar(perfil, tipo, id) then publicar(jogador, perfil) end
+		if not h or h.Health <= 0 then return end
+		if tipo == "Girar" then
+			-- O intervalo cobre a animação e evita gastar dois giros num toque repetido.
+			if agora - (ultimoGiro[jogador] or -9) < 2 then return end
+			ultimoGiro[jogador] = agora
+			if Racas.girar(perfil, sortear()) then
+				publicar(jogador, perfil)
+				Racas.vestir(jogador.Character :: Model, perfil.raca)
+			end
+		elseif tipo == "Redefinir" then
+			if Evolucao.redefinir(perfil) then publicar(jogador, perfil) end
+		elseif Evolucao.gastar(perfil, tipo, id) then
+			publicar(jogador, perfil)
+		end
 	end)
 
 	return {
