@@ -45,7 +45,7 @@ function E.bonus(p: Dados): { [string]: number }
 	for _, h in C.habilidades do
 		if p.habilidades[h.id] then b[h.efeito] += h.valor end
 	end
-	b.Passo = math.min(10, b.Passo)
+	b.Passo = math.min(C.corrida.teto - C.corrida.base, b.Passo)
 	b.CriticoExtra = math.min(80, b.CriticoExtra)
 	return b
 end
@@ -63,7 +63,7 @@ function E.publicar(j: Player, p: Dados)
 		local anterior = humanoide.MaxHealth
 		humanoide.MaxHealth = 100 + b.Vida
 		humanoide.Health += math.max(0, humanoide.MaxHealth - anterior)
-		humanoide.WalkSpeed = 16 + b.Passo
+		humanoide.WalkSpeed = C.corrida.base + b.Passo
 	end
 end
 

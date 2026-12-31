@@ -10,6 +10,8 @@ local RAIO_DO_ENCONTRO = 14
 local DISTANCIA_ESQUIVA = 5.4
 local DISTANCIA_ROLAMENTO = 8.2
 local VELOCIDADE_DA_FLECHA = 105
+-- Folga entre a linha da mira e o meio do corpo do inimigo.
+local FOLGA_DA_MIRA, FOLGA_DO_CHEFE = 1.7, 2.4
 local DISTANCIA_DE_COMBATE = 4.1
 local DISTANCIA_MINIMA = 2.9
 -- O Humanoid ignora destinos a menos de um passo. Dentro deste limite o inimigo já golpeia.
@@ -82,6 +84,8 @@ type Lutador = {
 	recuperarApos: number,
 	combo: number,
 	ripostaAte: number,
+	mira: Vector3?, -- ponto do mundo para onde o arqueiro aponta
+	miraApos: number,
 }
 
 -- Guarda quem acertou e se a primeira missão já estava concluída naquele golpe.
@@ -180,6 +184,14 @@ local function rumo(valor: unknown): Vector3?
 	return plano.Unit
 end
 
+-- Ponto de mira pedido pelo cliente. Só serve de direção; alcance e acerto são medidos aqui.
+local function pontoValido(valor: unknown, de: Vector3): Vector3?
+	if typeof(valor) ~= "Vector3" then return nil end
+	local distancia = (valor - de).Magnitude
+	if distancia ~= distancia or distancia < 0.5 or distancia > 600 then return nil end
+	return valor
+end
+
 -- Mede o trecho livre no servidor. O cliente apenas percorre o caminho autorizado.
 local function trajeto(personagem: Model, humanoide: Humanoid, raiz: BasePart, direcao: Vector3, distancia: number): Vector3?
 	if humanoide.FloorMaterial == Enum.Material.Air then return nil end
@@ -270,6 +282,24 @@ function Combate.iniciar(
 				local d = (posicao - npc.raiz.Position).Magnitude
 				if d < distancia then
 					zona, alvo, distancia = candidata, npc, d
+				end
+			end
+		end
+		return zona, alvo
+	end
+
+	-- Primeiro inimigo vivo na linha da mira, até a distância dada.
+	local function naMira(saida: Vector3, direcao: Vector3, distancia: number): (Zona?, Inimigo?)
+		local zona: Zona?, alvo: Inimigo? = nil, nil
+		local perto = distancia
+		for _, candidata in zonas do
+			local npc = candidata.inimigo
+			if npc and npc.humanoide.Health > 0 and npc.modelo.Parent then
+				local ate = npc.raiz.Position + Vector3.new(0, 0.3, 0) - saida
+				local avanco = ate:Dot(direcao)
+				local folga = if candidata.tipo == "chefe" then FOLGA_DO_CHEFE else FOLGA_DA_MIRA
+				if avanco > 0 and avanco < perto and (ate - direcao * avanco).Magnitude <= folga then
+					zona, alvo, perto = candidata, npc, avanco
 				end
 			end
 		end
@@ -377,6 +407,9 @@ function Combate.iniciar(
 		local escala = molde:GetAttribute("Escala")
 		if typeof(escala) == "number" then novo:ScaleTo(escala) end
 		novo:PivotTo(zona.casa)
+		-- A mira do arco usa o território para avisar quando é preciso chegar mais perto.
+		novo:SetAttribute("Territorio", zona.centro.Position)
+		novo:SetAttribute("RaioDoTerritorio", zona.raio)
 		novo:AddTag("InimigoVigilia")
 		novo.Parent = zona.localidade
 		raiz:SetNetworkOwner(nil)
@@ -400,6 +433,9 @@ function Combate.iniciar(
 		novo:SetAttribute("Bicho", zona.tipo)
 		prepararMorte(novo, humanoide)
 		novo:PivotTo(zona.casa * CFrame.Angles(0, math.random() * math.pi * 2, 0))
+		-- A mira do arco usa o território para avisar quando é preciso chegar mais perto.
+		novo:SetAttribute("Territorio", zona.centro.Position)
+		novo:SetAttribute("RaioDoTerritorio", zona.raio)
 		novo:AddTag("InimigoVigilia")
 		novo.Parent = zona.localidade
 		raiz:SetNetworkOwner(nil)
@@ -484,7 +520,7 @@ function Combate.iniciar(
 		local function prepararPersonagem(personagem: Model)
 			local estado: Lutador = {
 				personagem = personagem, folego = FOLEGO_MAXIMO + bonus(jogador, "FolegoExtra"), combo = 0, ultimoPedido = -1,
-				proximaAcao = 0, guardaAte = 0, aparou = false, esquivaAte = 0, recuperarApos = 0, ripostaAte = 0, sacadaAte = 0,
+				proximaAcao = 0, guardaAte = 0, aparou = false, esquivaAte = 0, recuperarApos = 0, ripostaAte = 0, sacadaAte = 0, miraApos = 0,
 			}
 			lutadores[jogador] = estado
 			jogador:SetAttribute("Folego", estado.folego)
@@ -521,6 +557,17 @@ function Combate.iniciar(
 	end
 
 	controle.OnServerEvent:Connect(function(jogador: Player, pedido: unknown, direcaoPedida: unknown, frentePedida: unknown)
+		-- Enquanto a corda está puxada, o cliente atualiza para onde aponta.
+		if pedido == "Mirar" then
+			local arqueiro = lutadores[jogador]
+			local agora = os.clock()
+			if not arqueiro or arqueiro.personagem ~= jogador.Character or agora < arqueiro.miraApos then return end
+			local _, corpo = vivo(arqueiro.personagem)
+			if not corpo then return end
+			arqueiro.miraApos = agora + 0.04
+			arqueiro.mira = pontoValido(direcaoPedida, corpo.Position)
+			return
+		end
 		if pedido ~= "Atacar" and pedido ~= "Defender" and pedido ~= "Esquivar" and pedido ~= "Pesado" and pedido ~= "Rolar" then
 			return
 		end
@@ -613,6 +660,7 @@ function Combate.iniciar(
 				estado.combo = if agora <= estado.proximaAcao + JANELA_COMBO then estado.combo % #COMBO + 1 else 1
 				golpe = COMBO[estado.combo]
 			end
+			if arco then estado.mira = pontoValido(direcaoPedida, raiz.Position) end
 			local ritmo = 1 / (status.velocidade * (if arco then TIRO.duracao else MEDIA_COMBO))
 			local alcance = status.alcance
 			local cone = if arco then 0.89 elseif golpe.nome == "Martelo" or golpe == PESADO then 0.78 else 0.41
@@ -679,27 +727,35 @@ function Combate.iniciar(
 			animar(estado.personagem, golpe.nome, golpe.contato * ritmo, golpe.duracao * ritmo, function()
 				local raizContato = lutando()
 				if not raizContato then return end
-				local noAlvo = aoAlcance(raizContato)
 				if not arco then
-					if noAlvo then acertar(raizContato) end
+					if aoAlcance(raizContato) then acertar(raizContato) end
 					return
 				end
 				-- A flecha sempre sai. Só causa dano se o alvo era válido no disparo e segue vivo na chegada.
 				local saida = raizContato.Position + Vector3.new(0, 0.7, 0)
-				local destino = saida + raizContato.CFrame.LookVector * 90 - Vector3.new(0, 7, 0)
+				local olhar = raizContato.CFrame.LookVector
+				local direcao = (olhar - Vector3.new(0, 0.08, 0)).Unit
+				local mira = estado.mira
+				estado.mira = nil
+				if mira and (mira - saida).Magnitude > 0.5 then
+					local pedida = (mira - saida).Unit
+					-- O corpo leva um instante para virar, mas ninguém atira pelas costas.
+					if horizontal(pedida).Magnitude < 0.3 or horizontal(pedida).Unit:Dot(horizontal(olhar).Unit) > -0.2 then direcao = pedida end
+				end
+				zona, atual = naMira(saida, direcao, alcance)
+				local noAlvo = zona ~= nil and atual ~= nil and emCombate(zona, raizContato.Position, zona.raio)
+					and emCombate(zona, atual.raiz.Position, zona.raio + 1) and emVista(raizContato, atual.raiz)
+				local destino = saida + direcao * 90
 				local cravar = false
 				if noAlvo and atual then
 					destino = atual.raiz.Position + Vector3.new(0, 0.5, 0)
 				else
-					if atual and atual.humanoide.Health > 0 and deFrente(raizContato, atual.raiz.Position, cone) then
-						local mirado = atual.raiz.Position + Vector3.new(0, 0.5, 0) - saida
-						if mirado.Magnitude < 60 then destino = saida + mirado.Unit * 90 end
-					end
 					local batida = workspace:Raycast(saida, destino - saida, parametros({ estado.personagem }))
 					if batida then
 						destino = batida.Position
 						cravar = batida.Material ~= Enum.Material.Water
-						if atual and batida.Instance:IsDescendantOf(atual.modelo) then
+						local dono = batida.Instance:FindFirstAncestorOfClass("Model")
+						if dono and dono:HasTag("InimigoVigilia") then
 							controle:FireClient(jogador, "Longe demais • aproxime-se para acertar")
 						end
 					end

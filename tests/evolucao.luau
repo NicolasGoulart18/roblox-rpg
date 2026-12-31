@@ -33,8 +33,8 @@ return function(rpg)
 		for _ = 1, a[5] do assert(E.gastar(q, "Atributo", a[1])) end
 		assert(not E.gastar(q, "Atributo", a[1]))
 	end
-	assert(E.bonus(q).Passo == 8 and E.bonus(q).CriticoExtra == 72)
+	assert(E.bonus(q).Passo == 2 and E.bonus(q).CriticoExtra == 72)
 	for _, id in {"g1","g2","e1"} do assert(E.gastar(q, "Habilidade", id)) end
-	assert(E.bonus(q).Passo == 10 and E.bonus(q).CriticoExtra == 80)
+	assert(E.bonus(q).Passo == 4 and C.corrida.base + E.bonus(q).Passo == C.corrida.teto and E.bonus(q).CriticoExtra == 80)
 	return true
 end

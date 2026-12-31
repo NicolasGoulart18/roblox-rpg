@@ -2,14 +2,20 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
-## Ambientação sombria, bichos da mata e clima (31/12/2026, Sabrina) — EM ANDAMENTO
+## Ambientação sombria, bichos da mata e clima (31/12/2026, Sabrina)
 
 - Pedido do proprietário: mais vegetação e clima medieval levemente sombrio, árvores sem flutuar, bichos no caminho com pouco XP, vento e chuva de vez em quando.
 - Feito no mapa: pasta `Ambientação` (mata, lampiões, cercas, cemitério antigo, névoa baixa), luz mais baixa (ClockTime 16,85) e árvores, moitas e pedras assentadas no terreno. Nove volumes cinza guardados em `ServerStorage/Volumes antigos da ambientação`.
 - Feito no código: `lobo` e `slime` em `Catalogo.inimigos` (12 e 6 de XP, proposta da Sabrina), 5 slimes e 6 lobos em `Bichos da mata`, moldes `Bicho lobo` e `Bicho slime`, animação em `Bichos.luau`, XP sem contar para a missão. `Ambiente.local.luau` toca os sons do lugar.
-- Conferido em Play: os 11 bichos nascem e andam, console sem mensagens. **Não testados:** luta com os bichos, animações, XP, morte do jogador, bandidos e chefe depois da mudança em `Combate.luau`, inventário com a luz nova. Os testes de `tests/` não foram rodados de novo e a revisão obrigatória por subagente não foi feita.
-- Falta: `Clima.luau` só sorteia Calmo, Ventania e Chuva nos atributos `Clima` e `Vento` do workspace. Nada aparece na tela ainda. Fazer o cliente do clima (chuva, folhas, sons, luz), sem brigar com `SalaDaVigilia` e `Inventario.local.luau`, que guardam e devolvem a luz.
-- Próximo passo: testar e revisar os bichos, fazer a parte visual do clima e pedir a aprovação do proprietário. Só depois, as gavetas com dono.
+- O proprietário jogou: combate e slime aprovados na conversa; lobo reprovado (quadrado, sem animação de ataque, som ruim). Pediu também mira no arco e corrida mais rápida com trava.
+- Lobo refeito: malha nova numa peça só, com 21 ossos. `LoboMalha.luau` põe os ossos ao entrar no jogo (EditableMesh, no cliente) e `Bichos.luau` anima: patas que procuram o chão, galope com a coluna, mordida com recuo, avanço e sacudida, bote com salto, tonto e queda. Se o aparelho não permitir, a peça inteira avança, salta e tomba, sem ossos. **Antes de publicar:** guardar a malha com ossos como asset (o Studio pede `asset:write`, só disponível com o lugar publicado) ou ligar o uso de malhas editáveis na experiência, e testar.
+- Mira do arco (`MiraDoArco.luau`): segue o mouse; no toque e no controle fica perto do meio da tela. Creme sem alvo, âmbar fora de alcance ou do território, vermelha quando a flecha vale. O cliente só manda o ponto; `Combate.luau` escolhe o alvo na linha, confere alcance, território, visão e frente.
+- Corrida: base 20 e teto 24 em `Catalogo.corrida`, para a soma de tudo. Agilidade dá 0,25 por ponto, até 8 pontos; a habilidade Marcha dá 2. Lobo corre a 18 e slime a 10. Números propostos pela Sabrina.
+- Clima na tela (`Clima.local.luau`): ventania com folhas e rajadas; chuva com respingos, névoa e clarão distante. Para sob teto e na cena do inventário. Muda aos poucos, em 7 segundos. Não mexe em Ambient, Exposure nem ClockTime.
+- Conferido em Play no computador: XP de 6 e 12 pagos, arco e espada contra bichos e bandido, tiro ao lado, para trás, longe e com valor inválido sem acerto, chefe, morte e retorno, ventania, chuva, 60 quadros por segundo e console sem mensagens. Passaram `missao-vigilia`, `forja`, `status-armas`, `baus-escondidos` e `evolucao`.
+- Revisor (subagente, só leitura): sem falha na validação da mira nem XP em dobro. Corrigidos o movimento de reserva do lobo sem ossos, a troca de malha que o deixava invisível de longe e o registro em aparelho lento. Em aberto para o proprietário: com a base 20, o arqueiro circula o chefe (13) quase sem risco. Falta teste automático para mira e XP dos bichos, e medir o arco com atraso de rede.
+- Não testados: celular, dois jogadores, controle e sons ouvidos por uma pessoa.
+- Próximo passo: aprovação do proprietário; depois, gavetas com dono em duas ou três casas.
 
 ## Caminho da primeira missão e baús escondidos (31/12/2026, Sabrina)
 

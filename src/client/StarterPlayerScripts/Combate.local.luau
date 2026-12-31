@@ -14,6 +14,7 @@ local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 local Postura = require(script.Parent:WaitForChild("PosturaCombate"))
 local Chefe = require(script.Parent:WaitForChild("PosturaChefe"))
 local Bichos = require(script.Parent:WaitForChild("Bichos"))
+local MiraDoArco = require(script.Parent:WaitForChild("MiraDoArco"))
 local moldeFlecha = ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model
 
 local gui = Instance.new("ScreenGui")
@@ -51,7 +52,7 @@ acoes.Parent = gui
 
 -- Ao atacar, o próprio personagem vira para o inimigo mais perto e fecha a distância curta.
 -- O servidor continua medindo alcance, ângulo e linha de visão no contato.
-type Mira = { alvo: BasePart?, frente: Vector3, ate: number, avancar: boolean }
+type Mira = { alvo: BasePart?, frente: Vector3, ate: number, avancar: boolean, apontar: boolean?, avisarApos: number? }
 local mira: Mira? = nil
 
 local function inimigoPerto(raiz: BasePart, alcance: number): BasePart?
@@ -84,9 +85,10 @@ local function mirar(pesado: boolean)
 	local ocupado = jogador:GetAttribute("OcupadoAte")
 	if not raiz or not raiz:IsA("BasePart") or (typeof(ocupado) == "number" and workspace:GetServerTimeNow() < ocupado) then return end
 	if jogador:GetAttribute("Arma") == "Arco" then
-		-- O arqueiro encara o alvo até soltar a corda, mesmo sem inimigo.
-		local frente, alvo = frenteDaLuta(raiz, 28)
-		mira = { alvo = alvo, frente = frente, ate = os.clock() + (if pesado then 0.86 else 0.53), avancar = false }
+		-- O arqueiro vira para onde a mira aponta e a acompanha até soltar a corda.
+		local tempo = if pesado then 0.86 else 0.53
+		mira = { frente = MiraDoArco.ponto() - raiz.Position, ate = os.clock() + tempo, avancar = false, apontar = true }
+		MiraDoArco.puxar(tempo)
 		return
 	end
 	local alvo = inimigoPerto(raiz, 9)
@@ -103,6 +105,7 @@ local function evadir(nome: string)
 	controle:FireServer(nome, if passo.Magnitude > 0.1 then passo.Unit else nil, (frenteDaLuta(raiz, 14)))
 end
 
+MiraDoArco.iniciar(gui)
 local contexto = Instance.new("InputContext")
 contexto.Name = "ControlesDaVigilia"
 for indice, acao in {
@@ -141,7 +144,7 @@ for indice, acao in {
 				return
 			end
 			if nome == "Atacar" or nome == "Pesado" then mirar(nome == "Pesado") end
-			controle:FireServer(nome)
+			controle:FireServer(nome, if jogador:GetAttribute("Arma") == "Arco" then MiraDoArco.ponto() else nil)
 		end
 	end
 	entrada.Pressed:Connect(pedir)
@@ -179,6 +182,7 @@ local function atualizarControles()
 	emJogo = emJogo and playerGui:GetAttribute("ConversaAberta") ~= true and playerGui:GetAttribute("EscolhaConcluida") == true
 	gui.Enabled = playerGui:GetAttribute("EscolhaConcluida") == true and playerGui:GetAttribute("MochilaVigiliaAberta") ~= true
 	contexto.Enabled = emJogo
+	MiraDoArco.permitir(emJogo)
 	acoes.Visible = emJogo
 end
 playerGui:GetAttributeChangedSignal("EvolucaoAberta"):Connect(atualizarControles)
@@ -712,6 +716,14 @@ run.PreSimulation:Connect(function(dt: number)
 			mira = nil
 			meuCorpo.AutoRotate = true
 		else
+			if foco.apontar then
+				local ponto = MiraDoArco.ponto()
+				foco.frente = (ponto - minha.Position) * Vector3.new(1, 0, 1)
+				if os.clock() >= (foco.avisarApos or 0) then
+					foco.avisarApos = os.clock() + 0.07
+					controle:FireServer("Mirar", ponto)
+				end
+			end
 			local rumo = if foco.alvo then (foco.alvo.Position - minha.Position) * Vector3.new(1, 0, 1) else foco.frente
 			if rumo.Magnitude > 0.5 then
 				meuCorpo.AutoRotate = false
