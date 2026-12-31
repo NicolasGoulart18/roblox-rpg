@@ -1,5 +1,12 @@
 # Estado atual do RPG
 
+## Proposta de armas para lojas e chefes futuros (31/12/2026, Sabrina)
+
+- Pedido do proprietário. Seis armas modeladas no Blender, malhas próprias em `tools/armas_futuras.py`, que também gera as imagens de prévia.
+- Lojas: Espada do ferreiro, Alfanje do porto e Espada do cavaleiro. Épicas de chefes: Montante das brasas, Lâmina da maré e Martelo do sino partido.
+- São só desenhos. Não foram importadas no Studio e não têm ficha, preço, dano, loja nem sorteio.
+- Pendente: aprovação do visual e dos nomes pelo proprietário. Depois, importar as aprovadas e definir preço, dano e de qual chefe cada uma sai.
+
 ## Baú do chefe ligado e efeito de subir de nível (31/12/2026, Sabrina)
 
 - Terceira missão no vigia, "o chefe": exige a carga entregue e o nível 10. Paga 300 XP e 100 moedas. O baú vale mesmo sem a missão.
