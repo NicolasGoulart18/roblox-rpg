@@ -1,5 +1,15 @@
 # Estado atual do RPG
 
+## Visual da arena do chefe (31/12/2026, Sabrina)
+
+- `Arena do chefe`, na ilha, a oeste do acampamento: ruína circular de pedra tomada pelos bandidos, com portal, trono, quatro braseiros, estandartes, piso de lajes e mata em volta. Malhas próprias do Blender (`tools/arena.py`).
+- Entrada pelo acampamento: um trecho da paliçada virou portão, com uma rampa curta até o portal. A outra passagem do acampamento não mudou.
+- Espaço livre de cerca de 68 studs de diâmetro, plano, na altura 62. Centro em (-92, 62, -327). O trono fica fora do círculo de luta.
+- Terreno nivelado só na arena e na rampa. Quatro volumes cinza e o trecho da paliçada estão em `ServerStorage/Volumes antigos da arena`.
+- Play local no computador, com deslocamento e vida ajustados por script: ida do acampamento ao trono, volta interna completa e saída, sem travar. Seis tentativas de pular os muros, todas barradas. 60 quadros por segundo no meio da arena, medida curta. Console sem mensagens.
+- Não testados: celular, dois jogadores e o caminho a pé desde a vila. Alguns blocos cinza do bosque ainda aparecem ao fundo.
+- Pendente: aprovação do visual pelo proprietário. Chefe, luta, baú e raridades não foram iniciados e dependem dela.
+
 ## Segunda missão, a carga roubada (31/12/2026, Sabrina)
 
 - O proprietário aprovou o visual do acampamento e pediu para continuar.

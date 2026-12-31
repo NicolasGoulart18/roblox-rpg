@@ -2,48 +2,10 @@
 Execute com Blender em background e uma pasta de saída. Frente em -Y.
 Madeira e pedra usam as texturas da forja. As lonas recebem cor e tecido no Studio."""
 import bpy, sys, json
-from math import pi, sin, cos, atan2
+from math import pi, sin, cos
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from kit_vila import *
-
-def log(a,b,r,k=wood,n=8,tip=0,wob=.05):
-    # Tronco irregular entre dois pontos. Com tip, termina em ponta talhada.
-    a,b=V(a),V(b)
-    d=(b-a).normalized()
-    u=d.cross(V((0,0,1)) if abs(d.z)<.9 else V((1,0,0))).normalized()
-    v=d.cross(u).normalized()
-    if u.cross(v).dot(d)<0: v=-v
-    L=(b-a).length
-    marks=[(0,r*1.04),(L*.35,r),(L*.7,r*.95),(L,r*.9)]
-    if tip: marks.append((L+tip,r*.12))
-    rings=[]
-    for t,q in marks:
-        c=a+d*t+u*rng.uniform(-wob,wob)+v*rng.uniform(-wob,wob)
-        rings.append([c+q*rng.uniform(.93,1.05)*(cos(j*2*pi/n)*u+sin(j*2*pi/n)*v) for j in range(n)])
-    solid(rings,k)
-
-def sheet(fn,nu,nv,th=.07):
-    # Pano com espessura: fn(u,v) em 0..1 devolve o ponto e a normal aproximada.
-    i=len(verts); w=nv+1
-    for lado in (0,1):
-        for a in range(nu+1):
-            for b in range(nv+1):
-                p,n=fn(a/nu,b/nv)
-                verts.append(tuple(V(p)-V(n).normalized()*th*lado))
-    off=(nu+1)*w
-    at=lambda a,b: i+a*w+b
-    for a in range(nu):
-        for b in range(nv):
-            q=[at(a,b),at(a+1,b),at(a+1,b+1),at(a,b+1)]
-            face(q,lime); face([x+off for x in q[::-1]],lime)
-    borda=[at(a,0) for a in range(nu+1)]+[at(nu,b) for b in range(1,nv+1)]
-    borda+=[at(a,nv) for a in range(nu-1,-1,-1)]+[at(0,b) for b in range(nv-1,0,-1)]
-    for x,y in zip(borda,borda[1:]+borda[:1]): face([y,x,x+off,y+off],lime)
-
-def rope(a,b,sag=.25,w=.09):
-    a,b=V(a),V(b)
-    curve([a.lerp(b,t/4)-V((0,0,sag*sin(pi*t/4))) for t in range(5)],w,lime)
 
 # Paliçada: dois trechos de 12 studs, com alturas e folgas diferentes.
 for nome,semente in (("A",1),("B",7)):

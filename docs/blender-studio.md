@@ -78,6 +78,24 @@ Gerar com `tools/acampamento.py` e saída em `.evidencias-alpha05.tmp/Acampament
 | Estandarte_Madeira | 110 | 74566500363826 |
 | Estandarte_Lona | 392 | 135994208276693 |
 
+## Arena do chefe (31/12/2026)
+
+Gerar com `tools/arena.py` e saída em `.evidencias-alpha05.tmp/Arena` (`--render` cria três prévias já com a disposição do mapa). A montagem segue a do acampamento, com os centros em `arena.json`. Pedra, madeira e ferro usam a SurfaceAppearance da forja; `Trono_Pele` usa tecido e cor no Studio. São 18 trechos de 20° em um raio de 40 studs, com o portal voltado para o acampamento. As funções `log`, `sheet` e `rope` passaram para `tools/kit_vila.py`.
+
+| Malha | Triângulos | ID |
+|---|---|---|
+| Portal | 2.032 | 95822840693113 |
+| Muro_Alto | 2.864 | 87443014020257 |
+| Muro_Caido | 1.764 | 74187482022273 |
+| Muro_Janela | 2.984 | 123187784723055 |
+| Contraforte | 376 | 94092053755079 |
+| Trono_Base | 2.094 | 72446184926843 |
+| Trono_Pele | 1.296 | 71951548193338 |
+| Braseiro | 820 | 108613505189494 |
+| Piso_Centro | 5.244 | 88198889144114 |
+| Portao | 1.110 | 138736770379597 |
+| Estacas | 448 | 127628461764428 |
+
 ## Armas, flecha e escudo (31/12/2026)
 
 Gerar com `tools/armas.py` e saída em `.evidencias-alpha05.tmp/Armas`, que também recebe `armas.json` (medidas) e duas pranchas de conferência. Medidas em studs nos eixos da arma: Y segue a lâmina, X aponta para o fio e o arco dispara para -Z. A origem é o centro da pega. Uma malha por material, sem texturas no GLB: cor e material nativo são aplicados no Studio. Na importação, escala de 1/0,28 e giro de 180° em Y.
