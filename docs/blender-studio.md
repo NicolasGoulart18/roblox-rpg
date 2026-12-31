@@ -132,6 +132,38 @@ Os moldes prontos ficam em `ServerStorage/Modelos da Vigília/Armas` e a flecha 
 
 As mãos com luva testadas neste lote foram recusadas pelo proprietário e saíram do jogo e do gerador. A mão do avatar fica visível e o cabo passa por dentro dela.
 
+## Armas de lojas e chefes futuros (31/12/2026)
+
+Geradas por `tools/armas_futuras.py`, que também cria as pranchas e o JSON com centro e tamanho de cada malha. Importadas pelo importador do Studio, com escala 1/0,28 e giro de 180° em Y. Origem no centro da pega; o martelo fica 0,5 stud acima para a mão cair no cabo. Cor, material e brilhos ficam no molde.
+
+| Malha | Triângulos | ID |
+|---|---|---|
+| Ferreiro_Lamina | 856 | 98699177137030 |
+| Ferreiro_Ferragem | 1.032 | 81229672425841 |
+| Ferreiro_Cabo | 1.472 | 110728143655306 |
+| Alfanje_Lamina | 570 | 111279600652206 |
+| Alfanje_Ferragem | 1.904 | 136841726865015 |
+| Alfanje_Cabo | 1.328 | 125972022729681 |
+| Cavaleiro_Lamina | 1.024 | 99147525292102 |
+| Cavaleiro_Ferragem | 2.504 | 109165027173532 |
+| Cavaleiro_Cabo | 2.048 | 80704963956572 |
+| Cavaleiro_Joia | 896 | 120211897034678 |
+| Brasas_Lamina | 816 | 90730620258896 |
+| Brasas_Fogo | 1.234 | 139345421098315 |
+| Brasas_Ferragem | 4.548 | 100682490130874 |
+| Brasas_Cabo | 2.192 | 124250369116781 |
+| Mare_Lamina | 1.018 | 72806145039955 |
+| Mare_Fio | 296 | 129667049565942 |
+| Mare_Runa | 836 | 126513943637327 |
+| Mare_Ferragem | 3.936 | 114563542848198 |
+| Mare_Perola | 422 | 138227340534370 |
+| Mare_Cabo | 1.616 | 87251895731955 |
+| Sino_Haste | 1.144 | 117120116440521 |
+| Sino_Corpo | 956 | 85918272142615 |
+| Sino_Eco | 520 | 93965046736460 |
+| Sino_Ferragem | 2.176 | 85981916270685 |
+| Sino_Cabo | 1.616 | 138847539249236 |
+
 ## Prévia descartável
 
 1. Confirmar Ilhas.rbxlx local no MCP e 355 descendentes na forja original. Iniciar Play local. Registrar a base antes da transferência. Nunca executar a prévia em Edit ou servidor.

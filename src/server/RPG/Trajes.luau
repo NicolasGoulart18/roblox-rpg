@@ -229,6 +229,17 @@ local laminas: { [string]: { Vector3 } } = {
 	Sabre = { v(.1,.72,0), v(.2,3.4,0) },
 	Adaga = { v(0,.62,0), v(0,2.06,0) },
 	Machado = { v(.75,1.45,0), v(1.24,2.8,0) },
+	Ferreiro = { v(0,.72,0), v(0,3.5,0) },
+	Alfanje = { v(.05,.7,0), v(.1,3.3,0) },
+	Cavaleiro = { v(0,.9,0), v(0,4.6,0) },
+	Brasas = { v(0,.95,0), v(0,5.25,0) },
+	Mare = { v(0,.75,0), v(.25,4.25,0) },
+	Sino = { v(.4,2.5,0), v(1.1,4,0) },
+}
+-- Peças com malha própria. As outras usam a malha do tipo.
+local malhas: { [string]: string } = {
+	espada_ferreiro = "Ferreiro", alfanje_porto = "Alfanje", espada_cavaleiro = "Cavaleiro",
+	montante_brasas = "Brasas", lamina_mare = "Mare", martelo_sino = "Sino",
 }
 
 -- Aparência de cada peça sobre a mesma malha: cor, material e brilho.
@@ -373,7 +384,7 @@ local function montar(modelo: Model, tipo: string, item: string?): Motor6D?
 	if tipo == "Arco" then
 		arco(arma,cabo)
 	else
-		local molde = if tipo == "Espada" and modelo.Name == "Bandido" then "Sabre" else tipo
+		local molde = item and malhas[item] or (if tipo == "Espada" and modelo.Name == "Bandido" then "Sabre" else tipo)
 		for _, parte in (armas:FindFirstChild(molde) :: Instance):GetChildren() do
 			colocar(arma, molde, parte.Name, cabo, cf())
 		end
@@ -598,8 +609,9 @@ function Trajes.vitrine(tipo: string, item: string?): Model
 		por(cabo,"Cós",v(1.98,.34,.98),cf(0,1.36,0),rgb(50,35,28),Enum.Material.Leather)
 		por(cabo,"Fivela do cós",v(.36,.28,.08),cf(0,1.36,-.52),rgb(150,112,62),metal)
 	else
-		for _, parte in (armas:FindFirstChild(tipo) :: Instance):GetChildren() do
-			colocar(modelo, tipo, parte.Name, cabo, cf())
+		local molde = item and malhas[item] or tipo
+		for _, parte in (armas:FindFirstChild(molde) :: Instance):GetChildren() do
+			colocar(modelo, molde, parte.Name, cabo, cf())
 		end
 	end
 	acabar(modelo, item)

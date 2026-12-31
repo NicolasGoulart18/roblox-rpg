@@ -67,6 +67,13 @@ local C = {
 		espada_saque = { nome = "Espada do saque", espaco = "arma", tipo = "Espada", raridade = "Raro", nivel = 5, texto = "Roubada de alguém importante.", ordem = 8 },
 		arco_saque = { nome = "Arco do saque", espaco = "arma", tipo = "Arco", raridade = "Raro", nivel = 5, texto = "Madeira escura, ponta de aço.", ordem = 9 },
 		machado_chefe = { nome = "Machado do chefe", espaco = "arma", tipo = "Machado", raridade = "Épico", nivel = 5, texto = "O dono anterior não vai pedir de volta.", ordem = 10 },
+		-- Ainda sem origem no jogo: as três primeiras esperam as lojas e as outras, chefes futuros.
+		espada_ferreiro = { nome = "Espada do ferreiro", espaco = "arma", tipo = "Espada", raridade = "Comum", nivel = 3, texto = "Aço honesto, sem enfeite.", ordem = 11 },
+		alfanje_porto = { nome = "Alfanje do porto", espaco = "arma", tipo = "Espada", raridade = "Comum", nivel = 8, texto = "Feito para cortar corda e confusão.", ordem = 12 },
+		espada_cavaleiro = { nome = "Espada do cavaleiro", espaco = "arma", tipo = "Espada", raridade = "Raro", nivel = 12, texto = "Longa, leve e bem cuidada.", ordem = 13 },
+		lamina_mare = { nome = "Lâmina da maré", espaco = "arma", tipo = "Espada", raridade = "Épico", nivel = 15, texto = "Cada golpe soa como onda na pedra.", ordem = 14 },
+		martelo_sino = { nome = "Martelo do sino partido", espaco = "arma", tipo = "Machado", raridade = "Épico", nivel = 20, texto = "O sino rachou, mas ainda responde.", ordem = 15 },
+		montante_brasas = { nome = "Montante das brasas", espaco = "arma", tipo = "Machado", raridade = "Épico", nivel = 25, texto = "Pesado, e nunca esfria.", ordem = 16 },
 	},
 	-- O que cada carta entrega na primeira entrada.
 	iniciais = {
