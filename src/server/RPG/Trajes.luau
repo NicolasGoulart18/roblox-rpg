@@ -507,7 +507,24 @@ function Trajes.capacete(modelo: Model, item: string?)
 	local anterior = modelo:FindFirstChild("Capacete da Vigília")
 	if anterior then anterior:Destroy() end
 	local cabeca = membro(modelo,"Head","Head")
-	if item ~= "elmo_remendado" or not cabeca then return end
+	local cobre = item == "elmo_remendado" and cabeca ~= nil
+	-- O cabelo atravessaria o elmo. Volta ao tirar.
+	for _, acessorio in modelo:GetChildren() do
+		if acessorio:IsA("Accessory") and acessorio.AccessoryType == Enum.AccessoryType.Hair then
+			for _, p in acessorio:GetDescendants() do
+				if not p:IsA("BasePart") then continue end
+				local original = p:GetAttribute("TransparenciaOriginal")
+				if cobre and original == nil then
+					p:SetAttribute("TransparenciaOriginal", p.Transparency)
+					p.Transparency = 1
+				elseif not cobre and typeof(original) == "number" then
+					p.Transparency = original
+					p:SetAttribute("TransparenciaOriginal", nil)
+				end
+			end
+		end
+	end
+	if not cobre or not cabeca then return end
 	local grupo = Instance.new("Model")
 	grupo.Name = "Capacete da Vigília"
 	elmo(oficina(grupo),cabeca)

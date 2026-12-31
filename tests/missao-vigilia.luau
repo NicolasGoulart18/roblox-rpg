@@ -48,6 +48,35 @@ return function(Missao, Travessias)
 	assert(not Missao.entregarCarga(c) and Missao.recolherCarga(c) and not Missao.recolherCarga(c))
 	assert(Missao.entregarCarga(c) and not Missao.entregarCarga(c) and not Missao.aceitarCarga(c))
 	assert(c.progresso.xp == 560 and c.saldos.moedas == 40 and c.inventario.colete_couro == 1)
+
+	-- Chefe: exige a carga e o nível 10. O baú vale mesmo sem a missão.
+	assert(not Missao.aceitarChefe(c) and not Missao.entregarChefe(c), "Chefe antes do nível 10")
+	assert(not Missao.abrirBau(c, function() return 0 end), "Baú sem vitória")
+	Travessias.adicionarXP(c.progresso, 500)
+	assert(c.progresso.nivel >= 10 and Missao.aceitarChefe(c) and not Missao.aceitarChefe(c) and not Missao.entregarChefe(c))
+	Missao.derrotarChefe(c)
+	assert(c.missoes.chefe == "ParaEntregar" and c.chefe.baus == 1)
+	assert(Missao.entregarChefe(c) and not Missao.entregarChefe(c) and c.missoes.chefe == "Concluida")
+	-- Primeira vitória sempre dá item, mesmo com azar; depois o azar dá só moedas.
+	local azar, moedas = function() return 0.999999 end, c.saldos.moedas
+	local premio = Missao.abrirBau(c, azar)
+	assert(premio.raridade == "Comum" and not premio.repetido and c.inventario[premio.item] == 1)
+	assert(premio.moedas == 30 and c.saldos.moedas == moedas + 30 and c.chefe.baus == 0 and not Missao.abrirBau(c, azar))
+	Missao.derrotarChefe(c)
+	assert(not Missao.abrirBau(c, azar).item)
+	-- Épico garantido no 60º baú sem épico, e a contagem recomeça.
+	for n = 3, 59 do
+		Missao.derrotarChefe(c)
+		assert(not Missao.abrirBau(c, azar).item, "Item fora de hora no baú " .. n)
+	end
+	Missao.derrotarChefe(c)
+	assert(Missao.abrirBau(c, azar).item == "machado_chefe" and c.chefe.semEpico == 0 and c.chefe.abertos == 60)
+	-- Repetido vira moedas e não soma no inventário.
+	moedas = c.saldos.moedas
+	Missao.derrotarChefe(c)
+	local outro = Missao.abrirBau(c, function() return 0 end)
+	assert(outro.item == "machado_chefe" and outro.repetido == 200 and c.inventario.machado_chefe == 1)
+	assert(c.saldos.moedas == moedas + 215 and c.chefe.semEpico == 0)
 	assert(Missao.equipar(c, "colete_couro", true) and c.equipamentos.Peitoral == "colete_couro" and Missao.defesa(c) == 5)
 	c.inventario[botas] = 1
 	assert(Missao.equipar(c, botas, true) and Missao.defesa(c) == 9 and Missao.equipar(c, botas, false))

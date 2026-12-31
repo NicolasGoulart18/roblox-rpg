@@ -124,11 +124,11 @@ local function retratar(pai: GuiObject, id: string): ((number) -> ())?
 	camera.CFrame = cf(0, 0, extensao / 2 / math.tan(math.rad(10)))
 	camera.Parent = janela
 	janela.CurrentCamera = camera
-	local frente = if item.tipo == "Escudo" or item.tipo == "Colete" then 180 elseif item.tipo == "Arco" then 90 elseif item.tipo == "Botas" then 150 else 0
+	local frente = if item.tipo == "Escudo" or item.tipo == "Colete" or item.tipo == "Elmo" or item.tipo == "Calças" then 180 elseif item.tipo == "Arco" then 90 elseif item.tipo == "Botas" then 150 else 0
 	local function girar(angulo: number)
 		modelo:PivotTo(giro(if item.tipo == "Botas" then 14 else 0, 0, inclina) * giro(0, frente + angulo, 0) * cf(-centro))
 	end
-	girar(if item.tipo == "Escudo" then 14 else 0)
+	girar(if item.tipo == "Escudo" then 14 elseif item.tipo == "Elmo" or item.tipo == "Calças" then 24 else 0)
 	modelo.Parent = janela
 	janela.Parent = pai
 	return girar
@@ -521,6 +521,8 @@ local function noEspaco(espaco: string): string?
 	if espaco == "escudo" then return jogador:GetAttribute("EscudoItem") :: string? end
 	if espaco == "Botas" and jogador:GetAttribute("BotasEquipadas") == true then return "botas_couro" end
 	if espaco == "Peitoral" then return jogador:GetAttribute("PeitoralItem") :: string? end
+	if espaco == "Capacete" then return jogador:GetAttribute("CapaceteItem") :: string? end
+	if espaco == "Calças" then return jogador:GetAttribute("CalcasItem") :: string? end
 	return nil
 end
 
@@ -1043,7 +1045,7 @@ atalho.Pressed:Connect(function()
 end)
 atalho.Parent, contexto.Parent = contexto, script
 
-for _, nome in { "ArmaItem", "EscudoItem", "Itens", "BotasEquipadas", "PeitoralItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "CriticoExtra", "FolegoExtra" } do
+for _, nome in { "ArmaItem", "EscudoItem", "Itens", "BotasEquipadas", "PeitoralItem", "CapaceteItem", "CalcasItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "CriticoExtra", "FolegoExtra" } do
 	jogador:GetAttributeChangedSignal(nome):Connect(atualizar)
 end
 tela.Parent, cobertura.Parent = playerGui, playerGui

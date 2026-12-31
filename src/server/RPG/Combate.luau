@@ -66,7 +66,7 @@ type Lutador = {
 }
 
 -- Guarda quem acertou e se a primeira missão já estava concluída naquele golpe.
-type Contribuicao = { personagem: Model, patrulha: boolean }
+type Contribuicao = { personagem: Model, patrulha: boolean, dano: number }
 
 type Inimigo = {
 	modelo: Model,
@@ -279,8 +279,15 @@ function Combate.iniciar(
 		if not aoDerrotar then return end
 		for jogador, participante in participantes do
 			local _, raiz = vivo(jogador.Character)
-			if jogador.Character == participante.personagem and participante.patrulha == emPatrulha(jogador)
-				and raiz and emCombate(zona, raiz.Position, zona.raio + 1) then
+			-- Onde há participação mínima, quem ajudou recebe mesmo que tenha caído antes do fim.
+			local parte = Catalogo.inimigos[zona.tipo].participacao
+			local presente = jogador.Character == participante.personagem and raiz and emCombate(zona, raiz.Position, zona.raio + 1)
+			if participante.patrulha == emPatrulha(jogador) and (parte or presente) then
+				-- A folga cobre o arredondamento da vida.
+				if parte and participante.dano < parte * atual.humanoide.MaxHealth - 0.01 then
+					controle:FireClient(jogador, "Você ajudou pouco nesta luta • sem prêmio")
+					continue
+				end
 				local xp, moedas = bonus(jogador, "XP"), bonus(jogador, "Moedas")
 				aoDerrotar(jogador, zona.tipo)
 				-- Só apresentação. O crédito já foi feito no perfil.
@@ -505,9 +512,13 @@ function Combate.iniciar(
 				end
 				-- A primeira ronda exige os bandidos da costa. O campo só vale para patrulhas.
 				local patrulha = emPatrulha(jogador)
+				local antes = atual.contribuicoes[jogador]
 				if (zona.localidade == encontro or patrulha)
 					and (not podeContribuir or podeContribuir(jogador)) then
-					atual.contribuicoes[jogador] = { personagem = estado.personagem, patrulha = patrulha }
+					atual.contribuicoes[jogador] = {
+						personagem = estado.personagem, patrulha = patrulha,
+						dano = (if antes then antes.dano else 0) + vidaAntes - math.max(0, atual.humanoide.Health),
+					}
 				end
 				local pesado = golpe == PESADO or golpe == RIPOSTA
 				local forte = pesado or golpe == TIRO_FORTE or golpe.nome == "Martelo"

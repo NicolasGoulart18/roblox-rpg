@@ -17,7 +17,9 @@ export type Dados = {
 	inventario: { [string]: number },
 	armaInicial: string?,
 	equipamentos: { [string]: string? },
-	missoes: { vigilia: EstadoMissao, bandidos: number, carga: EstadoMissao, guardas: number },
+	missoes: { vigilia: EstadoMissao, bandidos: number, carga: EstadoMissao, guardas: number, chefe: EstadoMissao },
+	-- Baús ganhos e ainda fechados, baús já abertos e quantos seguidos vieram sem épico.
+	chefe: { baus: number, abertos: number, semEpico: number },
 }
 
 function PerfilPersonagem.novo(): Dados
@@ -30,7 +32,8 @@ function PerfilPersonagem.novo(): Dados
 		saldos = { moedas = 0, diamantes = 0 },
 		inventario = {},
 		equipamentos = {},
-		missoes = { vigilia = "Disponivel", bandidos = 0, carga = "Disponivel", guardas = 0 },
+		missoes = { vigilia = "Disponivel", bandidos = 0, carga = "Disponivel", guardas = 0, chefe = "Disponivel" },
+		chefe = { baus = 0, abertos = 0, semEpico = 0 },
 	}
 end
 

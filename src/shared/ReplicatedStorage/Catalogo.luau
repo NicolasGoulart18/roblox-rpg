@@ -6,13 +6,27 @@ local C = {
 	inimigos = {
 		bandido = { nome = "Bandido", nivel = 1, vida = 30, forca = 1, xp = 45, retorno = 9 },
 		guarda = { nome = "Guarda", nivel = 5, vida = 70, forca = 1.6, xp = 70, retorno = 25 },
-		chefe = { nome = "Chefe dos bandidos", nivel = 10, vida = 260, forca = 1.9, xp = 200, retorno = 60 },
+		chefe = { nome = "Chefe dos bandidos", nivel = 10, vida = 260, forca = 1.9, xp = 200, retorno = 60, participacao = 0.1 },
+	},
+	-- Baú do chefe, um por vitória. As chances somam 0,62; no resto das vezes vêm só moedas.
+	-- A primeira vitória sempre dá item, e a de número "garantia" sem épico dá um épico.
+	-- "repetido" é quanto vale em moedas a peça que o jogador já tem.
+	baus = {
+		chefe = {
+			moedas = { 15, 30 }, garantia = 60,
+			sorteio = {
+				{ raridade = "Épico", chance = 0.02, repetido = 200, itens = { "machado_chefe" } },
+				{ raridade = "Raro", chance = 0.1, repetido = 60, itens = { "espada_saque", "arco_saque" } },
+				{ raridade = "Comum", chance = 0.5, repetido = 20, itens = { "elmo_remendado", "calcas_couro" } },
+			},
+		},
 	},
 	-- Quanto cada missão pede e paga. O servidor entrega; o cliente só mostra.
 	missoes = {
 		vigilia = { titulo = "Bandidos da costa", alvo = 3, vitoria = { xp = 20, moedas = 5 }, entrega = { xp = 140, moedas = 15, item = "botas_couro" } },
 		-- Só abre depois da primeira e no nível pedido. Cada guarda vencido paga o XP dele.
 		carga = { titulo = "A carga roubada", nivel = 5, alvo = 2, entrega = { xp = 160, moedas = 40, item = "colete_couro" } },
+		chefe = { titulo = "O chefe dos bandidos", nivel = 10, alvo = 1, entrega = { xp = 300, moedas = 100 } },
 	},
 	atributos = {
 		{ "Vitalidade", "+8 de vida máxima", "Vida", 8 },
@@ -48,6 +62,11 @@ local C = {
 		escudo_velho = { nome = "Escudo velho", espaco = "escudo", tipo = "Escudo", raridade = "Inicial", bloqueio = 0.88, texto = "Lascado, mas segura o golpe.", ordem = 3 },
 		botas_couro = { nome = "Botas de couro", espaco = "Botas", tipo = "Botas", raridade = "Comum", defesa = 4, texto = "Couro bom para estrada longa.", ordem = 4 },
 		colete_couro = { nome = "Colete de couro", espaco = "Peitoral", tipo = "Colete", raridade = "Comum", defesa = 5, texto = "Tiras grossas, costura dobrada.", ordem = 5 },
+		elmo_remendado = { nome = "Elmo remendado", espaco = "Capacete", tipo = "Elmo", raridade = "Comum", defesa = 3, texto = "Já salvou mais de uma cabeça.", ordem = 6 },
+		calcas_couro = { nome = "Calças de couro", espaco = "Calças", tipo = "Calças", raridade = "Comum", defesa = 3, texto = "Joelhos firmes, faixas apertadas.", ordem = 7 },
+		espada_saque = { nome = "Espada do saque", espaco = "arma", tipo = "Espada", raridade = "Raro", nivel = 5, texto = "Roubada de alguém importante.", ordem = 8 },
+		arco_saque = { nome = "Arco do saque", espaco = "arma", tipo = "Arco", raridade = "Raro", nivel = 5, texto = "Madeira escura, ponta de aço.", ordem = 9 },
+		machado_chefe = { nome = "Machado do chefe", espaco = "arma", tipo = "Machado", raridade = "Épico", nivel = 5, texto = "O dono anterior não vai pedir de volta.", ordem = 10 },
 	},
 	-- O que cada carta entrega na primeira entrada.
 	iniciais = {

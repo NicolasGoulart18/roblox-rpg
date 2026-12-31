@@ -20,6 +20,9 @@ local vigia = ilha:WaitForChild("Vigia do cais")
 local prompt = vigia:WaitForChild("HumanoidRootPart"):WaitForChild("Falar com a vigia") :: ProximityPrompt
 
 local carga = ilha:WaitForChild("Acampamento dos bandidos"):WaitForChild("Carga da vila") :: Model
+local arena = ilha:FindFirstChild("Arena do chefe")
+local bau = arena and arena:FindFirstChild("Baú do chefe") :: Model?
+if not bau then warn("Baú do chefe não encontrado. Os baús ganhos não poderão ser abertos.") end
 
 local rede = Instance.new("Folder")
 rede.Name = "Vigilia"
@@ -65,6 +68,6 @@ end
 Players.PlayerAdded:Connect(vestirJogador)
 for _, jogador in Players:GetPlayers() do vestirJogador(jogador) end
 
-local progresso = Progresso.iniciar(prompt, equipamento, carga)
+local progresso = Progresso.iniciar(prompt, equipamento, carga, bau)
 Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defesa, progresso.emMissao, chefe)
 rede.Parent = ReplicatedStorage

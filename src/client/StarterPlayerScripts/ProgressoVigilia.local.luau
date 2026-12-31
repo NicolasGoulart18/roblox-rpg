@@ -15,7 +15,7 @@ local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
 local px, rgb = UDim2.fromOffset, Color3.fromRGB
 local cores, escrever, quadro, losango = Pecas.cores, Pecas.escrever, Pecas.quadro, Pecas.losango
-local RONDA, CARGA = Catalogo.missoes.vigilia, Catalogo.missoes.carga
+local RONDA, CARGA, CHEFE = Catalogo.missoes.vigilia, Catalogo.missoes.carga, Catalogo.missoes.chefe
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "ProgressoVigilia"
@@ -75,7 +75,7 @@ objetivo.TextWrapped, objetivo.TextYAlignment = true, Enum.TextYAlignment.Top
 objetivo.LineHeight = 0.92
 -- Um losango por inimigo. Cada vitória pinta o seu.
 local marcas: { Frame } = {}
-for n = 1, math.max(RONDA.alvo, CARGA.alvo) do
+for n = 1, math.max(RONDA.alvo, CARGA.alvo, CHEFE.alvo) do
 	local m = losango(folhaMissao, UDim2.new(), 11, cores.papel)
 	m.Name = "Marca" .. n
 	Pecas.traco(m, cores.vinho, 1.5)
@@ -88,8 +88,8 @@ local evoluir = Pecas.botaoMadeira(gui, "AbrirEvolucao", "Evoluir")
 local conversar = Pecas.botaoVinho(gui, "Conversar", "Falar com o vigia")
 conversar.AnchorPoint, conversar.Visible = Vector2.new(0.5, 0.5), false
 
--- O botão do centro serve para falar e para recolher a carga.
-local CONVITES: { [string]: string } = { ["Falar com a vigia"] = "Falar com o vigia", ["Pegar a carga"] = "Pegar a carga" }
+-- O botão do centro serve para falar, recolher a carga e abrir o baú.
+local CONVITES: { [string]: string } = { ["Falar com a vigia"] = "Falar com o vigia", ["Pegar a carga"] = "Pegar a carga", ["Abrir o baú"] = "Abrir o baú" }
 local convite: ProximityPrompt? = nil
 
 local function rotular()
@@ -216,10 +216,17 @@ local OBJETIVOS_CARGA: { [string]: string } = {
 	EmCurso = "Vença os guardas do acampamento, além das ruínas.",
 	ParaRecolher = "Pegue o caixote da vila, perto da carroça.",
 	ParaEntregar = "Leve a carga de volta ao vigia.",
-	Concluida = string.format("Bandido vale %d de XP. Guarda do acampamento, %d.", Catalogo.inimigos.bandido.xp, Catalogo.inimigos.guarda.xp),
 }
-local TREINO = string.format("Chegue ao nível %d e fale com o vigia. Bandido vale %d de XP; guarda, %d.",
-	CARGA.nivel, Catalogo.inimigos.bandido.xp, Catalogo.inimigos.guarda.xp)
+local OBJETIVOS_CHEFE: { [string]: string } = {
+	Disponivel = "O vigia quer falar sobre o chefe dos bandidos.",
+	EmCurso = "Vença o chefe na ruína de pedra, a oeste do acampamento.",
+	ParaEntregar = "Conte ao vigia que o chefe caiu.",
+	Concluida = string.format("O chefe volta em %d segundos. Cada vitória vale um baú.", Catalogo.inimigos.chefe.retorno),
+}
+local function treino(nivelPedido: number): string
+	return string.format("Chegue ao nível %d e fale com o vigia. Bandido vale %d de XP; guarda, %d.",
+		nivelPedido, Catalogo.inimigos.bandido.xp, Catalogo.inimigos.guarda.xp)
+end
 
 -- A carga só chama a atenção de quem já pode levá-la, e some para quem a levou.
 local function mostrarCarga(modelo: Instance)
@@ -258,10 +265,16 @@ local function apresentar()
 	if fase == "Concluida" then
 		ficha, vencidos, textos = CARGA, numero("GuardasVencidos", 0), OBJETIVOS_CARGA
 		fase = jogador:GetAttribute("MissaoCarga")
+		if fase == "Concluida" then
+			ficha, textos = CHEFE, OBJETIVOS_CHEFE
+			fase = jogador:GetAttribute("MissaoChefe")
+			vencidos = if fase == "ParaEntregar" then 1 else 0
+		end
 	end
-	local treinando = ficha == CARGA and fase == "Disponivel" and numero("Nivel", 1) < CARGA.nivel
+	local treinando = ficha ~= RONDA and fase == "Disponivel" and numero("Nivel", 1) < ficha.nivel
+	local baus = numero("BausDoChefe", 0)
 	local emCurso = fase ~= nil and fase ~= "Disponivel" and fase ~= "Concluida"
-	objetivo.Text = if treinando then TREINO else textos[if typeof(fase) == "string" then fase else "Disponivel"] or ""
+	objetivo.Text = if baus > 0 then "Abra o baú do chefe, ao lado do trono." elseif treinando then treino(ficha.nivel) else textos[if typeof(fase) == "string" then fase else "Disponivel"] or ""
 	titulo.Text = if emCurso then ficha.titulo elseif treinando or fase == "Concluida" then "Patrulha da costa" else "Uma conversa no cais"
 	-- As marcas encostam na direita, qualquer que seja a quantidade.
 	for n, m in marcas do
@@ -272,7 +285,7 @@ local function apresentar()
 	for _, modelo in CollectionService:GetTagged("CargaDaVila") do mostrarCarga(modelo) end
 	rotular()
 end
-for _, nome in { "XP", "Nivel", "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "MissaoVigilia", "BandidosVencidos", "MissaoCarga", "GuardasVencidos", "PontosAtributo", "PontosHabilidade" } do
+for _, nome in { "XP", "Nivel", "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "MissaoVigilia", "BandidosVencidos", "MissaoCarga", "MissaoChefe", "BausDoChefe", "GuardasVencidos", "PontosAtributo", "PontosHabilidade" } do
 	jogador:GetAttributeChangedSignal(nome):Connect(apresentar)
 end
 

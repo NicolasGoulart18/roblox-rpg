@@ -16,7 +16,7 @@ local playerGui = jogador:WaitForChild("PlayerGui")
 local pedido = ReplicatedStorage:WaitForChild("Vigilia"):WaitForChild("Conversa") :: RemoteEvent
 local px, rgb = UDim2.fromOffset, Color3.fromRGB
 local cores, escrever, quadro = Pecas.cores, Pecas.escrever, Pecas.quadro
-local RONDA, CARGA = Catalogo.missoes.vigilia, Catalogo.missoes.carga
+local RONDA, CARGA, CHEFE = Catalogo.missoes.vigilia, Catalogo.missoes.carga, Catalogo.missoes.chefe
 local ABERTA = "ConversaAberta" -- atributo lido pelas outras telas
 local LETRAS_POR_SEGUNDO = 55
 local DISTANCIA = 11
@@ -57,18 +57,19 @@ paga.BackgroundTransparency = 1
 -- O prêmio de cada missão, na ordem em que aparece.
 type Ganho = { icone: Frame, texto: TextLabel }
 local premios: { [string]: { Ganho } } = {}
-for id, missao in { vigilia = RONDA, carga = CARGA } do
-	local item = Catalogo.itens[missao.entrega.item]
+for id, missao in { vigilia = RONDA, carga = CARGA, chefe = CHEFE } do
+	local item = missao.entrega.item and Catalogo.itens[missao.entrega.item]
 	local ganhos: { Ganho } = {}
-	for n, dados in {
+	for _, dados in {
 		{ "Moeda", tostring(missao.entrega.moedas) .. " moedas", rgb(158, 106, 32) },
-		{ item.espaco, item.nome, rgb(104, 62, 36) },
+		if item then { item.espaco, item.nome, rgb(104, 62, 36) } else {},
 		{ "Crítico", tostring(missao.entrega.xp) .. " de experiência", rgb(150, 36, 30) },
 	} do
+		if not dados[1] then continue end
 		local icone = quadro(paga, "Icone", cores.papel)
 		icone.BackgroundTransparency = 1
 		Pecas.desenharGlifo(icone, dados[1] :: string, dados[3] :: Color3, 0, 1)
-		ganhos[n] = { icone = icone, texto = escrever(paga, "Ganho", dados[2] :: string, Enum.Font.Garamond, cores.tinta) }
+		table.insert(ganhos, { icone = icone, texto = escrever(paga, "Ganho", dados[2] :: string, Enum.Font.Garamond, cores.tinta) })
 	end
 	premios[id] = ganhos
 end
@@ -282,13 +283,51 @@ local falasCarga: { [string]: () -> Fala } = {
 			end } },
 		}
 	end,
+}
+local falasChefe: { [string]: () -> Fala } = {
+	Disponivel = function()
+		if (tonumber(jogador:GetAttribute("Nivel")) or 1) < CHEFE.nivel then
+			return {
+				texto = string.format("Esses bandidos têm um chefe, e ele é outra história. Fique mais forte e volte no nível %d.", CHEFE.nivel),
+				opcoes = { ate },
+			}
+		end
+		return {
+			texto = "Está na hora de cortar o mal pela raiz. O chefe deles fez de uma ruína a sua arena, a oeste do acampamento.",
+			opcoes = { { texto = "Continuar", faz = function()
+				dizer({
+					texto = "Derrube o homem e eu pago bem. O baú dele fica ao lado do trono, e o que sair de lá é seu.",
+					paga = "chefe",
+					opcoes = {
+						{ texto = "Aceitar", faz = function()
+							pedir("AceitarChefe", "MissaoChefe", "EmCurso", { texto = "Quando ele rugir e saltar, corra para fora do círculo. O chão inteiro vai junto com aquele punho.", opcoes = { ate } })
+						end },
+						{ texto = "Agora não", faz = fechar },
+					},
+				})
+			end }, ate },
+		}
+	end,
+	EmCurso = function()
+		return { texto = "O chefe ainda está de pé. Bata logo depois do soco, que é quando ele demora a levantar.", opcoes = { { texto = "Já vou", faz = fechar } } }
+	end,
+	ParaEntregar = function()
+		return {
+			texto = "Ouvi o tombo daqui! Então ele caiu mesmo. A vila inteira vai dormir melhor esta noite.",
+			paga = "chefe",
+			opcoes = { { texto = "Receber", faz = function()
+				pedir("EntregarChefe", "MissaoChefe", "Concluida", { texto = "Sempre aparece outro querendo o trono. Se quiser mais um baú, sabe onde fica a arena.", opcoes = { ate } })
+			end } },
+		}
+	end,
 	Concluida = function()
-		return { texto = "A trilha anda calma, mas bandido é como maré: sempre volta. Quem os enfrenta aprende um pouco mais.", opcoes = { ate } }
+		return { texto = "A trilha anda calma, mas bandido é como maré: sempre volta. E sempre tem um novo chefe naquele trono.", opcoes = { ate } }
 	end,
 }
 comecar = function()
 	local fase, lista = jogador:GetAttribute("MissaoVigilia"), falas
 	if fase == "Concluida" then fase, lista = jogador:GetAttribute("MissaoCarga"), falasCarga end
+	if fase == "Concluida" and lista == falasCarga then fase, lista = jogador:GetAttribute("MissaoChefe"), falasChefe end
 	local montar = lista[if typeof(fase) == "string" then fase else "Disponivel"]
 	if montar then dizer(montar()) else fechar() end
 end

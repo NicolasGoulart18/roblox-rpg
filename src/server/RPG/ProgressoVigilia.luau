@@ -65,13 +65,18 @@ local function montarBotas(personagem: Model, equipadas: boolean)
 	modelo.Parent = personagem
 end
 
-function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, carga: Model)
+function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, carga: Model, bau: Model?)
 	local pedido = Instance.new("RemoteEvent")
 	pedido.Name = "Evolucao"
 	pedido.Parent = equipamento.Parent
 	local conversa = Instance.new("RemoteEvent")
 	conversa.Name = "Conversa"
 	conversa.Parent = equipamento.Parent
+	-- Só do servidor para o cliente: o que saiu do baú, para mostrar.
+	local premioDoBau = Instance.new("RemoteEvent")
+	premioDoBau.Name = "Bau"
+	premioDoBau.Parent = equipamento.Parent
+	local dados = Random.new()
 	local ultimaCompra: { [Player]: number } = {}
 	local perfis: { [Player]: Missao.Perfil } = {}
 	local ultimoUso: { [Player]: number } = {}
@@ -90,6 +95,8 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		jogador:SetAttribute("BotasDisponiveis", (perfil.inventario[Missao.BOTAS] or 0) > 0)
 		jogador:SetAttribute("BotasEquipadas", Missao.estaComBotas(perfil))
 		jogador:SetAttribute("PeitoralItem", perfil.equipamentos.Peitoral)
+		jogador:SetAttribute("CapaceteItem", perfil.equipamentos.Capacete)
+		jogador:SetAttribute("CalcasItem", perfil.equipamentos["Calças"])
 		local slots = perfil.equipamentos
 		local arma = slots.arma and Catalogo.itens[slots.arma]
 		-- "Arma" é o tipo, usado na luta. "ArmaItem" é a peça em uso.
@@ -110,6 +117,8 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		jogador:SetAttribute("MissaoVigilia", perfil.missoes.vigilia)
 		jogador:SetAttribute("GuardasVencidos", perfil.missoes.guardas)
 		jogador:SetAttribute("MissaoCarga", perfil.missoes.carga)
+		jogador:SetAttribute("MissaoChefe", perfil.missoes.chefe)
+		jogador:SetAttribute("BausDoChefe", perfil.chefe.baus)
 	end
 
 	local function vestirArmas(jogador: Player, personagem: Model)
@@ -117,10 +126,12 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			jogador:GetAttribute("ArmaItem"), jogador:GetAttribute("EscudoItem"))
 	end
 
-	-- Botas, peitoral e a carga nas costas, conforme o perfil.
+	-- Peças de armadura e a carga nas costas, conforme o perfil.
 	local function vestirPecas(personagem: Model, perfil: Missao.Perfil)
 		montarBotas(personagem, Missao.estaComBotas(perfil))
 		Trajes.peitoral(personagem, perfil.equipamentos.Peitoral)
+		Trajes.capacete(personagem, perfil.equipamentos.Capacete)
+		Trajes.calcas(personagem, perfil.equipamentos["Calças"])
 		Trajes.carregar(personagem, if perfil.missoes.carga == "ParaEntregar" then carga else nil)
 	end
 
@@ -144,6 +155,10 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			vestirPecas(personagem, perfil)
 		end
 		jogador.CharacterAdded:Connect(restaurarVisual)
+		-- O cabelo pode chegar depois do elmo.
+		jogador.CharacterAppearanceLoaded:Connect(function(personagem)
+			if jogador.Character == personagem then Trajes.capacete(personagem, perfil.equipamentos.Capacete) end
+		end)
 		if jogador.Character then task.spawn(restaurarVisual, jogador.Character) end
 	end
 
@@ -159,6 +174,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local RESPOSTAS: { [string]: (Missao.Perfil) -> boolean } = {
 		Aceitar = Missao.aceitar, Entregar = Missao.entregar,
 		AceitarCarga = Missao.aceitarCarga, EntregarCarga = Missao.entregarCarga,
+		AceitarChefe = Missao.aceitarChefe, EntregarChefe = Missao.entregarChefe,
 	}
 	-- A janela de conversa abre no cliente. Aceitar e entregar só valem ao lado do vigia.
 	conversa.OnServerEvent:Connect(function(jogador: Player, resposta: unknown)
@@ -202,6 +218,24 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			publicar(jogador, perfil)
 		end
 	end)
+
+	-- O baú do mapa é um só, e cada jogador abre os que ganhou. O sorteio é feito aqui, na abertura.
+	local abrir = bau and bau:FindFirstChildWhichIsA("ProximityPrompt", true)
+	if bau and abrir then
+		abrir.Triggered:Connect(function(jogador: Player)
+			local perfil = perfis[jogador]
+			local personagem = jogador.Character
+			local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+			local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
+			if not perfil or not raiz or not raiz:IsA("BasePart") or not humanoide or humanoide.Health <= 0
+				or (raiz.Position - bau:GetPivot().Position).Magnitude > abrir.MaxActivationDistance + FOLGA_DA_CONVERSA then return end
+			local premio = Missao.abrirBau(perfil, function() return dados:NextInteger(0, 999999) / 1000000 end)
+			if not premio then return end
+			-- O prêmio vai antes dos saldos, para a tela começar a abrir antes de o baú sair da conta.
+			premioDoBau:FireClient(jogador, premio)
+			publicar(jogador, perfil)
+		end)
+	end
 
 	equipamento.OnServerEvent:Connect(function(jogador: Player, acao: unknown, id: unknown)
 		if (acao ~= "Equipar" and acao ~= "Retirar" and acao ~= "Escolher") or typeof(id) ~= "string" or #id > 32 then return end
@@ -272,6 +306,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			if perfil.missoes.vigilia == "Concluida" then
 				Travessias.adicionarXP(perfil.progresso, Catalogo.inimigos[tipo].xp)
 				if tipo == "guarda" then Missao.derrotarGuarda(perfil) end
+				if tipo == "chefe" then Missao.derrotarChefe(perfil) end
 			elseif not Missao.derrotar(perfil) then return end
 			publicar(jogador, perfil)
 		end,

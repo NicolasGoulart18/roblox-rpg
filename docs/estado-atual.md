@@ -1,12 +1,24 @@
 # Estado atual do RPG
 
+## Baú do chefe ligado e efeito de subir de nível (31/12/2026, Sabrina)
+
+- Terceira missão no vigia, "o chefe": exige a carga entregue e o nível 10. Paga 300 XP e 100 moedas. O baú vale mesmo sem a missão.
+- Cada vitória dá um baú ao lado do trono, visível só para quem ganhou. O sorteio acontece no servidor (`Missao.abrirBau`), com chances, moedas e garantias em `Catalogo.baus.chefe`. O cliente só mostra a abertura.
+- Repetido vira 20 moedas (comum), 60 (raro) ou 200 (épico). Todo baú traz ainda de 15 a 30 moedas.
+- XP e baú exigem 10% da vida do chefe em dano. Quem fez a sua parte recebe mesmo se cair antes do fim.
+- Inventário com espaços de Capacete e Calças ligados. O elmo esconde o cabelo, que volta ao tirar.
+- A pedido do proprietário, subir de nível mostra o nível novo, os pontos ganhos e o botão "Usar pontos" (`NivelNovo.local.luau`), com luz, centelhas e som. Só apresentação.
+- Testado em Play local, com vida e deslocamento ajustados por script: três missões até a entrega, missão do chefe recusada no nível 8 e aceita no 10, quatro vitórias, ajuda pequena sem prêmio, prêmio de quem caiu, toques repetidos pagando uma vez, elmo com defesa 3 e espada do saque em luta. 100 mil sorteios: 50,05% comum, 9,92% raro e 1,98% épico. `tests/missao-vigilia.luau` passou. Sem erros no console no fim.
+- Abertura épica e subida de nível foram vistas com valores forçados. Não testados: celular, dois jogadores, arco do saque e machado do chefe em luta, dificuldade com vida normal, peça repetida em Play (coberta pelo teste de regras).
+- Revisor (subagente, só leitura): sem falha grave. Corrigidos: quem caía antes do fim perdia o prêmio; cabelo com transparência própria não voltava; arredondamento no limite de 10%. O baú já usa streaming Atomic.
+- O perfil ainda não é salvo entre sessões: itens, baús e a contagem do épico se perdem ao sair.
+
 ## Visual do baú e dos itens do chefe (31/12/2026, Sabrina)
 
 - `Baú do chefe` em `ServerStorage/Modelos da Vigília`: feito com partes do Studio, sem asset externo. `Tampa` é um grupo próprio, com o pivô na dobradiça, para abrir girando no eixo X.
 - Itens propostos: Elmo remendado e Calças de couro (Comum), Espada do saque e Arco do saque (Raro), Machado do chefe (Épico). As armas usam as malhas do projeto com acabamento próprio em `Trajes`. Elmo e calças têm `Trajes.capacete` e `Trajes.calcas`.
 - Conferido em Play: elmo e calças vestem o personagem, sem erros no console. O visual foi visto no Studio parado.
-- Ainda não ligados ao jogo: fichas no Catálogo, missão, sorteio, abertura do baú, equipar elmo e calças e participação mínima de 10%. Conferir o cabelo do jogador com o elmo.
-- Pendente: aprovação do visual pelo proprietário.
+- Visual aprovado pelo proprietário em 31/12/2026 e ligado ao jogo na seção acima.
 
 ## Luta do chefe dos bandidos (31/12/2026, Sabrina)
 
@@ -18,7 +30,6 @@
 - Play local no computador, com vida e deslocamento ajustados por script: soco dá 0 fora do círculo e 72 atrás dele; bloqueio, guarda quebrada, aparo e rolamento respondem; vitória no nível 3 em 88 s com 200 XP uma vez; retorno em cerca de 60 s; fuga cura o chefe. Primeira missão e bandidos sem regressão. 60 quadros por segundo no soco, sem erros no console.
 - Não testados: celular, dois jogadores, dificuldade com vida normal no nível 10, outras armas contra o chefe.
 - Revisor (subagente, só leitura): sem falha grave; dano, XP e crédito só no servidor. Corrigidos: jogador na frente protegia quem estava atrás do soco; chefe andava no meio do golpe sem alvo; golpe pesado empurrava o chefe preso; falta do modelo travava o servidor.
-- Hoje um único acerto paga os 200 XP inteiros. A participação mínima de 10% foi aprovada e entra com o baú.
 - Luta aprovada pelo proprietário em 31/12/2026. Próximo passo: missão do chefe, baú e raridades.
 
 ## Visual do chefe dos bandidos (31/12/2026, Sabrina)
