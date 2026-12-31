@@ -132,27 +132,27 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>138.8479</X>
-					<Y>73.8618622</Y>
-					<Z>454.037231</Z>
-					<R00>0.988536835</R00>
-					<R01>-0.0950076655</R01>
-					<R02>0.117339417</R02>
-					<R10>-0</R10>
-					<R11>0.777184665</R11>
-					<R12>0.629272699</R12>
-					<R20>-0.150980115</R20>
-					<R21>-0.622059226</R21>
-					<R22>0.768275619</R22>
+					<X>54.4418488</X>
+					<Y>49.7380371</Y>
+					<Z>287.164154</Z>
+					<R00>0.863493025</R00>
+					<R01>0.0370147489</R01>
+					<R02>0.503000796</R02>
+					<R10>-3.7252903e-09</R10>
+					<R11>0.997303486</R11>
+					<R12>-0.073389411</R12>
+					<R20>-0.504360855</R20>
+					<R21>0.0633712411</R21>
+					<R22>0.86116451</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>138.61322</X>
-					<Y>72.6033096</Y>
-					<Z>452.500671</Z>
+					<X>53.4358521</X>
+					<Y>49.8848152</Y>
+					<Z>285.441833</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -464669,7 +464669,13 @@ local tonto = pose(CFrame.new(0,-0.2,0.1)*giro(17,14,9), giro(-9,0,30), giro(24,
 local esmagar = pose(CFrame.new(0,-0.75,-0.5)*giro(-46,6,0), giro(52,0,-10), giro(46,0,8), giro(-46,0,6), 52,-30, 10,14)
 -- A mão direita vai por cima do ombro e a esquerda leva o escudo para trás.
 local guardar = pose(giro(3,10,0), giro(168,0,14), giro(-34,0,-16), giro(-30,0,0), 3,-3, 104, 78)
+-- Do ferreiro: ergue o martelo, acerta a bigorna, e estende as duas mãos.
+local malhoAlto = pose(giro(7,-16,0), giro(114,0,10), giro(26,0,-8), CFrame.identity, 4,-6, 30, 34)
+local malhoBaixo = pose(giro(-14,10,0), giro(54,0,-10), giro(34,0,-8), CFrame.identity, 10,-10, 0, 34)
+malhoAlto.RightWrist, malhoBaixo.RightWrist = giro(-45,0,0), giro(-110,0,0)
+local maos = pose(giro(-5,0,0), giro(40,0,-4), giro(62,0,4), CFrame.identity, 0,0, 24, 34)
 local cortes: { [string]: { Pose } } = {
+	Malhar = { malhoAlto, malhoBaixo, malhoBaixo },
 	Talho = { alto, centro, baixo },
 	["Revés"] = { baixo, centro, alto },
 	Martelo = { erguido, centro, fim },
@@ -464770,7 +464776,7 @@ local function amostra(acao: Canal, t: number): (Pose, Pose, number, number)
 	if um then return um, dois, mistura, forca end
 	local corte = cortes[nome]
 	if corte then
-		local inicio = contato - (if nome == "Emboscada" or nome == "Martelo" or nome == "Pesado" or nome == "Esmagar" then 0.16 else 0.095)
+		local inicio = contato - (if nome == "Emboscada" or nome == "Martelo" or nome == "Pesado" or nome == "Esmagar" or nome == "Malhar" then 0.16 else 0.095)
 		if t < inicio then
 			return corte[1], corte[1], 0, suave(t / math.min(inicio, 0.3))
 		elseif t < contato then
@@ -464787,6 +464793,9 @@ local function amostra(acao: Canal, t: number): (Pose, Pose, number, number)
 	end
 	if nome == "Tonto" then
 		return tonto, guarda, 0.12+0.12*math.sin(t*9), suave(t/contato)*suave((acao.duracao-t)/0.25)
+	end
+	if nome == "Receber" then
+		return maos, maos, 0, suave(t/contato)*suave((acao.duracao-t)/0.25)
 	end
 	if nome == "Guardar" then
 		return guardar, guardar, 0, suave(t/contato)*suave((acao.duracao-t)/(acao.duracao-contato-0.04))
@@ -465280,7 +465289,9 @@ run.PreSimulation:Connect(function(dt: number)
 				local forca = if chave == "Neck" then -0.7*recuo else recuo
 				alvo = eixo:Inverse()*giro(19*forca, -8*forca, 5*forca)*CFrame.identity:Lerp(choque,forca)*eixo*alvo
 			end
-			if chave ~= "Punho" and chave ~= "RightWrist" and chave ~= "LeftWrist" then junta.Transform = alvo end
+			-- Com arma, o pulso é acertado depois. Sem arma, ele segue a pose, como no martelo do ferreiro.
+			local pulso = chave == "RightWrist" or chave == "LeftWrist"
+			if chave ~= "Punho" and (not pulso or (not armado and ativa[chave])) then junta.Transform = alvo end
 		end
 		-- Mão e arma por último: o pulso acompanha a lâmina e o cabo fica dentro do punho.
 		local pega = rig.ossos.Punho
@@ -465296,6 +465307,12 @@ run.PreSimulation:Connect(function(dt: number)
 		end
 	end
 end)
+
+-- Poses pedidas por outra tela deste aparelho, como a cena da forja.
+local poseLocal = Instance.new("BindableEvent")
+poseLocal.Name = "PoseLocal"
+poseLocal.Event:Connect(receberPose)
+poseLocal.Parent = controle.Parent
 
 local revisao = 0
 controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: any, inicio: number, contato: number, duracao: number, dados: any?)
@@ -467781,6 +467798,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+local Retratos = require(script.Parent:WaitForChild("Retratos"))
 local Sala = require(script.Parent:WaitForChild("SalaDaVigilia"))
 
 local jogador = Players.LocalPlayer
@@ -467798,9 +467816,7 @@ local papel, madeira, bronze = Pecas.cores.papel, Pecas.cores.madeira, Pecas.cor
 local ouro, tinta, vinho, creme = Pecas.cores.ouro, Pecas.cores.tinta, Pecas.cores.vinho, Pecas.cores.creme
 local couro, tintaFraca = Pecas.cores.couro, Pecas.cores.tintaFraca
 local melhor, pior = rgb(38, 98, 48), rgb(156, 32, 26)
-local RARIDADE: { [string]: Color3 } = {
-	Inicial = rgb(150, 124, 96), Comum = rgb(86, 142, 70), Raro = rgb(56, 116, 196), ["Épico"] = rgb(152, 70, 190),
-}
+local RARIDADE = Retratos.raridade
 
 -- Espaços do personagem. "espaco" é o nome usado na ficha da peça.
 local ESPACOS = {
@@ -467833,125 +467849,10 @@ cortina.BorderSizePixel = 0
 cortina.Parent = cobertura
 
 local quadro, traco, sombrear, escrever, losango = Pecas.quadro, Pecas.traco, Pecas.sombrear, Pecas.escrever, Pecas.losango
-local envelhecer, fita, desenharGlifo, botaoVinho, GLIFOS = Pecas.envelhecer, Pecas.fita, Pecas.desenharGlifo, Pecas.botaoVinho, Pecas.glifos
+local envelhecer, fita, desenharGlifo, botaoVinho = Pecas.envelhecer, Pecas.fita, Pecas.desenharGlifo, Pecas.botaoVinho
 
--- Um par de botas de couro para a amostra.
-local function montarBotas(): Model
-	local modelo = Instance.new("Model")
-	local pele, escuro = rgb(122, 74, 44), rgb(52, 34, 24)
-	local function parte(tamanho: Vector3, pose: CFrame, cor: Color3, material: Enum.Material, forma: Enum.PartType?)
-		local b = Instance.new("Part")
-		b.Anchored, b.Size, b.CFrame, b.Color, b.Material = true, tamanho, pose, cor, material
-		if forma then b.Shape = forma end
-		b.Parent = modelo
-	end
-	for _, pe in { cf(-0.62, 0, 0.1) * giro(0, 9, 0), cf(0.62, 0, -0.1) * giro(0, -9, 0) } do
-		local emPe = giro(0, 0, 90)
-		parte(v(1.5, 0.92, 0.92), pe * cf(0, 0.95, 0.35) * emPe, pele, Enum.Material.Leather, Enum.PartType.Cylinder)
-		parte(v(0.42, 1.12, 1.12), pe * cf(0, 1.62, 0.35) * emPe, rgb(150, 98, 60), Enum.Material.Leather, Enum.PartType.Cylinder)
-		parte(v(0.14, 1.0, 1.0), pe * cf(0, 0.72, 0.35) * emPe, escuro, Enum.Material.Leather, Enum.PartType.Cylinder)
-		parte(v(0.9, 0.5, 1.1), pe * cf(0, 0.1, -0.1), pele, Enum.Material.Leather)
-		parte(v(0.5, 0.9, 0.9), pe * cf(0, 0.1, -0.62) * emPe, pele, Enum.Material.Leather, Enum.PartType.Cylinder)
-		parte(v(0.9, 0.42, 0.5), pe * cf(0, 0.5, -0.28), pele, Enum.Material.Leather, Enum.PartType.Wedge)
-		parte(v(0.98, 0.16, 1.3), pe * cf(0, -0.22, 0.12), escuro, Enum.Material.Wood)
-		parte(v(0.16, 0.98, 0.98), pe * cf(0, -0.22, -0.6) * emPe, escuro, Enum.Material.Wood, Enum.PartType.Cylinder)
-		parte(v(0.3, 0.3, 0.1), pe * cf(0, 0.72, -0.16), ouro, Enum.Material.Metal)
-	end
-	return modelo
-end
-
--- A peça em 3D dentro de um quadro. Devolve a função que a gira.
-local function retratar(pai: GuiObject, id: string): ((number) -> ())?
-	local item = Catalogo.itens[id]
-	local molde = if item.tipo == "Botas" then montarBotas() else vitrine:FindFirstChild(id)
-	if not molde or not molde:IsA("Model") then
-		desenharGlifo(pai, if GLIFOS[item.tipo] then item.tipo else "Espada", ouro, 0)
-		return nil
-	end
-	local janela = Instance.new("ViewportFrame")
-	janela.Name = "Peca"
-	janela.BackgroundTransparency, janela.Size = 1, UDim2.fromScale(1, 1)
-	janela.Ambient, janela.LightColor, janela.LightDirection = rgb(150, 138, 128), rgb(255, 236, 206), v(-0.6, -0.8, -1)
-	local modelo = molde:Clone()
-	if item.tipo ~= "Botas" then modelo:PivotTo(CFrame.identity) end
-	-- Beam não aparece em ViewportFrame. A corda do arco vira uma peça fina.
-	for _, corda in modelo:GetDescendants() do
-		if not corda:IsA("Beam") or not corda.Attachment0 or not corda.Attachment1 then continue end
-		local a, b = corda.Attachment0.WorldPosition, corda.Attachment1.WorldPosition
-		local fio = Instance.new("Part")
-		fio.Anchored, fio.Color, fio.Material = true, rgb(226, 212, 180), Enum.Material.SmoothPlastic
-		fio.Size, fio.CFrame = v(0.06, 0.06, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b)
-		fio.Parent = modelo
-	end
-	local caixa, tamanho = modelo:GetBoundingBox()
-	local centro = modelo:GetPivot():PointToObjectSpace(caixa.Position)
-	local camera = Instance.new("Camera")
-	camera.FieldOfView = 20
-	local deitada = item.espaco == "arma"
-	local inclina = if deitada then -38 else 0
-	local extensao = if deitada then tamanho.Y * 0.88 else math.max(tamanho.X, tamanho.Y) * 1.2
-	camera.CFrame = cf(0, 0, extensao / 2 / math.tan(math.rad(10)))
-	camera.Parent = janela
-	janela.CurrentCamera = camera
-	local frente = if item.tipo == "Escudo" or item.tipo == "Colete" or item.tipo == "Elmo" or item.tipo == "Calças" then 180 elseif item.tipo == "Arco" then 90 elseif item.tipo == "Botas" then 150 else 0
-	local function girar(angulo: number)
-		modelo:PivotTo(giro(if item.tipo == "Botas" then 14 else 0, 0, inclina) * giro(0, frente + angulo, 0) * cf(-centro))
-	end
-	girar(if item.tipo == "Escudo" then 14 elseif item.tipo == "Elmo" or item.tipo == "Calças" then 24 else 0)
-	modelo.Parent = janela
-	janela.Parent = pai
-	return girar
-end
-
-type Celula = { botao: TextButton, miolo: Frame, borda: UIStroke, lacre: Frame, brilho: Frame, gema: Frame, id: string? }
-local function celula(pai: Instance, nome: string): Celula
-	local b = Instance.new("TextButton")
-	b.Name, b.Text, b.BackgroundColor3, b.BorderSizePixel = nome, "", couro, 0
-	b.AutoButtonColor = false
-	sombrear(b, rgb(150, 140, 132))
-	local borda = traco(b, bronze, 1.5)
-	-- Fundo cavado, com um losango gravado e a luz da raridade subindo de baixo
-	envelhecer(b, rgb(10, 6, 4), 0.6, 9)
-	local brilho = quadro(b, "Raridade", rgb(255, 255, 255))
-	brilho.Position, brilho.Size, brilho.Visible = UDim2.fromScale(0, 0.35), UDim2.fromScale(1, 0.65), false
-	local fade = Instance.new("UIGradient")
-	fade.Rotation, fade.Transparency, fade.Parent = 270, NumberSequence.new(0.35, 1), brilho
-	local gravado = quadro(b, "Gravado", couro)
-	gravado.BackgroundTransparency, gravado.AnchorPoint, gravado.Rotation = 1, Vector2.new(0.5, 0.5), 45
-	gravado.Position, gravado.Size = UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.3, 0.3)
-	traco(gravado, bronze, 1).Transparency = 0.55
-	local miolo = quadro(b, "Miolo", couro)
-	miolo.BackgroundTransparency, miolo.Size, miolo.ZIndex = 1, UDim2.fromScale(1, 1), 2
-	local friso = quadro(b, "Friso", couro)
-	friso.BackgroundTransparency, friso.Position, friso.Size, friso.ZIndex = 1, px(3, 3), UDim2.new(1, -6, 1, -6), 2
-	traco(friso, ouro, 1).Transparency = 0.72
-	local gema = losango(b, UDim2.new(0.5, 0, 1, 0), 7, ouro)
-	gema.Name, gema.Visible, gema.ZIndex = "Gema", false, 3
-	traco(gema, rgb(28, 16, 10), 1)
-	-- Lacre de cera: marca o que está em uso.
-	local lacre = quadro(b, "EmUso", rgb(166, 34, 30))
-	lacre.AnchorPoint, lacre.Position, lacre.Size = Vector2.new(0.5, 0.5), UDim2.new(1, -9, 0, 9), px(15, 15)
-	lacre.Visible, lacre.ZIndex = false, 3
-	local redondo = Instance.new("UICorner")
-	redondo.CornerRadius, redondo.Parent = UDim.new(1, 0), lacre
-	sombrear(lacre, rgb(150, 120, 120))
-	traco(lacre, rgb(84, 14, 12), 1)
-	losango(lacre, UDim2.fromScale(0.5, 0.5), 5, rgb(236, 176, 120))
-	-- A célula cresce um pouco sob o mouse ou o controle.
-	local escala = Instance.new("UIScale")
-	escala.Parent = b
-	local c: Celula = { botao = b, miolo = miolo, borda = borda, lacre = lacre, brilho = brilho, gema = gema }
-	local function apontar(sobre: boolean)
-		b.ZIndex = if sobre then 2 else 1
-		TweenService:Create(escala, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { Scale = if sobre and c.id then 1.06 else 1 }):Play()
-	end
-	b.MouseEnter:Connect(function() apontar(true) end)
-	b.MouseLeave:Connect(function() apontar(false) end)
-	b.SelectionGained:Connect(function() apontar(true) end)
-	b.SelectionLost:Connect(function() apontar(false) end)
-	b.Parent = pai
-	return c
-end
+type Celula = Retratos.Celula
+local retratar, celula = Retratos.peca, Retratos.celula
 
 -- PAINÉIS
 local caixaEquipe, folhaEquipe = Pecas.painel(tela, "Equipamentos")
@@ -468058,7 +467959,7 @@ do
 	local margem = Instance.new("UIPadding")
 	margem.PaddingLeft, margem.PaddingTop, margem.PaddingBottom, margem.Parent = UDim.new(0, 2), UDim.new(0, 2), UDim.new(0, 2), grade
 end
-local TOTAL = 20
+local TOTAL = 40
 local celulas: { Celula } = {}
 for n = 1, TOTAL do
 	local c = celula(grade, "Celula" .. n)
@@ -468101,6 +468002,8 @@ local aviso = escrever(detalhe, "Aviso", "", Enum.Font.Garamond, pior)
 aviso.TextWrapped = true
 local acao = botaoVinho(detalhe, "Acao", "Equipar")
 acao.SelectionOrder = 60
+local vender = Pecas.botaoMadeira(detalhe, "Vender", "Vender")
+vender.SelectionOrder, vender.Visible = 59, false
 local fechar = botaoVinho(tela, "Fechar", "×")
 fechar.Font = Enum.Font.GothamBold
 fechar.SelectionOrder, fechar.ZIndex = 61, 4
@@ -468234,15 +468137,17 @@ local function arrumar()
 	frase.Visible, frase.TextSize = not compacto, 19
 	por(frase, 10, foto + 13, dentro - 20, 24)
 	local botaoAlto = if compacto then 30 else 44
-	local larguraAcao = if compacto then coluna else 164
+	local larguraAcao = if compacto then coluna else math.min(164, math.floor((dentro - 28) / 2))
 	por(acao, if compacto then 9 else dentro - larguraAcao - 9, alturaDetalhe - botaoAlto - (if compacto then 6 else 9), larguraAcao, botaoAlto)
 	acao.TextSize = if compacto then 20 else 29
 	if compacto then
 		por(aviso, x, 86, util, 26)
+		por(vender, x, 86, math.min(util, 120), 25)
 	else
 		por(aviso, 10, alturaDetalhe - botaoAlto - 9, dentro - larguraAcao - 28, botaoAlto)
+		por(vender, 10, alturaDetalhe - botaoAlto - 9, larguraAcao, botaoAlto)
 	end
-	aviso.TextSize = if compacto then 13 else 19
+	aviso.TextSize, vender.TextSize = if compacto then 13 else 19, if compacto then 16 else math.min(23, larguraAcao * 0.2)
 
 	por(fechar, L - margem - 38, topoItens - 2, 40, 40)
 	fechar.TextSize = 28
@@ -468330,7 +468235,7 @@ local function mostrarFicha()
 	for _, l in linhasItem do l.nome.Text, l.valor.Text = "", "" end
 	aviso.Text, frase.Text = "", ""
 	halo.Visible, gemaItem.Visible = id ~= nil, id ~= nil
-	acao.Visible = id ~= nil
+	acao.Visible, vender.Visible = id ~= nil, false
 	if amostra:GetAttribute("Peca") ~= (id or "-") then
 		amostra:SetAttribute("Peca", id or "-")
 		limpar(amostra)
@@ -468371,6 +468276,11 @@ local function mostrarFicha()
 		aviso.Text = "Vai guardar o escudo"
 	end
 	if emUso and item.espaco == "arma" then preso = true end
+	-- Só a cópia repetida pode ser vendida. O servidor confere de novo.
+	local valor = item.espaco == "arma" and Catalogo.venda[item.raridade]
+	if valor and (Retratos.estoque()[id] or 0) > 1 then
+		vender.Visible, vender.Text, aviso.Text = true, "Vender: +" .. valor, ""
+	end
 	acao.Text = if emUso and item.espaco == "arma" then "Em uso" elseif emUso then "Retirar" else "Equipar"
 	acao.Interactable = not preso
 	acao.BackgroundColor3 = if preso then rgb(92, 72, 56) else vinho
@@ -468379,18 +468289,19 @@ end
 
 local function atualizar()
 	if not tela.Enabled then return end
-	local possui: { [string]: boolean } = {}
-	for _, id in string.split((jogador:GetAttribute("Itens") :: string?) or "", ",") do possui[id] = true end
+	local possui = Retratos.estoque()
 	if selecionado and not possui[selecionado] then selecionado = nil end
 	local n = 0
 	for _, id in ordem do
 		if not possui[id] or n >= TOTAL then continue end
 		n += 1
 		preencher(celulas[n], id)
+		celulas[n].conta.Text = if possui[id] > 1 then "×" .. possui[id] else ""
 		celulas[n].lacre.Visible = noEspaco(Catalogo.itens[id].espaco) == id
 	end
 	for vazia = n + 1, TOTAL do
 		preencher(celulas[vazia], nil)
+		celulas[vazia].conta.Text = ""
 		celulas[vazia].lacre.Visible = false
 	end
 	for i, dados in ESPACOS do preencher(espacos[i], noEspaco(dados.espaco), dados.glifo) end
@@ -468779,6 +468690,11 @@ acao.Activated:Connect(function()
 	if som then som("Aco") end
 	equipamento:FireServer(if noEspaco(Catalogo.itens[id].espaco) == id then "Retirar" else "Equipar", id)
 end)
+vender.Activated:Connect(function()
+	if not selecionado then return end
+	if som then som("Aco") end
+	equipamento:FireServer("Vender", selecionado)
+end)
 fechar.Activated:Connect(fecharTela)
 
 -- Girar o personagem com mouse ou dedo
@@ -468814,7 +468730,7 @@ atalho.Pressed:Connect(function()
 end)
 atalho.Parent, contexto.Parent = contexto, script
 
-for _, nome in { "ArmaItem", "EscudoItem", "Itens", "BotasEquipadas", "PeitoralItem", "CapaceteItem", "CalcasItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "CriticoExtra", "FolegoExtra" } do
+for _, nome in { "ArmaItem", "EscudoItem", "Estoque", "BotasEquipadas", "PeitoralItem", "CapaceteItem", "CalcasItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "CriticoExtra", "FolegoExtra" } do
 	jogador:GetAttributeChangedSignal(nome):Connect(atualizar)
 end
 tela.Parent, cobertura.Parent = playerGui, playerGui
@@ -469448,13 +469364,14 @@ local PESSOAS: { [string]: () -> Fala } = {
 	end,
 	Ferreiro = function()
 		return {
-			texto = "Cuidado com as faíscas! Se veio olhar, olhe. Se veio trabalhar, melhor ainda.",
+			texto = "Cuidado com as faíscas! Traga três armas iguais em tipo e raridade e eu bato até virar uma melhor.",
 			opcoes = {
+				{ texto = "Juntar armas", faz = function()
+					fechar()
+					playerGui:SetAttribute("ForjaAberta", true)
+				end },
 				{ texto = "Posso ajudar?", faz = function()
 					dizer({ texto = string.format("A bigorna está aí. %d marteladas bem dadas e eu pago pelo serviço.", Catalogo.lugares.bigorna.golpes), opcoes = { { texto = "Vamos lá", faz = fechar } } })
-				end },
-				{ texto = "Vende armas?", faz = function()
-					dizer({ texto = "Ainda não. Estou juntando aço bom. Quando a banca abrir, você vai querer passar aqui.", opcoes = { ate } })
 				end },
 			},
 		}
@@ -469781,6 +469698,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+local Retratos = require(script.Parent:WaitForChild("Retratos"))
 local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 
@@ -469792,13 +469710,8 @@ local vitrine = rede:WaitForChild("Vitrine")
 local px, rgb = UDim2.fromOffset, Color3.fromRGB
 local cores, escrever = Pecas.cores, Pecas.escrever
 
-type Premio = { moedas: number, item: string?, raridade: string?, repetido: number? }
--- Tom da luz, cor do texto no pergaminho e força do efeito.
-local LUZES: { [string]: { any } } = {
-	Comum = { { claro = rgb(236, 255, 214), cor = rgb(120, 214, 84), fundo = rgb(34, 120, 52) }, rgb(58, 104, 44), 1 },
-	Raro = { { claro = rgb(222, 240, 255), cor = rgb(64, 142, 255), fundo = rgb(26, 52, 190) }, rgb(36, 84, 160), 1.5 },
-	["Épico"] = { { claro = rgb(255, 228, 255), cor = rgb(188, 70, 255), fundo = rgb(88, 18, 214) }, rgb(118, 40, 156), 2.4 },
-}
+type Premio = { moedas: number, item: string?, raridade: string?, repetido: number?, total: number? }
+local LUZES = Retratos.luzes
 local OURO = { { claro = rgb(255, 246, 214), cor = rgb(255, 186, 70), fundo = rgb(190, 96, 20) }, rgb(140, 92, 26), 0.8 }
 
 -- CARTÃO DO PRÊMIO
@@ -469848,6 +469761,8 @@ local function mostrarCartao(premio: Premio)
 		detalhe.Text = "Vença o chefe de novo e tente a sorte."
 	elseif premio.repetido then
 		detalhe.Text = string.format("Você já tem esta peça: +%d moedas.\nMais %d moedas do baú.", premio.repetido, premio.moedas)
+	elseif (premio.total or 1) > 1 then
+		detalhe.Text = string.format("Mais uma! Agora você tem %d na bolsa.\nE %d moedas do baú.", premio.total :: number, premio.moedas)
 	else
 		local status = Catalogo.status(premio.item)
 		local ganho = if status then "Dano " .. Catalogo.numero(status.dano) else "Defesa +" .. item.defesa
@@ -470867,6 +470782,1067 @@ end)
 					<UniqueId name="UniqueId">585a9523a76f32ba0b47ef9800018f76</UniqueId>
 				</Properties>
 			</Item>
+			<Item class="ModuleScript" referent="RBX9F9AF23159304D11B0C564495EF03088">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- A peça em 3D num quadro, a célula da bolsa e as cores de cada raridade.
+-- Usados pelo inventário, pela forja e pelos prêmios.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
+local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+
+local Retratos = {}
+local vitrine = ReplicatedStorage:WaitForChild("Vigilia"):WaitForChild("Vitrine")
+local v, cf, rgb, px = Vector3.new, CFrame.new, Color3.fromRGB, UDim2.fromOffset
+local function giro(x: number, y: number, z: number): CFrame
+	return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
+end
+local quadro, traco, sombrear, losango, envelhecer = Pecas.quadro, Pecas.traco, Pecas.sombrear, Pecas.losango, Pecas.envelhecer
+local bronze, ouro, couro = Pecas.cores.bronze, Pecas.cores.ouro, Pecas.cores.couro
+
+Retratos.raridade = {
+	Inicial = rgb(150, 124, 96), Comum = rgb(86, 142, 70), Raro = rgb(56, 116, 196), ["Épico"] = rgb(152, 70, 190),
+} :: { [string]: Color3 }
+-- Tom da luz, cor do texto no pergaminho e força do efeito.
+Retratos.luzes = {
+	Comum = { { claro = rgb(236, 255, 214), cor = rgb(120, 214, 84), fundo = rgb(34, 120, 52) }, rgb(58, 104, 44), 1 },
+	Raro = { { claro = rgb(222, 240, 255), cor = rgb(64, 142, 255), fundo = rgb(26, 52, 190) }, rgb(36, 84, 160), 1.5 },
+	["Épico"] = { { claro = rgb(255, 228, 255), cor = rgb(188, 70, 255), fundo = rgb(88, 18, 214) }, rgb(118, 40, 156), 2.4 },
+} :: { [string]: { any } }
+
+-- Quantidade de cada peça, publicada pelo servidor como "id:n,id:n".
+function Retratos.estoque(): { [string]: number }
+	local lista: { [string]: number } = {}
+	for id, n in string.gmatch((Players.LocalPlayer:GetAttribute("Estoque") :: string?) or "", "([%w_]+):(%d+)") do
+		lista[id] = tonumber(n) :: number
+	end
+	return lista
+end
+-- O mesmo, sem a arma que está na mão: ela não pode ir para a forja.
+function Retratos.livres(): { [string]: number }
+	local lista = Retratos.estoque()
+	local emUso = Players.LocalPlayer:GetAttribute("ArmaItem")
+	if typeof(emUso) == "string" and lista[emUso] then lista[emUso] -= 1 end
+	return lista
+end
+
+-- Um par de botas de couro para a amostra.
+local function montarBotas(): Model
+	local modelo = Instance.new("Model")
+	local pele, escuro = rgb(122, 74, 44), rgb(52, 34, 24)
+	local function parte(tamanho: Vector3, pose: CFrame, cor: Color3, material: Enum.Material, forma: Enum.PartType?)
+		local b = Instance.new("Part")
+		b.Anchored, b.Size, b.CFrame, b.Color, b.Material = true, tamanho, pose, cor, material
+		if forma then b.Shape = forma end
+		b.Parent = modelo
+	end
+	for _, pe in { cf(-0.62, 0, 0.1) * giro(0, 9, 0), cf(0.62, 0, -0.1) * giro(0, -9, 0) } do
+		local emPe = giro(0, 0, 90)
+		parte(v(1.5, 0.92, 0.92), pe * cf(0, 0.95, 0.35) * emPe, pele, Enum.Material.Leather, Enum.PartType.Cylinder)
+		parte(v(0.42, 1.12, 1.12), pe * cf(0, 1.62, 0.35) * emPe, rgb(150, 98, 60), Enum.Material.Leather, Enum.PartType.Cylinder)
+		parte(v(0.14, 1.0, 1.0), pe * cf(0, 0.72, 0.35) * emPe, escuro, Enum.Material.Leather, Enum.PartType.Cylinder)
+		parte(v(0.9, 0.5, 1.1), pe * cf(0, 0.1, -0.1), pele, Enum.Material.Leather)
+		parte(v(0.5, 0.9, 0.9), pe * cf(0, 0.1, -0.62) * emPe, pele, Enum.Material.Leather, Enum.PartType.Cylinder)
+		parte(v(0.9, 0.42, 0.5), pe * cf(0, 0.5, -0.28), pele, Enum.Material.Leather, Enum.PartType.Wedge)
+		parte(v(0.98, 0.16, 1.3), pe * cf(0, -0.22, 0.12), escuro, Enum.Material.Wood)
+		parte(v(0.16, 0.98, 0.98), pe * cf(0, -0.22, -0.6) * emPe, escuro, Enum.Material.Wood, Enum.PartType.Cylinder)
+		parte(v(0.3, 0.3, 0.1), pe * cf(0, 0.72, -0.16), ouro, Enum.Material.Metal)
+	end
+	return modelo
+end
+
+-- A peça em 3D dentro de um quadro. Devolve a função que a gira.
+function Retratos.peca(pai: GuiObject, id: string): ((number) -> ())?
+	local item = Catalogo.itens[id]
+	local molde = if item.tipo == "Botas" then montarBotas() else vitrine:FindFirstChild(id)
+	if not molde or not molde:IsA("Model") then
+		Pecas.desenharGlifo(pai, if Pecas.glifos[item.tipo] then item.tipo else "Espada", ouro, 0)
+		return nil
+	end
+	local janela = Instance.new("ViewportFrame")
+	janela.Name = "Peca"
+	janela.BackgroundTransparency, janela.Size = 1, UDim2.fromScale(1, 1)
+	janela.Ambient, janela.LightColor, janela.LightDirection = rgb(150, 138, 128), rgb(255, 236, 206), v(-0.6, -0.8, -1)
+	local modelo = molde:Clone()
+	if item.tipo ~= "Botas" then modelo:PivotTo(CFrame.identity) end
+	-- Beam não aparece em ViewportFrame. A corda do arco vira uma peça fina.
+	for _, corda in modelo:GetDescendants() do
+		if not corda:IsA("Beam") or not corda.Attachment0 or not corda.Attachment1 then continue end
+		local a, b = corda.Attachment0.WorldPosition, corda.Attachment1.WorldPosition
+		local fio = Instance.new("Part")
+		fio.Anchored, fio.Color, fio.Material = true, rgb(226, 212, 180), Enum.Material.SmoothPlastic
+		fio.Size, fio.CFrame = v(0.06, 0.06, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b)
+		fio.Parent = modelo
+	end
+	local caixa, tamanho = modelo:GetBoundingBox()
+	local centro = modelo:GetPivot():PointToObjectSpace(caixa.Position)
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = 20
+	local deitada = item.espaco == "arma"
+	local inclina = if deitada then -38 else 0
+	local extensao = if deitada then tamanho.Y * 0.88 else math.max(tamanho.X, tamanho.Y) * 1.2
+	camera.CFrame = cf(0, 0, extensao / 2 / math.tan(math.rad(10)))
+	camera.Parent = janela
+	janela.CurrentCamera = camera
+	local frente = if item.tipo == "Escudo" or item.tipo == "Colete" or item.tipo == "Elmo" or item.tipo == "Calças" then 180 elseif item.tipo == "Arco" then 90 elseif item.tipo == "Botas" then 150 else 0
+	local function girar(angulo: number)
+		modelo:PivotTo(giro(if item.tipo == "Botas" then 14 else 0, 0, inclina) * giro(0, frente + angulo, 0) * cf(-centro))
+	end
+	girar(if item.tipo == "Escudo" then 14 elseif item.tipo == "Elmo" or item.tipo == "Calças" then 24 else 0)
+	modelo.Parent = janela
+	janela.Parent = pai
+	return girar
+end
+
+export type Celula = { conta: TextLabel, botao: TextButton, miolo: Frame, borda: UIStroke, lacre: Frame, brilho: Frame, gema: Frame, id: string? }
+function Retratos.celula(pai: Instance, nome: string): Celula
+	local b = Instance.new("TextButton")
+	b.Name, b.Text, b.BackgroundColor3, b.BorderSizePixel = nome, "", couro, 0
+	b.AutoButtonColor = false
+	sombrear(b, rgb(150, 140, 132))
+	local borda = traco(b, bronze, 1.5)
+	-- Fundo cavado, com um losango gravado e a luz da raridade subindo de baixo
+	envelhecer(b, rgb(10, 6, 4), 0.6, 9)
+	local brilho = quadro(b, "Raridade", rgb(255, 255, 255))
+	brilho.Position, brilho.Size, brilho.Visible = UDim2.fromScale(0, 0.35), UDim2.fromScale(1, 0.65), false
+	local fade = Instance.new("UIGradient")
+	fade.Rotation, fade.Transparency, fade.Parent = 270, NumberSequence.new(0.35, 1), brilho
+	local gravado = quadro(b, "Gravado", couro)
+	gravado.BackgroundTransparency, gravado.AnchorPoint, gravado.Rotation = 1, Vector2.new(0.5, 0.5), 45
+	gravado.Position, gravado.Size = UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.3, 0.3)
+	traco(gravado, bronze, 1).Transparency = 0.55
+	local miolo = quadro(b, "Miolo", couro)
+	miolo.BackgroundTransparency, miolo.Size, miolo.ZIndex = 1, UDim2.fromScale(1, 1), 2
+	local friso = quadro(b, "Friso", couro)
+	friso.BackgroundTransparency, friso.Position, friso.Size, friso.ZIndex = 1, px(3, 3), UDim2.new(1, -6, 1, -6), 2
+	traco(friso, ouro, 1).Transparency = 0.72
+	local gema = losango(b, UDim2.new(0.5, 0, 1, 0), 7, ouro)
+	gema.Name, gema.Visible, gema.ZIndex = "Gema", false, 3
+	traco(gema, rgb(28, 16, 10), 1)
+	-- Quantas cópias há na bolsa
+	local conta = Pecas.escrever(b, "Conta", "", Enum.Font.Merriweather, Pecas.cores.creme)
+	conta.AnchorPoint, conta.Position, conta.Size = Vector2.new(1, 1), UDim2.new(1, -5, 1, -4), px(40, 16)
+	conta.TextXAlignment, conta.TextSize, conta.ZIndex = Enum.TextXAlignment.Right, 14, 4
+	conta.TextStrokeColor3, conta.TextStrokeTransparency = rgb(20, 10, 6), 0.25
+	-- Lacre de cera: marca o que está em uso.
+	local lacre = quadro(b, "EmUso", rgb(166, 34, 30))
+	lacre.AnchorPoint, lacre.Position, lacre.Size = Vector2.new(0.5, 0.5), UDim2.new(1, -9, 0, 9), px(15, 15)
+	lacre.Visible, lacre.ZIndex = false, 3
+	local redondo = Instance.new("UICorner")
+	redondo.CornerRadius, redondo.Parent = UDim.new(1, 0), lacre
+	sombrear(lacre, rgb(150, 120, 120))
+	traco(lacre, rgb(84, 14, 12), 1)
+	losango(lacre, UDim2.fromScale(0.5, 0.5), 5, rgb(236, 176, 120))
+	-- A célula cresce um pouco sob o mouse ou o controle.
+	local escala = Instance.new("UIScale")
+	escala.Parent = b
+	local c: Celula = { conta = conta, botao = b, miolo = miolo, borda = borda, lacre = lacre, brilho = brilho, gema = gema }
+	local function apontar(sobre: boolean)
+		b.ZIndex = if sobre then 2 else 1
+		TweenService:Create(escala, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { Scale = if sobre and c.id then 1.06 else 1 }):Play()
+	end
+	b.MouseEnter:Connect(function() apontar(true) end)
+	b.MouseLeave:Connect(function() apontar(false) end)
+	b.SelectionGained:Connect(function() apontar(true) end)
+	b.SelectionLost:Connect(function() apontar(false) end)
+	b.Parent = pai
+	return c
+end
+
+return Retratos
+]]></ProtectedString>
+					<string name="ScriptGuid">{D1D4D8BD-EB9F-4315-9247-56E3A5175810}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Retratos</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">585a9523a76f32ba0b47ef9800021a4d</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="LocalScript" referent="RBX06CE4071E3E54C278DD798A475FC1BCD">
+				<Properties>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- A forja: a bolsa de armas, a cena do ferreiro na bigorna e a arma nova girando na tela.
+-- O servidor confere, cobra e entrega antes da cena. Aqui é só escolha e apresentação.
+local Debris = game:GetService("Debris")
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
+local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+local Retratos = require(script.Parent:WaitForChild("Retratos"))
+local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
+local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
+local Sala = require(script.Parent:WaitForChild("SalaDaVigilia"))
+
+local jogador = Players.LocalPlayer
+local playerGui = jogador:WaitForChild("PlayerGui")
+local rede = ReplicatedStorage:WaitForChild("Vigilia")
+local pedido = rede:WaitForChild("Forja") :: RemoteEvent
+local equipamento = rede:WaitForChild("Equipamento") :: RemoteEvent
+local vitrine = rede:WaitForChild("Vitrine")
+local posar = rede:WaitForChild("PoseLocal") :: BindableEvent
+local px, rgb, cf, v = UDim2.fromOffset, Color3.fromRGB, CFrame.new, Vector3.new
+local cores, escrever, quadro = Pecas.cores, Pecas.escrever, Pecas.quadro
+local ABERTA, OCUPADA = "ForjaAberta", "ConversaAberta" -- OCUPADA esconde as outras telas e trava a luta
+local QUANTAS, RECEITAS, RESULTADOS = Catalogo.forja.quantas, Catalogo.forja.receitas, Catalogo.forja.resultados
+local DISTANCIA = 13
+local BRASA = { claro = rgb(255, 240, 200), cor = rgb(255, 150, 50), fundo = rgb(200, 60, 16) }
+
+local function nova(nome: string, ordem: number): ScreenGui
+	local t = Instance.new("ScreenGui")
+	t.Name, t.ResetOnSpawn, t.DisplayOrder, t.Enabled = nome, false, ordem, false
+	t.ScreenInsets, t.ZIndexBehavior = Enum.ScreenInsets.CoreUISafeInsets, Enum.ZIndexBehavior.Sibling
+	return t
+end
+local function por(o: GuiObject, x: number, y: number, l: number, a: number)
+	o.Position, o.Size = px(math.round(x), math.round(y)), px(math.round(l), math.round(a))
+end
+
+-- TELA DE ESCOLHA
+local tela = nova("Forja", 12)
+local caixa, folha = Pecas.painel(tela, "Bancada")
+caixa.AnchorPoint, caixa.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.52)
+Pecas.fita(caixa, "Forja", 150)
+local escala = Instance.new("UIScale")
+escala.Parent = caixa
+local guia = escrever(folha, "Guia", "", Enum.Font.Garamond, cores.tinta)
+guia.TextXAlignment, guia.TextWrapped = Enum.TextXAlignment.Center, true
+local encaixes: { Retratos.Celula } = {}
+for n = 1, QUANTAS do
+	encaixes[n] = Retratos.celula(folha, "Encaixe" .. n)
+	encaixes[n].botao.SelectionOrder = 40 + n
+end
+local seta = escrever(folha, "Seta", "»", Enum.Font.GrenzeGotisch, cores.vinho)
+seta.TextXAlignment = Enum.TextXAlignment.Center
+local resultado = Retratos.celula(folha, "Resultado")
+resultado.botao.Selectable = false
+local interroga = escrever(resultado.botao, "Pergunta", "?", Enum.Font.GrenzeGotisch, rgb(150, 112, 72))
+interroga.Size, interroga.TextXAlignment, interroga.ZIndex = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center, 3
+local preco = escrever(folha, "Preco", "", Enum.Font.Garamond, cores.tinta)
+preco.TextXAlignment = Enum.TextXAlignment.Center
+local grade = Instance.new("ScrollingFrame")
+grade.Name, grade.BackgroundTransparency, grade.BorderSizePixel = "Armas", 1, 0
+grade.CanvasSize, grade.AutomaticCanvasSize, grade.ScrollingDirection = UDim2.new(), Enum.AutomaticSize.Y, Enum.ScrollingDirection.Y
+grade.ScrollBarThickness, grade.ScrollBarImageColor3 = 5, cores.madeira
+grade.Parent = folha
+local malha = Instance.new("UIGridLayout")
+malha.SortOrder, malha.HorizontalAlignment, malha.Parent = Enum.SortOrder.LayoutOrder, Enum.HorizontalAlignment.Center, grade
+local margem = Instance.new("UIPadding")
+margem.PaddingTop, margem.PaddingBottom, margem.Parent = UDim.new(0, 4), UDim.new(0, 4), grade
+local vazio = escrever(folha, "Vazio", "", Enum.Font.Garamond, cores.tintaFraca)
+vazio.TextXAlignment, vazio.TextWrapped = Enum.TextXAlignment.Center, true
+local forjar = Pecas.botaoVinho(folha, "Forjar", "Forjar")
+local sair = Pecas.botaoMadeira(folha, "Sair", "Sair")
+forjar.SelectionOrder, sair.SelectionOrder = 50, 51
+
+-- Só entra na lista o que o ferreiro sabe juntar.
+local forjaveis: { string } = {}
+for id, item in Catalogo.itens do
+	local receita = item.espaco == "arma" and RECEITAS[item.raridade]
+	if receita and RESULTADOS[item.tipo] and RESULTADOS[item.tipo][receita.para] then table.insert(forjaveis, id) end
+end
+table.sort(forjaveis, function(a, b) return Catalogo.itens[a].ordem < Catalogo.itens[b].ordem end)
+local opcoes: { [string]: Retratos.Celula } = {}
+for n, id in forjaveis do
+	local c = Retratos.celula(grade, id)
+	c.botao.LayoutOrder, c.botao.SelectionOrder, c.id = n, n, id
+	opcoes[id] = c
+end
+
+local function arrumar()
+	local tam = tela.AbsoluteSize
+	if tam.X < 10 or tam.Y < 10 then return end
+	local emPe = tam.X < 560 and tam.Y > tam.X
+	local L, A = if emPe then 400 else 640, if emPe then 600 else 500
+	caixa.Size = px(L, A)
+	escala.Scale = math.min(1, (tam.X - 12) / L, (tam.Y - 34) / A)
+	local dentro, borda = L - 16, 24
+	por(guia, borda, 24, dentro - borda * 2, if emPe then 44 else 26)
+	guia.TextSize, preco.TextSize, vazio.TextSize = if emPe then 20 else 23, 23, 22
+	local lado, vao, meio = if emPe then 70 else 92, if emPe then 7 else 12, if emPe then 34 else 58
+	local fim = if emPe then 88 else 112
+	local topo = if emPe then 76 else 60
+	local x = (dentro - (lado * QUANTAS + vao * (QUANTAS - 1) + meio + fim)) / 2
+	for n, c in encaixes do por(c.botao, x + (n - 1) * (lado + vao), topo + (fim - lado) / 2, lado, lado) end
+	x += QUANTAS * (lado + vao) - vao
+	por(seta, x, topo + fim / 2 - 32, meio, 56)
+	seta.TextSize, interroga.TextSize = if emPe then 40 else 58, if emPe then 52 else 66
+	por(resultado.botao, x + meio, topo, fim, fim)
+	por(preco, borda, topo + fim + 8, dentro - borda * 2, 26)
+	local yGrade, yBotao = topo + fim + 42, A - 16 - 46 - 18
+	por(grade, borda, yGrade, dentro - borda * 2, yBotao - yGrade - 10)
+	por(vazio, borda + 10, yGrade, dentro - borda * 2 - 20, yBotao - yGrade - 10)
+	malha.CellSize, malha.CellPadding = px(76, 76), px(10, 10)
+	por(forjar, dentro - borda - 180, yBotao, 180, 46)
+	por(sair, borda, yBotao, 130, 46)
+	forjar.TextSize, sair.TextSize = 29, 25
+end
+tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrumar)
+
+local escolhidas: { string } = {}
+local girarResultado: ((number) -> ())? = nil
+local aviso: string? = nil
+local pedindo = false
+local pedidos = 0
+
+local function encher(c: Retratos.Celula, id: string?): ((number) -> ())?
+	c.id = id
+	local raridade = if id then Catalogo.itens[id].raridade else nil
+	c.brilho.Visible, c.gema.Visible = id ~= nil, id ~= nil
+	if raridade then c.brilho.BackgroundColor3, c.gema.BackgroundColor3 = Retratos.raridade[raridade], Retratos.raridade[raridade] end
+	local gravado = c.botao:FindFirstChild("Gravado") :: Frame
+	gravado.Visible = id == nil
+	if c.botao:GetAttribute("Peca") == (id or "-") then return nil end
+	c.botao:SetAttribute("Peca", id or "-")
+	c.miolo:ClearAllChildren()
+	return if id then Retratos.peca(c.miolo, id) else nil
+end
+
+local function atualizar()
+	if not tela.Enabled then return end
+	local estoque = Retratos.livres()
+	-- Se a bolsa mudou, solta o que não existe mais.
+	local usadas: { [string]: number } = {}
+	for n = #escolhidas, 1, -1 do
+		local id = escolhidas[n]
+		if (usadas[id] or 0) >= (estoque[id] or 0) then table.remove(escolhidas, n) else usadas[id] = (usadas[id] or 0) + 1 end
+	end
+	local base = if escolhidas[1] then Catalogo.itens[escolhidas[1]] else nil
+	local tem, algumTrio = false, false
+	local somas: { [string]: number } = {}
+	for _, id in forjaveis do
+		local c, item = opcoes[id], Catalogo.itens[id]
+		local total = estoque[id] or 0
+		local resta = total - (usadas[id] or 0)
+		c.botao.Visible = total > 0
+		if total < 1 then continue end
+		tem = true
+		local grupo = item.tipo .. item.raridade
+		somas[grupo] = (somas[grupo] or 0) + total
+		if somas[grupo] >= QUANTAS then algumTrio = true end
+		encher(c, id)
+		c.conta.Text = "×" .. resta
+		local serve = resta > 0 and #escolhidas < QUANTAS and (not base or (base.tipo == item.tipo and base.raridade == item.raridade))
+		c.botao:SetAttribute("Serve", serve)
+		local janela = c.miolo:FindFirstChild("Peca")
+		if janela and janela:IsA("ViewportFrame") then janela.ImageTransparency = if serve then 0 else 0.65 end
+		c.brilho.BackgroundTransparency = if serve then 0 else 0.7
+	end
+	for n, c in encaixes do encher(c, escolhidas[n]) end
+	local receita = base and RECEITAS[base.raridade]
+	local saida = if base and receita then RESULTADOS[base.tipo][receita.para] else nil
+	local girar = encher(resultado, saida)
+	if saida == nil then girarResultado = nil elseif girar then girarResultado = girar end
+	interroga.Visible = saida == nil
+	local moedas = tonumber(jogador:GetAttribute("Moedas")) or 0
+	local cheio, pago = #escolhidas == QUANTAS, receita ~= nil and moedas >= receita.moedas
+	guia.Text = if saida then Catalogo.itens[saida].nome .. " · " .. Catalogo.itens[saida].raridade else "Escolha três armas do mesmo tipo e da mesma raridade."
+	preco.TextColor3 = if aviso or (receita and not pago) then rgb(156, 32, 26) else cores.tinta
+	preco.Text = aviso or (if receita then string.format("%s: %d moedas. Você tem %d.", if pago then "Serviço" else "Faltam moedas", receita.moedas, moedas) else "")
+	vazio.Visible = not tem
+	vazio.Text = "Nenhuma arma para juntar ainda.\nOs bandidos e os guardas deixam armas cair. A que está na sua mão não entra."
+	if tem and not base and not algumTrio then
+		preco.Text = "Ainda faltam armas iguais. Vença bandidos para conseguir mais."
+	end
+	forjar.Interactable = cheio and pago and not pedindo
+	forjar.BackgroundColor3 = if forjar.Interactable then cores.vinho else rgb(92, 72, 56)
+	forjar.TextTransparency = if forjar.Interactable then 0 else 0.35
+end
+
+local som: ((string) -> ())? = nil
+local soltar: (() -> ())? = nil -- devolve prompts, controles e telas
+local ligacoes: { RBXScriptConnection } = {}
+
+local function prender()
+	if soltar then return end
+	local toque = GuiService.TouchControlsEnabled
+	GuiService.TouchControlsEnabled = false
+	ProximityPromptService.Enabled = false
+	playerGui:SetAttribute(OCUPADA, true)
+	soltar = function()
+		soltar = nil
+		GuiService.TouchControlsEnabled = toque
+		GuiService.SelectedObject = nil
+		ProximityPromptService.Enabled = true
+		playerGui:SetAttribute(OCUPADA, false)
+	end
+end
+
+-- Fecha a bancada. Com a cena começando, a tela continua presa até ela acabar.
+local function fechar(cena: boolean?)
+	if not tela.Enabled then return end
+	tela.Enabled = false
+	for _, c in ligacoes do c:Disconnect() end
+	table.clear(ligacoes)
+	table.clear(escolhidas)
+	pedindo, aviso = false, nil
+	playerGui:SetAttribute(ABERTA, false)
+	if not cena and soltar then soltar() end
+end
+
+local function acharFerreiro(): (Model?, BasePart?)
+	local ilha = workspace:FindFirstChild("Ponta da Vigília")
+	local ferreiro = ilha and ilha:FindFirstChild("Ferreiro", true)
+	local raiz = ferreiro and ferreiro:FindFirstChild("HumanoidRootPart")
+	if ferreiro and ferreiro:IsA("Model") and raiz and raiz:IsA("BasePart") then return ferreiro, raiz end
+	return nil, nil
+end
+
+local function abrir()
+	local personagem = jogador.Character
+	local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	local _, dele = acharFerreiro()
+	if tela.Enabled or soltar or not dele or not humanoide or humanoide.Health <= 0 or not raiz or not raiz:IsA("BasePart") then
+		playerGui:SetAttribute(ABERTA, false)
+		return
+	end
+	som = som or Sala.sonoplastia(tela)
+	prender()
+	tela.Enabled = true
+	arrumar()
+	atualizar()
+	grade.CanvasPosition = Vector2.zero
+	if som then som("Papel") end
+	local vida = humanoide.Health
+	table.insert(ligacoes, humanoide.HealthChanged:Connect(function(agora)
+		if agora < vida - 0.5 then fechar() end
+		vida = agora
+	end))
+	table.insert(ligacoes, jogador.CharacterRemoving:Connect(function() fechar() end))
+	table.insert(ligacoes, RunService.PreRender:Connect(function()
+		if girarResultado then girarResultado(os.clock() * 70 % 360) end
+		if not raiz.Parent or (raiz.Position - dele.Position).Magnitude > DISTANCIA then fechar() end
+	end))
+	local cheia = escala.Scale
+	escala.Scale = cheia * 0.85
+	TweenService:Create(escala, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = cheia }):Play()
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		GuiService.SelectedObject = sair
+		for _, id in forjaveis do
+			if opcoes[id].botao.Visible then GuiService.SelectedObject = opcoes[id].botao break end
+		end
+	end
+end
+playerGui:GetAttributeChangedSignal(ABERTA):Connect(function()
+	if playerGui:GetAttribute(ABERTA) then abrir() else fechar() end
+end)
+
+for id, c in opcoes do
+	c.botao.Activated:Connect(function()
+		if pedindo or not c.botao:GetAttribute("Serve") then return end
+		aviso = nil
+		table.insert(escolhidas, id)
+		if som then som("Toque") end
+		atualizar()
+	end)
+end
+for n, c in encaixes do
+	c.botao.Activated:Connect(function()
+		if pedindo or not escolhidas[n] then return end
+		aviso = nil
+		table.remove(escolhidas, n)
+		if som then som("Toque") end
+		atualizar()
+	end)
+end
+sair.Activated:Connect(function() fechar() end)
+forjar.Activated:Connect(function()
+	if not forjar.Interactable or pedindo or #escolhidas ~= QUANTAS then return end
+	pedindo, aviso = true, nil
+	pedidos += 1
+	local este = pedidos
+	atualizar()
+	pedido:FireServer(table.clone(escolhidas))
+	task.delay(3, function()
+		if not pedindo or pedidos ~= este then return end
+		pedindo, aviso = false, "O ferreiro não ouviu. Tente de novo."
+		atualizar()
+	end)
+end)
+for _, nome in { "Estoque", "Moedas", "ArmaItem" } do jogador:GetAttributeChangedSignal(nome):Connect(function()
+	if not pedindo then atualizar() end
+end) end
+
+-- A ARMA NOVA NA TELA
+local premio = nova("ArmaNova", 14)
+premio.ScreenInsets = Enum.ScreenInsets.None
+local fundo = quadro(premio, "Fundo", rgb(8, 6, 10))
+fundo.Size = UDim2.fromScale(1, 1)
+fundo.Active = true
+local palco = quadro(premio, "Palco", cores.couro)
+palco.BackgroundTransparency, palco.AnchorPoint = 1, Vector2.new(0.5, 0.5)
+palco.Position, palco.Size = UDim2.fromScale(0.5, 0.5), px(620, 560)
+local ampliar = Instance.new("UIScale")
+ampliar.Parent = palco
+local CENTRO = UDim2.new(0.5, 0, 0, 190)
+local raios = quadro(palco, "Raios", cores.ouro)
+raios.BackgroundTransparency, raios.AnchorPoint, raios.Position, raios.Size = 1, Vector2.new(0.5, 0.5), CENTRO, px(10, 10)
+local tintas: { GuiObject } = {}
+for n = 1, 10 do
+	local r = quadro(raios, "Raio", cores.ouro)
+	r.AnchorPoint, r.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+	r.Size, r.Rotation = px(if n % 2 == 0 then 620 else 440, if n % 2 == 0 then 14 else 30), n * 18
+	local some = Instance.new("UIGradient")
+	some.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.4), NumberSequenceKeypoint.new(1, 1),
+	})
+	some.Parent = r
+	table.insert(tintas, r)
+end
+local function luz(textura: string, tamanho: number): ImageLabel
+	local i = Instance.new("ImageLabel")
+	i.BackgroundTransparency, i.Image = 1, "rbxasset://textures/particles/" .. textura
+	i.AnchorPoint, i.Position, i.Size = Vector2.new(0.5, 0.5), CENTRO, px(tamanho, tamanho)
+	i.Parent = palco
+	return i
+end
+local estrela, circulo, onda = luz("sparkles_main.dds", 560), luz("forcefield_vortex_main.dds", 330), luz("explosion01_shockwave_main.dds", 100)
+local icone = quadro(palco, "Icone", cores.couro)
+icone.BackgroundTransparency, icone.AnchorPoint, icone.Position, icone.Size, icone.ZIndex = 1, Vector2.new(0.5, 0.5), CENTRO, px(330, 330), 3
+local rotulo = escrever(palco, "Raridade", "", Enum.Font.Merriweather, cores.creme)
+local nomeArma = escrever(palco, "Nome", "", Enum.Font.GrenzeGotisch, rgb(250, 232, 190))
+local dano = escrever(palco, "Dano", "", Enum.Font.Garamond, cores.creme)
+dano.RichText = true
+for n, t in { rotulo, nomeArma, dano } do
+	t.TextXAlignment, t.ZIndex, t.TextSize = Enum.TextXAlignment.Center, 4, ({ 20, 58, 27 })[n]
+	t.TextStrokeColor3, t.TextStrokeTransparency = rgb(16, 8, 6), 0.4
+	por(t, 0, ({ 362, 382, 442 })[n], 620, ({ 26, 62, 32 })[n])
+end
+local equipar = Pecas.botaoVinho(palco, "Equipar", "Equipar")
+local guardar = Pecas.botaoMadeira(palco, "Guardar", "Guardar")
+por(equipar, 320, 492, 176, 50)
+por(guardar, 124, 492, 176, 50)
+equipar.TextSize, guardar.TextSize, equipar.ZIndex, guardar.ZIndex = 29, 29, 4, 4
+equipar.SelectionOrder, guardar.SelectionOrder = 1, 2
+
+local mostrando: string? = nil
+local function esconder()
+	if not mostrando then return end
+	mostrando = nil
+	premio.Enabled = false
+	if soltar then soltar() end
+end
+local function revelar(id: string)
+	local item, status = Catalogo.itens[id], Catalogo.status(id)
+	local dados = Retratos.luzes[item.raridade]
+	local tom = dados[1]
+	mostrando = id
+	icone:ClearAllChildren()
+	local girar = Retratos.peca(icone, id)
+	for _, r in tintas do r.BackgroundColor3 = tom.cor end
+	estrela.ImageColor3, circulo.ImageColor3, onda.ImageColor3 = tom.cor, tom.claro, tom.claro
+	rotulo.Text, rotulo.TextColor3, nomeArma.Text = string.upper(item.raridade), tom.cor:Lerp(tom.claro, 0.45), item.nome
+	local emUso = jogador:GetAttribute("ArmaItem")
+	local atual = if typeof(emUso) == "string" then Catalogo.status(emUso) else nil
+	local ganho = if status and atual then status.dano - atual.dano else 0
+	dano.Text = if status then "Dano " .. Catalogo.numero(status.dano)
+		.. (if ganho > 0.05 then string.format('  <font color="#8CE070">+%s que a sua arma</font>', Catalogo.numero(ganho)) else "") else ""
+	local tam = playerGui:FindFirstChild("Forja") and tela.AbsoluteSize or Vector2.new(1280, 720)
+	local cheia = math.min(1.15, tam.X / 640, tam.Y / 580)
+	fundo.BackgroundTransparency, ampliar.Scale = 1, cheia * 0.35
+	premio.Enabled = true
+	TweenService:Create(fundo, TweenInfo.new(0.35), { BackgroundTransparency = 0.28 }):Play()
+	TweenService:Create(ampliar, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = cheia }):Play()
+	onda.Size, onda.ImageTransparency = px(120, 120), 0
+	TweenService:Create(onda, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = px(900, 900), ImageTransparency = 1 }):Play()
+	local onde = workspace.CurrentCamera.CFrame.Position
+	Efeitos.som("Tchim", onde, if item.raridade == "Épico" then 0.85 else 1.05)
+	Efeitos.som("Sininhos", onde, 1)
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then GuiService.SelectedObject = equipar end
+	task.spawn(function()
+		local inicio = os.clock()
+		while mostrando == id and premio.Enabled do
+			local t = os.clock() - inicio
+			-- Começa rodando depressa e assenta num giro calmo.
+			if girar then girar((t * 80 + 540 * (1 - math.exp(-t * 2.2))) % 360) end
+			raios.Rotation, circulo.Rotation = t * 14, -t * 40
+			local pulso = 1 + 0.06 * math.sin(t * 3)
+			estrela.Size, estrela.ImageTransparency = px(560 * pulso, 560 * pulso), 0.25 + 0.12 * math.sin(t * 3)
+			circulo.ImageTransparency = 0.45
+			RunService.PreRender:Wait()
+		end
+	end)
+end
+equipar.Activated:Connect(function()
+	local id = mostrando
+	if not id then return end
+	equipamento:FireServer("Equipar", id)
+	if som then som("Aco") end
+	esconder()
+end)
+guardar.Activated:Connect(esconder)
+
+-- CENA DO FERREIRO
+type Peca = { modelo: Model, centro: Vector3 }
+local function trazer(id: string, pasta: Instance): Peca?
+	local molde = vitrine:FindFirstChild(id)
+	if not molde or not molde:IsA("Model") then return nil end
+	local modelo = molde:Clone()
+	for _, d in modelo:GetDescendants() do
+		if d:IsA("BasePart") then d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch = true, false, false, false end
+	end
+	local meio = modelo:GetBoundingBox()
+	modelo.Parent = pasta
+	return { modelo = modelo, centro = modelo:GetPivot():PointToObjectSpace(meio.Position) }
+end
+local function colocar(p: Peca, pose: CFrame, tamanho: number?)
+	if tamanho then p.modelo:ScaleTo(math.max(0.02, tamanho)) end
+	p.modelo:PivotTo(pose * cf(-p.centro * p.modelo:GetScale()))
+end
+local function suave(t: number): number
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+local PASSOS = { pegar = 0.35, andar = 1.25, bater = { 2.35, 3.05, 3.75, 4.6 }, subir = 4.6, entregar = 5.75, chegar = 6.35 }
+local emCena = false
+
+local function sumir(dono: Player, quanto: number)
+	if not dono.Character then return end
+	for _, d in dono.Character:GetDescendants() do
+		if d:IsA("BasePart") then d.LocalTransparencyModifier = quanto end
+	end
+end
+
+local function encenar(ferreiro: Model, corpo: BasePart, bigorna: BasePart, dono: Player, ids: { string }, saida: string)
+	local meu = dono == jogador
+	local pasta = Instance.new("Folder")
+	pasta.Name = "Cena da forja"
+	pasta.Parent = workspace
+	Debris:AddItem(pasta, 12)
+	local casa = corpo.CFrame
+	local altura = v(0, casa.Position.Y, 0)
+	local plano = v(1, 0, 1)
+	local topo = bigorna.CFrame
+	-- O ferreiro trabalha do lado da bigorna que fica mais perto dele.
+	local lado = topo.LookVector * plano
+	if lado:Dot(casa.Position - topo.Position) < 0 then lado = -lado end
+	lado = lado.Unit
+	local posto = topo.Position * plano + altura + lado * 3.4 - (-lado):Cross(Vector3.yAxis) * 0.95
+	local trabalho = CFrame.lookAlong(posto, -lado)
+	-- O arco tem a curva de lado e precisa de um quarto de volta para deitar.
+	local tombo = CFrame.Angles(0, if Catalogo.itens[ids[1]].tipo == "Arco" then math.rad(90) else 0, 0)
+	local mesa = topo.Position + v(0, -0.12, 0)
+	local dele = dono.Character and dono.Character:FindFirstChild("HumanoidRootPart")
+	local function ondeDono(): Vector3
+		if dele and dele:IsA("BasePart") and dele.Parent then return dele.Position end
+		return casa.Position + casa.LookVector * 5
+	end
+	local function olhar(de: Vector3, para: Vector3): CFrame
+		local rumo = (para - de) * plano
+		return if rumo.Magnitude > 0.1 then CFrame.lookAlong(de, rumo) else CFrame.lookAlong(de, casa.LookVector)
+	end
+	local function pose(nome: string, em: number, contato: number, duracao: number)
+		posar:Fire(ferreiro, nome, workspace:GetServerTimeNow() + em, contato, duracao)
+	end
+
+	local velhas: { Peca } = {}
+	local quentes = Instance.new("Model")
+	quentes.Parent = pasta
+	for _, id in ids do
+		local p = trazer(id, quentes)
+		if p then
+			colocar(p, cf(ondeDono()))
+			table.insert(velhas, p)
+		end
+	end
+	local calor = Instance.new("Highlight")
+	calor.FillColor, calor.FillTransparency, calor.OutlineColor, calor.OutlineTransparency = rgb(255, 104, 24), 1, rgb(255, 196, 96), 1
+	calor.DepthMode, calor.Parent = Enum.HighlightDepthMode.Occluded, quentes
+	local nova: Peca? = nil
+	local dados = Retratos.luzes[Catalogo.itens[saida].raridade]
+	local tom, forca = dados[1] :: Brilhos.Tom, dados[3] :: number
+
+	local andador: AnimationTrack? = nil
+	local humanoide = ferreiro:FindFirstChildOfClass("Humanoid")
+	local animador = humanoide and humanoide:FindFirstChildOfClass("Animator")
+	if animador then
+		local passo = Instance.new("Animation")
+		passo.AnimationId = "rbxassetid://507777826"
+		andador = animador:LoadAnimation(passo);
+		(andador :: AnimationTrack).Priority = Enum.AnimationPriority.Movement
+	end
+
+	-- A câmera só muda para quem pediu a arma.
+	local camera = workspace.CurrentCamera
+	local antes, campo = camera.CFrame, camera.FieldOfView
+	local filmando = meu
+	local melhor, distante = topo.Position, -1
+	for _, s in { -1, 1 } do
+		local onde = topo.Position - lado * 7.4 + lado:Cross(Vector3.yAxis) * s * 4.2 + v(0, 2.5, 0)
+		local longe = (onde - ondeDono()).Magnitude
+		if longe > distante then melhor, distante = onde, longe end
+	end
+	local enquadre = CFrame.lookAt(melhor, mesa + lado * 0.9 + v(0, 0.35, 0))
+	if meu then camera.CameraType = Enum.CameraType.Scriptable end
+	local fimCamera = 0
+	local abalo = 0
+	local function largarCamera(voltar: boolean)
+		if not filmando then return end
+		filmando = false
+		sumir(dono, 0)
+		camera.CameraType, camera.FieldOfView = Enum.CameraType.Custom, campo
+		if voltar then camera.CFrame = antes end
+	end
+	local meuCorpo = meu and jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
+	local vida = if meuCorpo then meuCorpo.Health else 0
+
+	local feito: { [string]: boolean } = {}
+	local function uma(chave: string, quando: boolean): boolean
+		if not quando or feito[chave] then return false end
+		feito[chave] = true
+		return true
+	end
+	local golpes, juntas = 0, 1
+	local inicio = os.clock()
+	pose("Receber", 0, 0.3, 1.5)
+	while ferreiro.Parent and pasta.Parent do
+		local t = os.clock() - inicio
+		-- Apanhar ou cair devolve a câmera na hora. A arma já está na bolsa.
+		if filmando and (not meuCorpo or not meuCorpo.Parent or meuCorpo.Health < vida - 0.5 or meuCorpo.Health <= 0) then
+			largarCamera(true)
+			if soltar then soltar() end
+		end
+
+		-- Onde o ferreiro está
+		local lugar: CFrame
+		if t < PASSOS.andar then
+			lugar = casa:Lerp(olhar(casa.Position, ondeDono()), suave(t / 0.35))
+		elseif t < PASSOS.entregar then
+			local a = suave((t - PASSOS.andar) / 0.6)
+			local rumo = olhar(casa.Position, posto)
+			local virar = suave((t - PASSOS.andar) / 0.2)
+			lugar = olhar(casa.Position, ondeDono()):Lerp(rumo, virar)
+			lugar = CFrame.new(casa.Position:Lerp(posto, a)) * lugar.Rotation:Lerp(trabalho.Rotation, suave((t - PASSOS.andar - 0.4) / 0.35))
+		else
+			lugar = trabalho:Lerp(olhar(posto, ondeDono()), suave((t - PASSOS.entregar) / 0.3))
+		end
+		corpo.CFrame = lugar
+		if andador then
+			if uma("anda", t > PASSOS.andar) then andador:Play(0.1, 1, 1.3) end
+			if uma("para", t > PASSOS.andar + 0.65) then andador:Stop(0.12) end
+		end
+		local mao = (lugar * cf(0, 0.35, -1.5)).Position
+
+		-- As três armas: da bolsa para as mãos, das mãos para a bigorna
+		for n, p in velhas do
+			local saiu = PASSOS.pegar + (n - 1) * 0.2
+			local chegou = suave((t - saiu) / 0.4)
+			local naMao = CFrame.new(mao) * lugar.Rotation * CFrame.Angles(0, 0, math.rad(90 + (n - 2) * 16)) * cf(0, 0, (n - 2) * 0.12)
+			local de = ondeDono()
+			local pose1 = CFrame.new(de:Lerp(mao, chegou) + v(0, math.sin(chegou * math.pi) * 1.6, 0)) * CFrame.Angles(0, chegou * 6, 0):Lerp(naMao.Rotation, chegou)
+			local pousa = suave((t - PASSOS.andar - 0.6) / 0.3)
+			local leque = CFrame.Angles(0, math.rad((n - 2) * 24 * juntas), 0)
+			local deitada = CFrame.new(mesa + v(0, n * 0.05, 0) + topo.RightVector * (n - 2) * 0.35 * juntas) * topo.Rotation * leque * CFrame.Angles(math.rad(-90), 0, 0) * CFrame.Angles(0, 0, math.rad(90)) * tombo
+			local final = if chegou < 1 then pose1 else naMao:Lerp(deitada, pousa)
+			colocar(p, final, if t < saiu then 0.02 else 0.35 + 0.65 * math.min(1, chegou * 1.5))
+			if uma("pega" .. n, chegou >= 1) then Efeitos.som("Lamina", mao, 0.95 + n * 0.08) end
+		end
+		if uma("pousa", t > PASSOS.andar + 0.85) then
+			Efeitos.som("Bloqueio", mesa, 0.8)
+			Brilhos.lampada(mesa + Vector3.yAxis, BRASA.cor, 11, 1.4, 3)
+			TweenService:Create(calor, TweenInfo.new(0.5), { FillTransparency = 0.7, OutlineTransparency = 0.35 }):Play()
+		end
+
+		-- As marteladas. Cada uma aproxima as três peças e aquece mais.
+		for n, quando in PASSOS.bater do
+			if uma("ergue" .. n, t > quando - 0.5) then pose("Malhar", 0, 0.5, 0.78) end
+			if uma("bate" .. n, t >= quando) then
+				golpes = n
+				juntas = 1 - n / #PASSOS.bater
+				local ultimo = n == #PASSOS.bater
+				Efeitos.som(if ultimo then "Aparo" else "Lamina", mesa, 0.8 + 0.1 * n)
+				Efeitos.som("Bloqueio", mesa, 0.7 + 0.08 * n)
+				Brilhos.centelhas(mesa + v(0, 0.2, 0), BRASA, if ultimo then 34 else 12 + n * 4, if ultimo then 1 else 0.65)
+				Brilhos.lampada(mesa + Vector3.yAxis, BRASA.cor, 10 + 2 * n, 1.4 + 0.3 * n, 0.45)
+				abalo = if ultimo then 0.16 else 0.05 + 0.015 * n
+				calor.FillTransparency = 0.7 - 0.12 * n
+			end
+		end
+
+		-- A última batida vira luz, e a arma nova sobe da bigorna
+		if uma("nasce", golpes == #PASSOS.bater) then
+			for _, p in velhas do p.modelo:Destroy() end
+			table.clear(velhas)
+			quentes:Destroy()
+			nova = trazer(saida, pasta)
+			if nova then
+				local clarao = Instance.new("Highlight")
+				clarao.FillColor, clarao.FillTransparency, clarao.OutlineColor, clarao.OutlineTransparency = tom.claro, 0, tom.claro, 0.3
+				clarao.DepthMode, clarao.Parent = Enum.HighlightDepthMode.Occluded, nova.modelo
+				TweenService:Create(clarao, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { FillTransparency = 0.85 }):Play()
+			end
+			Efeitos.som("Tchim", mesa, 1)
+			Efeitos.som("Quebra", mesa, 1.1)
+			Brilhos.coluna(mesa - v(0, 0.3, 0), tom, 7 + 4 * forca, 1.3 + 0.6 * forca, 1.6)
+			Brilhos.aneis(mesa, tom, 5 + forca, 2)
+			Brilhos.centelhas(mesa, tom, math.floor(12 * forca), 1, 1.4)
+			Brilhos.halo(mesa + v(0, 1.9, 0), tom, 3 + forca, 1.5)
+			if forca >= 1.5 then Brilhos.raios(mesa + v(0, 1.9, 0), tom, 10, 4 + forca * 0.6, 1.4) end
+			if meu then Brilhos.clarao(tom, 0.12 + 0.07 * forca, 0.5) end
+		end
+		if nova then
+			local s = t - PASSOS.subir
+			local alto = mesa + v(0, 2.1 * TweenService:GetValue(math.clamp(s / 0.7, 0, 1), Enum.EasingStyle.Back, Enum.EasingDirection.Out), 0)
+			local volta = CFrame.Angles(0, s * 3 + 7 * (1 - math.exp(-s * 2)), 0) * CFrame.Angles(0, 0, math.rad(-20))
+			local ida = suave((t - PASSOS.entregar) / 0.35)
+			local onde = alto:Lerp(mao + v(0, 0.5, 0), ida)
+			local voo = math.clamp((t - PASSOS.chegar) / 0.35, 0, 1) ^ 2
+			onde = onde:Lerp(ondeDono(), voo)
+			colocar(nova, CFrame.new(onde) * volta, 1 - 0.75 * voo)
+		end
+		if uma("oferece", t > PASSOS.entregar) then pose("Receber", 0, 0.3, 1.2) end
+
+		if filmando then
+			-- Aproxima devagar enquanto ele trabalha.
+			local perto = enquadre * cf(0, 0, -1.1 * suave((t - 2) / 2.8))
+			-- A martelada sacode a câmera. O tremor da luta não alcança uma câmera presa.
+			abalo *= 0.86
+			camera.CFrame = antes:Lerp(perto, suave(t / 0.7)) * cf(math.sin(t * 71) * abalo, math.cos(t * 83) * abalo, 0)
+			-- Quem pediu some da frente da câmera só para si.
+			sumir(dono, suave((t - 0.5) / 0.4))
+			camera.FieldOfView = campo + (55 - campo) * suave(t / 0.7)
+			fimCamera = t
+		end
+		if t >= PASSOS.chegar + 0.35 then break end
+		RunService.PreRender:Wait()
+	end
+	if nova then
+		Efeitos.som("Tchim", ondeDono(), 1.6)
+		Brilhos.centelhas(ondeDono(), tom, 18, 0.6)
+	end
+	pasta:Destroy()
+	if filmando and fimCamera > 0 then
+		largarCamera(true)
+		revelar(saida)
+	end
+	-- Volta ao lugar de sempre, andando.
+	if andador then andador:Play(0.1, 1, 1.2) end
+	local volta = os.clock()
+	local partida = corpo.CFrame
+	while ferreiro.Parent do
+		local a = math.min(1, (os.clock() - volta) / 0.7)
+		corpo.CFrame = partida:Lerp(casa, suave(a))
+		if a >= 1 then break end
+		RunService.PreRender:Wait()
+	end
+	if andador then
+		andador:Stop(0.15)
+		andador:Destroy()
+	end
+end
+
+local RECUSAS: { [string]: string } = {
+	Longe = "Chegue mais perto do ferreiro.",
+	Ocupado = "O ferreiro está com outra encomenda. Espere um pouco.",
+	Moedas = "Faltam moedas para o serviço.",
+	Escolha = "Essas armas não combinam. Escolha de novo.",
+}
+pedido.OnClientEvent:Connect(function(tipo: string, dono: any, ids: any, saida: any)
+	if tipo == "Recusa" then
+		pedindo, aviso = false, RECUSAS[dono] or RECUSAS.Escolha
+		atualizar()
+		return
+	end
+	local meu = dono == jogador
+	if meu then
+		fechar(true)
+		prender()
+	end
+	local ferreiro, corpo = acharFerreiro()
+	local casa = ferreiro and ferreiro.Parent
+	local bigorna = casa and casa:FindFirstChild("Bigorna", true)
+	local camera = workspace.CurrentCamera
+	local longe = corpo and (camera.CFrame.Position - corpo.Position).Magnitude > 140
+	if emCena or not ferreiro or not corpo or not bigorna or not bigorna:IsA("BasePart") or (longe and not meu) then
+		if meu then revelar(saida) end
+		return
+	end
+	emCena = true
+	local lugar, campo = corpo.CFrame, camera.FieldOfView
+	local certo, erro = pcall(encenar, ferreiro, corpo, bigorna, dono, ids, saida)
+	emCena = false
+	if not certo then
+		warn("Cena da forja: " .. tostring(erro))
+		corpo.CFrame = lugar
+		if meu then
+			camera.CameraType, camera.FieldOfView = Enum.CameraType.Custom, campo
+			sumir(dono, 0)
+			if not mostrando then revelar(saida) end
+		end
+	end
+end)
+
+jogador.CharacterRemoving:Connect(esconder)
+local contexto = Instance.new("InputContext")
+contexto.Name = "ForjaDaVigilia"
+local voltar = Instance.new("InputAction")
+voltar.Name = "Voltar"
+for _, tecla in { Enum.KeyCode.Q, Enum.KeyCode.ButtonB } do
+	local ligacao = Instance.new("InputBinding")
+	ligacao.KeyCode, ligacao.Parent = tecla, voltar
+end
+voltar.Pressed:Connect(function()
+	if UserInputService:GetFocusedTextBox() then return end
+	if mostrando then esconder() else fechar() end
+end)
+voltar.Parent, contexto.Parent = contexto, script
+tela.Parent, premio.Parent = playerGui, playerGui
+playerGui:SetAttribute(ABERTA, false)
+]]></ProtectedString>
+					<bool name="Disabled">false</bool>
+					<Content name="LinkedSource"><null></null></Content>
+					<token name="RunContext">0</token>
+					<string name="ScriptGuid">{A4CFD57D-D805-45A4-9207-C39254AB7EEF}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Forja</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">585a9523a76f32ba0b47ef9800021a4f</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="LocalScript" referent="RBXE1B175D215E54ED6A969DDB5BE128A17">
+				<Properties>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- Arma que cai na luta: pula do inimigo, brilha, voa para o jogador e avisa quantas faltam para a forja.
+-- O servidor já sorteou e guardou. Aqui é só apresentação.
+local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
+local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+local Retratos = require(script.Parent:WaitForChild("Retratos"))
+local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
+local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
+
+local jogador = Players.LocalPlayer
+local playerGui = jogador:WaitForChild("PlayerGui")
+local rede = ReplicatedStorage:WaitForChild("Vigilia")
+local saque = rede:WaitForChild("Saque") :: RemoteEvent
+local vitrine = rede:WaitForChild("Vitrine")
+local px = UDim2.fromOffset
+local cores, escrever = Pecas.cores, Pecas.escrever
+
+local tela = Instance.new("ScreenGui")
+tela.Name, tela.ResetOnSpawn, tela.DisplayOrder, tela.Enabled = "ArmaAchada", false, 8, false
+tela.ScreenInsets, tela.ZIndexBehavior = Enum.ScreenInsets.CoreUISafeInsets, Enum.ZIndexBehavior.Sibling
+local caixa, folha = Pecas.painel(tela, "Achado")
+caixa.AnchorPoint, caixa.Size = Vector2.new(1, 0.5), px(300, 104)
+local escala = Instance.new("UIScale")
+escala.Parent = caixa
+local foto = Pecas.quadro(folha, "Foto", cores.couro)
+foto.Position, foto.Size = px(12, 12), px(64, 64)
+Pecas.traco(foto, cores.ouro, 1.5)
+local nome = escrever(folha, "Nome", "", Enum.Font.GrenzeGotisch, cores.vinho)
+nome.Position, nome.Size, nome.TextSize, nome.TextTruncate = px(88, 10), UDim2.new(1, -98, 0, 32), 27, Enum.TextTruncate.AtEnd
+local detalhe = escrever(folha, "Detalhe", "", Enum.Font.Garamond, cores.tinta)
+detalhe.Position, detalhe.Size, detalhe.TextSize, detalhe.TextWrapped = px(88, 42), UDim2.new(1, -98, 0, 36), 18, true
+tela.Parent = playerGui
+
+local vez = 0
+local function avisar(id: string)
+	vez += 1
+	local minha = vez
+	local item = Catalogo.itens[id]
+	-- Conta tudo o que o ferreiro aceita junto com esta arma.
+	local total = 0
+	for outra, n in Retratos.livres() do
+		local ficha = Catalogo.itens[outra]
+		if ficha and ficha.espaco == "arma" and ficha.tipo == item.tipo and ficha.raridade == item.raridade then total += n end
+	end
+	foto:ClearAllChildren()
+	Pecas.traco(foto, Retratos.raridade[item.raridade], 2)
+	local girar = Retratos.peca(foto, id)
+	nome.Text = item.nome
+	detalhe.Text = if total >= Catalogo.forja.quantas then string.format("%d armas iguais. O ferreiro já pode juntar!", total)
+		else string.format("%s · %d de %d para o ferreiro", item.raridade, total, Catalogo.forja.quantas)
+	local compacto = tela.AbsoluteSize.X < 620 or tela.AbsoluteSize.Y < 480
+	local cheia = if compacto then 0.78 else 1
+	escala.Scale = cheia
+	caixa.Position = UDim2.new(1, 330, 0.42, 0)
+	tela.Enabled = true
+	TweenService:Create(caixa, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(1, -14, 0.42, 0) }):Play()
+	local inicio = os.clock()
+	while vez == minha and os.clock() - inicio < 4 do
+		if girar then girar((os.clock() - inicio) * 110 % 360) end
+		RunService.PreRender:Wait()
+	end
+	if vez ~= minha then return end
+	local saida = TweenService:Create(caixa, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(1, 330, 0.42, 0) })
+	saida:Play()
+	saida.Completed:Wait()
+	if vez == minha then tela.Enabled = false end
+end
+
+saque.OnClientEvent:Connect(function(id: string, onde: Vector3)
+	local item = Catalogo.itens[id]
+	if not item then return end
+	local tom = Retratos.luzes[item.raridade][1]
+	local molde = vitrine:FindFirstChild(id)
+	if molde and molde:IsA("Model") then
+		local peca = molde:Clone()
+		local meio = peca:GetBoundingBox()
+		local centro = peca:GetPivot():PointToObjectSpace(meio.Position)
+		peca.Parent = workspace
+		Debris:AddItem(peca, 4)
+		Efeitos.som("Tchim", onde, 1.3)
+		Brilhos.centelhas(onde, tom, 26, 0.7, 1)
+		Brilhos.lampada(onde + Vector3.yAxis, tom.cor, 12, 1.6, 1.4)
+		Brilhos.halo(onde + Vector3.new(0, 2.6, 0), tom, 2.6, 1.3)
+		local inicio = os.clock()
+		while peca.Parent do
+			local t = os.clock() - inicio
+			local alto = onde + Vector3.new(0, 2.6 * TweenService:GetValue(math.min(1, t / 0.6), Enum.EasingStyle.Back, Enum.EasingDirection.Out), 0)
+			local ida = math.clamp((t - 1.25) / 0.4, 0, 1) ^ 2
+			local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+			if raiz and raiz:IsA("BasePart") then alto = alto:Lerp(raiz.Position, ida) end
+			peca:ScaleTo(1 - 0.8 * ida)
+			peca:PivotTo(CFrame.new(alto) * CFrame.Angles(0, t * 7, 0) * CFrame.Angles(0, 0, math.rad(-25)) * CFrame.new(-centro * peca:GetScale()))
+			if t >= 1.65 then
+				peca:Destroy()
+				Efeitos.som("Tchim", alto, 1.7)
+				break
+			end
+			RunService.PreRender:Wait()
+		end
+	end
+	avisar(id)
+end)
+]]></ProtectedString>
+					<bool name="Disabled">false</bool>
+					<Content name="LinkedSource"><null></null></Content>
+					<token name="RunContext">0</token>
+					<string name="ScriptGuid">{799AC784-361F-4217-8C18-A7D0B1ABBB97}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Saques</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">585a9523a76f32ba0b47ef9800021a51</UniqueId>
+				</Properties>
+			</Item>
 		</Item>
 		<Item class="StarterCharacterScripts" referent="RBX9E35103F47234D679735F45806885F8A">
 			<Properties>
@@ -471503,7 +472479,7 @@ local C = {
 	},
 	-- Baú do chefe, um por vitória. As chances somam 0,62; no resto das vezes vêm só moedas.
 	-- A primeira vitória sempre dá item, e a de número "garantia" sem épico dá um épico.
-	-- "repetido" é quanto vale em moedas a peça que o jogador já tem.
+	-- "repetido" é quanto vale em moedas a peça de armadura que o jogador já tem. Arma repetida fica na bolsa.
 	baus = {
 		chefe = {
 			moedas = { 15, 30 }, garantia = 60,
@@ -471514,6 +472490,24 @@ local C = {
 			},
 		},
 	},
+	-- Armas que caem na luta. A cada "garantia" vitórias sem arma, a próxima vem certa.
+	-- "preferida" é a chance de vir do tipo que o jogador está usando.
+	saques = {
+		chance = { bandido = 0.2, guarda = 0.4 }, garantia = 8, preferida = 0.65,
+		itens = { Espada = "sabre_bandido", Arco = "arco_caca" },
+	},
+	-- O ferreiro junta três armas do mesmo tipo e raridade em uma da raridade seguinte.
+	-- "duracao" é o tempo da cena, em segundos: ele atende uma pessoa por vez.
+	forja = {
+		quantas = 3, duracao = 8,
+		receitas = { Comum = { para = "Raro", moedas = 30 }, Raro = { para = "Épico", moedas = 120 } },
+		resultados = {
+			Espada = { Raro = "espada_dobrada", ["Épico"] = "lamina_mestre" },
+			Arco = { Raro = "arco_reforcado", ["Épico"] = "arco_mestre" },
+		},
+	},
+	-- Quanto o jogador recebe por uma arma repetida.
+	venda = { Comum = 20, Raro = 60, ["Épico"] = 200 },
 	-- O que se usa nos lugares do mapa. Esperas em segundos, contadas por jogador.
 	-- Dormir dá fôlego extra por segundo durante "dura".
 	lugares = {
@@ -471575,6 +472569,14 @@ local C = {
 		lamina_mare = { nome = "Lâmina da maré", espaco = "arma", tipo = "Espada", raridade = "Épico", nivel = 15, texto = "Cada golpe soa como onda na pedra.", ordem = 14 },
 		martelo_bronze = { nome = "Martelo de bronze", espaco = "arma", tipo = "Machado", raridade = "Épico", nivel = 20, texto = "Um golpe costuma bastar.", ordem = 15 },
 		montante_brasas = { nome = "Montante das brasas", espaco = "arma", tipo = "Machado", raridade = "Épico", nivel = 25, texto = "Pesado, e nunca esfria.", ordem = 16 },
+		-- Caem dos bandidos.
+		sabre_bandido = { nome = "Sabre de bandido", espaco = "arma", tipo = "Espada", raridade = "Comum", nivel = 2, texto = "Torto, mas corta.", ordem = 17 },
+		arco_caca = { nome = "Arco de caça", espaco = "arma", tipo = "Arco", raridade = "Comum", nivel = 2, texto = "Já errou muito coelho.", ordem = 18 },
+		-- Só saem da forja.
+		espada_dobrada = { nome = "Espada de aço dobrado", espaco = "arma", tipo = "Espada", raridade = "Raro", nivel = 5, texto = "Três lâminas viraram uma.", ordem = 19 },
+		arco_reforcado = { nome = "Arco reforçado", espaco = "arma", tipo = "Arco", raridade = "Raro", nivel = 5, texto = "Mais firme a cada emenda.", ordem = 20 },
+		lamina_mestre = { nome = "Lâmina do mestre", espaco = "arma", tipo = "Espada", raridade = "Épico", nivel = 8, texto = "O melhor trabalho do ferreiro.", ordem = 21 },
+		arco_mestre = { nome = "Arco do mestre", espaco = "arma", tipo = "Arco", raridade = "Épico", nivel = 8, texto = "Canta quando a corda solta.", ordem = 22 },
 	},
 	-- O que cada carta entrega na primeira entrada.
 	iniciais = {
@@ -472406,7 +473408,7 @@ function Combate.iniciar(
 	controle: RemoteEvent,
 	encontro: Model,
 	modelos: { Model },
-	aoDerrotar: ((Player, string) -> ())?,
+	aoDerrotar: ((Player, string, Vector3) -> ())?,
 	lerDefesa: ((Player) -> number)?,
 	podeContribuir: ((Player) -> boolean)?,
 	chefe: Model?
@@ -472517,7 +473519,7 @@ function Combate.iniciar(
 					continue
 				end
 				local xp, moedas = bonus(jogador, "XP"), bonus(jogador, "Moedas")
-				aoDerrotar(jogador, zona.tipo)
+				aoDerrotar(jogador, zona.tipo, atual.raiz.Position)
 				-- Só apresentação. O crédito já foi feito no perfil.
 				controle:FireClient(jogador, "Recompensa", atual.raiz.Position, {
 					xp = bonus(jogador, "XP") - xp, moedas = bonus(jogador, "Moedas") - moedas,
@@ -473117,6 +474119,7 @@ local Combate = require(script.Parent.Combate)
 local Progresso = require(script.Parent.ProgressoVigilia)
 local Trajes = require(script.Parent.Trajes)
 local Lugares = require(script.Parent.Lugares)
+local Forja = require(script.Parent.Forja)
 local Players = game:GetService("Players")
 local ilha = workspace:WaitForChild("Ponta da Vigília")
 local encontro = ilha:WaitForChild("Costa do Saqueador") :: Model
@@ -473188,6 +474191,8 @@ Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defe
 Lugares.iniciar(rede, progresso.premiar, function(personagem, pose, contato, duracao)
 	controle:FireAllClients("Pose", personagem, pose, workspace:GetServerTimeNow(), contato, duracao)
 end)
+local ferreiro = ilha:FindFirstChild("Ferreiro", true)
+if ferreiro and ferreiro:IsA("Model") then Forja.iniciar(rede, ferreiro, progresso.juntar) end
 rede.Parent = ReplicatedStorage
 ]]></ProtectedString>
 					<bool name="Disabled">false</bool>
@@ -473396,7 +474401,7 @@ function Missao.entregarChefe(perfil: Perfil): boolean
 end
 
 -- Abre um baú ganho. "sortear" devolve um número de 0 até 1, sem incluir o 1.
-export type Premio = { moedas: number, item: string?, raridade: string?, repetido: number? }
+export type Premio = { moedas: number, item: string?, raridade: string?, repetido: number?, total: number? }
 function Missao.abrirBau(perfil: Perfil, sortear: () -> number): Premio?
 	local conta = perfil.chefe
 	if conta.baus < 1 then return nil end
@@ -473425,14 +474430,80 @@ function Missao.abrirBau(perfil: Perfil, sortear: () -> number): Premio?
 	if faixa then
 		local id = faixa.itens[1 + math.floor(sortear() * #faixa.itens)]
 		premio.item, premio.raridade = id, faixa.raridade
-		if (perfil.inventario[id] or 0) > 0 then
+		local tem = perfil.inventario[id] or 0
+		if tem > 0 and Catalogo.itens[id].espaco ~= "arma" then
 			premio.repetido = faixa.repetido
 		else
-			perfil.inventario[id] = 1
+			perfil.inventario[id] = tem + 1
+			premio.total = tem + 1
 		end
 	end
 	perfil.saldos.moedas += premio.moedas + (premio.repetido or 0)
 	return premio
+end
+
+-- Arma que cai de um inimigo vencido, ou nil. Usa o mesmo tipo de sorteio do baú.
+local SAQUES = Catalogo.saques
+function Missao.sortearSaque(perfil: Perfil, inimigo: string, sortear: () -> number): string?
+	local chance = SAQUES.chance[inimigo]
+	if not chance or not perfil.armaInicial then return nil end
+	if sortear() >= chance and perfil.semSaque + 1 < SAQUES.garantia then
+		perfil.semSaque += 1
+		return nil
+	end
+	perfil.semSaque = 0
+	local arma = perfil.equipamentos.arma and Catalogo.itens[perfil.equipamentos.arma]
+	local tipo = if arma and arma.tipo == "Arco" then "Arco" else "Espada"
+	if sortear() >= SAQUES.preferida then tipo = if tipo == "Arco" then "Espada" else "Arco" end
+	local id = SAQUES.itens[tipo]
+	perfil.inventario[id] = (perfil.inventario[id] or 0) + 1
+	return id
+end
+
+-- Quantas cópias podem sair da bolsa. A arma em uso fica.
+function Missao.livres(perfil: Perfil, id: string): number
+	return math.max(0, (perfil.inventario[id] or 0) - (if perfil.equipamentos.arma == id then 1 else 0))
+end
+
+local function tirar(perfil: Perfil, id: string)
+	local resta = (perfil.inventario[id] or 0) - 1
+	perfil.inventario[id] = if resta > 0 then resta else nil
+end
+
+-- Vende uma cópia repetida. A última de cada arma nunca é vendida.
+function Missao.vender(perfil: Perfil, id: string): boolean
+	local item = Catalogo.itens[id]
+	local valor = item and item.espaco == "arma" and Catalogo.venda[item.raridade]
+	if not valor or (perfil.inventario[id] or 0) < 2 then return false end
+	tirar(perfil, id)
+	perfil.saldos.moedas += valor
+	return true
+end
+
+-- Junta as armas escolhidas. Devolve a peça nova, ou nil e o motivo, sem gastar nada.
+function Missao.juntar(perfil: Perfil, ids: { string }): (string?, string?)
+	local forja = Catalogo.forja
+	if #ids ~= forja.quantas then return nil, "Escolha" end
+	local primeira = Catalogo.itens[ids[1]]
+	if not primeira or primeira.espaco ~= "arma" then return nil, "Escolha" end
+	local receita = forja.receitas[primeira.raridade]
+	local resultados = forja.resultados[primeira.tipo]
+	local nova = receita and resultados and resultados[receita.para]
+	if not nova then return nil, "Escolha" end
+	local pedidas: { [string]: number } = {}
+	for _, id in ids do
+		local item = Catalogo.itens[id]
+		if not item or item.tipo ~= primeira.tipo or item.raridade ~= primeira.raridade then return nil, "Escolha" end
+		pedidas[id] = (pedidas[id] or 0) + 1
+	end
+	for id, quantas in pedidas do
+		if Missao.livres(perfil, id) < quantas then return nil, "Escolha" end
+	end
+	if perfil.saldos.moedas < receita.moedas then return nil, "Moedas" end
+	perfil.saldos.moedas -= receita.moedas
+	for _, id in ids do tirar(perfil, id) end
+	perfil.inventario[nova] = (perfil.inventario[nova] or 0) + 1
+	return nova, nil
 end
 
 -- Peças de armadura: tudo o que tem defesa no catálogo.
@@ -473556,7 +474627,14 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local premioDoBau = Instance.new("RemoteEvent")
 	premioDoBau.Name = "Bau"
 	premioDoBau.Parent = equipamento.Parent
+	-- Só do servidor para o cliente: a arma que caiu na luta.
+	local saqueDaLuta = Instance.new("RemoteEvent")
+	saqueDaLuta.Name = "Saque"
+	saqueDaLuta.Parent = equipamento.Parent
 	local dados = Random.new()
+	local function sortear(): number
+		return dados:NextInteger(0, 999999) / 1000000
+	end
 	local ultimaCompra: { [Player]: number } = {}
 	local perfis: { [Player]: Missao.Perfil } = {}
 	local ultimoUso: { [Player]: number } = {}
@@ -473585,12 +474663,15 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		jogador:SetAttribute("EscudoItem", slots.escudo)
 		jogador:SetAttribute("Escudo", slots.escudo ~= nil)
 		jogador:SetAttribute("ArmaInicial", perfil.armaInicial)
-		local possui = {}
+		local estoque = {}
 		for id, quantidade in perfil.inventario do
-			if quantidade > 0 then table.insert(possui, id) end
+			if quantidade > 0 then
+				table.insert(estoque, id .. ":" .. quantidade)
+			end
 		end
-		table.sort(possui)
-		jogador:SetAttribute("Itens", table.concat(possui, ","))
+		table.sort(estoque)
+		-- "Estoque" traz a quantidade de cada peça: id:quantidade.
+		jogador:SetAttribute("Estoque", table.concat(estoque, ","))
 		Evolucao.publicar(jogador, perfil)
 		jogador:SetAttribute("Defesa", Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura)
 		jogador:SetAttribute("BandidosVencidos", perfil.missoes.bandidos)
@@ -473709,7 +474790,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
 			if not perfil or not raiz or not raiz:IsA("BasePart") or not humanoide or humanoide.Health <= 0
 				or (raiz.Position - bau:GetPivot().Position).Magnitude > abrir.MaxActivationDistance + FOLGA_DA_CONVERSA then return end
-			local premio = Missao.abrirBau(perfil, function() return dados:NextInteger(0, 999999) / 1000000 end)
+			local premio = Missao.abrirBau(perfil, sortear)
 			if not premio then return end
 			-- O prêmio vai antes dos saldos, para a tela começar a abrir antes de o baú sair da conta.
 			premioDoBau:FireClient(jogador, premio)
@@ -473718,7 +474799,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	end
 
 	equipamento.OnServerEvent:Connect(function(jogador: Player, acao: unknown, id: unknown)
-		if (acao ~= "Equipar" and acao ~= "Retirar" and acao ~= "Escolher") or typeof(id) ~= "string" or #id > 32 then return end
+		if (acao ~= "Equipar" and acao ~= "Retirar" and acao ~= "Escolher" and acao ~= "Vender") or typeof(id) ~= "string" or #id > 32 then return end
 		local agora = os.clock()
 		local perfil = perfis[jogador]
 		local personagem = jogador.Character
@@ -473734,6 +474815,10 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			vestirArmas(jogador, personagem)
 			local raiz = personagem:FindFirstChild("HumanoidRootPart")
 			if raiz and raiz:IsA("BasePart") then raiz.Anchored = false end
+			return
+		end
+		if acao == "Vender" then
+			if Missao.vender(perfil, id) then publicar(jogador, perfil) end
 			return
 		end
 		if (perfil.inventario[id] or 0) < 1 then return end
@@ -473780,7 +474865,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			local perfil = perfis[jogador]
 			return perfil ~= nil and (perfil.missoes.vigilia == "EmCurso" or perfil.missoes.vigilia == "Concluida")
 		end,
-		derrotar = function(jogador: Player, tipo: string)
+		derrotar = function(jogador: Player, tipo: string, onde: Vector3)
 			local perfil = perfis[jogador]
 			if not perfil then return end
 			if perfil.missoes.vigilia == "Concluida" then
@@ -473788,7 +474873,17 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 				if tipo == "guarda" then Missao.derrotarGuarda(perfil) end
 				if tipo == "chefe" then Missao.derrotarChefe(perfil) end
 			elseif not Missao.derrotar(perfil) then return end
+			local arma = Missao.sortearSaque(perfil, tipo, sortear)
 			publicar(jogador, perfil)
+			if arma then saqueDaLuta:FireClient(jogador, arma, onde) end
+		end,
+		-- Troca feita na forja. O pedido já passou pela conferência de lugar.
+		juntar = function(jogador: Player, ids: { string }): (string?, string?)
+			local perfil = perfis[jogador]
+			if not perfil then return nil, "Escolha" end
+			local nova, motivo = Missao.juntar(perfil, ids)
+			if nova then publicar(jogador, perfil) end
+			return nova, motivo
 		end,
 		-- Moedas achadas ou ganhas nos lugares do mapa. O valor já vem decidido do servidor.
 		premiar = function(jogador: Player, moedas: number): boolean
@@ -473844,6 +474939,7 @@ export type Dados = {
 	missoes: { vigilia: EstadoMissao, bandidos: number, carga: EstadoMissao, guardas: number, chefe: EstadoMissao },
 	-- Baús ganhos e ainda fechados, baús já abertos e quantos seguidos vieram sem épico.
 	chefe: { baus: number, abertos: number, semEpico: number },
+	semSaque: number, -- vitórias seguidas sem cair arma
 }
 
 function PerfilPersonagem.novo(): Dados
@@ -473858,6 +474954,7 @@ function PerfilPersonagem.novo(): Dados
 		equipamentos = {},
 		missoes = { vigilia = "Disponivel", bandidos = 0, carga = "Disponivel", guardas = 0, chefe = "Disponivel" },
 		chefe = { baus = 0, abertos = 0, semEpico = 0 },
+		semSaque = 0,
 	}
 end
 
@@ -474267,6 +475364,7 @@ local laminas: { [string]: { Vector3 } } = {
 local malhas: { [string]: string } = {
 	espada_ferreiro = "Ferreiro", alfanje_porto = "Alfanje", espada_cavaleiro = "Cavaleiro",
 	montante_brasas = "Brasas", lamina_mare = "Mare", martelo_bronze = "Sino",
+	sabre_bandido = "Sabre", espada_dobrada = "Ferreiro", lamina_mestre = "Cavaleiro",
 }
 
 -- Aparência de cada peça sobre a mesma malha: cor, material e brilho.
@@ -474284,6 +475382,26 @@ local acabamentos: { [string]: Acabamento } = {
 	escudo_velho = {
 		Aro = { rgb(74,70,68), Enum.Material.Metal }, Emblema = { rgb(62,46,34), madeira },
 		Face = { rgb(112,82,56), Enum.Material.WoodPlanks }, Costas = { rgb(88,64,44), madeira },
+	},
+	arco_caca = {
+		Braco = { rgb(112,74,44), madeira }, Punho = { rgb(74,48,32), madeira },
+		Couro = { rgb(86,102,58), Enum.Material.Leather }, Ferragem = { rgb(92,88,84), metal },
+	},
+	arco_reforcado = {
+		Braco = { rgb(92,52,34), madeira }, Punho = { rgb(58,38,30), madeira },
+		Couro = { rgb(44,74,118), Enum.Material.Leather }, Ferragem = { rgb(176,188,204), metal },
+	},
+	arco_mestre = {
+		Braco = { rgb(48,32,44), madeira }, Punho = { rgb(38,26,34), madeira },
+		Couro = { rgb(112,40,120), Enum.Material.Leather }, Ferragem = { rgb(226,172,78), metal },
+	},
+	espada_dobrada = {
+		Lamina = { rgb(140,164,196), metal }, Ferragem = { rgb(92,100,116), metal },
+		Joia = { rgb(62,126,214), Enum.Material.Glass }, Cabo = { rgb(38,56,92), Enum.Material.Leather },
+	},
+	lamina_mestre = {
+		Lamina = { rgb(206,190,232), metal }, Ferragem = { rgb(222,166,72), metal },
+		Joia = { rgb(170,64,226), Enum.Material.Neon }, Cabo = { rgb(74,30,86), Enum.Material.Leather },
 	},
 	-- Peças do baú do chefe.
 	espada_saque = {
@@ -474894,6 +476012,80 @@ return Lugares
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">585a9523a76f32ba0b47ef9800018f74</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX5FF0562B06C54FB9AA946C258BE544E1">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- A forja: o jogador escolhe três armas iguais em tipo e raridade e o ferreiro devolve uma melhor.
+-- A troca acontece inteira aqui, na hora do pedido. A cena no cliente é só apresentação.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
+
+local Forja = {}
+local FOLGA = 4 -- o jogador pode se mexer enquanto escolhe
+
+function Forja.iniciar(rede: Instance, ferreiro: Model, juntar: (Player, { string }) -> (string?, string?))
+	local pedido = Instance.new("RemoteEvent")
+	pedido.Name = "Forja"
+	pedido.Parent = rede
+	local raizFerreiro = ferreiro:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local conversar = raizFerreiro and raizFerreiro:FindFirstChild("Conversar") :: ProximityPrompt?
+	if not raizFerreiro or not conversar then
+		warn("O ferreiro está sem o prompt Conversar. A forja não vai atender.")
+		return
+	end
+	local ultimo: { [Player]: number } = {}
+	local ocupadoAte = 0
+
+	pedido.OnServerEvent:Connect(function(jogador: Player, escolha: unknown)
+		local agora = os.clock()
+		if agora - (ultimo[jogador] or -1) < 0.4 then return end
+		ultimo[jogador] = agora
+		if typeof(escolha) ~= "table" then return end
+		local ids: { string } = {}
+		for n = 1, Catalogo.forja.quantas do
+			local id = (escolha :: any)[n]
+			if typeof(id) ~= "string" or #id > 32 then return end
+			ids[n] = id
+		end
+		local personagem = jogador.Character
+		local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
+		local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+		if not humanoide or humanoide.Health <= 0 or not raiz or not raiz:IsA("BasePart") then return end
+		if (raiz.Position - raizFerreiro.Position).Magnitude > conversar.MaxActivationDistance + FOLGA then
+			pedido:FireClient(jogador, "Recusa", "Longe")
+			return
+		end
+		if agora < ocupadoAte then
+			pedido:FireClient(jogador, "Recusa", "Ocupado")
+			return
+		end
+		local nova, motivo = juntar(jogador, ids)
+		if not nova then
+			pedido:FireClient(jogador, "Recusa", motivo)
+			return
+		end
+		ocupadoAte = agora + Catalogo.forja.duracao
+		pedido:FireAllClients("Cena", jogador, ids, nova)
+	end)
+	Players.PlayerRemoving:Connect(function(jogador) ultimo[jogador] = nil end)
+end
+
+return Forja
+]]></ProtectedString>
+					<string name="ScriptGuid">{3A27816D-E736-49C8-BFCE-4E21CE181454}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Forja</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">585a9523a76f32ba0b47ef9800021a31</UniqueId>
 				</Properties>
 			</Item>
 		</Item>

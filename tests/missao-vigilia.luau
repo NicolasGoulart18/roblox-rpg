@@ -71,12 +71,12 @@ return function(Missao, Travessias)
 	end
 	Missao.derrotarChefe(c)
 	assert(Missao.abrirBau(c, azar).item == "machado_chefe" and c.chefe.semEpico == 0 and c.chefe.abertos == 60)
-	-- Repetido vira moedas e não soma no inventário.
+	-- Arma repetida fica na bolsa. Só armadura repetida vira moedas.
 	moedas = c.saldos.moedas
 	Missao.derrotarChefe(c)
 	local outro = Missao.abrirBau(c, function() return 0 end)
-	assert(outro.item == "machado_chefe" and outro.repetido == 200 and c.inventario.machado_chefe == 1)
-	assert(c.saldos.moedas == moedas + 215 and c.chefe.semEpico == 0)
+	assert(outro.item == "machado_chefe" and not outro.repetido and outro.total == 2 and c.inventario.machado_chefe == 2)
+	assert(c.saldos.moedas == moedas + 15 and c.chefe.semEpico == 0)
 	assert(Missao.equipar(c, "colete_couro", true) and c.equipamentos.Peitoral == "colete_couro" and Missao.defesa(c) == 5)
 	c.inventario[botas] = 1
 	assert(Missao.equipar(c, botas, true) and Missao.defesa(c) == 9 and Missao.equipar(c, botas, false))

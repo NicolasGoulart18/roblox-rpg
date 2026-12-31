@@ -12,6 +12,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+local Retratos = require(script.Parent:WaitForChild("Retratos"))
 local Sala = require(script.Parent:WaitForChild("SalaDaVigilia"))
 
 local jogador = Players.LocalPlayer
@@ -29,9 +30,7 @@ local papel, madeira, bronze = Pecas.cores.papel, Pecas.cores.madeira, Pecas.cor
 local ouro, tinta, vinho, creme = Pecas.cores.ouro, Pecas.cores.tinta, Pecas.cores.vinho, Pecas.cores.creme
 local couro, tintaFraca = Pecas.cores.couro, Pecas.cores.tintaFraca
 local melhor, pior = rgb(38, 98, 48), rgb(156, 32, 26)
-local RARIDADE: { [string]: Color3 } = {
-	Inicial = rgb(150, 124, 96), Comum = rgb(86, 142, 70), Raro = rgb(56, 116, 196), ["Épico"] = rgb(152, 70, 190),
-}
+local RARIDADE = Retratos.raridade
 
 -- Espaços do personagem. "espaco" é o nome usado na ficha da peça.
 local ESPACOS = {
@@ -64,125 +63,10 @@ cortina.BorderSizePixel = 0
 cortina.Parent = cobertura
 
 local quadro, traco, sombrear, escrever, losango = Pecas.quadro, Pecas.traco, Pecas.sombrear, Pecas.escrever, Pecas.losango
-local envelhecer, fita, desenharGlifo, botaoVinho, GLIFOS = Pecas.envelhecer, Pecas.fita, Pecas.desenharGlifo, Pecas.botaoVinho, Pecas.glifos
+local envelhecer, fita, desenharGlifo, botaoVinho = Pecas.envelhecer, Pecas.fita, Pecas.desenharGlifo, Pecas.botaoVinho
 
--- Um par de botas de couro para a amostra.
-local function montarBotas(): Model
-	local modelo = Instance.new("Model")
-	local pele, escuro = rgb(122, 74, 44), rgb(52, 34, 24)
-	local function parte(tamanho: Vector3, pose: CFrame, cor: Color3, material: Enum.Material, forma: Enum.PartType?)
-		local b = Instance.new("Part")
-		b.Anchored, b.Size, b.CFrame, b.Color, b.Material = true, tamanho, pose, cor, material
-		if forma then b.Shape = forma end
-		b.Parent = modelo
-	end
-	for _, pe in { cf(-0.62, 0, 0.1) * giro(0, 9, 0), cf(0.62, 0, -0.1) * giro(0, -9, 0) } do
-		local emPe = giro(0, 0, 90)
-		parte(v(1.5, 0.92, 0.92), pe * cf(0, 0.95, 0.35) * emPe, pele, Enum.Material.Leather, Enum.PartType.Cylinder)
-		parte(v(0.42, 1.12, 1.12), pe * cf(0, 1.62, 0.35) * emPe, rgb(150, 98, 60), Enum.Material.Leather, Enum.PartType.Cylinder)
-		parte(v(0.14, 1.0, 1.0), pe * cf(0, 0.72, 0.35) * emPe, escuro, Enum.Material.Leather, Enum.PartType.Cylinder)
-		parte(v(0.9, 0.5, 1.1), pe * cf(0, 0.1, -0.1), pele, Enum.Material.Leather)
-		parte(v(0.5, 0.9, 0.9), pe * cf(0, 0.1, -0.62) * emPe, pele, Enum.Material.Leather, Enum.PartType.Cylinder)
-		parte(v(0.9, 0.42, 0.5), pe * cf(0, 0.5, -0.28), pele, Enum.Material.Leather, Enum.PartType.Wedge)
-		parte(v(0.98, 0.16, 1.3), pe * cf(0, -0.22, 0.12), escuro, Enum.Material.Wood)
-		parte(v(0.16, 0.98, 0.98), pe * cf(0, -0.22, -0.6) * emPe, escuro, Enum.Material.Wood, Enum.PartType.Cylinder)
-		parte(v(0.3, 0.3, 0.1), pe * cf(0, 0.72, -0.16), ouro, Enum.Material.Metal)
-	end
-	return modelo
-end
-
--- A peça em 3D dentro de um quadro. Devolve a função que a gira.
-local function retratar(pai: GuiObject, id: string): ((number) -> ())?
-	local item = Catalogo.itens[id]
-	local molde = if item.tipo == "Botas" then montarBotas() else vitrine:FindFirstChild(id)
-	if not molde or not molde:IsA("Model") then
-		desenharGlifo(pai, if GLIFOS[item.tipo] then item.tipo else "Espada", ouro, 0)
-		return nil
-	end
-	local janela = Instance.new("ViewportFrame")
-	janela.Name = "Peca"
-	janela.BackgroundTransparency, janela.Size = 1, UDim2.fromScale(1, 1)
-	janela.Ambient, janela.LightColor, janela.LightDirection = rgb(150, 138, 128), rgb(255, 236, 206), v(-0.6, -0.8, -1)
-	local modelo = molde:Clone()
-	if item.tipo ~= "Botas" then modelo:PivotTo(CFrame.identity) end
-	-- Beam não aparece em ViewportFrame. A corda do arco vira uma peça fina.
-	for _, corda in modelo:GetDescendants() do
-		if not corda:IsA("Beam") or not corda.Attachment0 or not corda.Attachment1 then continue end
-		local a, b = corda.Attachment0.WorldPosition, corda.Attachment1.WorldPosition
-		local fio = Instance.new("Part")
-		fio.Anchored, fio.Color, fio.Material = true, rgb(226, 212, 180), Enum.Material.SmoothPlastic
-		fio.Size, fio.CFrame = v(0.06, 0.06, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b)
-		fio.Parent = modelo
-	end
-	local caixa, tamanho = modelo:GetBoundingBox()
-	local centro = modelo:GetPivot():PointToObjectSpace(caixa.Position)
-	local camera = Instance.new("Camera")
-	camera.FieldOfView = 20
-	local deitada = item.espaco == "arma"
-	local inclina = if deitada then -38 else 0
-	local extensao = if deitada then tamanho.Y * 0.88 else math.max(tamanho.X, tamanho.Y) * 1.2
-	camera.CFrame = cf(0, 0, extensao / 2 / math.tan(math.rad(10)))
-	camera.Parent = janela
-	janela.CurrentCamera = camera
-	local frente = if item.tipo == "Escudo" or item.tipo == "Colete" or item.tipo == "Elmo" or item.tipo == "Calças" then 180 elseif item.tipo == "Arco" then 90 elseif item.tipo == "Botas" then 150 else 0
-	local function girar(angulo: number)
-		modelo:PivotTo(giro(if item.tipo == "Botas" then 14 else 0, 0, inclina) * giro(0, frente + angulo, 0) * cf(-centro))
-	end
-	girar(if item.tipo == "Escudo" then 14 elseif item.tipo == "Elmo" or item.tipo == "Calças" then 24 else 0)
-	modelo.Parent = janela
-	janela.Parent = pai
-	return girar
-end
-
-type Celula = { botao: TextButton, miolo: Frame, borda: UIStroke, lacre: Frame, brilho: Frame, gema: Frame, id: string? }
-local function celula(pai: Instance, nome: string): Celula
-	local b = Instance.new("TextButton")
-	b.Name, b.Text, b.BackgroundColor3, b.BorderSizePixel = nome, "", couro, 0
-	b.AutoButtonColor = false
-	sombrear(b, rgb(150, 140, 132))
-	local borda = traco(b, bronze, 1.5)
-	-- Fundo cavado, com um losango gravado e a luz da raridade subindo de baixo
-	envelhecer(b, rgb(10, 6, 4), 0.6, 9)
-	local brilho = quadro(b, "Raridade", rgb(255, 255, 255))
-	brilho.Position, brilho.Size, brilho.Visible = UDim2.fromScale(0, 0.35), UDim2.fromScale(1, 0.65), false
-	local fade = Instance.new("UIGradient")
-	fade.Rotation, fade.Transparency, fade.Parent = 270, NumberSequence.new(0.35, 1), brilho
-	local gravado = quadro(b, "Gravado", couro)
-	gravado.BackgroundTransparency, gravado.AnchorPoint, gravado.Rotation = 1, Vector2.new(0.5, 0.5), 45
-	gravado.Position, gravado.Size = UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.3, 0.3)
-	traco(gravado, bronze, 1).Transparency = 0.55
-	local miolo = quadro(b, "Miolo", couro)
-	miolo.BackgroundTransparency, miolo.Size, miolo.ZIndex = 1, UDim2.fromScale(1, 1), 2
-	local friso = quadro(b, "Friso", couro)
-	friso.BackgroundTransparency, friso.Position, friso.Size, friso.ZIndex = 1, px(3, 3), UDim2.new(1, -6, 1, -6), 2
-	traco(friso, ouro, 1).Transparency = 0.72
-	local gema = losango(b, UDim2.new(0.5, 0, 1, 0), 7, ouro)
-	gema.Name, gema.Visible, gema.ZIndex = "Gema", false, 3
-	traco(gema, rgb(28, 16, 10), 1)
-	-- Lacre de cera: marca o que está em uso.
-	local lacre = quadro(b, "EmUso", rgb(166, 34, 30))
-	lacre.AnchorPoint, lacre.Position, lacre.Size = Vector2.new(0.5, 0.5), UDim2.new(1, -9, 0, 9), px(15, 15)
-	lacre.Visible, lacre.ZIndex = false, 3
-	local redondo = Instance.new("UICorner")
-	redondo.CornerRadius, redondo.Parent = UDim.new(1, 0), lacre
-	sombrear(lacre, rgb(150, 120, 120))
-	traco(lacre, rgb(84, 14, 12), 1)
-	losango(lacre, UDim2.fromScale(0.5, 0.5), 5, rgb(236, 176, 120))
-	-- A célula cresce um pouco sob o mouse ou o controle.
-	local escala = Instance.new("UIScale")
-	escala.Parent = b
-	local c: Celula = { botao = b, miolo = miolo, borda = borda, lacre = lacre, brilho = brilho, gema = gema }
-	local function apontar(sobre: boolean)
-		b.ZIndex = if sobre then 2 else 1
-		TweenService:Create(escala, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { Scale = if sobre and c.id then 1.06 else 1 }):Play()
-	end
-	b.MouseEnter:Connect(function() apontar(true) end)
-	b.MouseLeave:Connect(function() apontar(false) end)
-	b.SelectionGained:Connect(function() apontar(true) end)
-	b.SelectionLost:Connect(function() apontar(false) end)
-	b.Parent = pai
-	return c
-end
+type Celula = Retratos.Celula
+local retratar, celula = Retratos.peca, Retratos.celula
 
 -- PAINÉIS
 local caixaEquipe, folhaEquipe = Pecas.painel(tela, "Equipamentos")
@@ -289,7 +173,7 @@ do
 	local margem = Instance.new("UIPadding")
 	margem.PaddingLeft, margem.PaddingTop, margem.PaddingBottom, margem.Parent = UDim.new(0, 2), UDim.new(0, 2), UDim.new(0, 2), grade
 end
-local TOTAL = 20
+local TOTAL = 40
 local celulas: { Celula } = {}
 for n = 1, TOTAL do
 	local c = celula(grade, "Celula" .. n)
@@ -332,6 +216,8 @@ local aviso = escrever(detalhe, "Aviso", "", Enum.Font.Garamond, pior)
 aviso.TextWrapped = true
 local acao = botaoVinho(detalhe, "Acao", "Equipar")
 acao.SelectionOrder = 60
+local vender = Pecas.botaoMadeira(detalhe, "Vender", "Vender")
+vender.SelectionOrder, vender.Visible = 59, false
 local fechar = botaoVinho(tela, "Fechar", "×")
 fechar.Font = Enum.Font.GothamBold
 fechar.SelectionOrder, fechar.ZIndex = 61, 4
@@ -465,15 +351,17 @@ local function arrumar()
 	frase.Visible, frase.TextSize = not compacto, 19
 	por(frase, 10, foto + 13, dentro - 20, 24)
 	local botaoAlto = if compacto then 30 else 44
-	local larguraAcao = if compacto then coluna else 164
+	local larguraAcao = if compacto then coluna else math.min(164, math.floor((dentro - 28) / 2))
 	por(acao, if compacto then 9 else dentro - larguraAcao - 9, alturaDetalhe - botaoAlto - (if compacto then 6 else 9), larguraAcao, botaoAlto)
 	acao.TextSize = if compacto then 20 else 29
 	if compacto then
 		por(aviso, x, 86, util, 26)
+		por(vender, x, 86, math.min(util, 120), 25)
 	else
 		por(aviso, 10, alturaDetalhe - botaoAlto - 9, dentro - larguraAcao - 28, botaoAlto)
+		por(vender, 10, alturaDetalhe - botaoAlto - 9, larguraAcao, botaoAlto)
 	end
-	aviso.TextSize = if compacto then 13 else 19
+	aviso.TextSize, vender.TextSize = if compacto then 13 else 19, if compacto then 16 else math.min(23, larguraAcao * 0.2)
 
 	por(fechar, L - margem - 38, topoItens - 2, 40, 40)
 	fechar.TextSize = 28
@@ -561,7 +449,7 @@ local function mostrarFicha()
 	for _, l in linhasItem do l.nome.Text, l.valor.Text = "", "" end
 	aviso.Text, frase.Text = "", ""
 	halo.Visible, gemaItem.Visible = id ~= nil, id ~= nil
-	acao.Visible = id ~= nil
+	acao.Visible, vender.Visible = id ~= nil, false
 	if amostra:GetAttribute("Peca") ~= (id or "-") then
 		amostra:SetAttribute("Peca", id or "-")
 		limpar(amostra)
@@ -602,6 +490,11 @@ local function mostrarFicha()
 		aviso.Text = "Vai guardar o escudo"
 	end
 	if emUso and item.espaco == "arma" then preso = true end
+	-- Só a cópia repetida pode ser vendida. O servidor confere de novo.
+	local valor = item.espaco == "arma" and Catalogo.venda[item.raridade]
+	if valor and (Retratos.estoque()[id] or 0) > 1 then
+		vender.Visible, vender.Text, aviso.Text = true, "Vender: +" .. valor, ""
+	end
 	acao.Text = if emUso and item.espaco == "arma" then "Em uso" elseif emUso then "Retirar" else "Equipar"
 	acao.Interactable = not preso
 	acao.BackgroundColor3 = if preso then rgb(92, 72, 56) else vinho
@@ -610,18 +503,19 @@ end
 
 local function atualizar()
 	if not tela.Enabled then return end
-	local possui: { [string]: boolean } = {}
-	for _, id in string.split((jogador:GetAttribute("Itens") :: string?) or "", ",") do possui[id] = true end
+	local possui = Retratos.estoque()
 	if selecionado and not possui[selecionado] then selecionado = nil end
 	local n = 0
 	for _, id in ordem do
 		if not possui[id] or n >= TOTAL then continue end
 		n += 1
 		preencher(celulas[n], id)
+		celulas[n].conta.Text = if possui[id] > 1 then "×" .. possui[id] else ""
 		celulas[n].lacre.Visible = noEspaco(Catalogo.itens[id].espaco) == id
 	end
 	for vazia = n + 1, TOTAL do
 		preencher(celulas[vazia], nil)
+		celulas[vazia].conta.Text = ""
 		celulas[vazia].lacre.Visible = false
 	end
 	for i, dados in ESPACOS do preencher(espacos[i], noEspaco(dados.espaco), dados.glifo) end
@@ -1010,6 +904,11 @@ acao.Activated:Connect(function()
 	if som then som("Aco") end
 	equipamento:FireServer(if noEspaco(Catalogo.itens[id].espaco) == id then "Retirar" else "Equipar", id)
 end)
+vender.Activated:Connect(function()
+	if not selecionado then return end
+	if som then som("Aco") end
+	equipamento:FireServer("Vender", selecionado)
+end)
 fechar.Activated:Connect(fecharTela)
 
 -- Girar o personagem com mouse ou dedo
@@ -1045,7 +944,7 @@ atalho.Pressed:Connect(function()
 end)
 atalho.Parent, contexto.Parent = contexto, script
 
-for _, nome in { "ArmaItem", "EscudoItem", "Itens", "BotasEquipadas", "PeitoralItem", "CapaceteItem", "CalcasItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "CriticoExtra", "FolegoExtra" } do
+for _, nome in { "ArmaItem", "EscudoItem", "Estoque", "BotasEquipadas", "PeitoralItem", "CapaceteItem", "CalcasItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "CriticoExtra", "FolegoExtra" } do
 	jogador:GetAttributeChangedSignal(nome):Connect(atualizar)
 end
 tela.Parent, cobertura.Parent = playerGui, playerGui

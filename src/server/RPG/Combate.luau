@@ -182,7 +182,7 @@ function Combate.iniciar(
 	controle: RemoteEvent,
 	encontro: Model,
 	modelos: { Model },
-	aoDerrotar: ((Player, string) -> ())?,
+	aoDerrotar: ((Player, string, Vector3) -> ())?,
 	lerDefesa: ((Player) -> number)?,
 	podeContribuir: ((Player) -> boolean)?,
 	chefe: Model?
@@ -293,7 +293,7 @@ function Combate.iniciar(
 					continue
 				end
 				local xp, moedas = bonus(jogador, "XP"), bonus(jogador, "Moedas")
-				aoDerrotar(jogador, zona.tipo)
+				aoDerrotar(jogador, zona.tipo, atual.raiz.Position)
 				-- Só apresentação. O crédito já foi feito no perfil.
 				controle:FireClient(jogador, "Recompensa", atual.raiz.Position, {
 					xp = bonus(jogador, "XP") - xp, moedas = bonus(jogador, "Moedas") - moedas,

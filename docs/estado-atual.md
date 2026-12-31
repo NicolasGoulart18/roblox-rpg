@@ -1,8 +1,21 @@
 # Estado atual do RPG
 
+## Forja que junta três armas (31/12/2026, Sabrina)
+
+- Pedido do proprietário, à espera da aprovação visual dele. Três armas do mesmo tipo e raridade viram uma da raridade seguinte: Comum para Raro por 30 moedas, Raro para Épico por 120. Sempre dá certo. A arma inicial e a que está na mão não entram.
+- Valem espadas e arcos. Machado e martelo entram quando tiverem versões comuns e raras. Épicas de chefe não saem da forja.
+- Seis armas novas, só com cores novas sobre malhas que já existiam: Sabre de bandido e Arco de caça (Comum, caem na luta), Espada de aço dobrado e Arco reforçado (Raro), Lâmina do mestre e Arco do mestre (Épico, só da forja). Nomes escolhidos pela Sabrina, podem mudar.
+- Bandidos soltam arma em 20% das vitórias que contam para a missão ou a ronda, e guardas em 40%. Depois de sete seguidas sem nada, a oitava vem certa. Em geral vem do tipo que o jogador usa.
+- Arma repetida agora fica na bolsa, com a quantidade na célula, e a cópia extra pode ser vendida (20, 60 ou 200 moedas). Armadura repetida do baú continua virando moedas.
+- `Forja.luau` confere vida, distância e vez; `Missao.juntar` confere, cobra e troca tudo de uma vez, antes da cena. `Forja.local.luau` tem a bancada, a cena do ferreiro e a arma girando na tela; `Saques.local.luau` mostra a arma que caiu; `Retratos.luau` guarda a célula e o retrato 3D, antes dentro do inventário. Valores em `Catalogo.forja`, `saques` e `venda`.
+- Testado em Play local, com armas, moedas e vida ajustadas por script: conversa, escolha das três, espada rara, espada épica, arco raro, equipar, guardar, vender, arma caindo de bandido e morte no meio da cena. `tests/forja.luau`, `missao-vigilia.luau` e `status-armas.luau` passaram. Sem erros no console.
+- Revisor (subagente, só leitura): aprovou com ressalvas, sem falha grave, duplicação ou lucro na revenda. Corrigidos a contagem do aviso, o tempo de espera do ferreiro, tipos e a limpeza da cena em caso de erro.
+- Não testados: celular, dois jogadores, controle, guardas soltando arma em luta real e sons ouvidos por uma pessoa. A venda sai com um toque, sem confirmação.
+- Quando houver salvamento, `semSaque` e as quantidades da bolsa precisam ser salvas.
+
 ## Estalagem e forja interativas (31/12/2026, Sabrina)
 
-- Primeira leva do mapa interativo, à espera da aprovação visual do proprietário. Ordem combinada depois dela: baús escondidos com o caminho da primeira missão; gavetas com dono em duas ou três casas; o restante do mapa.
+- Primeira leva do mapa interativo. O proprietário seguiu para a forja que junta armas sem aprovar formalmente esta leva. Ordem combinada depois dela: baús escondidos com o caminho da primeira missão; gavetas com dono em duas ou três casas; o restante do mapa.
 - Estalagem: estalajadeiro com falas, 17 assentos, ensopado que enche a vida (a cada 45 s), três camas que enchem a vida e dão fôlego extra por 5 minutos, e um baú escondido no quarto (5 a 15 moedas, a cada 10 minutos por jogador).
 - Forja: ferreiro com falas e bigorna. Três marteladas pagam 4 moedas, a cada 5 minutos. Ele ainda não vende.
 - Pontos de uso: `ProximityPrompt` com a etiqueta `UsoVigilia` e o atributo `Uso`. `Lugares.luau` confere vida, distância, espera e luta recente, e paga; `Lugares.local.luau` só mostra. Valores em `Catalogo.lugares`. Serve para o resto do mapa.
@@ -11,7 +24,6 @@
 - Revisor (subagente, só leitura), duas rodadas: sem falha grave. Corrigidos sono com morte, cama ocupada, cura no meio da luta, guarda valendo com a arma nas costas e troca repetida na porta. Aceito por ora: o servidor confere distância, não parede.
 - Não testados: celular, dois jogadores, sons ouvidos por uma pessoa e arma na cintura com a carga.
 - Quando houver salvamento, as esperas do baú e da bigorna precisam ser salvas junto, senão reconectar vira fonte de moedas.
-- Ideia do proprietário, em discussão e sem início: o ferreiro junta três armas iguais em uma de raridade melhor, com mini inventário, animação na bigorna e a peça girando na tela.
 
 ## Sino partido fora do jogo (31/12/2026, Sabrina)
 

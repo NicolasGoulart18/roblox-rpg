@@ -76,7 +76,14 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local premioDoBau = Instance.new("RemoteEvent")
 	premioDoBau.Name = "Bau"
 	premioDoBau.Parent = equipamento.Parent
+	-- Só do servidor para o cliente: a arma que caiu na luta.
+	local saqueDaLuta = Instance.new("RemoteEvent")
+	saqueDaLuta.Name = "Saque"
+	saqueDaLuta.Parent = equipamento.Parent
 	local dados = Random.new()
+	local function sortear(): number
+		return dados:NextInteger(0, 999999) / 1000000
+	end
 	local ultimaCompra: { [Player]: number } = {}
 	local perfis: { [Player]: Missao.Perfil } = {}
 	local ultimoUso: { [Player]: number } = {}
@@ -105,12 +112,15 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		jogador:SetAttribute("EscudoItem", slots.escudo)
 		jogador:SetAttribute("Escudo", slots.escudo ~= nil)
 		jogador:SetAttribute("ArmaInicial", perfil.armaInicial)
-		local possui = {}
+		local estoque = {}
 		for id, quantidade in perfil.inventario do
-			if quantidade > 0 then table.insert(possui, id) end
+			if quantidade > 0 then
+				table.insert(estoque, id .. ":" .. quantidade)
+			end
 		end
-		table.sort(possui)
-		jogador:SetAttribute("Itens", table.concat(possui, ","))
+		table.sort(estoque)
+		-- "Estoque" traz a quantidade de cada peça: id:quantidade.
+		jogador:SetAttribute("Estoque", table.concat(estoque, ","))
 		Evolucao.publicar(jogador, perfil)
 		jogador:SetAttribute("Defesa", Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura)
 		jogador:SetAttribute("BandidosVencidos", perfil.missoes.bandidos)
@@ -229,7 +239,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
 			if not perfil or not raiz or not raiz:IsA("BasePart") or not humanoide or humanoide.Health <= 0
 				or (raiz.Position - bau:GetPivot().Position).Magnitude > abrir.MaxActivationDistance + FOLGA_DA_CONVERSA then return end
-			local premio = Missao.abrirBau(perfil, function() return dados:NextInteger(0, 999999) / 1000000 end)
+			local premio = Missao.abrirBau(perfil, sortear)
 			if not premio then return end
 			-- O prêmio vai antes dos saldos, para a tela começar a abrir antes de o baú sair da conta.
 			premioDoBau:FireClient(jogador, premio)
@@ -238,7 +248,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	end
 
 	equipamento.OnServerEvent:Connect(function(jogador: Player, acao: unknown, id: unknown)
-		if (acao ~= "Equipar" and acao ~= "Retirar" and acao ~= "Escolher") or typeof(id) ~= "string" or #id > 32 then return end
+		if (acao ~= "Equipar" and acao ~= "Retirar" and acao ~= "Escolher" and acao ~= "Vender") or typeof(id) ~= "string" or #id > 32 then return end
 		local agora = os.clock()
 		local perfil = perfis[jogador]
 		local personagem = jogador.Character
@@ -254,6 +264,10 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			vestirArmas(jogador, personagem)
 			local raiz = personagem:FindFirstChild("HumanoidRootPart")
 			if raiz and raiz:IsA("BasePart") then raiz.Anchored = false end
+			return
+		end
+		if acao == "Vender" then
+			if Missao.vender(perfil, id) then publicar(jogador, perfil) end
 			return
 		end
 		if (perfil.inventario[id] or 0) < 1 then return end
@@ -300,7 +314,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			local perfil = perfis[jogador]
 			return perfil ~= nil and (perfil.missoes.vigilia == "EmCurso" or perfil.missoes.vigilia == "Concluida")
 		end,
-		derrotar = function(jogador: Player, tipo: string)
+		derrotar = function(jogador: Player, tipo: string, onde: Vector3)
 			local perfil = perfis[jogador]
 			if not perfil then return end
 			if perfil.missoes.vigilia == "Concluida" then
@@ -308,7 +322,17 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 				if tipo == "guarda" then Missao.derrotarGuarda(perfil) end
 				if tipo == "chefe" then Missao.derrotarChefe(perfil) end
 			elseif not Missao.derrotar(perfil) then return end
+			local arma = Missao.sortearSaque(perfil, tipo, sortear)
 			publicar(jogador, perfil)
+			if arma then saqueDaLuta:FireClient(jogador, arma, onde) end
+		end,
+		-- Troca feita na forja. O pedido já passou pela conferência de lugar.
+		juntar = function(jogador: Player, ids: { string }): (string?, string?)
+			local perfil = perfis[jogador]
+			if not perfil then return nil, "Escolha" end
+			local nova, motivo = Missao.juntar(perfil, ids)
+			if nova then publicar(jogador, perfil) end
+			return nova, motivo
 		end,
 		-- Moedas achadas ou ganhas nos lugares do mapa. O valor já vem decidido do servidor.
 		premiar = function(jogador: Player, moedas: number): boolean

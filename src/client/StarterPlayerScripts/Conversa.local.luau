@@ -342,13 +342,14 @@ local PESSOAS: { [string]: () -> Fala } = {
 	end,
 	Ferreiro = function()
 		return {
-			texto = "Cuidado com as faíscas! Se veio olhar, olhe. Se veio trabalhar, melhor ainda.",
+			texto = "Cuidado com as faíscas! Traga três armas iguais em tipo e raridade e eu bato até virar uma melhor.",
 			opcoes = {
+				{ texto = "Juntar armas", faz = function()
+					fechar()
+					playerGui:SetAttribute("ForjaAberta", true)
+				end },
 				{ texto = "Posso ajudar?", faz = function()
 					dizer({ texto = string.format("A bigorna está aí. %d marteladas bem dadas e eu pago pelo serviço.", Catalogo.lugares.bigorna.golpes), opcoes = { { texto = "Vamos lá", faz = fechar } } })
-				end },
-				{ texto = "Vende armas?", faz = function()
-					dizer({ texto = "Ainda não. Estou juntando aço bom. Quando a banca abrir, você vai querer passar aqui.", opcoes = { ate } })
 				end },
 			},
 		}

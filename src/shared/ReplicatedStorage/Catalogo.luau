@@ -10,7 +10,7 @@ local C = {
 	},
 	-- Baú do chefe, um por vitória. As chances somam 0,62; no resto das vezes vêm só moedas.
 	-- A primeira vitória sempre dá item, e a de número "garantia" sem épico dá um épico.
-	-- "repetido" é quanto vale em moedas a peça que o jogador já tem.
+	-- "repetido" é quanto vale em moedas a peça de armadura que o jogador já tem. Arma repetida fica na bolsa.
 	baus = {
 		chefe = {
 			moedas = { 15, 30 }, garantia = 60,
@@ -21,6 +21,24 @@ local C = {
 			},
 		},
 	},
+	-- Armas que caem na luta. A cada "garantia" vitórias sem arma, a próxima vem certa.
+	-- "preferida" é a chance de vir do tipo que o jogador está usando.
+	saques = {
+		chance = { bandido = 0.2, guarda = 0.4 }, garantia = 8, preferida = 0.65,
+		itens = { Espada = "sabre_bandido", Arco = "arco_caca" },
+	},
+	-- O ferreiro junta três armas do mesmo tipo e raridade em uma da raridade seguinte.
+	-- "duracao" é o tempo da cena, em segundos: ele atende uma pessoa por vez.
+	forja = {
+		quantas = 3, duracao = 8,
+		receitas = { Comum = { para = "Raro", moedas = 30 }, Raro = { para = "Épico", moedas = 120 } },
+		resultados = {
+			Espada = { Raro = "espada_dobrada", ["Épico"] = "lamina_mestre" },
+			Arco = { Raro = "arco_reforcado", ["Épico"] = "arco_mestre" },
+		},
+	},
+	-- Quanto o jogador recebe por uma arma repetida.
+	venda = { Comum = 20, Raro = 60, ["Épico"] = 200 },
 	-- O que se usa nos lugares do mapa. Esperas em segundos, contadas por jogador.
 	-- Dormir dá fôlego extra por segundo durante "dura".
 	lugares = {
@@ -82,6 +100,14 @@ local C = {
 		lamina_mare = { nome = "Lâmina da maré", espaco = "arma", tipo = "Espada", raridade = "Épico", nivel = 15, texto = "Cada golpe soa como onda na pedra.", ordem = 14 },
 		martelo_bronze = { nome = "Martelo de bronze", espaco = "arma", tipo = "Machado", raridade = "Épico", nivel = 20, texto = "Um golpe costuma bastar.", ordem = 15 },
 		montante_brasas = { nome = "Montante das brasas", espaco = "arma", tipo = "Machado", raridade = "Épico", nivel = 25, texto = "Pesado, e nunca esfria.", ordem = 16 },
+		-- Caem dos bandidos.
+		sabre_bandido = { nome = "Sabre de bandido", espaco = "arma", tipo = "Espada", raridade = "Comum", nivel = 2, texto = "Torto, mas corta.", ordem = 17 },
+		arco_caca = { nome = "Arco de caça", espaco = "arma", tipo = "Arco", raridade = "Comum", nivel = 2, texto = "Já errou muito coelho.", ordem = 18 },
+		-- Só saem da forja.
+		espada_dobrada = { nome = "Espada de aço dobrado", espaco = "arma", tipo = "Espada", raridade = "Raro", nivel = 5, texto = "Três lâminas viraram uma.", ordem = 19 },
+		arco_reforcado = { nome = "Arco reforçado", espaco = "arma", tipo = "Arco", raridade = "Raro", nivel = 5, texto = "Mais firme a cada emenda.", ordem = 20 },
+		lamina_mestre = { nome = "Lâmina do mestre", espaco = "arma", tipo = "Espada", raridade = "Épico", nivel = 8, texto = "O melhor trabalho do ferreiro.", ordem = 21 },
+		arco_mestre = { nome = "Arco do mestre", espaco = "arma", tipo = "Arco", raridade = "Épico", nivel = 8, texto = "Canta quando a corda solta.", ordem = 22 },
 	},
 	-- O que cada carta entrega na primeira entrada.
 	iniciais = {

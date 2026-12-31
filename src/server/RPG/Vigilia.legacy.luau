@@ -7,6 +7,7 @@ local Combate = require(script.Parent.Combate)
 local Progresso = require(script.Parent.ProgressoVigilia)
 local Trajes = require(script.Parent.Trajes)
 local Lugares = require(script.Parent.Lugares)
+local Forja = require(script.Parent.Forja)
 local Players = game:GetService("Players")
 local ilha = workspace:WaitForChild("Ponta da Vigília")
 local encontro = ilha:WaitForChild("Costa do Saqueador") :: Model
@@ -78,4 +79,6 @@ Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defe
 Lugares.iniciar(rede, progresso.premiar, function(personagem, pose, contato, duracao)
 	controle:FireAllClients("Pose", personagem, pose, workspace:GetServerTimeNow(), contato, duracao)
 end)
+local ferreiro = ilha:FindFirstChild("Ferreiro", true)
+if ferreiro and ferreiro:IsA("Model") then Forja.iniciar(rede, ferreiro, progresso.juntar) end
 rede.Parent = ReplicatedStorage

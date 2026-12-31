@@ -288,6 +288,7 @@ local laminas: { [string]: { Vector3 } } = {
 local malhas: { [string]: string } = {
 	espada_ferreiro = "Ferreiro", alfanje_porto = "Alfanje", espada_cavaleiro = "Cavaleiro",
 	montante_brasas = "Brasas", lamina_mare = "Mare", martelo_bronze = "Sino",
+	sabre_bandido = "Sabre", espada_dobrada = "Ferreiro", lamina_mestre = "Cavaleiro",
 }
 
 -- Aparência de cada peça sobre a mesma malha: cor, material e brilho.
@@ -305,6 +306,26 @@ local acabamentos: { [string]: Acabamento } = {
 	escudo_velho = {
 		Aro = { rgb(74,70,68), Enum.Material.Metal }, Emblema = { rgb(62,46,34), madeira },
 		Face = { rgb(112,82,56), Enum.Material.WoodPlanks }, Costas = { rgb(88,64,44), madeira },
+	},
+	arco_caca = {
+		Braco = { rgb(112,74,44), madeira }, Punho = { rgb(74,48,32), madeira },
+		Couro = { rgb(86,102,58), Enum.Material.Leather }, Ferragem = { rgb(92,88,84), metal },
+	},
+	arco_reforcado = {
+		Braco = { rgb(92,52,34), madeira }, Punho = { rgb(58,38,30), madeira },
+		Couro = { rgb(44,74,118), Enum.Material.Leather }, Ferragem = { rgb(176,188,204), metal },
+	},
+	arco_mestre = {
+		Braco = { rgb(48,32,44), madeira }, Punho = { rgb(38,26,34), madeira },
+		Couro = { rgb(112,40,120), Enum.Material.Leather }, Ferragem = { rgb(226,172,78), metal },
+	},
+	espada_dobrada = {
+		Lamina = { rgb(140,164,196), metal }, Ferragem = { rgb(92,100,116), metal },
+		Joia = { rgb(62,126,214), Enum.Material.Glass }, Cabo = { rgb(38,56,92), Enum.Material.Leather },
+	},
+	lamina_mestre = {
+		Lamina = { rgb(206,190,232), metal }, Ferragem = { rgb(222,166,72), metal },
+		Joia = { rgb(170,64,226), Enum.Material.Neon }, Cabo = { rgb(74,30,86), Enum.Material.Leather },
 	},
 	-- Peças do baú do chefe.
 	espada_saque = {

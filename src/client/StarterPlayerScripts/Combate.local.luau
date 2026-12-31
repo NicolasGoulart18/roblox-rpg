@@ -231,7 +231,13 @@ local tonto = pose(CFrame.new(0,-0.2,0.1)*giro(17,14,9), giro(-9,0,30), giro(24,
 local esmagar = pose(CFrame.new(0,-0.75,-0.5)*giro(-46,6,0), giro(52,0,-10), giro(46,0,8), giro(-46,0,6), 52,-30, 10,14)
 -- A mão direita vai por cima do ombro e a esquerda leva o escudo para trás.
 local guardar = pose(giro(3,10,0), giro(168,0,14), giro(-34,0,-16), giro(-30,0,0), 3,-3, 104, 78)
+-- Do ferreiro: ergue o martelo, acerta a bigorna, e estende as duas mãos.
+local malhoAlto = pose(giro(7,-16,0), giro(114,0,10), giro(26,0,-8), CFrame.identity, 4,-6, 30, 34)
+local malhoBaixo = pose(giro(-14,10,0), giro(54,0,-10), giro(34,0,-8), CFrame.identity, 10,-10, 0, 34)
+malhoAlto.RightWrist, malhoBaixo.RightWrist = giro(-45,0,0), giro(-110,0,0)
+local maos = pose(giro(-5,0,0), giro(40,0,-4), giro(62,0,4), CFrame.identity, 0,0, 24, 34)
 local cortes: { [string]: { Pose } } = {
+	Malhar = { malhoAlto, malhoBaixo, malhoBaixo },
 	Talho = { alto, centro, baixo },
 	["Revés"] = { baixo, centro, alto },
 	Martelo = { erguido, centro, fim },
@@ -332,7 +338,7 @@ local function amostra(acao: Canal, t: number): (Pose, Pose, number, number)
 	if um then return um, dois, mistura, forca end
 	local corte = cortes[nome]
 	if corte then
-		local inicio = contato - (if nome == "Emboscada" or nome == "Martelo" or nome == "Pesado" or nome == "Esmagar" then 0.16 else 0.095)
+		local inicio = contato - (if nome == "Emboscada" or nome == "Martelo" or nome == "Pesado" or nome == "Esmagar" or nome == "Malhar" then 0.16 else 0.095)
 		if t < inicio then
 			return corte[1], corte[1], 0, suave(t / math.min(inicio, 0.3))
 		elseif t < contato then
@@ -349,6 +355,9 @@ local function amostra(acao: Canal, t: number): (Pose, Pose, number, number)
 	end
 	if nome == "Tonto" then
 		return tonto, guarda, 0.12+0.12*math.sin(t*9), suave(t/contato)*suave((acao.duracao-t)/0.25)
+	end
+	if nome == "Receber" then
+		return maos, maos, 0, suave(t/contato)*suave((acao.duracao-t)/0.25)
 	end
 	if nome == "Guardar" then
 		return guardar, guardar, 0, suave(t/contato)*suave((acao.duracao-t)/(acao.duracao-contato-0.04))
@@ -842,7 +851,9 @@ run.PreSimulation:Connect(function(dt: number)
 				local forca = if chave == "Neck" then -0.7*recuo else recuo
 				alvo = eixo:Inverse()*giro(19*forca, -8*forca, 5*forca)*CFrame.identity:Lerp(choque,forca)*eixo*alvo
 			end
-			if chave ~= "Punho" and chave ~= "RightWrist" and chave ~= "LeftWrist" then junta.Transform = alvo end
+			-- Com arma, o pulso é acertado depois. Sem arma, ele segue a pose, como no martelo do ferreiro.
+			local pulso = chave == "RightWrist" or chave == "LeftWrist"
+			if chave ~= "Punho" and (not pulso or (not armado and ativa[chave])) then junta.Transform = alvo end
 		end
 		-- Mão e arma por último: o pulso acompanha a lâmina e o cabo fica dentro do punho.
 		local pega = rig.ossos.Punho
@@ -858,6 +869,12 @@ run.PreSimulation:Connect(function(dt: number)
 		end
 	end
 end)
+
+-- Poses pedidas por outra tela deste aparelho, como a cena da forja.
+local poseLocal = Instance.new("BindableEvent")
+poseLocal.Name = "PoseLocal"
+poseLocal.Event:Connect(receberPose)
+poseLocal.Parent = controle.Parent
 
 local revisao = 0
 controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: any, inicio: number, contato: number, duracao: number, dados: any?)

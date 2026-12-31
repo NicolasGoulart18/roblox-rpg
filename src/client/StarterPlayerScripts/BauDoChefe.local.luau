@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+local Retratos = require(script.Parent:WaitForChild("Retratos"))
 local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 
@@ -20,13 +21,8 @@ local vitrine = rede:WaitForChild("Vitrine")
 local px, rgb = UDim2.fromOffset, Color3.fromRGB
 local cores, escrever = Pecas.cores, Pecas.escrever
 
-type Premio = { moedas: number, item: string?, raridade: string?, repetido: number? }
--- Tom da luz, cor do texto no pergaminho e força do efeito.
-local LUZES: { [string]: { any } } = {
-	Comum = { { claro = rgb(236, 255, 214), cor = rgb(120, 214, 84), fundo = rgb(34, 120, 52) }, rgb(58, 104, 44), 1 },
-	Raro = { { claro = rgb(222, 240, 255), cor = rgb(64, 142, 255), fundo = rgb(26, 52, 190) }, rgb(36, 84, 160), 1.5 },
-	["Épico"] = { { claro = rgb(255, 228, 255), cor = rgb(188, 70, 255), fundo = rgb(88, 18, 214) }, rgb(118, 40, 156), 2.4 },
-}
+type Premio = { moedas: number, item: string?, raridade: string?, repetido: number?, total: number? }
+local LUZES = Retratos.luzes
 local OURO = { { claro = rgb(255, 246, 214), cor = rgb(255, 186, 70), fundo = rgb(190, 96, 20) }, rgb(140, 92, 26), 0.8 }
 
 -- CARTÃO DO PRÊMIO
@@ -76,6 +72,8 @@ local function mostrarCartao(premio: Premio)
 		detalhe.Text = "Vença o chefe de novo e tente a sorte."
 	elseif premio.repetido then
 		detalhe.Text = string.format("Você já tem esta peça: +%d moedas.\nMais %d moedas do baú.", premio.repetido, premio.moedas)
+	elseif (premio.total or 1) > 1 then
+		detalhe.Text = string.format("Mais uma! Agora você tem %d na bolsa.\nE %d moedas do baú.", premio.total :: number, premio.moedas)
 	else
 		local status = Catalogo.status(premio.item)
 		local ganho = if status then "Dano " .. Catalogo.numero(status.dano) else "Defesa +" .. item.defesa

@@ -107,7 +107,7 @@ function Missao.entregarChefe(perfil: Perfil): boolean
 end
 
 -- Abre um baú ganho. "sortear" devolve um número de 0 até 1, sem incluir o 1.
-export type Premio = { moedas: number, item: string?, raridade: string?, repetido: number? }
+export type Premio = { moedas: number, item: string?, raridade: string?, repetido: number?, total: number? }
 function Missao.abrirBau(perfil: Perfil, sortear: () -> number): Premio?
 	local conta = perfil.chefe
 	if conta.baus < 1 then return nil end
@@ -136,14 +136,80 @@ function Missao.abrirBau(perfil: Perfil, sortear: () -> number): Premio?
 	if faixa then
 		local id = faixa.itens[1 + math.floor(sortear() * #faixa.itens)]
 		premio.item, premio.raridade = id, faixa.raridade
-		if (perfil.inventario[id] or 0) > 0 then
+		local tem = perfil.inventario[id] or 0
+		if tem > 0 and Catalogo.itens[id].espaco ~= "arma" then
 			premio.repetido = faixa.repetido
 		else
-			perfil.inventario[id] = 1
+			perfil.inventario[id] = tem + 1
+			premio.total = tem + 1
 		end
 	end
 	perfil.saldos.moedas += premio.moedas + (premio.repetido or 0)
 	return premio
+end
+
+-- Arma que cai de um inimigo vencido, ou nil. Usa o mesmo tipo de sorteio do baú.
+local SAQUES = Catalogo.saques
+function Missao.sortearSaque(perfil: Perfil, inimigo: string, sortear: () -> number): string?
+	local chance = SAQUES.chance[inimigo]
+	if not chance or not perfil.armaInicial then return nil end
+	if sortear() >= chance and perfil.semSaque + 1 < SAQUES.garantia then
+		perfil.semSaque += 1
+		return nil
+	end
+	perfil.semSaque = 0
+	local arma = perfil.equipamentos.arma and Catalogo.itens[perfil.equipamentos.arma]
+	local tipo = if arma and arma.tipo == "Arco" then "Arco" else "Espada"
+	if sortear() >= SAQUES.preferida then tipo = if tipo == "Arco" then "Espada" else "Arco" end
+	local id = SAQUES.itens[tipo]
+	perfil.inventario[id] = (perfil.inventario[id] or 0) + 1
+	return id
+end
+
+-- Quantas cópias podem sair da bolsa. A arma em uso fica.
+function Missao.livres(perfil: Perfil, id: string): number
+	return math.max(0, (perfil.inventario[id] or 0) - (if perfil.equipamentos.arma == id then 1 else 0))
+end
+
+local function tirar(perfil: Perfil, id: string)
+	local resta = (perfil.inventario[id] or 0) - 1
+	perfil.inventario[id] = if resta > 0 then resta else nil
+end
+
+-- Vende uma cópia repetida. A última de cada arma nunca é vendida.
+function Missao.vender(perfil: Perfil, id: string): boolean
+	local item = Catalogo.itens[id]
+	local valor = item and item.espaco == "arma" and Catalogo.venda[item.raridade]
+	if not valor or (perfil.inventario[id] or 0) < 2 then return false end
+	tirar(perfil, id)
+	perfil.saldos.moedas += valor
+	return true
+end
+
+-- Junta as armas escolhidas. Devolve a peça nova, ou nil e o motivo, sem gastar nada.
+function Missao.juntar(perfil: Perfil, ids: { string }): (string?, string?)
+	local forja = Catalogo.forja
+	if #ids ~= forja.quantas then return nil, "Escolha" end
+	local primeira = Catalogo.itens[ids[1]]
+	if not primeira or primeira.espaco ~= "arma" then return nil, "Escolha" end
+	local receita = forja.receitas[primeira.raridade]
+	local resultados = forja.resultados[primeira.tipo]
+	local nova = receita and resultados and resultados[receita.para]
+	if not nova then return nil, "Escolha" end
+	local pedidas: { [string]: number } = {}
+	for _, id in ids do
+		local item = Catalogo.itens[id]
+		if not item or item.tipo ~= primeira.tipo or item.raridade ~= primeira.raridade then return nil, "Escolha" end
+		pedidas[id] = (pedidas[id] or 0) + 1
+	end
+	for id, quantas in pedidas do
+		if Missao.livres(perfil, id) < quantas then return nil, "Escolha" end
+	end
+	if perfil.saldos.moedas < receita.moedas then return nil, "Moedas" end
+	perfil.saldos.moedas -= receita.moedas
+	for _, id in ids do tirar(perfil, id) end
+	perfil.inventario[nova] = (perfil.inventario[nova] or 0) + 1
+	return nova, nil
 end
 
 -- Peças de armadura: tudo o que tem defesa no catálogo.
