@@ -6,6 +6,7 @@ local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Combate = require(script.Parent.Combate)
 local Progresso = require(script.Parent.ProgressoVigilia)
 local Trajes = require(script.Parent.Trajes)
+local Lugares = require(script.Parent.Lugares)
 local Players = game:GetService("Players")
 local ilha = workspace:WaitForChild("Ponta da Vigília")
 local encontro = ilha:WaitForChild("Costa do Saqueador") :: Model
@@ -43,6 +44,10 @@ end
 vitrine.Parent = rede
 
 Trajes.sentinela(vigia :: Model)
+for _, papel in { "Estalajadeiro", "Ferreiro" } do
+	local pessoa = ilha:FindFirstChild(papel, true)
+	if pessoa and pessoa:IsA("Model") then Trajes.oficio(pessoa, papel :: any) else warn(papel .. " não encontrado no mapa.") end
+end
 for _, morador in ilha:WaitForChild("Moradores"):GetChildren() do
 	if not morador:IsA("Model") then continue end
 	if morador.Name == "Cavaleiro" then
@@ -70,4 +75,7 @@ for _, jogador in Players:GetPlayers() do vestirJogador(jogador) end
 
 local progresso = Progresso.iniciar(prompt, equipamento, carga, bau)
 Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defesa, progresso.emMissao, chefe)
+Lugares.iniciar(rede, progresso.premiar, function(personagem, pose, contato, duracao)
+	controle:FireAllClients("Pose", personagem, pose, workspace:GetServerTimeNow(), contato, duracao)
+end)
 rede.Parent = ReplicatedStorage

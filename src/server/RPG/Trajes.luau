@@ -166,21 +166,34 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 	traje.Parent = modelo
 end
 
+-- Postura de quem fica parado no mapa: braços dobrados no encaixe e respiração leve.
+local function dobrar(modelo: Model, parte: string, encaixe: string, x: number, z: number)
+	local base = modelo:FindFirstChild(parte)
+	local ponto = base and base:FindFirstChild(encaixe)
+	if ponto and ponto:IsA("Attachment") then ponto.CFrame *= giro(x,0,z) end
+end
+local function respirar(humano: Humanoid)
+	local animador = humano:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+	animador.Parent = humano
+	local parado = Instance.new("Animation")
+	parado.AnimationId = "rbxassetid://507766388"
+	local faixa = animador:LoadAnimation(parado)
+	faixa.Looped = true
+	faixa.Priority = Enum.AnimationPriority.Idle
+	faixa:Play(0,1,.7)
+end
+
 -- Vigia do cais: boneco R15 comum vestido no mapa com peças do catálogo da Roblox.
 -- Aqui entram só a postura, o cajado, a lanterna e a respiração.
 function Trajes.sentinela(modelo: Model)
 	local direita, esquerda = modelo:FindFirstChild("RightHand"), modelo:FindFirstChild("LeftHand")
 	local humano = modelo:FindFirstChildOfClass("Humanoid")
 	if not direita or not direita:IsA("BasePart") or not esquerda or not esquerda:IsA("BasePart") or not humano then return end
-	local function dobrar(parte: string, encaixe: string, x: number, z: number)
-		local ponto = modelo:FindFirstChild(parte) and (modelo:FindFirstChild(parte) :: Instance):FindFirstChild(encaixe)
-		if ponto and ponto:IsA("Attachment") then ponto.CFrame *= giro(x,0,z) end
-	end
-	dobrar("UpperTorso","RightShoulderRigAttachment",24,12)
-	dobrar("RightUpperArm","RightElbowRigAttachment",58,0)
-	dobrar("UpperTorso","LeftShoulderRigAttachment",14,-8)
-	dobrar("LeftUpperArm","LeftElbowRigAttachment",38,0)
-	dobrar("UpperTorso","NeckRigAttachment",-5,0)
+	dobrar(modelo,"UpperTorso","RightShoulderRigAttachment",24,12)
+	dobrar(modelo,"RightUpperArm","RightElbowRigAttachment",58,0)
+	dobrar(modelo,"UpperTorso","LeftShoulderRigAttachment",14,-8)
+	dobrar(modelo,"LeftUpperArm","LeftElbowRigAttachment",38,0)
+	dobrar(modelo,"UpperTorso","NeckRigAttachment",-5,0)
 
 	local objetos = Instance.new("Model")
 	objetos.Name = "Cajado e lanterna"
@@ -208,15 +221,50 @@ function Trajes.sentinela(modelo: Model)
 	luz.Color, luz.Brightness, luz.Range, luz.Shadows = rgb(255,186,110), .9, 11, false
 	luz.Parent = chama
 	objetos.Parent = modelo
+	respirar(humano)
+end
 
-	local animador = humano:FindFirstChildOfClass("Animator") or Instance.new("Animator")
-	animador.Parent = humano
-	local parado = Instance.new("Animation")
-	parado.AnimationId = "rbxassetid://507766388"
-	local faixa = animador:LoadAnimation(parado)
-	faixa.Looped = true
-	faixa.Priority = Enum.AnimationPriority.Idle
-	faixa:Play(0,1,.7)
+-- Quem trabalha na vila: avental sobre a roupa e a ferramenta do ofício.
+function Trajes.oficio(modelo: Model, papel: "Estalajadeiro" | "Ferreiro")
+	local tronco, quadril = modelo:FindFirstChild("UpperTorso"), modelo:FindFirstChild("LowerTorso")
+	local direita, esquerda = modelo:FindFirstChild("RightHand"), modelo:FindFirstChild("LeftHand")
+	local humano = modelo:FindFirstChildOfClass("Humanoid")
+	if not tronco or not tronco:IsA("BasePart") or not quadril or not quadril:IsA("BasePart") or not humano
+		or not direita or not direita:IsA("BasePart") or not esquerda or not esquerda:IsA("BasePart") then return end
+	local ferreiro = papel == "Ferreiro"
+	dobrar(modelo,"UpperTorso","RightShoulderRigAttachment",if ferreiro then 20 else 26,8)
+	dobrar(modelo,"RightUpperArm","RightElbowRigAttachment",if ferreiro then 62 else 52,0)
+	dobrar(modelo,"UpperTorso","LeftShoulderRigAttachment",if ferreiro then 6 else 26,-8)
+	dobrar(modelo,"LeftUpperArm","LeftElbowRigAttachment",if ferreiro then 22 else 52,0)
+
+	local objetos = Instance.new("Model")
+	objetos.Name = "Avental e ferramenta"
+	local por = oficina(objetos)
+	local tecido = if ferreiro then rgb(74,46,32) else rgb(214,202,176)
+	local barra = if ferreiro then rgb(52,32,24) else rgb(142,58,44)
+	local material = if ferreiro then Enum.Material.Leather else pano
+	local t, q = tronco.Size, quadril.Size
+	local frente = -t.Z/2-.24
+	por(tronco,"Peito do avental",v(t.X*.62,t.Y*.72,.08),cf(0,-t.Y*.1,frente),tecido,material)
+	por(tronco,"Barra do peito",v(t.X*.64,.1,.1),cf(0,t.Y*.26,frente),barra,material)
+	for _, lado in {-1,1} do
+		por(tronco,"Alça do avental",v(.13,t.Y*.36,.07),cf(lado*t.X*.24,t.Y*.38,frente+.06)*giro(-16,0,0),barra,material)
+	end
+	por(quadril,"Cinto",v(t.X*1.06,.2,t.Z+.5),cf(0,q.Y*.35,0),barra,Enum.Material.Leather)
+	por(quadril,"Saia do avental",v(t.X*.86,1.25,.08),cf(0,-.42,frente-.05)*giro(3,0,0),tecido,material)
+	por(quadril,"Bolso",v(t.X*.4,.4,.07),cf(.1,-.3,frente-.1)*giro(3,0,0),barra,material)
+	if ferreiro then
+		local cabo = cf(0,-.12,-.05)*giro(-90,0,0)
+		por(direita,"Cabo do martelo",v(.2,1.9,.2),cabo*cf(0,.45,0),rgb(104,70,44),Enum.Material.Wood)
+		por(direita,"Cabeça do martelo",v(.5,.5,1.05),cabo*cf(0,1.38,0),ferro,metal)
+		por(direita,"Aro do martelo",v(.54,.54,.16),cabo*cf(0,1.38,0),rgb(120,96,66),metal)
+	else
+		por(esquerda,"Pano de prato",v(.5,.9,.14),cf(-.05,-.5,0)*giro(0,0,6),rgb(228,220,200),pano)
+		por(direita,"Caneca",v(.42,.5,.42),cf(0,-.12,-.3),rgb(150,108,58),metal)
+		por(direita,"Espuma da caneca",v(.36,.12,.36),cf(0,.16,-.3),rgb(244,236,214),pano)
+	end
+	objetos.Parent = modelo
+	respirar(humano)
 end
 
 -- Malhas próprias modeladas no Blender por tools/armas.py. A origem de cada
@@ -353,6 +401,58 @@ local function arco(arma: Model, cabo: BasePart)
 	end
 end
 
+-- Põe as malhas da arma em volta da pega.
+local function rechear(arma: Model, cabo: BasePart, tipo: string, item: string?, dono: string)
+	if tipo == "Arco" then
+		arco(arma,cabo)
+	else
+		local molde = item and malhas[item] or (if tipo == "Espada" and dono == "Bandido" then "Sabre" else tipo)
+		for _, parte in (armas:FindFirstChild(molde) :: Instance):GetChildren() do
+			colocar(arma, molde, parte.Name, cabo, cf())
+		end
+		ponto("Base", cabo, laminas[molde][1])
+		ponto("Ponta", cabo, laminas[molde][2])
+	end
+	acabar(arma, item)
+end
+
+-- Armas nas costas: a lâmina cruza por trás com a pega no ombro direito e o escudo vai por cima.
+-- A adaga fica deitada na cintura. O plano acompanha a queda do manto.
+local function guardar(modelo: Model, tipo: string, escudo: boolean, item: string?, itemEscudo: string?)
+	local tronco = membro(modelo,"UpperTorso","Torso")
+	if not tronco then return end
+	local guardadas = Instance.new("Model")
+	guardadas.Name = "Armas guardadas"
+	local fundo = tronco.Size.Z/2 + .47
+	local plano = cf(0,0,fundo)*giro(-10,0,0)
+	-- Com a carga da missão nas costas, tudo vai para a cintura e o escudo fica de fora.
+	local carregando = modelo:FindFirstChild("Carga nas costas") ~= nil
+	local pose = if carregando and tipo ~= "Adaga" then cf(-1.2,-.9,-.35)*giro(128,0,0)
+		elseif tipo == "Arco" then plano*giro(0,0,32)*giro(0,90,0)
+		elseif tipo == "Adaga" then plano*cf(.75,-1,.05)*giro(0,0,98)
+		else plano*cf(1,1,0)*giro(0,0,145)
+	local arma = Instance.new("Model")
+	arma.Name = "Arma"
+	local cabo = oficina(arma)(tronco,"Eixo guardado",v(.2,.2,.2),pose,sola,pano)
+	cabo.Transparency = 1
+	rechear(arma,cabo,tipo,item,modelo.Name)
+	arma.Parent = guardadas
+	if escudo and tipo ~= "Arco" and not carregando then
+		local placa = Instance.new("Model")
+		placa.Name = "Escudo"
+		local folga = if tipo == "Machado" then .5 elseif tipo == "Adaga" then .16 else .3
+		for _, nome in { "Aro", "Face", "Costas", "Emblema" } do
+			colocar(placa,"Escudo",nome,tronco,plano*cf(0,-.2,folga)*giro(0,180,0))
+		end
+		acabar(placa,itemEscudo)
+		placa.Parent = guardadas
+	end
+	for _, parte in guardadas:GetDescendants() do
+		if parte:IsA("BasePart") then parte.Massless, parte.CanCollide, parte.CanTouch, parte.CanQuery = true, false, false, false end
+	end
+	guardadas.Parent = modelo
+end
+
 local function montar(modelo: Model, tipo: string, item: string?): Motor6D?
 	local r6 = modelo:FindFirstChild("Right Arm") ~= nil
 	-- O arco vai na mão esquerda. A direita puxa a corda.
@@ -381,17 +481,7 @@ local function montar(modelo: Model, tipo: string, item: string?): Motor6D?
 	local cabo = por(mao,"Eixo da pega",v(.2,1,.2),pose,sola,pano,"livre")
 	cabo.Transparency = 1
 	arma.PrimaryPart = cabo
-	if tipo == "Arco" then
-		arco(arma,cabo)
-	else
-		local molde = item and malhas[item] or (if tipo == "Espada" and modelo.Name == "Bandido" then "Sabre" else tipo)
-		for _, parte in (armas:FindFirstChild(molde) :: Instance):GetChildren() do
-			colocar(arma, molde, parte.Name, cabo, cf())
-		end
-		ponto("Base", cabo, laminas[molde][1])
-		ponto("Ponta", cabo, laminas[molde][2])
-	end
-	acabar(arma, item)
+	rechear(arma,cabo,tipo,item,modelo.Name)
 	local junta = Instance.new("Motor6D")
 	junta.Name = "Empunhadura da espada"
 	junta.Part0, junta.Part1, junta.C0 = mao,cabo,pose
@@ -403,6 +493,18 @@ end
 -- Sem as peças, usa o acabamento original das malhas, como no cavaleiro da vila.
 function Trajes.equipar(modelo: Model, arma: string, escudo: boolean, itemArma: string?, itemEscudo: string?): Motor6D?
 	if arma~="Espada" and arma~="Adaga" and arma~="Machado" and arma~="Arco" then return nil end
+	-- ModoArma: "Costas" guarda tudo, "Nenhuma" tira de vista (dormindo) e vazio deixa na mão.
+	local modo = modelo:GetAttribute("ModoArma")
+	local guardadas = modelo:FindFirstChild("Armas guardadas")
+	if guardadas then guardadas:Destroy() end
+	if modo == "Costas" or modo == "Nenhuma" then
+		for _, nome in { "Espada de guarda", "Escudo da costa" } do
+			local naMao = modelo:FindFirstChild(nome)
+			if naMao then naMao:Destroy() end
+		end
+		if modo == "Costas" then guardar(modelo,arma,escudo,itemArma,itemEscudo) end
+		return nil
+	end
 	local anterior = modelo:FindFirstChild("Escudo da costa")
 	local braco = membro(modelo,"LeftLowerArm","Left Arm")
 	if anterior then

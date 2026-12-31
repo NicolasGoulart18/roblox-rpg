@@ -117,7 +117,7 @@ rail(-5.3,5.3,-15.6,UP)
 # Letreiro da frente. O nome entra no Studio.
 box(0,-16.05,9.55,9.4,.26,1.7,oak)
 for z in (8.75,10.35): box(0,-16.15,z,9.7,.3,.2,iron)
-# A retirar na próxima exportação: sino pendurado no canto da fachada.
+# Sino pendurado no canto da fachada, mantido como enfeite.
 beam((11.8,-11,9.2),(11.8,-15.2,9.2),.36,.36)
 beam((11.8,-11.3,6.6),(11.8,-14,9),.3,.3,oak)
 beam((11.8,-14.6,8),(11.8,-14.6,9.2),.14,.14,iron)

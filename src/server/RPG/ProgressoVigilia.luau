@@ -310,6 +310,14 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			elseif not Missao.derrotar(perfil) then return end
 			publicar(jogador, perfil)
 		end,
+		-- Moedas achadas ou ganhas nos lugares do mapa. O valor já vem decidido do servidor.
+		premiar = function(jogador: Player, moedas: number): boolean
+			local perfil = perfis[jogador]
+			if not perfil or not perfil.armaInicial then return false end
+			perfil.saldos.moedas += moedas
+			publicar(jogador, perfil)
+			return true
+		end,
 		defesa = function(jogador: Player): number
 			local perfil = perfis[jogador]
 			return if perfil then Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura else 0

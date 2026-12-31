@@ -1,4 +1,5 @@
 --!strict
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Trajes = require(script.Parent.Trajes)
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
@@ -21,6 +22,8 @@ local COMBO = {
 	{ nome = "Revés", contato = 0.21, duracao = 0.53, forca = 1 },
 	{ nome = "Martelo", contato = 0.32, duracao = 0.71, forca = 1.4 },
 }
+local DESCANSO = Catalogo.lugares.dormir.folego -- fôlego a mais por segundo para quem dormiu
+local SACADA = 6 -- segundos com a arma na mão depois de puxá-la em lugar de paz
 local JANELA_COMBO = 0.72 -- após recuperar a postura
 local PESADO = { nome = "Pesado", contato = 0.56, duracao = 1.07, forca = 2 }
 local RIPOSTA = { nome = "Riposta", contato = 0.16, duracao = 0.51, forca = 1.6 }
@@ -57,6 +60,7 @@ type Lutador = {
 	folego: number,
 	ultimoPedido: number,
 	proximaAcao: number,
+	sacadaAte: number, -- até quando a arma fica na mão dentro de um lugar de paz
 	guardaAte: number,
 	aparou: boolean,
 	esquivaAte: number,
@@ -352,16 +356,56 @@ function Combate.iniciar(
 		}
 	end
 
-	local function prepararJogador(jogador: Player)
-		local function vestirArma(personagem: Model)
-			if not jogador:GetAttribute("ArmaInicial") then return end
-			Trajes.equipar(personagem, jogador:GetAttribute("Arma") or "Espada", jogador:GetAttribute("Escudo") == true,
-				jogador:GetAttribute("ArmaItem"), jogador:GetAttribute("EscudoItem"))
+	local function vestirArma(jogador: Player, personagem: Model)
+		if not jogador:GetAttribute("ArmaInicial") then return end
+		Trajes.equipar(personagem, jogador:GetAttribute("Arma") or "Espada", jogador:GetAttribute("Escudo") == true,
+			jogador:GetAttribute("ArmaItem"), jogador:GetAttribute("EscudoItem"))
+	end
+
+	-- Lugares de paz são caixas invisíveis com a etiqueta LugarCalmo, como a estalagem.
+	local function emPaz(posicao: Vector3, folga: number): boolean
+		for _, lugar in CollectionService:GetTagged("LugarCalmo") do
+			if lugar:IsA("BasePart") then
+				local p, meio = lugar.CFrame:PointToObjectSpace(posicao), lugar.Size / 2 + Vector3.one * folga
+				if math.abs(p.X) < meio.X and math.abs(p.Y) < meio.Y and math.abs(p.Z) < meio.Z then return true end
+			end
 		end
+		return false
+	end
+
+	-- Guarda a arma em lugar de paz ou ao sentar, e a devolve à mão na saída.
+	local function ajustarArma(jogador: Player, estado: Lutador, agora: number)
+		local personagem = estado.personagem
+		local humanoide, raiz = vivo(personagem)
+		if not humanoide or not raiz or agora < estado.proximaAcao or not jogador:GetAttribute("ArmaInicial") then return end
+		-- Para sair é preciso passar um pouco da porta. Assim a arma não vai e volta na soleira.
+		local antes = personagem:GetAttribute("ModoArma")
+		local modo: string? = nil
+		if raiz.Anchored then
+			modo = "Nenhuma"
+		elseif humanoide.Sit or (agora >= estado.sacadaAte and emPaz(raiz.Position, if antes then 3 else 0)) then
+			modo = "Costas"
+		end
+		if modo == antes then return end
+		if modo then estado.guardaAte, estado.ripostaAte = 0, 0 end
+		personagem:SetAttribute("ModoArma", modo)
+		-- Em pé, a mão vai ao ombro e a troca acontece quando ela chega lá.
+		if humanoide.Sit or modo == "Nenhuma" or antes == "Nenhuma" then
+			vestirArma(jogador, personagem)
+		else
+			estado.proximaAcao = agora + 0.5
+			jogador:SetAttribute("OcupadoAte", workspace:GetServerTimeNow() + 0.5)
+			animar(personagem, "Guardar", 0.26, 0.6, function()
+				if personagem.Parent and jogador.Character == personagem then vestirArma(jogador, personagem) end
+			end)
+		end
+	end
+
+	local function prepararJogador(jogador: Player)
 		local function prepararPersonagem(personagem: Model)
 			local estado: Lutador = {
 				personagem = personagem, folego = FOLEGO_MAXIMO + bonus(jogador, "FolegoExtra"), combo = 0, ultimoPedido = -1,
-				proximaAcao = 0, guardaAte = 0, aparou = false, esquivaAte = 0, recuperarApos = 0, ripostaAte = 0,
+				proximaAcao = 0, guardaAte = 0, aparou = false, esquivaAte = 0, recuperarApos = 0, ripostaAte = 0, sacadaAte = 0,
 			}
 			lutadores[jogador] = estado
 			jogador:SetAttribute("Folego", estado.folego)
@@ -372,13 +416,13 @@ function Combate.iniciar(
 			prepararMorte(personagem, humanoide)
 			personagem:WaitForChild(if humanoide.RigType == Enum.HumanoidRigType.R15 then "RightHand" else "Right Arm", 5)
 			if jogador.Character == personagem then
-				vestirArma(personagem)
+				vestirArma(jogador, personagem)
 			end
 		end
 
 		jogador.CharacterAdded:Connect(prepararPersonagem)
 		jogador.CharacterAppearanceLoaded:Connect(function(personagem)
-			if jogador.Character == personagem then vestirArma(personagem) end
+			if jogador.Character == personagem then vestirArma(jogador, personagem) end
 		end)
 		if jogador.Character then
 			task.spawn(prepararPersonagem, jogador.Character)
@@ -407,6 +451,8 @@ function Combate.iniciar(
 		if not estado or estado.personagem ~= jogador.Character or not humanoide or not raiz then
 			return
 		end
+		-- Sentado ou deitado não luta.
+		if humanoide.Sit or raiz.Anchored then return end
 		local agora = os.clock()
 		if agora - estado.ultimoPedido < 0.09 then
 			return
@@ -414,6 +460,15 @@ function Combate.iniciar(
 		estado.ultimoPedido = agora
 		if agora < estado.proximaAcao then
 			return
+		end
+
+		-- Com a arma guardada, o primeiro pedido de luta só a puxa.
+		if pedido == "Atacar" or pedido == "Pesado" or pedido == "Defender" then
+			estado.sacadaAte = agora + SACADA
+			if estado.personagem:GetAttribute("ModoArma") then
+				ajustarArma(jogador, estado, agora)
+				return
+			end
 		end
 
 		local arma = jogador:GetAttribute("Arma") or "Espada"
@@ -793,9 +848,11 @@ function Combate.iniciar(
 			local intervalo = agora - anterior
 			anterior = agora
 			for jogador, estado in lutadores do
+				ajustarArma(jogador, estado, agora)
 				local maximo = FOLEGO_MAXIMO + bonus(jogador, "FolegoExtra")
+				local descansado = workspace:GetServerTimeNow() < bonus(jogador, "DescansadoAte")
 				if estado.folego < maximo and agora >= estado.recuperarApos and vivo(estado.personagem) then
-					estado.folego = math.min(maximo, estado.folego + intervalo * (RECUPERACAO + bonus(jogador, "RegenExtra")))
+					estado.folego = math.min(maximo, estado.folego + intervalo * (RECUPERACAO + bonus(jogador, "RegenExtra") + (if descansado then DESCANSO else 0)))
 					jogador:SetAttribute("Folego", math.round(estado.folego))
 				end
 			end

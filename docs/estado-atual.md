@@ -1,10 +1,23 @@
 # Estado atual do RPG
 
+## Estalagem e forja interativas (31/12/2026, Sabrina)
+
+- Primeira leva do mapa interativo, à espera da aprovação visual do proprietário. Ordem combinada depois dela: baús escondidos com o caminho da primeira missão; gavetas com dono em duas ou três casas; o restante do mapa.
+- Estalagem: estalajadeiro com falas, 17 assentos, ensopado que enche a vida (a cada 45 s), três camas que enchem a vida e dão fôlego extra por 5 minutos, e um baú escondido no quarto (5 a 15 moedas, a cada 10 minutos por jogador).
+- Forja: ferreiro com falas e bigorna. Três marteladas pagam 4 moedas, a cada 5 minutos. Ele ainda não vende.
+- Pontos de uso: `ProximityPrompt` com a etiqueta `UsoVigilia` e o atributo `Uso`. `Lugares.luau` confere vida, distância, espera e luta recente, e paga; `Lugares.local.luau` só mostra. Valores em `Catalogo.lugares`. Serve para o resto do mapa.
+- A pedido do proprietário, a arma e o escudo vão para as costas dentro da estalagem e ao sentar, com gesto, e voltam à mão na saída. Atacar ou defender lá dentro puxa a arma. A área é uma caixa invisível com a etiqueta `LugarCalmo`. Com a carga da missão nas costas, a arma vai para a cintura.
+- Testado em Play local, com posição e vida ajustadas por script: comer, recusa logo após dano, dormir, sentar, levantar, conversa com o estalajadeiro e com o ferreiro, bigorna, baú, guardar, puxar e golpear um bandido. `tests/missao-vigilia.luau` passou. Sem erros no console.
+- Revisor (subagente, só leitura), duas rodadas: sem falha grave. Corrigidos sono com morte, cama ocupada, cura no meio da luta, guarda valendo com a arma nas costas e troca repetida na porta. Aceito por ora: o servidor confere distância, não parede.
+- Não testados: celular, dois jogadores, sons ouvidos por uma pessoa e arma na cintura com a carga.
+- Quando houver salvamento, as esperas do baú e da bigorna precisam ser salvas junto, senão reconectar vira fonte de moedas.
+- Ideia do proprietário, em discussão e sem início: o ferreiro junta três armas iguais em uma de raridade melhor, com mini inventário, animação na bigorna e a peça girando na tela.
+
 ## Sino partido fora do jogo (31/12/2026, Sabrina)
 
 - O proprietário descartou o sino partido: era só um nome antigo e não entra em itens, lugares, chefes ou textos.
 - Trocados: a arma épica virou Martelo de bronze (`martelo_bronze`), a estalagem virou Estalagem da Enseada no mapa e no letreiro, e o nome saiu dos documentos. Nomes escolhidos pela Sabrina, podem mudar.
-- Falta: tirar o sino pequeno pendurado na fachada da estalagem, que faz parte da malha `Casca`. Sai quando a estalagem receber as interações, com nova exportação do Blender. As malhas do martelo seguem com o nome interno `Sino`.
+- O proprietário decidiu manter o sino pequeno da fachada da estalagem, como enfeite e ponto turístico. As malhas do martelo seguem com o nome interno `Sino`.
 
 ## Direção do mapa: lugares interativos (31/12/2026, Sabrina)
 

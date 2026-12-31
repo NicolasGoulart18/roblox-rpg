@@ -1,0 +1,160 @@
+--!strict
+-- O que o jogador pode usar nos lugares do mapa: sentar, comer, dormir, bater na bigorna e abrir baús.
+-- Cada ponto é um ProximityPrompt com a etiqueta UsoVigilia e o atributo Uso. O servidor confere e paga.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
+
+local Lugares = {}
+local ETIQUETA = "UsoVigilia"
+local FOLGA = 3
+local SONO = 3.2 -- segundos deitado, com a tela escura
+local CALMA = 6 -- segundos sem levar dano antes de comer ou dormir
+local REGRAS = Catalogo.lugares
+
+type Estado = { livreEm: { [string]: number }, ocupadoAte: number, golpes: number, feridoEm: number }
+type Uso = (jogador: Player, estado: Estado, personagem: Model, humanoide: Humanoid, raiz: BasePart, prompt: ProximityPrompt) -> ()
+
+function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, animar: (Model, string, number, number) -> ())
+	local aviso = Instance.new("RemoteEvent")
+	aviso.Name = "Lugar"
+	aviso.Parent = rede
+	local sorte = Random.new()
+	local estados: { [Player]: Estado } = {}
+
+	-- Quanto falta para usar de novo. Zero quando já pode.
+	local function falta(estado: Estado, chave: string): number
+		return math.max(0, (estado.livreEm[chave] or 0) - os.clock())
+	end
+	local function chaveDe(prompt: ProximityPrompt): string
+		local chave = prompt:GetAttribute("Chave")
+		return if typeof(chave) == "string" then chave else tostring(prompt:GetAttribute("Uso"))
+	end
+	local function recusar(jogador: Player, prompt: ProximityPrompt, motivo: string, segundos: number?)
+		aviso:FireClient(jogador, "Recusa", prompt, { motivo = motivo, segundos = segundos })
+	end
+
+	local function emLuta(estado: Estado): boolean
+		return os.clock() - estado.feridoEm < CALMA
+	end
+	local camas: { [Instance]: number } = {} -- até quando cada cama está ocupada
+
+	local USOS: { [string]: Uso } = {}
+
+	function USOS.Sentar(_, _, _, humanoide, _, prompt)
+		local assento = prompt.Parent
+		if assento and assento:IsA("Seat") and not assento.Occupant and not humanoide.Sit then assento:Sit(humanoide) end
+	end
+
+	function USOS.Comer(jogador, estado, _, humanoide, _, prompt)
+		local resta = falta(estado, "Comer")
+		if resta > 0 then recusar(jogador, prompt, "Comer", resta) return end
+		if humanoide.Health >= humanoide.MaxHealth then recusar(jogador, prompt, "Cheio") return end
+		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
+		estado.livreEm.Comer = os.clock() + REGRAS.comer.espera
+		humanoide.Health = humanoide.MaxHealth
+		aviso:FireClient(jogador, "Comer", prompt, { espera = REGRAS.comer.espera })
+	end
+
+	function USOS.Dormir(jogador, estado, personagem, humanoide, raiz, prompt)
+		local resta = (tonumber(jogador:GetAttribute("DescansadoAte")) or 0) - workspace:GetServerTimeNow()
+		if resta > 0 then recusar(jogador, prompt, "Dormir", resta) return end
+		local cama = prompt.Parent
+		if not cama or not cama:IsA("BasePart") or humanoide.Sit or raiz.Anchored then return end
+		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
+		if (camas[cama] or 0) > os.clock() then recusar(jogador, prompt, "Ocupada") return end
+		camas[cama] = os.clock() + SONO
+		estado.ocupadoAte = os.clock() + SONO + 0.5
+		local volta = raiz.CFrame
+		raiz.Anchored = true
+		-- O ponto da cama olha para a cabeceira. O corpo deita de costas, com a cabeça para lá.
+		personagem:PivotTo(cama.CFrame * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(math.pi / 2, 0, 0))
+		aviso:FireClient(jogador, "Dormir", prompt, { tempo = SONO, dura = REGRAS.dormir.dura })
+		task.delay(SONO, function()
+			-- Quem morreu dormindo fica com a queda do combate.
+			if jogador.Character ~= personagem or not raiz.Parent or humanoide.Health <= 0 then return end
+			local ferido = emLuta(estado)
+			personagem:PivotTo(volta)
+			raiz.Anchored = false
+			if ferido then recusar(jogador, prompt, "Luta") return end
+			humanoide.Health = humanoide.MaxHealth
+			jogador:SetAttribute("DescansadoAte", workspace:GetServerTimeNow() + REGRAS.dormir.dura)
+		end)
+	end
+
+	function USOS.Bigorna(jogador, estado, personagem, humanoide, _, prompt)
+		local resta = falta(estado, "Bigorna")
+		if resta > 0 then recusar(jogador, prompt, "Bigorna", resta) return end
+		if humanoide.Sit then return end
+		estado.ocupadoAte = os.clock() + 0.75
+		estado.golpes += 1
+		local golpe = estado.golpes
+		animar(personagem, "Martelo", 0.32, 0.71)
+		if golpe >= REGRAS.bigorna.golpes then
+			estado.golpes = 0
+			estado.livreEm.Bigorna = os.clock() + REGRAS.bigorna.espera
+		end
+		task.delay(0.32, function()
+			aviso:FireAllClients("Martelada", prompt, { golpe = golpe, golpes = REGRAS.bigorna.golpes })
+			if golpe >= REGRAS.bigorna.golpes and premiar(jogador, REGRAS.bigorna.moedas) then
+				aviso:FireClient(jogador, "Pagamento", prompt, { moedas = REGRAS.bigorna.moedas })
+			end
+		end)
+	end
+
+	function USOS.Bau(jogador, estado, _, _, _, prompt)
+		local chave = chaveDe(prompt)
+		local resta = falta(estado, chave)
+		if resta > 0 then recusar(jogador, prompt, "Bau", resta) return end
+		local moedas = sorte:NextInteger(REGRAS.bau.moedas[1], REGRAS.bau.moedas[2])
+		if not premiar(jogador, moedas) then return end
+		estado.livreEm[chave] = os.clock() + REGRAS.bau.espera
+		aviso:FireClient(jogador, "Bau", prompt, { moedas = moedas, espera = REGRAS.bau.espera })
+	end
+
+	local function ligar(prompt: Instance)
+		if not prompt:IsA("ProximityPrompt") then return end
+		local uso = USOS[tostring(prompt:GetAttribute("Uso"))]
+		local parte = prompt.Parent
+		if not uso or not parte or not parte:IsA("BasePart") then
+			warn("Ponto de uso sem função: " .. prompt:GetFullName())
+			return
+		end
+		if parte:IsA("Seat") then
+			parte:GetPropertyChangedSignal("Occupant"):Connect(function() prompt.Enabled = parte.Occupant == nil end)
+		end
+		prompt.Triggered:Connect(function(jogador)
+			local estado, personagem = estados[jogador], jogador.Character
+			local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
+			local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+			if not estado or not personagem or not humanoide or humanoide.Health <= 0 or not raiz or not raiz:IsA("BasePart")
+				or os.clock() < estado.ocupadoAte or not jogador:GetAttribute("ArmaInicial")
+				or (raiz.Position - parte.Position).Magnitude > prompt.MaxActivationDistance + FOLGA then return end
+			uso(jogador, estado, personagem, humanoide, raiz, prompt)
+		end)
+	end
+
+	local function entrar(jogador: Player)
+		estados[jogador] = { livreEm = {}, ocupadoAte = 0, golpes = 0, feridoEm = -math.huge }
+		local function vigiar(personagem: Model)
+			local humanoide = personagem:WaitForChild("Humanoid", 10)
+			if not humanoide or not humanoide:IsA("Humanoid") then return end
+			local vida = humanoide.Health
+			humanoide.HealthChanged:Connect(function(nova)
+				local estado = estados[jogador]
+				if nova < vida and estado then estado.feridoEm = os.clock() end
+				vida = nova
+			end)
+		end
+		jogador.CharacterAdded:Connect(vigiar)
+		if jogador.Character then task.spawn(vigiar, jogador.Character) end
+	end
+	Players.PlayerAdded:Connect(entrar)
+	Players.PlayerRemoving:Connect(function(jogador) estados[jogador] = nil end)
+	for _, jogador in Players:GetPlayers() do entrar(jogador) end
+	CollectionService:GetInstanceAddedSignal(ETIQUETA):Connect(ligar)
+	for _, prompt in CollectionService:GetTagged(ETIQUETA) do ligar(prompt) end
+end
+
+return Lugares

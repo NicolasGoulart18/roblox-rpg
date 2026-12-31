@@ -91,6 +91,10 @@ conversar.AnchorPoint, conversar.Visible = Vector2.new(0.5, 0.5), false
 -- O botão do centro serve para falar, recolher a carga e abrir o baú.
 local CONVITES: { [string]: string } = { ["Falar com a vigia"] = "Falar com o vigia", ["Pegar a carga"] = "Pegar a carga", ["Abrir o baú"] = "Abrir o baú" }
 local convite: ProximityPrompt? = nil
+-- Os pontos de uso do mapa trazem o próprio texto no prompt.
+local function textoDoConvite(prompt: ProximityPrompt): string?
+	return CONVITES[prompt.Name] or (if prompt:HasTag("UsoVigilia") or prompt.Name == "Conversar" then prompt.ActionText else nil)
+end
 
 local function rotular()
 	local teclado = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
@@ -98,7 +102,7 @@ local function rotular()
 	inventario.Text = if teclado then Pecas.comTecla("Inventário", "B", 14) else "Inventário"
 	evoluir.Text = if pontos > 0 then "Evoluir +" .. pontos elseif teclado then Pecas.comTecla("Evoluir", "T", 14) else "Evoluir"
 	evoluir.BackgroundColor3 = if pontos > 0 then cores.vinho else cores.madeira
-	local chamada = if convite then CONVITES[convite.Name] else "Falar com o vigia"
+	local chamada = if convite then textoDoConvite(convite) or "" else "Falar com o vigia"
 	conversar.Text = if teclado then Pecas.comTecla(chamada, "E", 16) else chamada
 end
 
@@ -169,7 +173,7 @@ UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotular)
 
 -- O convite aparece perto do vigia ou da carga.
 ProximityPromptService.PromptShown:Connect(function(prompt)
-	if CONVITES[prompt.Name] then
+	if textoDoConvite(prompt) then
 		convite = prompt
 		rotular()
 		conversar.Visible = true

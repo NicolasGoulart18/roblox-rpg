@@ -1,0 +1,234 @@
+--!strict
+-- Efeitos de quem usa os lugares do mapa: comer, dormir, bater na bigorna e abrir baús achados.
+-- O servidor já conferiu e pagou. Aqui é só apresentação.
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
+local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
+
+local jogador = Players.LocalPlayer
+local playerGui = jogador:WaitForChild("PlayerGui")
+local aviso = ReplicatedStorage:WaitForChild("Vigilia"):WaitForChild("Lugar") :: RemoteEvent
+local px, rgb = UDim2.fromOffset, Color3.fromRGB
+local cores, escrever = Pecas.cores, Pecas.escrever
+local VERDE = { claro = rgb(236, 255, 214), cor = rgb(120, 220, 96), fundo = rgb(34, 120, 52) }
+local AZUL = { claro = rgb(226, 242, 255), cor = rgb(104, 164, 255), fundo = rgb(36, 60, 180) }
+local BRASA = { claro = rgb(255, 240, 200), cor = rgb(255, 150, 50), fundo = rgb(200, 60, 16) }
+local OURO = { claro = rgb(255, 246, 214), cor = rgb(255, 186, 70), fundo = rgb(190, 96, 20) }
+
+-- RECADO NO ALTO DA TELA
+local tela = Instance.new("ScreenGui")
+tela.Name = "RecadoDoLugar"
+tela.ResetOnSpawn = false
+tela.DisplayOrder = 8
+tela.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+tela.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+tela.Enabled = false
+local caixa, folha = Pecas.painel(tela, "Recado")
+caixa.AnchorPoint, caixa.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 14)
+local escala = Instance.new("UIScale")
+escala.Parent = caixa
+local titulo = escrever(folha, "Titulo", "", Enum.Font.GrenzeGotisch, cores.vinho)
+local texto = escrever(folha, "Texto", "", Enum.Font.Garamond, cores.tinta)
+for _, t in { titulo, texto } do t.TextXAlignment = Enum.TextXAlignment.Center end
+texto.TextWrapped = true
+tela.Parent = playerGui
+
+local vez = 0
+local function recado(cabeca: string, corpo: string)
+	vez += 1
+	local minha = vez
+	local compacto = tela.AbsoluteSize.X < 620 or tela.AbsoluteSize.Y < 480
+	local largura = if compacto then 264 else 380
+	caixa.Size = px(largura, if compacto then 88 else 112)
+	-- Em tela estreita, sai de cima das barras de vida: vai para o lado livre ou para o meio.
+	local espaco, barras = tela.AbsoluteSize.X, if compacto then 250 else 340
+	if espaco < 10 or (espaco - largura) / 2 >= barras then
+		caixa.Position = UDim2.new(0.5, 0, 0, 14)
+	elseif espaco - barras >= largura + 12 then
+		caixa.Position = px((espaco + barras) / 2, 14)
+	else
+		caixa.Position = UDim2.fromScale(0.5, 0.45)
+	end
+	titulo.TextSize, texto.TextSize = if compacto then 25 else 34, if compacto then 16 else 21
+	titulo.Position, titulo.Size = px(12, if compacto then 6 else 10), UDim2.new(1, -24, 0, if compacto then 28 else 38)
+	texto.Position, texto.Size = px(14, if compacto then 34 else 48), UDim2.new(1, -28, 1, if compacto then -38 else -54)
+	titulo.Text, texto.Text = cabeca, corpo
+	escala.Scale = 0.6
+	tela.Enabled = true
+	TweenService:Create(escala, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(3.4, function()
+		if vez == minha then tela.Enabled = false end
+	end)
+end
+
+local function quanto(segundos: number): string
+	if segundos < 60 then return string.format("%d segundos", math.max(1, math.ceil(segundos))) end
+	local minutos = math.ceil(segundos / 60)
+	return if minutos == 1 then "1 minuto" else minutos .. " minutos"
+end
+
+local function meuCorpo(): (Vector3?, BasePart?)
+	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+	if raiz and raiz:IsA("BasePart") then return raiz.Position, raiz end
+	return nil, nil
+end
+
+-- CORTINA DO SONO
+local noite = Instance.new("ScreenGui")
+noite.Name, noite.ResetOnSpawn, noite.DisplayOrder, noite.IgnoreGuiInset, noite.Enabled = "Sono", false, 20, true, false
+local escuro = Instance.new("Frame")
+escuro.Size, escuro.BackgroundColor3, escuro.BorderSizePixel, escuro.BackgroundTransparency = UDim2.fromScale(1, 1), rgb(6, 7, 16), 0, 1
+escuro.Parent = noite
+local sonho = escrever(escuro, "Sonho", "Dormindo...", Enum.Font.GrenzeGotisch, rgb(196, 208, 240))
+sonho.AnchorPoint, sonho.Position, sonho.Size, sonho.TextSize = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), px(420, 70), 48
+sonho.TextXAlignment, sonho.TextTransparency = Enum.TextXAlignment.Center, 1
+noite.Parent = playerGui
+
+local tampas: { [Model]: boolean } = {}
+local function girar(tampa: Model, fechada: CFrame, de: number, para: number, tempo: number)
+	local inicio = os.clock()
+	while tampa.Parent do
+		local t = math.min(1, (os.clock() - inicio) / tempo)
+		tampa:PivotTo(fechada * CFrame.Angles(math.rad(de + (para - de) * TweenService:GetValue(t, Enum.EasingStyle.Back, Enum.EasingDirection.Out)), 0, 0))
+		if t >= 1 then return end
+		RunService.PreRender:Wait()
+	end
+end
+
+local ACOES: { [string]: (ponto: BasePart, prompt: ProximityPrompt, dados: any) -> () } = {}
+
+local RECUSAS: { [string]: (number) -> (string, string) } = {
+	Cheio = function() return "Barriga cheia", "Sua vida já está completa. Guarde o ensopado para depois da briga." end,
+	Comer = function(s) return "A panela esvaziou", "Tem mais ensopado em " .. quanto(s) .. "." end,
+	Dormir = function(s) return "Sem sono", "Você ainda está descansado por " .. quanto(s) .. "." end,
+	Luta = function() return "Agora não", "Espere a briga acabar e tente de novo." end,
+	Ocupada = function() return "Cama ocupada", "Alguém já está dormindo aqui." end,
+	Bigorna = function(s) return "Serviço feito", "O ferreiro terá mais trabalho em " .. quanto(s) .. "." end,
+	Bau = function(s) return "Baú vazio", "Volte em " .. quanto(s) .. "." end,
+}
+function ACOES.Recusa(ponto, _, dados)
+	local montar = RECUSAS[dados.motivo]
+	if montar then recado(montar(dados.segundos or 0)) end
+	Efeitos.som("Bloqueio", ponto.Position, 0.7)
+end
+
+function ACOES.Comer(ponto, prompt, dados)
+	local onde, raiz = meuCorpo()
+	if onde and raiz then
+		Efeitos.som("Tchim", onde, 1.15)
+		Brilhos.espirais(onde - Vector3.new(0, 2.6, 0), VERDE, 3, 2, 4.4, 1.5)
+		Brilhos.aneis(onde - Vector3.new(0, 2.8, 0), VERDE, 6, 2)
+		Brilhos.centelhas(onde, VERDE, 22, 0.6, 1.2)
+		Brilhos.lampada(onde, VERDE.cor, 12, 1.4, 1.4)
+	end
+	recado("Vida cheia!", "O ensopado da casa curou você.")
+	-- O caldo some da tigela até a panela encher de novo.
+	prompt.Enabled = false
+	local mostra = ponto.Parent and ponto.Parent:FindFirstChild("Caldo")
+	local vapor = mostra and mostra:FindFirstChildOfClass("ParticleEmitter")
+	if mostra and mostra:IsA("BasePart") then mostra.LocalTransparencyModifier = 1 end
+	if vapor then vapor.Enabled = false end
+	task.delay(dados.espera, function()
+		prompt.Enabled = true
+		if mostra and mostra:IsA("BasePart") then mostra.LocalTransparencyModifier = 0 end
+		if vapor then vapor.Enabled = true end
+	end)
+end
+
+function ACOES.Dormir(_, _, dados)
+	noite.Enabled = true
+	TweenService:Create(escuro, TweenInfo.new(0.7, Enum.EasingStyle.Sine), { BackgroundTransparency = 0 }):Play()
+	TweenService:Create(sonho, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, false, 0.5), { TextTransparency = 0.1 }):Play()
+	task.wait(dados.tempo + 0.2)
+	TweenService:Create(sonho, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+	TweenService:Create(escuro, TweenInfo.new(0.9, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 }):Play()
+	local descansou = (tonumber(jogador:GetAttribute("DescansadoAte")) or 0) > workspace:GetServerTimeNow()
+	local onde = meuCorpo()
+	if onde and descansou then
+		Efeitos.som("Tchim", onde, 0.95)
+		Efeitos.som("Sininhos", onde, 1.1)
+		Brilhos.espirais(onde - Vector3.new(0, 2.6, 0), AZUL, 3, 2.2, 5, 2)
+		Brilhos.aneis(onde - Vector3.new(0, 2.8, 0), AZUL, 7, 2)
+		Brilhos.centelhas(onde, AZUL, 30, 0.7, 2)
+		Brilhos.lampada(onde, AZUL.cor, 14, 1.5, 2)
+	end
+	if descansou then recado("Descansado!", "Vida cheia, e o fôlego volta mais rápido por " .. quanto(dados.dura) .. ".") end
+	task.wait(0.95)
+	noite.Enabled = false
+end
+
+function ACOES.Martelada(ponto, _, dados)
+	local onde = ponto.Position
+	local camera = workspace.CurrentCamera
+	if not camera or (camera.CFrame.Position - onde).Magnitude > 120 then return end
+	local fim = dados.golpe >= dados.golpes
+	Efeitos.som(if fim then "Aparo" else "Lamina", onde, 0.8 + 0.12 * dados.golpe)
+	Brilhos.centelhas(onde, BRASA, if fim then 60 else 26, if fim then 1 else 0.7)
+	Brilhos.lampada(onde + Vector3.yAxis, BRASA.cor, if fim then 16 else 10, if fim then 2.4 else 1.4, 0.5)
+	local meu = meuCorpo()
+	if meu and (meu - onde).Magnitude < 12 then Efeitos.tremer(if fim then 0.4 else 0.2) end
+	if fim then
+		Efeitos.som("Tchim", onde, 1)
+		Brilhos.aneis(onde, BRASA, 6, 2)
+	end
+end
+
+function ACOES.Pagamento(ponto, _, dados)
+	Efeitos.recompensa(ponto.Position + Vector3.yAxis, { xp = 0, moedas = dados.moedas })
+	recado("Bom trabalho!", "O ferreiro pagou " .. dados.moedas .. " moedas.")
+end
+
+function ACOES.Bau(ponto, prompt, dados)
+	local bau = ponto:FindFirstAncestorOfClass("Model")
+	local tampa = bau and bau:FindFirstChild("Tampa")
+	if not bau or not tampa or not tampa:IsA("Model") or tampas[tampa] then return end
+	tampas[tampa] = true
+	prompt.Enabled = false
+	local fechada = tampa:GetPivot()
+	local boca = ponto.Position + Vector3.new(0, ponto.Size.Y * 0.3, 0)
+	Efeitos.som("Bloqueio", boca, 0.6)
+	task.wait(0.3)
+	Efeitos.som("Quebra", boca, 1.2)
+	Efeitos.som("Tchim", boca, 1.2)
+	task.spawn(girar, tampa, fechada, 0, -78, 0.5)
+	Brilhos.lampada(boca + Vector3.yAxis, OURO.cor, 12, 1.6, 2.6)
+	Brilhos.coluna(boca - Vector3.new(0, 0.6, 0), OURO, 8, 1.6, 2)
+	Brilhos.centelhas(boca, OURO, 34, 0.8, 1.6)
+	Efeitos.recompensa(boca + Vector3.yAxis, { xp = 0, moedas = dados.moedas })
+	recado("Você achou um baú!", dados.moedas .. " moedas para a sua bolsa.")
+	task.wait(dados.espera - 0.3)
+	girar(tampa, fechada, -78, 0, 0.4)
+	prompt.Enabled = true
+	tampas[tampa] = nil
+end
+
+-- Já sentado, os outros assentos param de chamar e sobra o que dá para fazer dali, como comer.
+local function acompanhar(personagem: Model)
+	local humanoide = personagem:WaitForChild("Humanoid", 10)
+	if not humanoide or not humanoide:IsA("Humanoid") then return end
+	local function trocar(sentado: boolean)
+		for _, prompt in CollectionService:GetTagged("UsoVigilia") do
+			local assento = prompt.Parent
+			if prompt:IsA("ProximityPrompt") and assento and assento:IsA("Seat") then
+				prompt.Enabled = not sentado and assento.Occupant == nil
+			end
+		end
+	end
+	humanoide.Seated:Connect(trocar)
+	humanoide.Died:Connect(function() trocar(false) end)
+	trocar(false)
+end
+jogador.CharacterAdded:Connect(acompanhar)
+if jogador.Character then task.spawn(acompanhar, jogador.Character) end
+
+aviso.OnClientEvent:Connect(function(acao: string, prompt: Instance?, dados: any)
+	local fazer = ACOES[acao]
+	local ponto = prompt and prompt.Parent
+	-- O lugar pode não estar carregado neste aparelho.
+	if fazer and prompt and prompt:IsA("ProximityPrompt") and ponto and ponto:IsA("BasePart") then fazer(ponto, prompt, dados) end
+end)

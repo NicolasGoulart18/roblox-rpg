@@ -54,3 +54,7 @@ Também da conta Roblox, com o mesmo uso por ID. Os três usam Jaqueta de couro 
 ## Roupas do chefe dos bandidos
 
 Também da conta Roblox, com o mesmo uso por ID: Capacete de Bloxal, o Bárbaro (1377971447), Kon, o Esmagador – Barba (2585551363), Brafoneiras de Lobo Invernal (3237687929), Capa Sinistra (1772350677) e Cinto do ladrão (6532602239). Jaqueta, calças e botas são as mesmas dos bandidos.
+
+## Roupas do estalajadeiro e do ferreiro
+
+Também da conta Roblox, com o mesmo uso por ID. Os dois usam as Calças de motocicleta marrom e as Botas militares pretas já creditadas. Estalajadeiro: Curto e elegante marrom (6993758617), Bigode do Mestre do Disfarce (987022351) e Moletom tricotado bege (6984769289). Ferreiro: Coque Masculino (343584973), recolorido, Barba do Bárbaro (3131065332) e Camiseta básica cinza (9112474888). Aventais, martelo, caneca e pano são próprios, feitos com peças nativas.

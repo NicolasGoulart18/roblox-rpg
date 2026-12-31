@@ -21,6 +21,14 @@ local C = {
 			},
 		},
 	},
+	-- O que se usa nos lugares do mapa. Esperas em segundos, contadas por jogador.
+	-- Dormir dá fôlego extra por segundo durante "dura".
+	lugares = {
+		comer = { espera = 45 },
+		dormir = { dura = 300, folego = 6 },
+		bigorna = { golpes = 3, moedas = 4, espera = 300 },
+		bau = { moedas = { 5, 15 }, espera = 600 },
+	},
 	-- Quanto cada missão pede e paga. O servidor entrega; o cliente só mostra.
 	missoes = {
 		vigilia = { titulo = "Bandidos da costa", alvo = 3, vitoria = { xp = 20, moedas = 5 }, entrega = { xp = 140, moedas = 15, item = "botas_couro" } },

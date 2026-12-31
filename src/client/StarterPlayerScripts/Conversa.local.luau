@@ -1,5 +1,5 @@
 --!strict
--- Conversa com o vigia: retrato, falas curtas e respostas.
+-- Conversa com o vigia e com o povo da vila: retrato, falas curtas e respostas.
 -- Só apresenta e pede. O servidor confere a distância e decide aceite e recompensa.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -324,7 +324,39 @@ local falasChefe: { [string]: () -> Fala } = {
 		return { texto = "A trilha anda calma, mas bandido é como maré: sempre volta. E sempre tem um novo chefe naquele trono.", opcoes = { ate } }
 	end,
 }
+-- Quem não dá missão só conversa. O nome vem do atributo Quem, no prompt.
+local quem: string? = nil
+local PESSOAS: { [string]: () -> Fala } = {
+	Estalajadeiro = function()
+		return {
+			texto = "Entre, entre! Aqui tem fogo aceso, comida quente e cama limpa.",
+			opcoes = { { texto = "O que tem?", faz = function()
+				dizer({
+					texto = "O ensopado do balcão é por conta da casa e cura qualquer arranhão. As camas ficam lá em cima: quem dorme bem recupera o fôlego mais rápido.",
+					opcoes = { { texto = "Que mais?", faz = function()
+						dizer({ texto = "Um hóspede jurou que esqueceu um baú num dos quartos. Eu nunca achei. Se achar, é seu.", opcoes = { ate } })
+					end }, ate },
+				})
+			end }, ate },
+		}
+	end,
+	Ferreiro = function()
+		return {
+			texto = "Cuidado com as faíscas! Se veio olhar, olhe. Se veio trabalhar, melhor ainda.",
+			opcoes = {
+				{ texto = "Posso ajudar?", faz = function()
+					dizer({ texto = string.format("A bigorna está aí. %d marteladas bem dadas e eu pago pelo serviço.", Catalogo.lugares.bigorna.golpes), opcoes = { { texto = "Vamos lá", faz = fechar } } })
+				end },
+				{ texto = "Vende armas?", faz = function()
+					dizer({ texto = "Ainda não. Estou juntando aço bom. Quando a banca abrir, você vai querer passar aqui.", opcoes = { ate } })
+				end },
+			},
+		}
+	end,
+}
 comecar = function()
+	local pessoa = quem and PESSOAS[quem]
+	if pessoa then dizer(pessoa()) return end
 	local fase, lista = jogador:GetAttribute("MissaoVigilia"), falas
 	if fase == "Concluida" then fase, lista = jogador:GetAttribute("MissaoCarga"), falasCarga end
 	if fase == "Concluida" and lista == falasCarga then fase, lista = jogador:GetAttribute("MissaoChefe"), falasChefe end
@@ -366,6 +398,10 @@ local function abrir(prompt: ProximityPrompt)
 		or not humanoide or humanoide.Health <= 0 or playerGui:GetAttribute("MochilaVigiliaAberta")
 		or playerGui:GetAttribute("EvolucaoAberta") or not playerGui:GetAttribute("EscolhaConcluida") then return end
 	som = som or Sala.sonoplastia(tela)
+	local nome = prompt:GetAttribute("Quem")
+	quem = if typeof(nome) == "string" then nome else nil
+	local titulo = fita:FindFirstChild("Nome", true)
+	if titulo and titulo:IsA("TextLabel") then titulo.Text = quem or "Vigia do cais" end
 	retratar(vigia)
 	local toque = GuiService.TouchControlsEnabled
 	GuiService.TouchControlsEnabled = false
@@ -399,8 +435,8 @@ local function abrir(prompt: ProximityPrompt)
 	TweenService:Create(caixa, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { AnchorPoint = Vector2.new(0.5, 1) }):Play()
 end
 
-ProximityPromptService.PromptTriggered:Connect(function(prompt, quem)
-	if prompt.Name == "Falar com a vigia" and quem == jogador then abrir(prompt) end
+ProximityPromptService.PromptTriggered:Connect(function(prompt, autor)
+	if (prompt.Name == "Falar com a vigia" or prompt.Name == "Conversar") and autor == jogador then abrir(prompt) end
 end)
 
 -- RESPOSTAS

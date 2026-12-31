@@ -78,6 +78,8 @@ end
 local function mirar(pesado: boolean)
 	local personagem = jogador.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	-- Com a arma guardada, o pedido só a puxa.
+	if personagem and personagem:GetAttribute("ModoArma") then return end
 	local ocupado = jogador:GetAttribute("OcupadoAte")
 	if not raiz or not raiz:IsA("BasePart") or (typeof(ocupado) == "number" and workspace:GetServerTimeNow() < ocupado) then return end
 	if jogador:GetAttribute("Arma") == "Arco" then
@@ -227,6 +229,8 @@ local puxar = pose(giro(0,0,0),giro(0,0,0),giro(0,0,0),giro(0,0,0),-13,15,0,0)
 local soltar = pose(giro(0,0,0),giro(0,0,0),giro(0,0,0),giro(0,0,0),-11,12,0,0)
 local tonto = pose(CFrame.new(0,-0.2,0.1)*giro(17,14,9), giro(-9,0,30), giro(24,0,-36), giro(-54,0,24), 14,-20, 34,46)
 local esmagar = pose(CFrame.new(0,-0.75,-0.5)*giro(-46,6,0), giro(52,0,-10), giro(46,0,8), giro(-46,0,6), 52,-30, 10,14)
+-- A mão direita vai por cima do ombro e a esquerda leva o escudo para trás.
+local guardar = pose(giro(3,10,0), giro(168,0,14), giro(-34,0,-16), giro(-30,0,0), 3,-3, 104, 78)
 local cortes: { [string]: { Pose } } = {
 	Talho = { alto, centro, baixo },
 	["Revés"] = { baixo, centro, alto },
@@ -345,6 +349,9 @@ local function amostra(acao: Canal, t: number): (Pose, Pose, number, number)
 	end
 	if nome == "Tonto" then
 		return tonto, guarda, 0.12+0.12*math.sin(t*9), suave(t/contato)*suave((acao.duracao-t)/0.25)
+	end
+	if nome == "Guardar" then
+		return guardar, guardar, 0, suave(t/contato)*suave((acao.duracao-t)/(acao.duracao-contato-0.04))
 	end
 	return guarda, guarda, 0, suave(t/0.11)*suave((acao.duracao-t)/(acao.duracao-contato))
 end
@@ -520,6 +527,8 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 					if rig.acao == canal then Efeitos.poeira(raiz.Position + raiz.CFrame.LookVector * 3.4, 12, 1.3) end
 				end)
 			end
+		elseif nome == "Guardar" then
+			task.delay(contato, Efeitos.som, "Bloqueio", raiz.Position, 1.5)
 		elseif nome == "Rugido" then
 			task.delay(math.max(0, inicio + contato - workspace:GetServerTimeNow()), function()
 				if rig.acao == canal then Efeitos.rugido(raiz.Position) end
