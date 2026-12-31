@@ -58,3 +58,8 @@ Também da conta Roblox, com o mesmo uso por ID: Capacete de Bloxal, o Bárbaro 
 ## Roupas do estalajadeiro e do ferreiro
 
 Também da conta Roblox, com o mesmo uso por ID. Os dois usam as Calças de motocicleta marrom e as Botas militares pretas já creditadas. Estalajadeiro: Curto e elegante marrom (6993758617), Bigode do Mestre do Disfarce (987022351) e Moletom tricotado bege (6984769289). Ferreiro: Coque Masculino (343584973), recolorido, Barba do Bárbaro (3131065332) e Camiseta básica cinza (9112474888). Aventais, martelo, caneca e pano são próprios, feitos com peças nativas.
+
+## Ambientação, bichos da mata e sons do lugar
+
+- Lobo e slime: malhas geradas para este projeto com a ferramenta de geração do Roblox Studio (modelos 140372669700494 e 76491499987988). A textura do slime foi descartada; cor, olhos e núcleo são próprios.
+- Sons de Pro Sound Effects pela Creator Store: vento 9112781689, água 9120549639, corujas 9117181540 e 9117181886, madeira 9120830213, lobos ao longe 9120052385, rosnado e mordida 9120790555 (Wolf Snarl 1), slime 9113660936 (Cactus Crunches 5).

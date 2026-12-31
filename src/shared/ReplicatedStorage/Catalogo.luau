@@ -7,6 +7,10 @@ local C = {
 		bandido = { nome = "Bandido", nivel = 1, vida = 30, forca = 1, xp = 45, retorno = 9 },
 		guarda = { nome = "Guarda", nivel = 5, vida = 70, forca = 1.6, xp = 70, retorno = 25 },
 		chefe = { nome = "Chefe dos bandidos", nivel = 10, vida = 260, forca = 1.9, xp = 200, retorno = 60, participacao = 0.1 },
+		-- Bichos da mata. Dão pouco XP desde o começo, não contam para a missão e não largam moedas nem armas.
+		-- "passeio" é o passo sem alvo e "corrida", o passo atrás do jogador.
+		slime = { nome = "Slime", nivel = 1, vida = 22, forca = 1, xp = 6, retorno = 45, passeio = 4, bicho = { corrida = 8 } },
+		lobo = { nome = "Lobo", nivel = 2, vida = 34, forca = 1, xp = 12, retorno = 60, passeio = 6, bicho = { corrida = 14 } },
 	},
 	-- Baú do chefe, um por vitória. As chances somam 0,62; no resto das vezes vêm só moedas.
 	-- A primeira vitória sempre dá item, e a de número "garantia" sem épico dá um épico.

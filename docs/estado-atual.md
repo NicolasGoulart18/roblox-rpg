@@ -2,6 +2,15 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Ambientação sombria, bichos da mata e clima (31/12/2026, Sabrina) — EM ANDAMENTO
+
+- Pedido do proprietário: mais vegetação e clima medieval levemente sombrio, árvores sem flutuar, bichos no caminho com pouco XP, vento e chuva de vez em quando.
+- Feito no mapa: pasta `Ambientação` (mata, lampiões, cercas, cemitério antigo, névoa baixa), luz mais baixa (ClockTime 16,85) e árvores, moitas e pedras assentadas no terreno. Nove volumes cinza guardados em `ServerStorage/Volumes antigos da ambientação`.
+- Feito no código: `lobo` e `slime` em `Catalogo.inimigos` (12 e 6 de XP, proposta da Sabrina), 5 slimes e 6 lobos em `Bichos da mata`, moldes `Bicho lobo` e `Bicho slime`, animação em `Bichos.luau`, XP sem contar para a missão. `Ambiente.local.luau` toca os sons do lugar.
+- Conferido em Play: os 11 bichos nascem e andam, console sem mensagens. **Não testados:** luta com os bichos, animações, XP, morte do jogador, bandidos e chefe depois da mudança em `Combate.luau`, inventário com a luz nova. Os testes de `tests/` não foram rodados de novo e a revisão obrigatória por subagente não foi feita.
+- Falta: `Clima.luau` só sorteia Calmo, Ventania e Chuva nos atributos `Clima` e `Vento` do workspace. Nada aparece na tela ainda. Fazer o cliente do clima (chuva, folhas, sons, luz), sem brigar com `SalaDaVigilia` e `Inventario.local.luau`, que guardam e devolvem a luz.
+- Próximo passo: testar e revisar os bichos, fazer a parte visual do clima e pedir a aprovação do proprietário. Só depois, as gavetas com dono.
+
 ## Caminho da primeira missão e baús escondidos (31/12/2026, Sabrina)
 
 - À espera da aprovação visual do proprietário. Segunda parte do mapa interativo.

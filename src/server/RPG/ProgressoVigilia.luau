@@ -317,6 +317,12 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		derrotar = function(jogador: Player, tipo: string, onde: Vector3)
 			local perfil = perfis[jogador]
 			if not perfil then return end
+			if Catalogo.inimigos[tipo].bicho then
+				-- Só o XP do bicho. Não conta como bandido nem passa pelo sorteio de saque.
+				Travessias.adicionarXP(perfil.progresso, Catalogo.inimigos[tipo].xp)
+				publicar(jogador, perfil)
+				return
+			end
 			if perfil.missoes.vigilia == "Concluida" then
 				Travessias.adicionarXP(perfil.progresso, Catalogo.inimigos[tipo].xp)
 				if tipo == "guarda" then Missao.derrotarGuarda(perfil) end

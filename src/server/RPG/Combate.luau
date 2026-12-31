@@ -34,7 +34,13 @@ local MEDIA_COMBO = (COMBO[1].duracao + COMBO[2].duracao + COMBO[3].duracao) / #
 local GUARDA = 0.95
 local APARO = 0.28 -- guarda erguida até este tempo antes do contato
 -- O cliente desenha no chão o mesmo setor que o servidor testa.
-local ATAQUES = {
+type Ataque = {
+	nome: string, aviso: number, recuperacao: number, alcance: number, angulo: number, dano: number, pausa: number,
+	forte: boolean, area: boolean,
+	distancia: number?, -- até onde o golpe pode começar, quando é mais longe que o comum
+	salto: number?, -- quanto o corpo avança no fim do aviso
+}
+local ATAQUES: { [string]: Ataque } = {
 	Rapido = { nome = "Emboscada", aviso = 0.72, recuperacao = 0.42, alcance = 6.4, angulo = 52, dano = 14, pausa = 1, forte = false, area = false },
 	Forte = { nome = "Esmagar", aviso = 1.15, recuperacao = 0.7, alcance = 8, angulo = 30, dano = 30, pausa = 1.6, forte = true, area = false },
 	-- Só do chefe. O soco no chão atinge todos em volta e pode começar com o jogador mais longe.
@@ -42,16 +48,25 @@ local ATAQUES = {
 	Varrer = { nome = "Varrer", aviso = 0.85, recuperacao = 0.6, alcance = 7.6, angulo = 60, dano = 14, pausa = 0.25, forte = false, area = false },
 	Volta = { nome = "Volta", aviso = 0.75, recuperacao = 0.6, alcance = 7.6, angulo = 60, dano = 14, pausa = 1.1, forte = false, area = false },
 	Rachar = { nome = "Rachar", aviso = 1.15, recuperacao = 1.1, alcance = 9.5, angulo = 32, dano = 28, pausa = 1.6, forte = true, area = false },
-	Soco = { nome = "Soco", aviso = 1.7, recuperacao = 1.9, alcance = 15, angulo = 180, dano = 38, pausa = 2.3, forte = true, area = true },
+	Soco = { nome = "Soco", aviso = 1.7, recuperacao = 1.9, alcance = 15, angulo = 180, dano = 38, pausa = 2.3, forte = true, area = true, distancia = 11 },
+	-- Bichos da mata. Os nomes são os das animações em Bichos.luau, no cliente.
+	Mordida = { nome = "Mordida", aviso = 0.6, recuperacao = 0.42, alcance = 6.2, angulo = 46, dano = 9, pausa = 1, forte = false, area = false },
+	Bote = { nome = "Bote", aviso = 0.95, recuperacao = 0.6, alcance = 9.5, angulo = 24, dano = 15, pausa = 1.7, forte = false, area = false, distancia = 8.5, salto = 6 },
+	Pulo = { nome = "Pulo", aviso = 0.8, recuperacao = 0.6, alcance = 6.6, angulo = 42, dano = 6, pausa = 1.3, forte = false, area = false, distancia = 6.5, salto = 3 },
+	Esborracho = { nome = "Esborracho", aviso = 1.2, recuperacao = 0.9, alcance = 7, angulo = 180, dano = 12, pausa = 2, forte = true, area = true },
 }
-type Ataque = typeof(ATAQUES.Rapido)
 -- Cada inimigo repete a própria ordem de golpes.
 local SEQUENCIAS: { [string]: { Ataque } } = {
 	bandido = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 	guarda = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 	chefe = { ATAQUES.Varrer, ATAQUES.Volta, ATAQUES.Rachar, ATAQUES.Varrer, ATAQUES.Volta, ATAQUES.Soco },
+	lobo = { ATAQUES.Mordida, ATAQUES.Mordida, ATAQUES.Bote },
+	slime = { ATAQUES.Pulo, ATAQUES.Pulo, ATAQUES.Esborracho },
 }
-local DISTANCIA_DO_SOCO = 11
+local TEMPO_DO_SALTO = 0.28
+-- Os bichos rondam um pedaço de mata em terreno inclinado. A folga de altura é maior que a dos pontos planos.
+local RAIO_DOS_BICHOS, ALTURA_DOS_BICHOS = 22, 16
+local ALTURA_COMUM = 7
 local RAIO_DA_ARENA = 36
 local RUGIDO = { contato = 0.55, duracao = 1.7 }
 
@@ -88,6 +103,9 @@ type Inimigo = {
 	presoAte: number, -- o chefe não anda enquanto termina um movimento
 	rugiu: boolean,
 	ultimaPresenca: number,
+	saltoAte: number,
+	passeio: Vector3?, -- para onde o bicho caminha sem alvo
+	passeioApos: number,
 }
 
 type Zona = {
@@ -96,6 +114,7 @@ type Zona = {
 	centro: CFrame,
 	raio: number,
 	casa: CFrame, -- onde nasce e para onde volta
+	altura: number,
 	inimigo: Inimigo?,
 	novoApos: number,
 }
@@ -109,8 +128,8 @@ local function horizontal(vetor: Vector3): Vector3
 	return Vector3.new(vetor.X, 0, vetor.Z)
 end
 
-local function noEncontro(posicao: Vector3, centro: Vector3, raio: number): boolean
-	return horizontal(posicao - centro).Magnitude <= raio and math.abs(posicao.Y - centro.Y) < 7
+local function noEncontro(posicao: Vector3, centro: Vector3, raio: number, altura: number): boolean
+	return horizontal(posicao - centro).Magnitude <= raio and math.abs(posicao.Y - centro.Y) < altura
 end
 
 local function parametros(excluir: { Instance }): RaycastParams
@@ -185,12 +204,13 @@ function Combate.iniciar(
 	aoDerrotar: ((Player, string, Vector3) -> ())?,
 	lerDefesa: ((Player) -> number)?,
 	podeContribuir: ((Player) -> boolean)?,
-	chefe: Model?
+	chefe: Model?,
+	bichos: { [string]: Model }?
 )
 	local lutadores: { [Player]: Lutador } = {}
 	local zonas: { Zona } = {}
-	local function abrirZona(tipo: string, localidade: Model, centro: CFrame, raio: number?, casa: CFrame?)
-		table.insert(zonas, { tipo = tipo, localidade = localidade, centro = centro, raio = raio or RAIO_DO_ENCONTRO, casa = casa or centro, novoApos = 0 })
+	local function abrirZona(tipo: string, localidade: Model, centro: CFrame, raio: number?, casa: CFrame?, altura: number?)
+		table.insert(zonas, { tipo = tipo, localidade = localidade, centro = centro, raio = raio or RAIO_DO_ENCONTRO, casa = casa or centro, altura = altura or ALTURA_COMUM, novoApos = 0 })
 	end
 	abrirZona("bandido", encontro, (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame)
 	-- Os outros bandidos da costa. Cada ponto cuida de um.
@@ -205,7 +225,7 @@ function Combate.iniciar(
 	local postoSeguro = vigia and vigia:FindFirstChild("HumanoidRootPart")
 	local nascimento = trilha and trilha:FindFirstChild("Nascimento da Vigília")
 	local function emCombate(zona: Zona, posicao: Vector3, raio: number): boolean
-		if not noEncontro(posicao, zona.centro.Position, raio) then return false end
+		if not noEncontro(posicao, zona.centro.Position, raio, zona.altura) then return false end
 		for _, pontoSeguro in { postoSeguro, nascimento } do
 			if pontoSeguro and pontoSeguro:IsA("BasePart")
 				and horizontal(posicao - pontoSeguro.Position).Magnitude < 11 then return false end
@@ -227,6 +247,16 @@ function Combate.iniciar(
 	local trono = arena and arena:FindFirstChild("Ponto do chefe")
 	if chefe and arena and arena:IsA("Model") and meio and meio:IsA("BasePart") and trono and trono:IsA("BasePart") then
 		abrirZona("chefe", arena, meio.CFrame, RAIO_DA_ARENA, trono.CFrame)
+	end
+	-- Cada ponto da mata cuida de um bicho. O atributo Tipo diz qual.
+	local mata = ilha and ilha:FindFirstChild("Bichos da mata")
+	if bichos and mata and mata:IsA("Model") then
+		for _, ponto in mata:GetChildren() do
+			local tipo = ponto:GetAttribute("Tipo")
+			if ponto:IsA("BasePart") and typeof(tipo) == "string" and bichos[tipo] and SEQUENCIAS[tipo] then
+				abrirZona(tipo, mata, ponto.CFrame, RAIO_DOS_BICHOS, nil, ALTURA_DOS_BICHOS)
+			end
+		end
 	end
 
 	-- A ação trava em um único alvo. O contato revalida a mesma instância.
@@ -284,9 +314,10 @@ function Combate.iniciar(
 		for jogador, participante in participantes do
 			local _, raiz = vivo(jogador.Character)
 			-- Onde há participação mínima, quem ajudou recebe mesmo que tenha caído antes do fim.
-			local parte = Catalogo.inimigos[zona.tipo].participacao
+			local ficha = Catalogo.inimigos[zona.tipo]
+			local parte = ficha.participacao
 			local presente = jogador.Character == participante.personagem and raiz and emCombate(zona, raiz.Position, zona.raio + 1)
-			if participante.patrulha == emPatrulha(jogador) and (parte or presente) then
+			if (ficha.bicho or participante.patrulha == emPatrulha(jogador)) and (parte or presente) then
 				-- A folga cobre o arredondamento da vida.
 				if parte and participante.dano < parte * atual.humanoide.MaxHealth - 0.01 then
 					controle:FireClient(jogador, "Você ajudou pouco nesta luta • sem prêmio")
@@ -352,8 +383,56 @@ function Combate.iniciar(
 		return {
 			modelo = novo, humanoide = humanoide, raiz = raiz, aviso = aviso, contorno = contorno,
 			contribuicoes = {}, atacando = false, golpe = 0, sequencia = 0, golpeForte = false, atordoadoAte = 0, proximoGolpe = agora + 1, presoAte = 0, rugiu = not ehChefe,
-			ultimaPresenca = agora,
+			ultimaPresenca = agora, saltoAte = 0, passeioApos = 0,
 		}
+	end
+
+	local function nascerBicho(zona: Zona, agora: number): Inimigo
+		local novo = (bichos :: { [string]: Model })[zona.tipo]:Clone()
+		local ficha = Catalogo.inimigos[zona.tipo]
+		local raiz = novo:FindFirstChild("HumanoidRootPart") :: BasePart
+		local humanoide = novo:FindFirstChildOfClass("Humanoid") :: Humanoid
+		novo.Name = ficha.nome
+		humanoide.DisplayName = ficha.nome
+		humanoide.MaxHealth, humanoide.Health = ficha.vida, ficha.vida
+		humanoide.WalkSpeed = ficha.passeio
+		novo:SetAttribute("Nivel", ficha.nivel)
+		novo:SetAttribute("Bicho", zona.tipo)
+		prepararMorte(novo, humanoide)
+		novo:PivotTo(zona.casa * CFrame.Angles(0, math.random() * math.pi * 2, 0))
+		novo:AddTag("InimigoVigilia")
+		novo.Parent = zona.localidade
+		raiz:SetNetworkOwner(nil)
+		return {
+			modelo = novo, humanoide = humanoide, raiz = raiz, aviso = novo:FindFirstChild("Aviso de golpe", true) :: BillboardGui,
+			contorno = novo:FindFirstChildOfClass("Highlight") :: Highlight,
+			contribuicoes = {}, atacando = false, golpe = 0, sequencia = math.random(0, 2), golpeForte = false, atordoadoAte = 0,
+			proximoGolpe = agora + 1, presoAte = 0, rugiu = true, ultimaPresenca = agora, saltoAte = 0, passeioApos = agora + 2,
+		}
+	end
+
+	-- Sem ninguém por perto, o bicho caminha até um ponto livre da própria mata, para e escolhe outro.
+	local function passear(zona: Zona, atual: Inimigo, agora: number)
+		local destino = atual.passeio
+		if destino and (horizontal(destino - atual.raiz.Position).Magnitude < 2.5 or agora >= atual.passeioApos) then
+			atual.passeio, destino = nil, nil
+			atual.passeioApos = agora + 2 + math.random() * 5
+			atual.humanoide:MoveTo(atual.raiz.Position)
+		end
+		if destino then
+			atual.humanoide:MoveTo(destino)
+			return
+		end
+		if agora < atual.passeioApos then return end
+		atual.passeioApos = agora + 1
+		local volta, longe = math.random() * math.pi * 2, zona.raio * (0.2 + math.random() * 0.45)
+		local ponto = zona.centro.Position + Vector3.new(math.cos(volta) * longe, 0, math.sin(volta) * longe)
+		local filtro = parametros({ atual.modelo })
+		local chao = workspace:Raycast(ponto + Vector3.new(0, 14, 0), Vector3.new(0, -30, 0), filtro)
+		if not chao or chao.Instance ~= workspace.Terrain or chao.Material == Enum.Material.Water or chao.Normal.Y < 0.75 then return end
+		local rota = chao.Position + Vector3.new(0, 2, 0) - atual.raiz.Position
+		if rota.Magnitude < 4 or workspace:Spherecast(atual.raiz.Position + Vector3.new(0, 0.6, 0), 1, rota, filtro) then return end
+		atual.passeio, atual.passeioApos = chao.Position, agora + 9
 	end
 
 	local function vestirArma(jogador: Player, personagem: Model)
@@ -568,8 +647,9 @@ function Combate.iniciar(
 				-- A primeira ronda exige os bandidos da costa. O campo só vale para patrulhas.
 				local patrulha = emPatrulha(jogador)
 				local antes = atual.contribuicoes[jogador]
-				if (zona.localidade == encontro or patrulha)
-					and (not podeContribuir or podeContribuir(jogador)) then
+				-- Bicho vale XP para qualquer um, com ou sem missão.
+				if Catalogo.inimigos[zona.tipo].bicho or ((zona.localidade == encontro or patrulha)
+					and (not podeContribuir or podeContribuir(jogador))) then
 					atual.contribuicoes[jogador] = {
 						personagem = estado.personagem, patrulha = patrulha,
 						dano = (if antes then antes.dano else 0) + vidaAntes - math.max(0, atual.humanoide.Health),
@@ -746,10 +826,18 @@ function Combate.iniciar(
 				end
 			end
 		end
-		if not alvo or not raizAlvo or not emCombate(zona, atual.raiz.Position, zona.raio + 1) then
+		local bicho = Catalogo.inimigos[zona.tipo].bicho
+		local caca = alvo ~= nil and emCombate(zona, atual.raiz.Position, zona.raio + 1)
+		if bicho and agora >= atual.saltoAte then
+			atual.humanoide.WalkSpeed = if caca then bicho.corrida else Catalogo.inimigos[zona.tipo].passeio
+			atual.modelo:SetAttribute("Alerta", caca)
+		end
+		if not alvo or not raizAlvo or not caca then
 			if zona.tipo == "chefe" and (atual.atacando or agora < atual.presoAte) then
 				-- Termina o golpe no lugar antes de voltar ao trono.
 				atual.humanoide:MoveTo(atual.raiz.Position)
+			elseif bicho and emCombate(zona, atual.raiz.Position, zona.raio) then
+				if not atual.atacando then passear(zona, atual, agora) end
 			elseif zona.casa ~= zona.centro and horizontal(atual.raiz.Position - zona.casa.Position).Magnitude < 2 then
 				-- O chefe espera de frente para a entrada.
 				atual.humanoide:MoveTo(atual.raiz.Position)
@@ -770,6 +858,7 @@ function Combate.iniciar(
 		end
 
 		atual.ultimaPresenca = agora
+		atual.passeio = nil
 		if agora < atual.atordoadoAte then
 			atual.humanoide:MoveTo(atual.raiz.Position)
 			return
@@ -790,7 +879,7 @@ function Combate.iniciar(
 		local pronto = agora >= atual.proximoGolpe
 		local ordem = SEQUENCIAS[zona.tipo]
 		local ataque = ordem[atual.sequencia % #ordem + 1]
-		local distanciaDeAtaque = if ataque.area and pronto then DISTANCIA_DO_SOCO else DISTANCIA_DE_ATAQUE
+		local distanciaDeAtaque = if pronto then ataque.distancia or DISTANCIA_DE_ATAQUE else DISTANCIA_DE_ATAQUE
 		if not atual.atacando and (separacao.Magnitude > distanciaDeAtaque
 			or (separacao.Magnitude < DISTANCIA_MINIMA and not pronto)) then
 			local direcao = if separacao.Magnitude > 0.05 then separacao.Unit else -horizontal(raizAlvo.CFrame.LookVector).Unit
@@ -804,7 +893,7 @@ function Combate.iniciar(
 				atual.humanoide:MoveTo(atual.raiz.Position)
 			end
 		else
-			atual.humanoide:MoveTo(atual.raiz.Position)
+			if agora >= atual.saltoAte then atual.humanoide:MoveTo(atual.raiz.Position) end
 			local direcao = horizontal(raizAlvo.Position - atual.raiz.Position)
 			if not atual.atacando and not pronto and direcao.Magnitude > 0.1 then
 				atual.raiz.CFrame = atual.raiz.CFrame:Lerp(CFrame.lookAlong(atual.raiz.Position, direcao), 0.5)
@@ -820,6 +909,16 @@ function Combate.iniciar(
 				local golpe = atual.golpe
 				local origem = atual.raiz.CFrame
 				atual.golpeForte = ataque.forte
+				if ataque.salto then
+					-- Avança no fim do aviso e para antes de atravessar o jogador.
+					local avanco = math.min(ataque.salto, direcao.Magnitude - 2.6)
+					task.delay(ataque.aviso - TEMPO_DO_SALTO, function()
+						if avanco < 0.5 or zona.inimigo ~= atual or atual.golpe ~= golpe or atual.humanoide.Health <= 0 then return end
+						atual.saltoAte = os.clock() + TEMPO_DO_SALTO
+						atual.humanoide.WalkSpeed = avanco / TEMPO_DO_SALTO
+						atual.humanoide:MoveTo(atual.raiz.Position + origem.LookVector * avanco)
+					end)
+				end
 				atual.aviso.Enabled = ataque.forte
 				atual.contorno.Enabled = ataque.forte
 				controle:FireAllClients("Marca", atual.modelo, origem, workspace:GetServerTimeNow(), ataque.aviso,
@@ -838,6 +937,15 @@ function Combate.iniciar(
 				end)
 			end
 		end
+	end
+
+	-- Bicho não surge na frente do jogador.
+	local function alguemPerto(posicao: Vector3): boolean
+		for _, estado in lutadores do
+			local _, raiz = vivo(estado.personagem)
+			if raiz and (raiz.Position - posicao).Magnitude < 26 then return true end
+		end
+		return false
 	end
 
 	task.spawn(function()
@@ -861,7 +969,12 @@ function Combate.iniciar(
 				if atual then
 					atualizarInimigo(zona, atual, agora)
 				elseif agora >= zona.novoApos and zona.localidade.Parent then
-					zona.inimigo = nascerBandido(zona, agora)
+					local bicho = Catalogo.inimigos[zona.tipo].bicho
+					if not bicho then
+						zona.inimigo = nascerBandido(zona, agora)
+					elseif not alguemPerto(zona.casa.Position) then
+						zona.inimigo = nascerBicho(zona, agora)
+					end
 				end
 			end
 		end

@@ -39,6 +39,9 @@ local sons: { [string]: { any } } = {
 	Corda = { "rbxassetid://9120951616", 0.25, 1.7, 0, 0.4 },
 	Flecha = { "rbxassetid://9113160396", 0.9, 1.5, 0, 0.6 },
 	Cravar = { "rbxassetid://9113160396", 0.9, 1.3, 0.6, 1.2 },
+	Rosnado = { "rbxassetid://9120790555", 0.9, 0.95, 0, 1.9 },
+	Mordida = { "rbxassetid://9120790555", 0.9, 1.35, 0.1, 0.8 },
+	Gosma = { "rbxassetid://9113660936", 0.7, 0.75, 0.05, 0.6 },
 	Tchim = { "rbxassetid://1839997929", 0.9, 1.5, 0.08, 2.6 },
 	Sininhos = { "rbxassetid://1839901334", 0.3, 1.25, 0, 3 },
 	Raio = { "rbxassetid://9116276051", 0.55, 1.15, 0, 1.1 },
@@ -207,6 +210,15 @@ RunService:BindToRenderStep("TremorDaLuta", Enum.RenderPriority.Camera.Value + 2
 	camera.CFrame *= CFrame.new(math.noise(t, 1) * tremor, math.noise(t, 9) * tremor, 0)
 	tremor *= math.exp(-13 * dt)
 end)
+
+-- Respingo do slime. Gotas que saem do corpo e caem.
+function Efeitos.gosma(posicao: Vector3, quantos: number, forca: number)
+	soltar(posicao, Vector3.yAxis, {
+		textura = FUMACA, cor = Color3.fromRGB(96, 158, 74), quantos = quantos, luz = 0,
+		tamanho = NumberSequence.new(0.42 * forca, 0.12), vida = NumberRange.new(0.4, 0.8),
+		velocidade = NumberRange.new(7 * forca, 15 * forca), abertura = 72, queda = 42, opacidade = 0.95,
+	})
+end
 
 -- Marca no chão. O preenchimento chega à borda no instante do contato.
 type Marca = { base: Part, inicio: number, contato: number, setor: Setor, centro: Vector3, bordas: { Vector3 }, pontas: { Attachment }, feixes: { Beam } }

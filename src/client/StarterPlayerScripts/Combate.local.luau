@@ -13,6 +13,7 @@ local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 local Postura = require(script.Parent:WaitForChild("PosturaCombate"))
 local Chefe = require(script.Parent:WaitForChild("PosturaChefe"))
+local Bichos = require(script.Parent:WaitForChild("Bichos"))
 local moldeFlecha = ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model
 
 local gui = Instance.new("ScreenGui")
@@ -492,6 +493,10 @@ end
 
 local function receberPose(modelo: Model?, nome: string, inicio: number, contato: number, duracao: number, dados: any?)
 	if not modelo or not modelo:IsDescendantOf(workspace) then return end
+	if modelo:GetAttribute("Bicho") then
+		Bichos.pose(modelo, nome, inicio, contato, duracao)
+		return
+	end
 	local rig = ativos[modelo] or lerRig(modelo)
 	ativos[modelo] = rig
 	if rig.acao and rig.acao.nome == "Queda" then return end
@@ -646,7 +651,7 @@ local function voar(personagem: Model?, destino: Vector3, dados: any)
 		por(math.min(u, 1))
 		if u < 1 then return end
 		ligacao:Disconnect()
-		local alvo = dados.alvo and dados.alvo:FindFirstChild("UpperTorso")
+		local alvo = dados.alvo and (dados.alvo:FindFirstChild("UpperTorso") or dados.alvo:FindFirstChild("Corpo"))
 		if alvo and alvo:IsA("BasePart") then
 			-- Cravada no alvo, acompanha o corpo.
 			local presa = Instance.new("WeldConstraint")
@@ -892,6 +897,7 @@ controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: an
 	elseif mensagem == "Cancelar" then
 		if tipo then
 			Efeitos.cancelar(tipo)
+			Bichos.cancelar(tipo)
 			local rig = ativos[tipo]
 			if rig and rig.acao and cortes[rig.acao.nome] then rig.acao = nil end
 		end

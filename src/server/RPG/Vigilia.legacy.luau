@@ -9,6 +9,7 @@ local Trajes = require(script.Parent.Trajes)
 local Lugares = require(script.Parent.Lugares)
 local Forja = require(script.Parent.Forja)
 local BausEscondidos = require(script.Parent.BausEscondidos)
+local Clima = require(script.Parent.Clima)
 local Players = game:GetService("Players")
 local ilha = workspace:WaitForChild("Ponta da Vigília")
 local encontro = ilha:WaitForChild("Costa do Saqueador") :: Model
@@ -19,6 +20,11 @@ for n = 1, 3 do bandidos[n] = modelos:WaitForChild("Bandido " .. n) :: Model end
 -- Sem o chefe, o resto do jogo continua.
 local chefe = modelos:WaitForChild("Chefe dos bandidos", 10) :: Model?
 if not chefe then warn("Modelo do chefe não encontrado. A arena ficará vazia.") end
+local bichos: { [string]: Model } = {}
+for _, tipo in { "slime", "lobo" } do
+	local molde = modelos:FindFirstChild("Bicho " .. tipo)
+	if molde and molde:IsA("Model") then bichos[tipo] = molde else warn("Molde do bicho não encontrado: " .. tipo) end
+end
 local vigia = ilha:WaitForChild("Vigia do cais")
 local prompt = vigia:WaitForChild("HumanoidRootPart"):WaitForChild("Falar com a vigia") :: ProximityPrompt
 
@@ -76,7 +82,7 @@ Players.PlayerAdded:Connect(vestirJogador)
 for _, jogador in Players:GetPlayers() do vestirJogador(jogador) end
 
 local progresso = Progresso.iniciar(prompt, equipamento, carga, bau)
-Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defesa, progresso.emMissao, chefe)
+Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defesa, progresso.emMissao, chefe, bichos)
 Lugares.iniciar(rede, progresso.premiar, function(personagem, pose, contato, duracao)
 	controle:FireAllClients("Pose", personagem, pose, workspace:GetServerTimeNow(), contato, duracao)
 end)
@@ -89,3 +95,4 @@ else
 	warn("Baús escondidos sem molde ou sem esconderijos no mapa.")
 end
 rede.Parent = ReplicatedStorage
+Clima.iniciar()
