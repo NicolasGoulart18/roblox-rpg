@@ -1,5 +1,14 @@
 # Estado atual do RPG
 
+## Visual do acampamento (31/12/2026, Sabrina)
+
+- `Acampamento dos bandidos`, na ilha: paliçada, duas torres com escada, cinco tendas, fogueira, carroça com a carga, estandartes, chão batido e mata em volta. Malhas próprias feitas no Blender (`tools/acampamento.py`), com caixotes, barris, baú e plantas já usados no projeto.
+- As duas trilhas continuam abertas, uma de cada lado das torres. O ponto do guarda não mudou.
+- As sete caixas cinza do território estão em `ServerStorage/Volumes antigos do acampamento`.
+- Play local no computador: trilhas, portão, tenda, muro e subida na torre percorridos sem travar. O guarda persegue e golpeia. 61 quadros por segundo no meio do acampamento, medida curta. Console sem erros.
+- Não testados: celular, dois jogadores e o trajeto completo da vila até lá. Os blocos cinza do bosque ainda aparecem ao fundo e ficam para a etapa do restante do mapa.
+- Pendente: aceite do proprietário. Próximo passo: segunda missão, com mais um guarda, a carga para recolher e a trava do nível 5.
+
 ## Níveis dos inimigos (31/12/2026, Sabrina)
 
 - O proprietário aprovou a ordem: níveis, acampamento com a segunda missão, arena com o chefe, restante do mapa e tela Evoluir. Está anotada no plano.

@@ -61,6 +61,23 @@ Gerar com `tools/estalagem.py` e saída em `.evidencias-alpha05.tmp/Estalagem`. 
 
 A câmera padrão ignora peças transparentes. Em construções com interior, usar peças opacas finas dentro das paredes no lugar de colisores invisíveis. Luzes internas fracas (0,28 de brilho), pois várias somadas estouram as cores.
 
+## Acampamento dos bandidos (31/12/2026)
+
+Gerar com `tools/acampamento.py` e saída em `.evidencias-alpha05.tmp/Acampamento` (`--render` cria a prévia). Madeira e pedra usam a SurfaceAppearance da forja. As lonas usam tecido e cor no Studio. O arquivo `acampamento.json` traz o centro de cada malha, para montar com `base * CFrame.new(cx, cz, -cy) * CFrame.Angles(0, math.pi, 0)`. A lona da torre importada está 0,9 abaixo do gerador atual e foi erguida no mapa.
+
+| Malha | Triângulos | ID |
+|---|---|---|
+| Palicada_A | 1.060 | 134743471170627 |
+| Palicada_B | 1.060 | 136237404854685 |
+| Tenda_Lona | 2.312 | 130437078354695 |
+| Tenda_Madeira | 996 | 114920199640583 |
+| Torre_Madeira | 3.868 | 108836869707523 |
+| Torre_Lona | 776 | 133752803796872 |
+| Fogueira | 1.572 | 111820867287861 |
+| Carroca | 1.288 | 101134816224612 |
+| Estandarte_Madeira | 110 | 74566500363826 |
+| Estandarte_Lona | 392 | 135994208276693 |
+
 ## Armas, flecha e escudo (31/12/2026)
 
 Gerar com `tools/armas.py` e saída em `.evidencias-alpha05.tmp/Armas`, que também recebe `armas.json` (medidas) e duas pranchas de conferência. Medidas em studs nos eixos da arma: Y segue a lâmina, X aponta para o fio e o arco dispara para -Z. A origem é o centro da pega. Uma malha por material, sem texturas no GLB: cor e material nativo são aplicados no Studio. Na importação, escala de 1/0,28 e giro de 180° em Y.
