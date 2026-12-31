@@ -11,7 +11,7 @@
 - Não testados: celular, dois jogadores, dificuldade com vida normal no nível 10, outras armas contra o chefe.
 - Revisor (subagente, só leitura): sem falha grave; dano, XP e crédito só no servidor. Corrigidos: jogador na frente protegia quem estava atrás do soco; chefe andava no meio do golpe sem alvo; golpe pesado empurrava o chefe preso; falta do modelo travava o servidor.
 - Decisão em aberto: um único acerto paga os 200 XP inteiros, como nos bandidos. Definir participação mínima antes do baú.
-- Pendente: aceite da luta pelo proprietário. Próximo passo, só depois dele: missão do chefe, baú e raridades.
+- Luta aprovada pelo proprietário em 31/12/2026. Próximo passo: missão do chefe, baú e raridades, ainda não iniciados.
 
 ## Visual do chefe dos bandidos (31/12/2026, Sabrina)
 
