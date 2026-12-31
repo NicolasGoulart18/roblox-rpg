@@ -1,9 +1,13 @@
 # Estado atual do RPG
 
-## Etapa 05 · prova Blender aguardando decisão
+## Etapa 05 · prova artística e técnica do Blender aprovada pelo proprietário
+
+- O proprietário aprovou a prova da Forja da Enseada em `baa65d8`. Blender é a ferramenta preferencial de modelagem externa para construções, equipamentos e demais assets.
+- Após a renovação da cota, retomar pela integração permanente da forja aprovada. Preservar a versão oficial anterior e confirmar permissões antes de qualquer upload.
+- Preservar os arquivos locais ignorados pelo Git em `.evidencias-alpha05.tmp/Blender/` (Enseada.blend, Enseada.fbx, quatro texturas PNG e vista.png) e as seis capturas `.evidencias-alpha05.tmp/*Bpy.jpg`. Não sobrescrever a prova ao gerar variantes. Scripts versionados em `tools/`.
 
 - Blender 5.3.1 confirmado. Gerador em `7bc13c5`, prévia local em `5d3e08f`. [Fluxo, comandos, orçamento e limites](blender-studio.md). Modelo original da prova criado em paralelo à forja oficial. Capturas e arquivos regeneráveis em `.evidencias-alpha05.tmp`.
-- Play local com três malhas do FBX releito, quatro mapas e 14 colisores. Fachada e interior a 60 FPS, aumento de triângulos de cena e queda de chamadas de desenho. Percurso aprovado no cliente. Edit restaurado com 355 descendentes e mapa idêntico a `9c8a72a`. Nenhum upload, integração permanente ou aceite artístico. Aguardar o proprietário.
+- Play local com três malhas do FBX releito, quatro mapas e 14 colisores. Fachada e interior a 60 FPS, aumento de triângulos de cena e queda de chamadas de desenho. Percurso aprovado no cliente. Edit restaurado com 355 descendentes e mapa idêntico a `9c8a72a`. Sem upload ou integração permanente.
 
 ## Etapa 05 · prova da Forja da Enseada aguardando aceite visual
 
