@@ -237,11 +237,11 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 			local perfil = perfis[jogador]
 			return perfil ~= nil and (perfil.missoes.vigilia == "EmCurso" or perfil.missoes.vigilia == "Concluida")
 		end,
-		derrotar = function(jogador: Player)
+		derrotar = function(jogador: Player, tipo: string)
 			local perfil = perfis[jogador]
 			if not perfil then return end
 			if perfil.missoes.vigilia == "Concluida" then
-				Travessias.adicionarXP(perfil.progresso, Catalogo.xpPatrulha)
+				Travessias.adicionarXP(perfil.progresso, Catalogo.inimigos[tipo].xp)
 			elseif not Missao.derrotar(perfil) then return end
 			publicar(jogador, perfil)
 		end,

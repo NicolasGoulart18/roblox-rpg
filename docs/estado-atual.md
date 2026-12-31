@@ -1,5 +1,16 @@
 # Estado atual do RPG
 
+## Níveis dos inimigos (31/12/2026, Sabrina)
+
+- O proprietário aprovou a ordem: níveis, acampamento com a segunda missão, arena com o chefe, restante do mapa e tela Evoluir. Está anotada no plano.
+- `Catalogo.inimigos` reúne nome, nível, vida, força e XP. Bandido: nível 1, 30 de vida, 45 XP de patrulha. Guarda do acampamento: nível 5, 70 de vida, golpes 60% mais fortes e 70 XP. Os valores de vida, força e XP são proposta da Sabrina.
+- O nome sobre o inimigo mostra o nível: claro, âmbar quando ele é mais forte e vermelho a partir de três níveis de diferença.
+- A primeira missão passou de 75 para 200 XP e termina no nível 3.
+- Play local no computador: missão completa com golpes reais e deslocamento e vida ajustados por script. 20, 40, 60 e 200 XP, nível 3, 30 moedas. Guarda: golpe rápido de 22, vitória com 70 XP, cor do nome mudando com o nível. Console sem erros.
+- Revisor em subagente: sem falha grave ou média. O painel passou a citar também o XP do guarda.
+- Não testados: celular, dois jogadores e a dificuldade do guarda jogando sem ajuda.
+- A trava de nível nas missões entra junto com a segunda missão. Próximo passo: visual do acampamento, com imagem para o proprietário antes de montar a missão.
+
 ## Correções do servidor após a revisão (31/12/2026, Sabrina)
 
 - Um piloto de delegação ao Codex revisou o servidor em leitura. O proprietário decidiu não chamar mais o Codex pela Sabrina e autorizou subagentes próprios. A regra do Revisor no AGENTS.md mudou por isso.

@@ -204,7 +204,7 @@ local OBJETIVOS: { [string]: string } = {
 	Disponivel = "Fale com o vigia junto ao cais.",
 	EmCurso = "Siga as pedras a oeste e vença os bandidos.",
 	ParaEntregar = "Volte ao vigia e receba sua recompensa.",
-	Concluida = string.format("Cada bandido vencido ainda vale %d de experiência.", Catalogo.xpPatrulha),
+	Concluida = string.format("Bandido vale %d de XP. Guarda do acampamento, %d.", Catalogo.inimigos.bandido.xp, Catalogo.inimigos.guarda.xp),
 }
 local function apresentar()
 	nivel.Text = tostring(numero("Nivel", 1))

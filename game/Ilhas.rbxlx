@@ -205381,6 +205381,50 @@ YTI4ZGFmOTMw]]></BinaryString>
 							<UniqueId name="UniqueId">2f29646868e7e4060b474d9c0001b5c2</UniqueId>
 						</Properties>
 					</Item>
+					<Item class="Weld" referent="RBX77A6210BDC424F7F84C1A1C3E11AA98A">
+						<Properties>
+							<CoordinateFrame name="C0">
+								<X>0</X>
+								<Y>0.5</Y>
+								<Z>0</Z>
+								<R00>1</R00>
+								<R01>0</R01>
+								<R02>0</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>0</R20>
+								<R21>0</R21>
+								<R22>1</R22>
+							</CoordinateFrame>
+							<CoordinateFrame name="C1">
+								<X>0.000131189823</X>
+								<Y>4.27267218</Y>
+								<Z>0.0654237717</Z>
+								<R00>1</R00>
+								<R01>0</R01>
+								<R02>0</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>0</R20>
+								<R21>0</R21>
+								<R22>1</R22>
+							</CoordinateFrame>
+							<bool name="Enabled">true</bool>
+							<Ref name="Part0">RBXD1477505E53B452E8AE75FB38C57B437</Ref>
+							<Ref name="Part1">RBX3BE75A1BF5044D8B8065FD6CEF8FAF5B</Ref>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">HeadWeld</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">585a9523a76f32ba0b47ef98000003f0</UniqueId>
+						</Properties>
+					</Item>
 				</Item>
 				<Item class="BodyColors" referent="RBX603FF039C5E94A2D8E6790054C3E58D2">
 					<Properties>
@@ -205673,6 +205717,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<int64 name="SourceAssetId">-1</int64>
 								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 								<UniqueId name="UniqueId">2f29646868e7e4060b474d9c0001b5b8</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="RigidConstraint" referent="RBX362CD77A9AF644F8B3C0173DCE6053B1">
+							<Properties>
+								<Ref name="Attachment0">RBX368F4356032F4897A6074617BCCA67E0</Ref>
+								<Ref name="Attachment1">RBX50A7A624F88C4356A182D50E06DD5888</Ref>
+								<int name="Color">194</int>
+								<bool name="Enabled">true</bool>
+								<bool name="Visible">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">AccessoryRigidConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">585a9523a76f32ba0b47ef98000003e5</UniqueId>
 							</Properties>
 						</Item>
 					</Item>
@@ -205977,6 +206039,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<int64 name="SourceAssetId">-1</int64>
 								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 								<UniqueId name="UniqueId">2f29646868e7e4060b474d9c0001b5b9</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="RigidConstraint" referent="RBXEE4725CCD20347BF9BE7A4C63E35781C">
+							<Properties>
+								<Ref name="Attachment0">RBX8812D8864D4142D2B96064A38733A8F5</Ref>
+								<Ref name="Attachment1">RBX0AA490F2B5D6455CAA0714A04DAED054</Ref>
+								<int name="Color">194</int>
+								<bool name="Enabled">true</bool>
+								<bool name="Visible">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">AccessoryRigidConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">585a9523a76f32ba0b47ef98000003e6</UniqueId>
 							</Properties>
 						</Item>
 					</Item>
@@ -206738,6 +206818,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<UniqueId name="UniqueId">2f29646868e7e4060b474d9c0001b5bb</UniqueId>
 							</Properties>
 						</Item>
+						<Item class="RigidConstraint" referent="RBXE62D313B7BC643C08448E0AC90413FB0">
+							<Properties>
+								<Ref name="Attachment0">RBXCEB860D49CC14FA79889C95F3146A97C</Ref>
+								<Ref name="Attachment1">RBXE0A42D4C3ABC416A809CF299EAD10F3F</Ref>
+								<int name="Color">194</int>
+								<bool name="Enabled">true</bool>
+								<bool name="Visible">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">AccessoryRigidConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">585a9523a76f32ba0b47ef98000003e8</UniqueId>
+							</Properties>
+						</Item>
 					</Item>
 				</Item>
 				<Item class="Accessory" referent="RBX0425F97E2139499582D1B25937924836">
@@ -207116,6 +207214,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<int64 name="SourceAssetId">-1</int64>
 								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 								<UniqueId name="UniqueId">2f29646868e7e4060b474d9c0001b5bc</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="RigidConstraint" referent="RBXEE83212CDA7743178816752DB43AED77">
+							<Properties>
+								<Ref name="Attachment0">RBX9DD21B489C29445C99475BF267DF8E36</Ref>
+								<Ref name="Attachment1">RBXE0A42D4C3ABC416A809CF299EAD10F3F</Ref>
+								<int name="Color">194</int>
+								<bool name="Enabled">true</bool>
+								<bool name="Visible">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">AccessoryRigidConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">585a9523a76f32ba0b47ef98000003e9</UniqueId>
 							</Properties>
 						</Item>
 					</Item>
@@ -207498,6 +207614,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<UniqueId name="UniqueId">2f29646868e7e4060b474d9c0001b5bd</UniqueId>
 							</Properties>
 						</Item>
+						<Item class="RigidConstraint" referent="RBXB361E0D7A0384F3E9FA36D11D03801FF">
+							<Properties>
+								<Ref name="Attachment0">RBXDF973EFA8A544D49AA92888FC7E3B161</Ref>
+								<Ref name="Attachment1">RBX542C3A417D204FA0A897EA0EE1F92237</Ref>
+								<int name="Color">194</int>
+								<bool name="Enabled">true</bool>
+								<bool name="Visible">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">AccessoryRigidConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">585a9523a76f32ba0b47ef98000003ea</UniqueId>
+							</Properties>
+						</Item>
 					</Item>
 				</Item>
 				<Item class="Accessory" referent="RBX546BEA19E2DB4F83825F62DBE5901F3D">
@@ -207876,6 +208010,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<int64 name="SourceAssetId">-1</int64>
 								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 								<UniqueId name="UniqueId">2f29646868e7e4060b474d9c0001b5be</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="RigidConstraint" referent="RBX2C632A4FB8874429AE16158CC5C79383">
+							<Properties>
+								<Ref name="Attachment0">RBXC4DEF306C4FC41F2A472F75F22C46024</Ref>
+								<Ref name="Attachment1">RBXDF812B46F8704CA1B8DE95A1E107A759</Ref>
+								<int name="Color">194</int>
+								<bool name="Enabled">true</bool>
+								<bool name="Visible">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">AccessoryRigidConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">585a9523a76f32ba0b47ef98000003eb</UniqueId>
 							</Properties>
 						</Item>
 					</Item>
@@ -309267,7 +309419,7 @@ local OBJETIVOS: { [string]: string } = {
 	Disponivel = "Fale com o vigia junto ao cais.",
 	EmCurso = "Siga as pedras a oeste e vença os bandidos.",
 	ParaEntregar = "Volte ao vigia e receba sua recompensa.",
-	Concluida = string.format("Cada bandido vencido ainda vale %d de experiência.", Catalogo.xpPatrulha),
+	Concluida = string.format("Bandido vale %d de XP. Guarda do acampamento, %d.", Catalogo.inimigos.bandido.xp, Catalogo.inimigos.guarda.xp),
 }
 local function apresentar()
 	nivel.Text = tostring(numero("Nivel", 1))
@@ -310181,19 +310333,29 @@ local function barra(instancia: Instance)
 	local placa = Instance.new("BillboardGui")
 	placa.Name = "Vida do inimigo"
 	placa.Adornee = cabeca
-	placa.Size = UDim2.fromOffset(118, 30)
+	placa.Size = UDim2.fromOffset(180, 30)
 	placa.StudsOffset = Vector3.new(0, 1.75, 0)
 	placa.MaxDistance = 48
 	placa.Parent = pasta
 	local nome = Instance.new("TextLabel")
 	nome.Size = UDim2.new(1, 0, 0, 17)
 	nome.BackgroundTransparency = 1
-	nome.Font = Enum.Font.GrenzeGotisch
-	nome.Text = humanoide.DisplayName
-	nome.TextSize = 19
-	nome.TextColor3 = Color3.fromRGB(253, 238, 210)
-	nome.TextStrokeTransparency = 0.35
+	nome.Font = Enum.Font.Merriweather
+	nome.TextSize = 17
+	nome.TextStrokeTransparency = 0.1
 	nome.Parent = placa
+	-- A cor avisa a diferença de nível: claro, âmbar para mais forte e vermelho para forte demais.
+	local nivel = tonumber(instancia:GetAttribute("Nivel")) or 1
+	nome.Text = string.format("%s • Nível %d", humanoide.DisplayName, nivel)
+	local function comparar()
+		local diferenca = nivel - (tonumber(jogador:GetAttribute("Nivel")) or 1)
+		nome.TextColor3 = if diferenca >= 3 then Color3.fromRGB(255, 132, 112)
+			elseif diferenca > 0 then Color3.fromRGB(255, 196, 92)
+			else Color3.fromRGB(253, 238, 210)
+	end
+	comparar()
+	local escuta = jogador:GetAttributeChangedSignal("Nivel"):Connect(comparar)
+	placa.Destroying:Once(function() escuta:Disconnect() end)
 	local function faixa(cor: Color3, pai: GuiObject): Frame
 		local f = Instance.new("Frame")
 		f.BackgroundColor3, f.BorderSizePixel = cor, 0
@@ -310202,7 +310364,7 @@ local function barra(instancia: Instance)
 		return f
 	end
 	local fundo = faixa(Color3.fromRGB(28, 20, 18), nome)
-	fundo.Position, fundo.Size = UDim2.new(0, 0, 0, 19), UDim2.new(1, 0, 0, 8)
+	fundo.Position, fundo.Size = UDim2.new(0.5, -59, 0, 19), UDim2.fromOffset(118, 8)
 	local traco = Instance.new("UIStroke")
 	traco.Color, traco.Transparency = Color3.fromRGB(196, 150, 88), 0.25
 	traco.Parent = fundo
@@ -313548,10 +313710,14 @@ tela.Parent = playerGui
 				<ProtectedString name="Source"><![CDATA[-- Configuração experimental V0.2. O servidor mantém sua própria cópia.
 local C = {
 	porNivel = { atributos = 3, habilidades = 1 },
-	xpPatrulha = 45,
+	-- Cada tipo de inimigo. A força multiplica o dano dos golpes. O XP vale depois da primeira missão.
+	inimigos = {
+		bandido = { nome = "Bandido", nivel = 1, vida = 30, forca = 1, xp = 45 },
+		guarda = { nome = "Guarda", nivel = 5, vida = 70, forca = 1.6, xp = 70 },
+	},
 	-- Quanto cada missão pede e paga. O servidor entrega; o cliente só mostra.
 	missoes = {
-		vigilia = { titulo = "Bandidos da costa", alvo = 3, vitoria = { xp = 10, moedas = 5 }, entrega = { xp = 45, moedas = 15, item = "botas_couro" } },
+		vigilia = { titulo = "Bandidos da costa", alvo = 3, vitoria = { xp = 20, moedas = 5 }, entrega = { xp = 140, moedas = 15, item = "botas_couro" } },
 	},
 	atributos = {
 		{ "Vitalidade", "+8 de vida máxima", "Vida", 8 },
@@ -314248,7 +314414,6 @@ local DISTANCIA_DE_COMBATE = 4.1
 local DISTANCIA_MINIMA = 2.9
 -- O Humanoid ignora destinos a menos de um passo. Dentro deste limite o inimigo já golpeia.
 local DISTANCIA_DE_ATAQUE = 5.4
-local VIDA_BANDIDO = 30
 local RECUPERACAO = 16
 local RETORNO_BANDIDO = 9
 -- Marcos em segundos, relativos à autorização do servidor, no ritmo de referência.
@@ -314307,6 +314472,7 @@ type Inimigo = {
 }
 
 type Zona = {
+	tipo: string,
 	localidade: Model,
 	centro: CFrame,
 	inimigo: Inimigo?,
@@ -314392,18 +314558,18 @@ function Combate.iniciar(
 	controle: RemoteEvent,
 	encontro: Model,
 	modelos: { Model },
-	aoDerrotar: ((Player) -> ())?,
+	aoDerrotar: ((Player, string) -> ())?,
 	lerDefesa: ((Player) -> number)?,
 	podeContribuir: ((Player) -> boolean)?
 )
 	local lutadores: { [Player]: Lutador } = {}
 	local zonas: { Zona } = {
-		{ localidade = encontro, centro = (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame, novoApos = 0 },
+		{ tipo = "bandido", localidade = encontro, centro = (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame, novoApos = 0 },
 	}
 	-- Os outros bandidos da costa. Cada ponto cuida de um.
 	for _, extra in encontro:GetChildren() do
 		if extra:IsA("BasePart") and extra.Name == "Ponto do bandido" then
-			table.insert(zonas, { localidade = encontro, centro = extra.CFrame, novoApos = 0 })
+			table.insert(zonas, { tipo = "bandido", localidade = encontro, centro = extra.CFrame, novoApos = 0 })
 		end
 	end
 	local ilha = encontro.Parent
@@ -314423,7 +314589,7 @@ function Combate.iniciar(
 	local campo = terras and terras:FindFirstChild("Acampamento dos saqueadores")
 	local ponto = campo and campo:FindFirstChild("Ponto do saqueador")
 	if campo and campo:IsA("Model") and ponto and ponto:IsA("BasePart") then
-		table.insert(zonas, { localidade = campo, centro = ponto.CFrame, novoApos = 0 })
+		table.insert(zonas, { tipo = "guarda", localidade = campo, centro = ponto.CFrame, novoApos = 0 })
 	end
 
 	-- A ação trava em um único alvo. O contato revalida a mesma instância.
@@ -314483,7 +314649,7 @@ function Combate.iniciar(
 			if jogador.Character == participante.personagem and participante.patrulha == emPatrulha(jogador)
 				and raiz and emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO + 1) then
 				local xp, moedas = bonus(jogador, "XP"), bonus(jogador, "Moedas")
-				aoDerrotar(jogador)
+				aoDerrotar(jogador, zona.tipo)
 				-- Só apresentação. O crédito já foi feito no perfil.
 				controle:FireClient(jogador, "Recompensa", atual.raiz.Position, {
 					xp = bonus(jogador, "XP") - xp, moedas = bonus(jogador, "Moedas") - moedas,
@@ -314523,8 +314689,11 @@ function Combate.iniciar(
 		local humanoide = novo:FindFirstChildOfClass("Humanoid") :: Humanoid
 		local aviso = novo:FindFirstChild("Aviso de golpe", true) :: BillboardGui
 		local contorno = novo:FindFirstChildOfClass("Highlight") :: Highlight
-		humanoide.MaxHealth = VIDA_BANDIDO
-		humanoide.Health = VIDA_BANDIDO
+		local ficha = Catalogo.inimigos[zona.tipo]
+		humanoide.DisplayName = ficha.nome
+		humanoide.MaxHealth = ficha.vida
+		humanoide.Health = ficha.vida
+		novo:SetAttribute("Nivel", ficha.nivel)
 		humanoide.WalkSpeed = 9
 		prepararMorte(novo, humanoide)
 		novo:PivotTo(zona.centro)
@@ -314792,7 +314961,7 @@ function Combate.iniciar(
 		end
 		if not atingido then return end
 
-		local dano = math.max(1, ataque.dano - (if lerDefesa then lerDefesa(alvo) else 0))
+		local dano = math.max(1, math.round(ataque.dano * Catalogo.inimigos[zona.tipo].forca) - (if lerDefesa then lerDefesa(alvo) else 0))
 		local bloqueou = agora < estado.guardaAte and deFrente(raiz, atual.raiz.Position)
 		local arco = alvo:GetAttribute("Arma") == "Arco"
 		if bloqueou and not estado.aparou and not ataque.forte and not arco and agora - (estado.guardaAte - GUARDA) <= APARO then
@@ -314865,8 +315034,8 @@ function Combate.iniciar(
 		end
 		if not alvo or not raizAlvo or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then
 			atual.humanoide:MoveTo(centro.Position)
-			if agora - atual.ultimaPresenca > 4 and atual.humanoide.Health < VIDA_BANDIDO then
-				atual.humanoide.Health = VIDA_BANDIDO
+			if agora - atual.ultimaPresenca > 4 and atual.humanoide.Health < atual.humanoide.MaxHealth then
+				atual.humanoide.Health = atual.humanoide.MaxHealth
 				table.clear(atual.contribuicoes)
 			end
 			return
@@ -315457,11 +315626,11 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 			local perfil = perfis[jogador]
 			return perfil ~= nil and (perfil.missoes.vigilia == "EmCurso" or perfil.missoes.vigilia == "Concluida")
 		end,
-		derrotar = function(jogador: Player)
+		derrotar = function(jogador: Player, tipo: string)
 			local perfil = perfis[jogador]
 			if not perfil then return end
 			if perfil.missoes.vigilia == "Concluida" then
-				Travessias.adicionarXP(perfil.progresso, Catalogo.xpPatrulha)
+				Travessias.adicionarXP(perfil.progresso, Catalogo.inimigos[tipo].xp)
 			elseif not Missao.derrotar(perfil) then return end
 			publicar(jogador, perfil)
 		end,

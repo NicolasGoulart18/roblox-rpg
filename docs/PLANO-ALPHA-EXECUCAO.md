@@ -18,6 +18,8 @@ Até a Alpha, salvo revisão explícita de escopo pelo proprietário, não imple
 
 **Prioridade atual:** concluir 05 (arte e validação da ilha), preservando a estrutura aprovada na etapa 04. Não implementar classes, personalização, novas habilidades, reformulação de combate ou HUD neste lote. Após o aceite do mapa, definir e aprovar o escopo de classes e personalização (05-C) antes de novos sistemas. Preservar a ronda e a arquitetura existente.
 
+**Ordem aprovada pelo proprietário em 31/12/2026, dentro da etapa 05:** (1) níveis dos inimigos, com bandidos 1, guardas 5 e chefe 10, e mais XP na primeira missão; (2) acampamento e segunda missão; (3) arena, chefe, baú e raridades; (4) acabamento do restante do mapa; (5) tela Evoluir no estilo medieval. Cada missão sai com o visual do seu lugar. Classes, raças e personalização continuam para depois do mapa.
+
 ## 2. Regras de execução e contexto
 
 - Flávia (Codex) e Sabrina (Claude Code) são orquestradoras e se revezam, uma por vez, conforme o AGENTS.md (decisão do proprietário em 31/12/2026). Cada uma trabalha sozinha por padrão, com até um subagente simultâneo: Mundo_UI ou Revisor. Os nove perfis antigos ficam recuperáveis no Git; não mantê-los ativos em paralelo.

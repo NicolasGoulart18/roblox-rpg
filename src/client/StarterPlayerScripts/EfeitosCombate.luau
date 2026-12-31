@@ -388,19 +388,29 @@ local function barra(instancia: Instance)
 	local placa = Instance.new("BillboardGui")
 	placa.Name = "Vida do inimigo"
 	placa.Adornee = cabeca
-	placa.Size = UDim2.fromOffset(118, 30)
+	placa.Size = UDim2.fromOffset(180, 30)
 	placa.StudsOffset = Vector3.new(0, 1.75, 0)
 	placa.MaxDistance = 48
 	placa.Parent = pasta
 	local nome = Instance.new("TextLabel")
 	nome.Size = UDim2.new(1, 0, 0, 17)
 	nome.BackgroundTransparency = 1
-	nome.Font = Enum.Font.GrenzeGotisch
-	nome.Text = humanoide.DisplayName
-	nome.TextSize = 19
-	nome.TextColor3 = Color3.fromRGB(253, 238, 210)
-	nome.TextStrokeTransparency = 0.35
+	nome.Font = Enum.Font.Merriweather
+	nome.TextSize = 17
+	nome.TextStrokeTransparency = 0.1
 	nome.Parent = placa
+	-- A cor avisa a diferença de nível: claro, âmbar para mais forte e vermelho para forte demais.
+	local nivel = tonumber(instancia:GetAttribute("Nivel")) or 1
+	nome.Text = string.format("%s • Nível %d", humanoide.DisplayName, nivel)
+	local function comparar()
+		local diferenca = nivel - (tonumber(jogador:GetAttribute("Nivel")) or 1)
+		nome.TextColor3 = if diferenca >= 3 then Color3.fromRGB(255, 132, 112)
+			elseif diferenca > 0 then Color3.fromRGB(255, 196, 92)
+			else Color3.fromRGB(253, 238, 210)
+	end
+	comparar()
+	local escuta = jogador:GetAttributeChangedSignal("Nivel"):Connect(comparar)
+	placa.Destroying:Once(function() escuta:Disconnect() end)
 	local function faixa(cor: Color3, pai: GuiObject): Frame
 		local f = Instance.new("Frame")
 		f.BackgroundColor3, f.BorderSizePixel = cor, 0
@@ -409,7 +419,7 @@ local function barra(instancia: Instance)
 		return f
 	end
 	local fundo = faixa(Color3.fromRGB(28, 20, 18), nome)
-	fundo.Position, fundo.Size = UDim2.new(0, 0, 0, 19), UDim2.new(1, 0, 0, 8)
+	fundo.Position, fundo.Size = UDim2.new(0.5, -59, 0, 19), UDim2.fromOffset(118, 8)
 	local traco = Instance.new("UIStroke")
 	traco.Color, traco.Transparency = Color3.fromRGB(196, 150, 88), 0.25
 	traco.Parent = fundo

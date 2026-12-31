@@ -17,14 +17,14 @@ return function(Missao, Travessias)
 	for n = 1, 3 do
 		assert(a.missoes.vigilia == "EmCurso" and not Missao.entregar(a), "Entrega antes do terceiro bandido")
 		assert(Missao.derrotar(a) and a.missoes.bandidos == n)
-		assert(a.progresso.xp == 10 * n and a.saldos.moedas == 5 * n)
+		assert(a.progresso.xp == 20 * n and a.saldos.moedas == 5 * n)
 	end
 	assert(a.missoes.vigilia == "ParaEntregar")
 	assert(not Missao.derrotar(a), "Derrota contada duas vezes")
 
 	assert(Missao.entregar(a) and a.missoes.vigilia == "Concluida")
 	assert(not Missao.entregar(a) and not Missao.aceitar(a), "Entrega duplicada")
-	assert(a.progresso.xp == 75 and a.saldos.moedas == 30 and a.inventario[botas] == 1)
+	assert(a.progresso.xp == 200 and a.progresso.nivel == 3 and a.saldos.moedas == 30 and a.inventario[botas] == 1)
 	assert(a.saldos.diamantes == 0 and b.saldos.diamantes == 0, "A missão não concede diamantes")
 	assert(b.progresso.xp == 0 and b.saldos.moedas == 0 and not b.inventario[botas], "Perfis não são independentes")
 
@@ -35,9 +35,9 @@ return function(Missao, Travessias)
 	assert(Missao.equipar(a, botas, false) and not Missao.estaComBotas(a) and Missao.defesa(a) == 0)
 	assert(not Missao.equipar(a, botas, false) and a.inventario[botas] == 1)
 
-	Travessias.adicionarXP(a.progresso, 25)
-	assert(a.progresso.nivel == 2 and a.progresso.xp == 100)
+	Travessias.adicionarXP(a.progresso, 100)
+	assert(a.progresso.nivel == 4 and a.progresso.xp == 300)
 	xpInicioNivel, xpProximoNivel = Travessias.limitesXP(a.progresso.nivel)
-	assert(xpInicioNivel == 100 and xpProximoNivel == 200)
+	assert(xpInicioNivel == 300 and xpProximoNivel == 400)
 	return true
 end

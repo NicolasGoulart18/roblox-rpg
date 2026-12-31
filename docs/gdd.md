@@ -32,6 +32,7 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **A definir:** o proprietário citou giros para obter classe ou linhagem melhor e depois preferiu a escolha livre de classe e raça. Falta decidir se haverá giros para algo raro. Giros comprados com Robux, ou com moeda comprada com Robux, exigem chances visíveis e checagem de restrição por jogador ([regras](https://create.roblox.com/docs/production/monetization/paid-random-items)).
 - **Missões com personagem:** o proprietário pediu depois um pequeno enredo por missão, com alguém que a entrega. O vigia do cais é um idoso de barba branca, com cajado e lanterna. Os personagens usam o boneco comum do Roblox com roupas melhores, sem corpos modelados. O jogador segue livre, sem história geral.
 - **Bandidos** é o nome dos inimigos da ilha, no lugar de saqueadores. Os textos já mudaram. Os nomes internos dos locais do mapa continuam.
+- **Níveis dos inimigos:** bandidos 1, guardas do acampamento 5 e chefe 10. O vigia só libera a segunda missão no nível 5 e o chefe no nível 10. Lutar antes disso é permitido, contra um inimigo mais forte. O nível 20 fica para um chefe futuro.
 - **Primeira missão:** o vigia pede para vencer três bandidos na costa. A quantidade e a recompensa são proposta da Sabrina.
 - **Armas:** três tipos: espada, arco e machado. No começo o jogador escolhe espada ou arco em cartas medievais. As outras são liberadas jogando. A adaga sai das opções.
 - **Peças iniciais:** o jogador começa com peças gastas: espada enferrujada com escudo velho, ou arco de madeira. As melhores vêm depois, com as raridades.
@@ -76,7 +77,7 @@ Atualização V0.2 autorizada pelo proprietário. Os sete atributos são Vitalid
 
 ### Base da V0.1
 
-- A Ponta da Vigília contém porto, farol, praia, duas rotas para o cais e uma missão do vigia. A missão pede três bandidos e concede 75 XP, 30 moedas e um par de botas na primeira conclusão. A mochila permite equipar e retirar as botas, que acrescentam 4 de Defesa.
+- A Ponta da Vigília contém porto, farol, praia, duas rotas para o cais e uma missão do vigia. A missão pede três bandidos e concede 200 XP, 30 moedas e um par de botas na primeira conclusão. A mochila permite equipar e retirar as botas, que acrescentam 4 de Defesa.
 - Ataque, guarda, esquiva, fôlego, participação, recompensa e equipamento são validados no servidor. A interface atual mostra objetivo, nível, XP e moedas e oferece mochila e controles de combate. Ainda falta a interface principal completa requerida.
 - O perfil dura apenas a sessão. As regras de técnicas e travessias existem em módulos e testes, mas as escolas e as travessias entre ilhas não estão integradas ao ciclo jogável. A memória registra testes em PC e Galaxy A06 emulado. Multiplayer, celular físico e persistência seguem pendentes. Consulte [estado atual](estado-atual.md) para evidências e limitações.
 

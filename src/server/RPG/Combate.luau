@@ -13,7 +13,6 @@ local DISTANCIA_DE_COMBATE = 4.1
 local DISTANCIA_MINIMA = 2.9
 -- O Humanoid ignora destinos a menos de um passo. Dentro deste limite o inimigo já golpeia.
 local DISTANCIA_DE_ATAQUE = 5.4
-local VIDA_BANDIDO = 30
 local RECUPERACAO = 16
 local RETORNO_BANDIDO = 9
 -- Marcos em segundos, relativos à autorização do servidor, no ritmo de referência.
@@ -72,6 +71,7 @@ type Inimigo = {
 }
 
 type Zona = {
+	tipo: string,
 	localidade: Model,
 	centro: CFrame,
 	inimigo: Inimigo?,
@@ -157,18 +157,18 @@ function Combate.iniciar(
 	controle: RemoteEvent,
 	encontro: Model,
 	modelos: { Model },
-	aoDerrotar: ((Player) -> ())?,
+	aoDerrotar: ((Player, string) -> ())?,
 	lerDefesa: ((Player) -> number)?,
 	podeContribuir: ((Player) -> boolean)?
 )
 	local lutadores: { [Player]: Lutador } = {}
 	local zonas: { Zona } = {
-		{ localidade = encontro, centro = (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame, novoApos = 0 },
+		{ tipo = "bandido", localidade = encontro, centro = (encontro:WaitForChild("Ponto do saqueador") :: BasePart).CFrame, novoApos = 0 },
 	}
 	-- Os outros bandidos da costa. Cada ponto cuida de um.
 	for _, extra in encontro:GetChildren() do
 		if extra:IsA("BasePart") and extra.Name == "Ponto do bandido" then
-			table.insert(zonas, { localidade = encontro, centro = extra.CFrame, novoApos = 0 })
+			table.insert(zonas, { tipo = "bandido", localidade = encontro, centro = extra.CFrame, novoApos = 0 })
 		end
 	end
 	local ilha = encontro.Parent
@@ -188,7 +188,7 @@ function Combate.iniciar(
 	local campo = terras and terras:FindFirstChild("Acampamento dos saqueadores")
 	local ponto = campo and campo:FindFirstChild("Ponto do saqueador")
 	if campo and campo:IsA("Model") and ponto and ponto:IsA("BasePart") then
-		table.insert(zonas, { localidade = campo, centro = ponto.CFrame, novoApos = 0 })
+		table.insert(zonas, { tipo = "guarda", localidade = campo, centro = ponto.CFrame, novoApos = 0 })
 	end
 
 	-- A ação trava em um único alvo. O contato revalida a mesma instância.
@@ -248,7 +248,7 @@ function Combate.iniciar(
 			if jogador.Character == participante.personagem and participante.patrulha == emPatrulha(jogador)
 				and raiz and emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO + 1) then
 				local xp, moedas = bonus(jogador, "XP"), bonus(jogador, "Moedas")
-				aoDerrotar(jogador)
+				aoDerrotar(jogador, zona.tipo)
 				-- Só apresentação. O crédito já foi feito no perfil.
 				controle:FireClient(jogador, "Recompensa", atual.raiz.Position, {
 					xp = bonus(jogador, "XP") - xp, moedas = bonus(jogador, "Moedas") - moedas,
@@ -288,8 +288,11 @@ function Combate.iniciar(
 		local humanoide = novo:FindFirstChildOfClass("Humanoid") :: Humanoid
 		local aviso = novo:FindFirstChild("Aviso de golpe", true) :: BillboardGui
 		local contorno = novo:FindFirstChildOfClass("Highlight") :: Highlight
-		humanoide.MaxHealth = VIDA_BANDIDO
-		humanoide.Health = VIDA_BANDIDO
+		local ficha = Catalogo.inimigos[zona.tipo]
+		humanoide.DisplayName = ficha.nome
+		humanoide.MaxHealth = ficha.vida
+		humanoide.Health = ficha.vida
+		novo:SetAttribute("Nivel", ficha.nivel)
 		humanoide.WalkSpeed = 9
 		prepararMorte(novo, humanoide)
 		novo:PivotTo(zona.centro)
@@ -557,7 +560,7 @@ function Combate.iniciar(
 		end
 		if not atingido then return end
 
-		local dano = math.max(1, ataque.dano - (if lerDefesa then lerDefesa(alvo) else 0))
+		local dano = math.max(1, math.round(ataque.dano * Catalogo.inimigos[zona.tipo].forca) - (if lerDefesa then lerDefesa(alvo) else 0))
 		local bloqueou = agora < estado.guardaAte and deFrente(raiz, atual.raiz.Position)
 		local arco = alvo:GetAttribute("Arma") == "Arco"
 		if bloqueou and not estado.aparou and not ataque.forte and not arco and agora - (estado.guardaAte - GUARDA) <= APARO then
@@ -630,8 +633,8 @@ function Combate.iniciar(
 		end
 		if not alvo or not raizAlvo or not emCombate(zona, atual.raiz.Position, RAIO_DO_ENCONTRO + 1) then
 			atual.humanoide:MoveTo(centro.Position)
-			if agora - atual.ultimaPresenca > 4 and atual.humanoide.Health < VIDA_BANDIDO then
-				atual.humanoide.Health = VIDA_BANDIDO
+			if agora - atual.ultimaPresenca > 4 and atual.humanoide.Health < atual.humanoide.MaxHealth then
+				atual.humanoide.Health = atual.humanoide.MaxHealth
 				table.clear(atual.contribuicoes)
 			end
 			return

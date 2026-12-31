@@ -1,10 +1,14 @@
 -- Configuração experimental V0.2. O servidor mantém sua própria cópia.
 local C = {
 	porNivel = { atributos = 3, habilidades = 1 },
-	xpPatrulha = 45,
+	-- Cada tipo de inimigo. A força multiplica o dano dos golpes. O XP vale depois da primeira missão.
+	inimigos = {
+		bandido = { nome = "Bandido", nivel = 1, vida = 30, forca = 1, xp = 45 },
+		guarda = { nome = "Guarda", nivel = 5, vida = 70, forca = 1.6, xp = 70 },
+	},
 	-- Quanto cada missão pede e paga. O servidor entrega; o cliente só mostra.
 	missoes = {
-		vigilia = { titulo = "Bandidos da costa", alvo = 3, vitoria = { xp = 10, moedas = 5 }, entrega = { xp = 45, moedas = 15, item = "botas_couro" } },
+		vigilia = { titulo = "Bandidos da costa", alvo = 3, vitoria = { xp = 20, moedas = 5 }, entrega = { xp = 140, moedas = 15, item = "botas_couro" } },
 	},
 	atributos = {
 		{ "Vitalidade", "+8 de vida máxima", "Vida", 8 },
