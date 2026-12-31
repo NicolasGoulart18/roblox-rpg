@@ -9,6 +9,7 @@
 *.rbxl
 *.rbxlx
 !game/Ilhas.rbxlx
+!game/Acervo.rbxlx
 *.rbxlx.bak
 *.rbxlx.autosave
 *.tmp

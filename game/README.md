@@ -23,11 +23,15 @@ O mapa guarda a cena e uma cópia executável dos scripts. Os arquivos de `src` 
 
 ## Cenário estático
 
-Os 13 modelos do Quaternius ficam em `ServerStorage/Kit`. As instâncias em `Workspace` aparecem em Edit e Play, usam a paleta da V0.3 e mantêm as colisões nos marcadores originais. Ao adicionar um objeto, ajuste a escala e o pivô no modo Edit e verifique o apoio no terreno em Play. A recuperação do cenário anterior está no histórico da etapa 02.
+Os 13 modelos do Quaternius ficam em `ServerStorage/Kit` do [acervo](#acervo). As instâncias em `Workspace` aparecem em Edit e Play, usam a paleta da V0.3 e mantêm as colisões nos marcadores originais. Ao adicionar um objeto, ajuste a escala e o pivô no modo Edit e verifique o apoio no terreno em Play. A recuperação do cenário anterior está no histórico da etapa 02.
+
+## Acervo
+
+`Acervo.rbxlx` guarda as peças que saíram do mapa: volumes provisórios, forja e saqueador antigos, palmeiras, primeira versão da costa e o `Kit`. O jogo não depende dele. Abra como um lugar comum no Studio; tudo está em `ServerStorage`. Para reaproveitar algo, copie de lá e cole no mapa. Novas peças aposentadas vão para lá, não para o `ServerStorage` do mapa.
 
 ## Script Sync na Alpha
 
-O [checkpoint da etapa 02](../docs/estado-atual.md) registra o teste dos três vínculos no mapa principal. A edição do disco funcionou com os vínculos abertos. A retomada automática após reabrir o mapa ainda precisa ser confirmada.
+O [checkpoint da etapa 02](../docs/estado-atual.md) registra o teste dos três vínculos no mapa principal. A edição do disco funcionou com os vínculos abertos. Fechar e reabrir o mapa desfaz os vínculos, como visto em 31/12/2026. Refaça os três em **Sincronização de script → Sincronizar com…**, escolhendo `src/server` para `RPG`, `src/shared` para `ReplicatedStorage` e `src/client` para `StarterPlayerScripts`.
 
 | Serviço ou pasta do Studio | Diretório criado pelo Studio | Instâncias atuais |
 | --- | --- | --- |

@@ -2,6 +2,13 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Acervo separado do mapa (31/12/2026, Sabrina)
+
+- A pedido do proprietário, as peças antigas saíram do mapa para [`game/Acervo.rbxlx`](../game/README.md#acervo): 16 pastas e peças de `ServerStorage`, com 3.183 instâncias. O mapa caiu de 62,7 para 51 MB e o acervo tem 12 MB. Onde este documento cita `ServerStorage/Volumes antigos ...`, `Kit`, `Forja anterior ao Blender` e parecidos, o conteúdo está no acervo. No mapa ficou só `Modelos da Vigília`, que o jogo usa.
+- Conferido: nenhum script nem ligação do mapa apontava para as peças; contagem e soma de posições, tamanhos, cores e malhas iguais antes e depois; mapa com as mesmas 14.427 instâncias; Play sem mensagens no console e os seis testes automáticos passando.
+- Reabrir o mapa desfez os três vínculos do Script Sync. Foram refeitos em `src/server`, `src/shared` e `src/client`, sem conflito.
+- Se o mapa voltar a passar de 85 MB: avaliar o formato `.rbxl`, bem menor, sabendo que o Git guarda pior as versões dele.
+
 ## Santuário e mata oeste (31/12/2026, Sabrina)
 
 - À espera da aprovação visual do proprietário.
