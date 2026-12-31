@@ -341,6 +341,8 @@ local PESSOAS: { [string]: () -> Fala } = {
 			texto = "A maré hoje está braba. Melhor ficar perto do fogo.",
 			opcoes = { { texto = "Alguma dica?", faz = function()
 				dizer({ texto = "Escute a mata antes de entrar nela. Lobo avisa. Slime, não.", opcoes = { ate } })
+			end }, { texto = "Onde dá peixe?", faz = function()
+				dizer({ texto = "Na ponta do quebra-mar, depois da escada de pedra. Deixei três varas armadas. Só puxe quando a boia afundar. E dizem que há um peixe dourado por lá.", opcoes = { ate } })
 			end }, ate },
 		}
 	end,

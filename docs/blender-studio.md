@@ -232,3 +232,15 @@ Forja com entorno em Workspace de 355 para 80 descendentes ativos (53 preservado
 ## Reuso proposto
 
 Separar casca, cobertura e interior por material e distância de leitura. Para armas, definir pivô na pega e validar escala na mão. Para armaduras, testar folgas e deformação no rig. Para embarcações, usar origem na linha de água e casco de colisão separado. Adaptar o leitor a cada caso. Esta prova estática não valida rig, física naval ou persistência.
+
+## Quebra-mar (31/12/2026)
+
+Gerar com `tools/molhe.py` e saída em `.evidencias-alpha05.tmp/Molhe` (`--render` cria três prévias; `molhe.json` traz centro e medida). Mar em z = 0 e avanço para −Y. O ponto (x, y, z) do Blender vira (−x, z, y) no Studio, em volta de (129,24; 0; 414,68), olhando para (0,28; 0; 0,96). A malha da vara é uma só, repetida três vezes. Colisão em peças simples na pasta `Colisores`; as rochas usam a própria malha.
+
+| Malha | Triângulos | Asset |
+| --- | ---: | --- |
+| Molhe_Corpo | 12.476 | 78463462694887 |
+| Molhe_Escada | 1.532 | 92612149337496 |
+| Molhe_Rochas | 5.928 | 116553825450941 |
+| Molhe_Apetrechos | 3.076 | 77024887187254 |
+| Molhe_Vara | 384 | 79876108365889 |

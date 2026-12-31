@@ -66,6 +66,16 @@ local C = {
 		farol = { moedas = 6, dura = 300 },
 		-- Fonte do santuário: cura e dá "dano" por cento a mais por "dura". Só volta a servir quando a bênção acaba.
 		fonte = { dano = 10, dura = 300 },
+		-- Pesca no quebra-mar. "demora" é o tempo até a fisgada; "janela", quanto dura a chance de puxar;
+		-- depois de "cardume" peixes, a vara descansa por "espera".
+		pesca = {
+			demora = { 3, 7 }, janela = 1.6, cardume = 3, espera = 300,
+			peixes = {
+				{ nome = "Sardinha", chance = 0.6, moedas = 2 },
+				{ nome = "Robalo", chance = 0.32, moedas = 4 },
+				{ nome = "Peixe dourado", chance = 0.08, moedas = 15 },
+			},
+		},
 		-- Gavetas das casas com dono. "vazia" é a chance de não ter nada; "tempo", quanto leva para revirar;
 		-- "testemunha", por quanto tempo depois o dono ainda flagra; "raiva", quanto ele fica sem falar.
 		gaveta = { vazia = 0.3, moedas = { 1, 5 }, espera = 600, tempo = 0.9, testemunha = 3, raiva = 300 },

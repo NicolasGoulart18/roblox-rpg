@@ -63,7 +63,7 @@ Também da conta Roblox, com o mesmo uso por ID. Os dois usam as Calças de moto
 
 Só peças já creditadas acima, algumas recoloridas, com as Calças de motocicleta marrom, as Botas militares pretas e o Moletom tricotado bege. Tecelão: Curto e elegante marrom e Bigode do Mestre do Disfarce. Pescador: Coque Masculino e Barba do Bárbaro. Lenhador: Coque Masculino, Barba do Andrew e Jaqueta de couro com colarinho marrom. Casa, móveis e gavetas são malhas próprias.
 
-Faroleiro: as mesmas peças do Estalajadeiro, recoloridas. Capa, lanterna e farol são próprios. As matas do leste e do oeste repetem as árvores e plantas já creditadas. O santuário é próprio.
+Faroleiro: as mesmas peças do Estalajadeiro, recoloridas. Capa, lanterna e farol são próprios. As matas do leste e do oeste repetem as árvores e plantas já creditadas. O santuário e o quebra-mar, com as varas e os peixes, são próprios.
 
 ## Ambientação, bichos da mata e sons do lugar
 

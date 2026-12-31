@@ -2,6 +2,17 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Quebra-mar e pesca (31/12/2026, Sabrina)
+
+- À espera da aprovação visual do proprietário. Com ele, `Gate A` não tem mais nenhum bloco cinza visível: todas as partes do mapa têm acabamento.
+- Mapa, em `Ponta da Vigília/Quebra-mar`: trilha da vila até a encosta, escada de pedra de 16 degraus, calçada com murada, rochas na linha d'água e ponta redonda com lampião e três varas. Ele sai um pouco mais a leste do que o bloco cinza, para não encostar na doca. Uma árvore e doze pedras ou plantas foram afastadas da trilha e da escada. Peças travadas.
+- Mar: a grade quadriculada que aparecia na água era a textura do `Baseplate` padrão do Studio. Ficou invisível na ilha inteira.
+- Uso: o mesmo botão lança e puxa. A boia afunda entre 3 e 7 segundos, e há 1,6 segundo para puxar. Sardinha (60%) paga 2 moedas, robalo (32%) 4 e peixe dourado (8%) 15. Depois de três peixes, a espera é de 5 minutos por jogador. Valores em `Catalogo.lugares.pesca`, proposta da Sabrina. `Pesca.luau` sorteia, confere o tempo e paga; `LinhaDePesca.luau` só desenha. O Pescador da vila conta onde fica.
+- Conferido em Play no computador: caminhada da vila até a ponta, volta em torno do lampião, puxar cedo, deixar escapar, pegar os três tipos de peixe, 21 moedas creditadas, recusa com o cardume vazio, 61 quadros por segundo e console sem mensagens. Passaram os sete testes automáticos, com o novo `tests/pesca.luau`. Depois do último Play mudaram só a força do lampião e a textura do mar.
+- Revisor (subagente, só leitura): sem problema grave. Corrigidos: quem leva dano com a linha na água agora pode puxar, e o recado mostra o valor pago. Fica para o salvamento: guardar a espera do cardume, para trocar de servidor não zerar.
+- Não testados: fala nova do Pescador, dois jogadores, vara ocupada, morrer pescando, celular, controle e sons ouvidos por uma pessoa.
+- Próximo passo: aprovação do quebra-mar, que fecha o mapa; depois, tela Evoluir em estilo medieval.
+
 ## Acervo separado do mapa (31/12/2026, Sabrina)
 
 - A pedido do proprietário, as peças antigas saíram do mapa para [`game/Acervo.rbxlx`](../game/README.md#acervo): 16 pastas e peças de `ServerStorage`, com 3.183 instâncias. O mapa caiu de 62,7 para 51 MB e o acervo tem 12 MB. Onde este documento cita `ServerStorage/Volumes antigos ...`, `Kit`, `Forja anterior ao Blender` e parecidos, o conteúdo está no acervo. No mapa ficou só `Modelos da Vigília`, que o jogo usa.
@@ -11,15 +22,13 @@
 
 ## Santuário e mata oeste (31/12/2026, Sabrina)
 
-- À espera da aprovação visual do proprietário.
+- Aprovado pelo proprietário em 31/12/2026.
 - Mapa, em `Ponta da Vigília/Santuário da Vigília`: terraço redondo de três degraus, doze colunas com seis arcos de pé, fonte com a pedra da Vigília, três pedestais vazios, quatro bancos, duas piras e um pórtico no caminho. O morro foi aplainado embaixo. `Mata do oeste` pôs 86 árvores e 161 plantas no lugar de 11 volumes cinza. Volumes antigos em `ServerStorage/Volumes antigos do oeste`.
 - Uso: beber da fonte enche a vida e dá 10% de dano por 5 minutos (`Catalogo.lugares.fonte`, proposta da Sabrina). Só volta a servir quando a bênção acaba. Os 10 pontos somam com Força e habilidades. `Lugares.luau` confere, `Combate.luau` aplica e a ficha do inventário mostra. Dá para sentar nos bancos, com oito lugares.
 - Os pedestais são só cenário, reservados para a escolha de classe. Nenhuma lógica de classe foi feita.
 - Conferido em Play no computador: chegada a pé pelo pórtico até a fonte, beber, recusa com a bênção ativa, sentar, dano na slime de 5,0 para 5,5, ficha indo a 5,5 e voltando a 5 no fim da bênção, 60 quadros por segundo e console sem mensagens. Passaram os seis testes automáticos, antes do ajuste da ficha.
 - Revisor (subagente, só leitura): ficha sem a bênção, corrigida. Fica como está: "em luta" conta só dano recebido nos últimos 6 segundos, regra que já valia para comer, dormir e farol.
 - Não testados: beber ferido, recusa em luta, arco com a bênção, dois jogadores, celular, controle e sons ouvidos por uma pessoa.
-- Ainda cinza: só o molhe.
-- Próximo passo: aprovação; depois, quebra-mar, última parte do mapa.
 
 ## Lado leste e farol (31/12/2026, Sabrina)
 

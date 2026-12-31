@@ -1,11 +1,12 @@
 --!strict
--- O que o jogador pode usar nos lugares do mapa: sentar, comer, dormir, bater na bigorna, acender o farol, beber da fonte e abrir baús.
+-- O que o jogador pode usar nos lugares do mapa: sentar, comer, dormir, bater na bigorna, acender o farol, beber da fonte, pescar e abrir baús.
 -- Cada ponto é um ProximityPrompt com a etiqueta UsoVigilia e o atributo Uso. O servidor confere e paga.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Casas = require(script.Parent.Casas)
+local Pesca = require(script.Parent.Pesca)
 
 local Lugares = {}
 local ETIQUETA = "UsoVigilia"
@@ -24,6 +25,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 	aviso.Parent = rede
 	local sorte = Random.new()
 	local casas = Casas.iniciar(aviso, premiar, cobrar, lutar)
+	local pesca = Pesca.iniciar(aviso, premiar, sorte)
 	local estados: { [Player]: Estado } = {}
 
 	-- Quanto falta para usar de novo. Zero quando já pode.
@@ -142,6 +144,15 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		aviso:FireClient(jogador, "Fonte", prompt, { dano = REGRAS.fonte.dano, dura = REGRAS.fonte.dura })
 	end
 
+	-- O mesmo botão lança e puxa a linha.
+	function USOS.Pescar(jogador, estado, personagem, humanoide, raiz, prompt)
+		if humanoide.Sit then return end
+		estado.ocupadoAte = os.clock() + 0.4
+		local motivo, resta = pesca.usar(jogador, prompt, humanoide, raiz, emLuta(estado))
+		if motivo then recusar(jogador, prompt, motivo, resta) return end
+		animar(personagem, "Receber", 0.2, 0.7)
+	end
+
 	function USOS.Gaveta(jogador, estado, personagem, humanoide, raiz, prompt)
 		local chave = chaveDe(prompt)
 		local resta = falta(estado, chave)
@@ -196,7 +207,10 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		if jogador.Character then task.spawn(vigiar, jogador.Character) end
 	end
 	Players.PlayerAdded:Connect(entrar)
-	Players.PlayerRemoving:Connect(function(jogador) estados[jogador] = nil end)
+	Players.PlayerRemoving:Connect(function(jogador)
+		estados[jogador] = nil
+		pesca.sair(jogador)
+	end)
 	for _, jogador in Players:GetPlayers() do entrar(jogador) end
 	CollectionService:GetInstanceAddedSignal(ETIQUETA):Connect(ligar)
 	for _, prompt in CollectionService:GetTagged(ETIQUETA) do ligar(prompt) end

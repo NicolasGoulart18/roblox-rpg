@@ -9,6 +9,8 @@ local TweenService = game:GetService("TweenService")
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
+local Linha = require(script.Parent:WaitForChild("LinhaDePesca"))
+local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
@@ -113,6 +115,8 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	GavetaOcupada = function() return "Agora não", "Tem alguém mexendo nas coisas desta casa." end,
 	Farol = function(s) return "A chama está forte", "Ela pede lenha de novo em " .. quanto(s) .. "." end,
 	Fonte = function(s) return "Já abençoado", "A bênção da fonte ainda dura " .. quanto(s) .. "." end,
+	Pescar = function(s) return "O cardume se foi", "Os peixes voltam em " .. quanto(s) .. "." end,
+	VaraOcupada = function() return "Vara ocupada", "Alguém já está pescando aqui. Tente outra." end,
 	Bau = function(s) return "Baú vazio", "Volte em " .. quanto(s) .. "." end,
 }
 function ACOES.Recusa(ponto, _, dados)
@@ -210,6 +214,64 @@ function ACOES.Fonte(ponto, _, dados)
 	Brilhos.centelhas(onde, AZUL, 40, 0.8, 2)
 	Brilhos.lampada(onde, AZUL.cor, 14, 1.6, 2)
 	recado("Bênção da Vigília!", string.format("Vida cheia e %d%% mais dano por %s.", dados.dano, quanto(dados.dura)))
+end
+
+-- PESCA: todos veem a linha e a boia. Recado, tremor e moedas são só de quem pescou.
+local function rotuloDaVara(prompt: ProximityPrompt, chamada: string)
+	-- Apagar e acender faz o botão do centro ler o texto novo.
+	prompt.Enabled = false
+	prompt.ActionText = chamada
+	task.delay(0.1, function() prompt.Enabled = true end)
+end
+
+function ACOES.LinhaNaAgua(ponto, prompt, dados)
+	Linha.lancar(ponto)
+	Efeitos.som("Flecha", ponto.Position, 0.7, 0.5)
+	if dados.jogador ~= jogador then return end
+	rotuloDaVara(prompt, "Puxar a linha")
+	recado("Linha na água", "Espere a boia afundar e puxe na hora.")
+end
+
+function ACOES.Fisgada(ponto, _, dados)
+	local boia = Linha.fisgar(ponto)
+	Efeitos.som("Gosma", boia, 1.5)
+	if dados.jogador ~= jogador then return end
+	Efeitos.som("Alerta", ponto.Position, 1.5)
+	Efeitos.tremer(0.2)
+	recado("Fisgou!", "Puxe agora!")
+end
+
+local FUGAS: { [string]: { string } } = {
+	Cedo = { "Cedo demais", "O peixe se assustou. Espere a boia afundar." },
+	Tarde = { "Escapou!", "O peixe levou a isca. Tente de novo." },
+}
+local TONS = { AZUL, VERDE, OURO }
+function ACOES.LinhaSolta(ponto, prompt, dados)
+	local meu = dados.jogador == jogador
+	local boia = Linha.recolher(ponto, dados.peixe)
+	if meu then rotuloDaVara(prompt, "Lançar a linha") end
+	if dados.motivo == "Pegou" then
+		local peixe, tom = Catalogo.lugares.pesca.peixes[dados.peixe], TONS[dados.peixe]
+		local raro = dados.peixe == #TONS
+		Efeitos.som("Gosma", boia, 1.2)
+		Brilhos.centelhas(boia + Vector3.yAxis, tom, if raro then 60 else 26, 0.9, 1.4)
+		Brilhos.aneis(boia + Vector3.new(0, 0.3, 0), tom, if raro then 9 else 5, 2)
+		if raro then Brilhos.coluna(boia, tom, 18, 2.6, 2.4) end
+		if not meu then return end
+		task.wait(0.55)
+		local onde = (meuCorpo() or ponto.Position) + Vector3.new(0, 1.5, 0)
+		Efeitos.som("Tchim", onde, if raro then 0.9 else 1.2)
+		if raro then
+			Efeitos.som("Sininhos", onde, 1)
+			Brilhos.clarao(OURO, 0.4, 0.5)
+			Efeitos.tremer(0.35)
+		end
+		if dados.moedas > 0 then Efeitos.recompensa(onde, { xp = 0, moedas = dados.moedas }) end
+		recado(if raro then "Peixe dourado!" else peixe.nome .. "!", string.format("%s%s", if dados.moedas > 0 then dados.moedas .. " moedas para a sua bolsa." else "Bela pescaria.", if dados.acabou then " O cardume foi embora." else ""))
+	elseif meu and FUGAS[dados.motivo] then
+		Efeitos.som("Bloqueio", ponto.Position, 0.7)
+		recado(FUGAS[dados.motivo][1], FUGAS[dados.motivo][2])
+	end
 end
 
 function ACOES.Bau(ponto, prompt, dados)
