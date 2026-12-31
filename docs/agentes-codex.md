@@ -7,7 +7,7 @@ Flávia é a construtora e agente principal. Ela trabalha sozinha por padrão e 
 | `Mundo_UI` | Terrain, modelos, iluminação e interface para teclado e toque |
 | `Revisor` | Revisão somente leitura de remotes, dano, recompensas, inventário e persistência, com até cinco achados concretos |
 
-Na prioridade atual (etapas 04 e 05), Flávia coordena apenas estrutura, ambientação e qualidade artística. Mundo_UI pode ajudar por lote de região quando necessário; não criar ou chamar agentes de classes, combate ou UI para ampliar o escopo. Classes e personalização são decisões posteriores ao aceite do mapa. Preservar trabalho local e consultar apenas o contexto relevante para reduzir cota.
+Na prioridade atual (etapas 04 e 05), Flávia coordena apenas estrutura, ambientação e qualidade artística. Mundo_UI pode ajudar por lote de região quando necessário; não criar ou chamar agentes de classes, combate ou UI para ampliar o escopo. Classes e personalização são decisões posteriores ao aceite do mapa. Preservar trabalho local e consultar apenas o contexto relevante para reduzir cota. Na revisão artística atual, consultar as três referências do GDD e o gate da prova arquitetônica em 05-porto-vila; avaliar Blender/malhas quando necessário, sem replicar assets ou telas do Ascendia. Não abrir subagentes neste lote salvo nova autorização; não manter dois agentes principais editando o mesmo mapa. Após aceite do mapa, consultar 05-C para planejar classes, onboarding, UI e animações antes de qualquer implementação.
 
 O [plano Alpha](PLANO-ALPHA-EXECUCAO.md) define quando delegar e quando a revisão é obrigatória. A instrução de leitura do Revisor orienta o trabalho. Para impor a restrição tecnicamente, use uma sessão com acesso somente leitura.
 
