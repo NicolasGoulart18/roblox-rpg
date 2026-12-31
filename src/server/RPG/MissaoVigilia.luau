@@ -1,14 +1,12 @@
 --!strict
-local Equipamentos = require(script.Parent.Equipamentos)
 local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
 local Travessias = require(script.Parent.Travessias)
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local Missao = {}
 Missao.BOTAS = "botas_couro"
-Missao.DEFESA_BOTAS = Equipamentos.itens.botas_couro.defesa
 local RONDA = Catalogo.missoes.vigilia
-local SLOT_BOTAS = Equipamentos.itens.botas_couro.slot
+local CARGA = Catalogo.missoes.carga
 
 export type Perfil = PerfilPersonagem.Dados
 
@@ -49,24 +47,64 @@ function Missao.derrotar(perfil: Perfil): boolean
 	return true
 end
 
+-- SEGUNDA MISSÃO: vencer os guardas, recolher a carga e voltar.
+function Missao.aceitarCarga(perfil: Perfil): boolean
+	local missoes = perfil.missoes
+	if missoes.vigilia ~= "Concluida" or missoes.carga ~= "Disponivel" or perfil.progresso.nivel < CARGA.nivel then
+		return false
+	end
+	missoes.carga = "EmCurso"
+	missoes.guardas = 0
+	return true
+end
+
+function Missao.derrotarGuarda(perfil: Perfil): boolean
+	local missoes = perfil.missoes
+	if missoes.carga ~= "EmCurso" then return false end
+	missoes.guardas += 1
+	if missoes.guardas >= CARGA.alvo then missoes.carga = "ParaRecolher" end
+	return true
+end
+
+function Missao.recolherCarga(perfil: Perfil): boolean
+	if perfil.missoes.carga ~= "ParaRecolher" then return false end
+	perfil.missoes.carga = "ParaEntregar"
+	return true
+end
+
+function Missao.entregarCarga(perfil: Perfil): boolean
+	if perfil.missoes.carga ~= "ParaEntregar" then return false end
+	perfil.missoes.carga = "Concluida"
+	Travessias.adicionarXP(perfil.progresso, CARGA.entrega.xp)
+	perfil.saldos.moedas += CARGA.entrega.moedas
+	perfil.inventario[CARGA.entrega.item] = 1
+	return true
+end
+
+-- Peças de armadura: tudo o que tem defesa no catálogo.
 function Missao.equipar(perfil: Perfil, id: string, equipar: boolean): boolean
-	if id ~= Missao.BOTAS or (perfil.inventario[id] or 0) < 1 then
+	local item = Catalogo.itens[id]
+	if not item or not item.defesa or (perfil.inventario[id] or 0) < 1 then
 		return false
 	end
-	local destino = if equipar then id else nil
-	if perfil.equipamentos[SLOT_BOTAS] == destino then
+	if (perfil.equipamentos[item.espaco] == id) == equipar then
 		return false
 	end
-	perfil.equipamentos[SLOT_BOTAS] = destino
+	perfil.equipamentos[item.espaco] = if equipar then id else nil
 	return true
 end
 
 function Missao.estaComBotas(perfil: Perfil): boolean
-	return perfil.equipamentos[SLOT_BOTAS] == Missao.BOTAS
+	return perfil.equipamentos.Botas == Missao.BOTAS
 end
 
 function Missao.defesa(perfil: Perfil): number
-	return if Missao.estaComBotas(perfil) then Missao.DEFESA_BOTAS else 0
+	local total = 0
+	for _, id in perfil.equipamentos do
+		local item = id and Catalogo.itens[id]
+		if item and item.defesa then total += item.defesa end
+	end
+	return total
 end
 
 return Missao

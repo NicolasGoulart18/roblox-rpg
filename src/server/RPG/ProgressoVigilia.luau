@@ -65,7 +65,7 @@ local function montarBotas(personagem: Model, equipadas: boolean)
 	modelo.Parent = personagem
 end
 
-function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
+function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, carga: Model)
 	local pedido = Instance.new("RemoteEvent")
 	pedido.Name = "Evolucao"
 	pedido.Parent = equipamento.Parent
@@ -89,7 +89,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		jogador:SetAttribute("Diamantes", perfil.saldos.diamantes)
 		jogador:SetAttribute("BotasDisponiveis", (perfil.inventario[Missao.BOTAS] or 0) > 0)
 		jogador:SetAttribute("BotasEquipadas", Missao.estaComBotas(perfil))
-		jogador:SetAttribute("DefesaBotas", Missao.DEFESA_BOTAS)
+		jogador:SetAttribute("PeitoralItem", perfil.equipamentos.Peitoral)
 		local slots = perfil.equipamentos
 		local arma = slots.arma and Catalogo.itens[slots.arma]
 		-- "Arma" é o tipo, usado na luta. "ArmaItem" é a peça em uso.
@@ -108,11 +108,20 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		jogador:SetAttribute("Defesa", Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura)
 		jogador:SetAttribute("BandidosVencidos", perfil.missoes.bandidos)
 		jogador:SetAttribute("MissaoVigilia", perfil.missoes.vigilia)
+		jogador:SetAttribute("GuardasVencidos", perfil.missoes.guardas)
+		jogador:SetAttribute("MissaoCarga", perfil.missoes.carga)
 	end
 
 	local function vestirArmas(jogador: Player, personagem: Model)
 		Trajes.equipar(personagem, jogador:GetAttribute("Arma"), jogador:GetAttribute("Escudo") == true,
 			jogador:GetAttribute("ArmaItem"), jogador:GetAttribute("EscudoItem"))
+	end
+
+	-- Botas, peitoral e a carga nas costas, conforme o perfil.
+	local function vestirPecas(personagem: Model, perfil: Missao.Perfil)
+		montarBotas(personagem, Missao.estaComBotas(perfil))
+		Trajes.peitoral(personagem, perfil.equipamentos.Peitoral)
+		Trajes.carregar(personagem, if perfil.missoes.carga == "ParaEntregar" then carga else nil)
 	end
 
 	local function carregar(jogador: Player)
@@ -129,11 +138,10 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 			local r6 = humanoide.RigType == Enum.HumanoidRigType.R6
 			personagem:WaitForChild(if r6 then "Left Leg" else "LeftFoot", 5)
 			personagem:WaitForChild(if r6 then "Right Leg" else "RightFoot", 5)
+			personagem:WaitForChild(if r6 then "Torso" else "UpperTorso", 5)
 			if jogador.Character ~= personagem then return end
 			Evolucao.publicar(jogador, perfil)
-			if Missao.estaComBotas(perfil) then
-				montarBotas(personagem, true)
-			end
+			vestirPecas(personagem, perfil)
 		end
 		jogador.CharacterAdded:Connect(restaurarVisual)
 		if jogador.Character then task.spawn(restaurarVisual, jogador.Character) end
@@ -148,9 +156,14 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 	end)
 	for _, jogador in Players:GetPlayers() do carregar(jogador) end
 
+	local RESPOSTAS: { [string]: (Missao.Perfil) -> boolean } = {
+		Aceitar = Missao.aceitar, Entregar = Missao.entregar,
+		AceitarCarga = Missao.aceitarCarga, EntregarCarga = Missao.entregarCarga,
+	}
 	-- A janela de conversa abre no cliente. Aceitar e entregar só valem ao lado do vigia.
 	conversa.OnServerEvent:Connect(function(jogador: Player, resposta: unknown)
-		if resposta ~= "Aceitar" and resposta ~= "Entregar" then return end
+		local responder = if typeof(resposta) == "string" then RESPOSTAS[resposta] else nil
+		if not responder then return end
 		local perfil = perfis[jogador]
 		local personagem = jogador.Character
 		local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
@@ -169,7 +182,23 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		filtro.RespectCanCollide = true
 		if workspace:Raycast(raiz.Position, direcao, filtro) then return end
 
-		if (if resposta == "Aceitar" then Missao.aceitar(perfil) else Missao.entregar(perfil)) then
+		if responder(perfil) then
+			publicar(jogador, perfil)
+			if resposta == "EntregarCarga" then vestirPecas(personagem, perfil) end
+		end
+	end)
+
+	-- Cada jogador leva a própria carga. A do mapa continua lá para os outros.
+	local pegar = carga:FindFirstChildWhichIsA("ProximityPrompt", true) :: ProximityPrompt
+	pegar.Triggered:Connect(function(jogador: Player)
+		local perfil = perfis[jogador]
+		local personagem = jogador.Character
+		local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+		local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
+		if not perfil or not personagem or not raiz or not raiz:IsA("BasePart") or not humanoide or humanoide.Health <= 0
+			or (raiz.Position - carga:GetPivot().Position).Magnitude > pegar.MaxActivationDistance + FOLGA_DA_CONVERSA then return end
+		if Missao.recolherCarga(perfil) then
+			vestirPecas(personagem, perfil)
 			publicar(jogador, perfil)
 		end
 	end)
@@ -196,12 +225,12 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		if (perfil.inventario[id] or 0) < 1 then return end
 		if workspace:GetServerTimeNow() < (jogador:GetAttribute("OcupadoAte") or 0) then return end
 		local slots = perfil.equipamentos
-		if id == Missao.BOTAS then
+		local item = Catalogo.itens[id]
+		if not item then return end
+		if item.defesa then
 			if not Missao.equipar(perfil, id, acao == "Equipar") then return end
-			montarBotas(personagem, Missao.estaComBotas(perfil))
+			vestirPecas(personagem, perfil)
 		else
-			local item = Catalogo.itens[id]
-			if not item then return end
 			local arma = slots.arma and Catalogo.itens[slots.arma]
 			if item.espaco == "escudo" then
 				if arma and arma.tipo == "Arco" then return end
@@ -242,6 +271,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 			if not perfil then return end
 			if perfil.missoes.vigilia == "Concluida" then
 				Travessias.adicionarXP(perfil.progresso, Catalogo.inimigos[tipo].xp)
+				if tipo == "guarda" then Missao.derrotarGuarda(perfil) end
 			elseif not Missao.derrotar(perfil) then return end
 			publicar(jogador, perfil)
 		end,

@@ -391,7 +391,69 @@ function Trajes.equipar(modelo: Model, arma: string, escudo: boolean, itemArma: 
 	return montar(modelo,arma,itemArma)
 end
 
--- Cópia parada da arma, para o cliente mostrar nas cartas.
+-- Colete de tiras de couro, por cima do traje.
+local function colete(por: any, tronco: BasePart)
+	local x, y, z = tronco.Size.X, tronco.Size.Y, tronco.Size.Z
+	local frente, pele = -z/2, Enum.Material.Leather
+	local claro, medio, escuro, bronze = rgb(100,64,42), rgb(82,51,35), rgb(46,31,25), rgb(150,112,62)
+	por(tronco,"Frente",v(x*.97,y*.7,.2),cf(0,-y*.14,frente-.2),escuro,pele)
+	por(tronco,"Costas",v(x*.97,y*.9,.1),cf(0,-y*.04,z/2+.06),medio,pele)
+	for _, lado in {-1,1} do
+		por(tronco,"Lateral",v(.1,y*.66,z+.3),cf(lado*(x/2+.01),-y*.16,-.05),medio,pele)
+		-- As alças abrem para os ombros e deixam a gola à vista.
+		por(tronco,"Alça",v(.36,y*.46,.14),cf(lado*x*.33,y*.3,frente-.24)*giro(0,0,lado*-9),medio,pele)
+		por(tronco,"Ombro",v(.4,.13,z+.42),cf(lado*x*.36,y/2+.05,-.02),medio,pele)
+		por(tronco,"Fivela da alça",v(.24,.18,.07),cf(lado*x*.32,y*.24,frente-.36),bronze,metal)
+		-- Tiras em V, da cintura para o peito. Cada uma cobre a de cima.
+		for n = 0, 3 do
+			local altura = y*.12-n*y*.175
+			por(tronco,"Tira",v(x*.53,y*.2,.09),cf(lado*x*.245,altura,frente-.31-n*.02)*giro(5,0,lado*13),
+				if n%2==0 then claro else medio,pele)
+			por(tronco,"Rebite",v(.09,.09,.08),cf(lado*x*.42,altura+.09,frente-.37-n*.02),bronze,metal,"oval")
+		end
+	end
+	por(tronco,"Couro do meio",v(.2,y*.66,.07),cf(0,-y*.16,frente-.41),escuro,pele)
+	for n = 0, 2 do
+		por(tronco,"Fecho",v(.34,.12,.05),cf(0,-y*.38+n*y*.2,frente-.45),bronze,metal)
+	end
+end
+
+function Trajes.peitoral(modelo: Model, item: string?)
+	local anterior = modelo:FindFirstChild("Peitoral da Vigília")
+	if anterior then anterior:Destroy() end
+	local tronco = membro(modelo,"UpperTorso","Torso")
+	if item ~= "colete_couro" or not tronco then return end
+	local grupo = Instance.new("Model")
+	grupo.Name = "Peitoral da Vigília"
+	colete(oficina(grupo),tronco)
+	grupo.Parent = modelo
+end
+
+-- Cópia menor da carga, presa às costas de quem a leva.
+function Trajes.carregar(modelo: Model, carga: Model?)
+	local anterior = modelo:FindFirstChild("Carga nas costas")
+	if anterior then anterior:Destroy() end
+	local tronco = membro(modelo,"UpperTorso","Torso")
+	if not carga or not tronco then return end
+	local copia = carga:Clone()
+	copia.Name = "Carga nas costas"
+	for _, etiqueta in copia:GetTags() do copia:RemoveTag(etiqueta) end
+	for _, d in copia:GetDescendants() do
+		if d:IsA("ProximityPrompt") then d:Destroy() end
+	end
+	copia:ScaleTo(copia:GetScale()*.6)
+	local _, tamanho = copia:GetBoundingBox()
+	copia:PivotTo(tronco.CFrame*cf(0,.1,tronco.Size.Z/2+.3+tamanho.Z/2))
+	for _, d in copia:GetDescendants() do
+		if not d:IsA("BasePart") then continue end
+		d.CanCollide, d.CanTouch, d.CanQuery, d.Massless = false, false, false, true
+		solda(tronco,d)
+		d.Anchored = false
+	end
+	copia.Parent = modelo
+end
+
+-- Cópia parada da peça, para o cliente mostrar nas cartas e no inventário.
 function Trajes.vitrine(tipo: string, item: string?): Model
 	local modelo = Instance.new("Model")
 	modelo.Name = tipo
@@ -401,6 +463,9 @@ function Trajes.vitrine(tipo: string, item: string?): Model
 	modelo.PrimaryPart = cabo
 	if tipo == "Arco" then
 		arco(modelo, cabo)
+	elseif tipo == "Colete" then
+		cabo.Size = v(2,1.7,1)
+		colete(oficina(modelo), cabo)
 	else
 		for _, parte in (armas:FindFirstChild(tipo) :: Instance):GetChildren() do
 			colocar(modelo, tipo, parte.Name, cabo, cf())

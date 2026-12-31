@@ -1,6 +1,7 @@
 --!strict
 -- Painel do jogador: nível, vida, fôlego, experiência, bolsa e a missão em curso.
 -- Só mostra o que o servidor publica.
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,7 +15,7 @@ local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
 local px, rgb = UDim2.fromOffset, Color3.fromRGB
 local cores, escrever, quadro, losango = Pecas.cores, Pecas.escrever, Pecas.quadro, Pecas.losango
-local RONDA = Catalogo.missoes.vigilia
+local RONDA, CARGA = Catalogo.missoes.vigilia, Catalogo.missoes.carga
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "ProgressoVigilia"
@@ -72,9 +73,9 @@ local titulo = escrever(folhaMissao, "Titulo", RONDA.titulo, Enum.Font.GrenzeGot
 local objetivo = escrever(folhaMissao, "Objetivo", "", Enum.Font.Garamond, cores.tinta)
 objetivo.TextWrapped, objetivo.TextYAlignment = true, Enum.TextYAlignment.Top
 objetivo.LineHeight = 0.92
--- Um losango por bandido. Cada vitória pinta o seu.
+-- Um losango por inimigo. Cada vitória pinta o seu.
 local marcas: { Frame } = {}
-for n = 1, RONDA.alvo do
+for n = 1, math.max(RONDA.alvo, CARGA.alvo) do
 	local m = losango(folhaMissao, UDim2.new(), 11, cores.papel)
 	m.Name = "Marca" .. n
 	Pecas.traco(m, cores.vinho, 1.5)
@@ -87,13 +88,18 @@ local evoluir = Pecas.botaoMadeira(gui, "AbrirEvolucao", "Evoluir")
 local conversar = Pecas.botaoVinho(gui, "Conversar", "Falar com o vigia")
 conversar.AnchorPoint, conversar.Visible = Vector2.new(0.5, 0.5), false
 
+-- O botão do centro serve para falar e para recolher a carga.
+local CONVITES: { [string]: string } = { ["Falar com a vigia"] = "Falar com o vigia", ["Pegar a carga"] = "Pegar a carga" }
+local convite: ProximityPrompt? = nil
+
 local function rotular()
 	local teclado = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	local pontos = (jogador:GetAttribute("PontosAtributo") or 0) + (jogador:GetAttribute("PontosHabilidade") or 0)
 	inventario.Text = if teclado then Pecas.comTecla("Inventário", "B", 14) else "Inventário"
 	evoluir.Text = if pontos > 0 then "Evoluir +" .. pontos elseif teclado then Pecas.comTecla("Evoluir", "T", 14) else "Evoluir"
 	evoluir.BackgroundColor3 = if pontos > 0 then cores.vinho else cores.madeira
-	conversar.Text = if teclado then Pecas.comTecla("Falar com o vigia", "E", 16) else "Falar com o vigia"
+	local chamada = if convite then CONVITES[convite.Name] else "Falar com o vigia"
+	conversar.Text = if teclado then Pecas.comTecla(chamada, "E", 16) else chamada
 end
 
 local function por(o: GuiObject, x: number, y: number, l: number, a: number)
@@ -161,11 +167,11 @@ end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrumar)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotular)
 
--- O convite para conversar aparece perto do vigia.
-local convite: ProximityPrompt? = nil
+-- O convite aparece perto do vigia ou da carga.
 ProximityPromptService.PromptShown:Connect(function(prompt)
-	if prompt.Name == "Falar com a vigia" then
+	if CONVITES[prompt.Name] then
 		convite = prompt
+		rotular()
 		conversar.Visible = true
 	end
 end)
@@ -204,8 +210,39 @@ local OBJETIVOS: { [string]: string } = {
 	Disponivel = "Fale com o vigia junto ao cais.",
 	EmCurso = "Siga as pedras a oeste e vença os bandidos.",
 	ParaEntregar = "Volte ao vigia e receba sua recompensa.",
+}
+local OBJETIVOS_CARGA: { [string]: string } = {
+	Disponivel = "O vigia tem um serviço novo para você.",
+	EmCurso = "Vença os guardas do acampamento, além das ruínas.",
+	ParaRecolher = "Pegue o caixote da vila, perto da carroça.",
+	ParaEntregar = "Leve a carga de volta ao vigia.",
 	Concluida = string.format("Bandido vale %d de XP. Guarda do acampamento, %d.", Catalogo.inimigos.bandido.xp, Catalogo.inimigos.guarda.xp),
 }
+local TREINO = string.format("Chegue ao nível %d e fale com o vigia. Bandido vale %d de XP; guarda, %d.",
+	CARGA.nivel, Catalogo.inimigos.bandido.xp, Catalogo.inimigos.guarda.xp)
+
+-- A carga só chama a atenção de quem já pode levá-la, e some para quem a levou.
+local function mostrarCarga(modelo: Instance)
+	local fase = jogador:GetAttribute("MissaoCarga")
+	local levada = fase == "ParaEntregar" or fase == "Concluida"
+	for _, d in modelo:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.LocalTransparencyModifier = if levada then 1 else 0
+			if d.Name == "Colisor" then d.CanCollide = not levada end
+		elseif d:IsA("ProximityPrompt") then
+			d.Enabled = fase == "ParaRecolher"
+		end
+	end
+	local brilho = modelo:FindFirstChild("Brilho") :: Highlight?
+	if not brilho then
+		local novo = Instance.new("Highlight")
+		novo.Name, novo.FillColor, novo.FillTransparency, novo.OutlineColor = "Brilho", rgb(255, 196, 96), 0.72, rgb(255, 222, 150)
+		novo.Parent = modelo
+		brilho = novo
+	end
+	(brilho :: Highlight).Enabled = fase == "ParaRecolher"
+end
+CollectionService:GetInstanceAddedSignal("CargaDaVila"):Connect(function(modelo) task.defer(mostrarCarga, modelo) end)
 local function apresentar()
 	nivel.Text = tostring(numero("Nivel", 1))
 	moedas.Text, diamantes.Text = tostring(numero("Moedas", 0)), tostring(numero("Diamantes", 0))
@@ -216,16 +253,26 @@ local function apresentar()
 		xp.cheio.Size, xp.valor.Text = UDim2.fromScale(1, 1), "Máximo"
 	end
 	local fase = jogador:GetAttribute("MissaoVigilia")
-	objetivo.Text = OBJETIVOS[if typeof(fase) == "string" then fase else "Disponivel"] or ""
-	titulo.Text = if fase == "Concluida" then "Patrulha da costa" elseif fase == "EmCurso" or fase == "ParaEntregar" then RONDA.titulo else "Uma conversa no cais"
-	local vencidos = numero("BandidosVencidos", 0)
-	for n, m in marcas do
-		m.Visible = fase == "EmCurso" or fase == "ParaEntregar"
-		m.BackgroundColor3 = if n <= vencidos then rgb(166, 34, 30) else cores.papel
+	local ficha, vencidos = RONDA, numero("BandidosVencidos", 0)
+	local textos = OBJETIVOS
+	if fase == "Concluida" then
+		ficha, vencidos, textos = CARGA, numero("GuardasVencidos", 0), OBJETIVOS_CARGA
+		fase = jogador:GetAttribute("MissaoCarga")
 	end
+	local treinando = ficha == CARGA and fase == "Disponivel" and numero("Nivel", 1) < CARGA.nivel
+	local emCurso = fase ~= nil and fase ~= "Disponivel" and fase ~= "Concluida"
+	objetivo.Text = if treinando then TREINO else textos[if typeof(fase) == "string" then fase else "Disponivel"] or ""
+	titulo.Text = if emCurso then ficha.titulo elseif treinando or fase == "Concluida" then "Patrulha da costa" else "Uma conversa no cais"
+	-- As marcas encostam na direita, qualquer que seja a quantidade.
+	for n, m in marcas do
+		local vez = n - (#marcas - ficha.alvo)
+		m.Visible = emCurso and vez >= 1
+		m.BackgroundColor3 = if vez <= vencidos then rgb(166, 34, 30) else cores.papel
+	end
+	for _, modelo in CollectionService:GetTagged("CargaDaVila") do mostrarCarga(modelo) end
 	rotular()
 end
-for _, nome in { "XP", "Nivel", "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "MissaoVigilia", "BandidosVencidos", "PontosAtributo", "PontosHabilidade" } do
+for _, nome in { "XP", "Nivel", "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "MissaoVigilia", "BandidosVencidos", "MissaoCarga", "GuardasVencidos", "PontosAtributo", "PontosHabilidade" } do
 	jogador:GetAttributeChangedSignal(nome):Connect(apresentar)
 end
 

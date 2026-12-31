@@ -16,6 +16,8 @@ for n = 1, 3 do bandidos[n] = modelos:WaitForChild("Bandido " .. n) :: Model end
 local vigia = ilha:WaitForChild("Vigia do cais")
 local prompt = vigia:WaitForChild("HumanoidRootPart"):WaitForChild("Falar com a vigia") :: ProximityPrompt
 
+local carga = ilha:WaitForChild("Acampamento dos bandidos"):WaitForChild("Carga da vila") :: Model
+
 local rede = Instance.new("Folder")
 rede.Name = "Vigilia"
 local controle = Instance.new("RemoteEvent")
@@ -27,7 +29,7 @@ equipamento.Parent = rede
 local vitrine = Instance.new("Folder")
 vitrine.Name = "Vitrine"
 for id, item in Catalogo.itens do
-	if item.espaco ~= "arma" and item.espaco ~= "escudo" then continue end
+	if item.tipo == "Botas" then continue end
 	local modelo = Trajes.vitrine(item.tipo, id)
 	modelo.Name = id
 	modelo.Parent = vitrine
@@ -60,6 +62,6 @@ end
 Players.PlayerAdded:Connect(vestirJogador)
 for _, jogador in Players:GetPlayers() do vestirJogador(jogador) end
 
-local progresso = Progresso.iniciar(prompt, equipamento)
+local progresso = Progresso.iniciar(prompt, equipamento, carga)
 Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defesa, progresso.emMissao)
 rede.Parent = ReplicatedStorage

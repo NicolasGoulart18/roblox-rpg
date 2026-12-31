@@ -124,7 +124,7 @@ local function retratar(pai: GuiObject, id: string): ((number) -> ())?
 	camera.CFrame = cf(0, 0, extensao / 2 / math.tan(math.rad(10)))
 	camera.Parent = janela
 	janela.CurrentCamera = camera
-	local frente = if item.tipo == "Escudo" then 180 elseif item.tipo == "Arco" then 90 elseif item.tipo == "Botas" then 150 else 0
+	local frente = if item.tipo == "Escudo" or item.tipo == "Colete" then 180 elseif item.tipo == "Arco" then 90 elseif item.tipo == "Botas" then 150 else 0
 	local function girar(angulo: number)
 		modelo:PivotTo(giro(if item.tipo == "Botas" then 14 else 0, 0, inclina) * giro(0, frente + angulo, 0) * cf(-centro))
 	end
@@ -520,6 +520,7 @@ local function noEspaco(espaco: string): string?
 	if espaco == "arma" then return jogador:GetAttribute("ArmaItem") :: string? end
 	if espaco == "escudo" then return jogador:GetAttribute("EscudoItem") :: string? end
 	if espaco == "Botas" and jogador:GetAttribute("BotasEquipadas") == true then return "botas_couro" end
+	if espaco == "Peitoral" then return jogador:GetAttribute("PeitoralItem") :: string? end
 	return nil
 end
 
@@ -586,8 +587,9 @@ local function mostrarFicha()
 		linha(3, "Alcance", if status.alcance > 10 then "Longe" else "Perto")
 	elseif item.bloqueio then
 		linha(1, "Na guarda", string.format("segura %d%%", math.round(item.bloqueio * 100)))
-	elseif item.espaco == "Botas" then
-		linha(1, "Defesa", "+" .. numero("DefesaBotas"))
+	elseif item.defesa then
+		local atual = if usado and not emUso then Catalogo.itens[usado].defesa else nil
+		linha(1, "Defesa", "+" .. item.defesa .. comparar(item.defesa, atual))
 	end
 	local arma = noEspaco("arma")
 	local comArco = arma ~= nil and Catalogo.itens[arma].tipo == "Arco"
@@ -1041,7 +1043,7 @@ atalho.Pressed:Connect(function()
 end)
 atalho.Parent, contexto.Parent = contexto, script
 
-for _, nome in { "ArmaItem", "EscudoItem", "Itens", "BotasEquipadas", "DefesaBotas", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "CriticoExtra", "FolegoExtra" } do
+for _, nome in { "ArmaItem", "EscudoItem", "Itens", "BotasEquipadas", "PeitoralItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "CriticoExtra", "FolegoExtra" } do
 	jogador:GetAttributeChangedSignal(nome):Connect(atualizar)
 end
 tela.Parent, cobertura.Parent = playerGui, playerGui

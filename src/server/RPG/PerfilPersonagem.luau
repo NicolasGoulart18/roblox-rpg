@@ -5,7 +5,7 @@ local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Cata
 local PerfilPersonagem = {}
 PerfilPersonagem.VERSAO = 2
 
-export type EstadoMissao = "Disponivel" | "EmCurso" | "ParaEntregar" | "Concluida"
+export type EstadoMissao = "Disponivel" | "EmCurso" | "ParaRecolher" | "ParaEntregar" | "Concluida"
 
 export type Dados = {
 	versao: number,
@@ -17,7 +17,7 @@ export type Dados = {
 	inventario: { [string]: number },
 	armaInicial: string?,
 	equipamentos: { [string]: string? },
-	missoes: { vigilia: EstadoMissao, bandidos: number },
+	missoes: { vigilia: EstadoMissao, bandidos: number, carga: EstadoMissao, guardas: number },
 }
 
 function PerfilPersonagem.novo(): Dados
@@ -30,7 +30,7 @@ function PerfilPersonagem.novo(): Dados
 		saldos = { moedas = 0, diamantes = 0 },
 		inventario = {},
 		equipamentos = {},
-		missoes = { vigilia = "Disponivel", bandidos = 0 },
+		missoes = { vigilia = "Disponivel", bandidos = 0, carga = "Disponivel", guardas = 0 },
 	}
 end
 

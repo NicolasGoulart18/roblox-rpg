@@ -2,13 +2,16 @@
 local C = {
 	porNivel = { atributos = 3, habilidades = 1 },
 	-- Cada tipo de inimigo. A força multiplica o dano dos golpes. O XP vale depois da primeira missão.
+	-- Retorno: segundos até outro ocupar o lugar.
 	inimigos = {
-		bandido = { nome = "Bandido", nivel = 1, vida = 30, forca = 1, xp = 45 },
-		guarda = { nome = "Guarda", nivel = 5, vida = 70, forca = 1.6, xp = 70 },
+		bandido = { nome = "Bandido", nivel = 1, vida = 30, forca = 1, xp = 45, retorno = 9 },
+		guarda = { nome = "Guarda", nivel = 5, vida = 70, forca = 1.6, xp = 70, retorno = 25 },
 	},
 	-- Quanto cada missão pede e paga. O servidor entrega; o cliente só mostra.
 	missoes = {
 		vigilia = { titulo = "Bandidos da costa", alvo = 3, vitoria = { xp = 20, moedas = 5 }, entrega = { xp = 140, moedas = 15, item = "botas_couro" } },
+		-- Só abre depois da primeira e no nível pedido. Cada guarda vencido paga o XP dele.
+		carga = { titulo = "A carga roubada", nivel = 5, alvo = 2, entrega = { xp = 160, moedas = 40, item = "colete_couro" } },
 	},
 	atributos = {
 		{ "Vitalidade", "+8 de vida máxima", "Vida", 8 },
@@ -42,7 +45,8 @@ local C = {
 		espada_enferrujada = { nome = "Espada enferrujada", espaco = "arma", tipo = "Espada", raridade = "Inicial", nivel = 1, texto = "Gasta, mas ainda firme de perto.", ordem = 1 },
 		arco_madeira = { nome = "Arco de madeira", espaco = "arma", tipo = "Arco", raridade = "Inicial", nivel = 1, texto = "Simples e leve. Acerta de longe.", ordem = 2 },
 		escudo_velho = { nome = "Escudo velho", espaco = "escudo", tipo = "Escudo", raridade = "Inicial", bloqueio = 0.88, texto = "Lascado, mas segura o golpe.", ordem = 3 },
-		botas_couro = { nome = "Botas de couro", espaco = "Botas", tipo = "Botas", raridade = "Comum", texto = "Couro bom para estrada longa.", ordem = 4 },
+		botas_couro = { nome = "Botas de couro", espaco = "Botas", tipo = "Botas", raridade = "Comum", defesa = 4, texto = "Couro bom para estrada longa.", ordem = 4 },
+		colete_couro = { nome = "Colete de couro", espaco = "Peitoral", tipo = "Colete", raridade = "Comum", defesa = 5, texto = "Tiras grossas, costura dobrada.", ordem = 5 },
 	},
 	-- O que cada carta entrega na primeira entrada.
 	iniciais = {

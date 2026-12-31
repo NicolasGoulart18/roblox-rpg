@@ -35,6 +35,24 @@ return function(Missao, Travessias)
 	assert(Missao.equipar(a, botas, false) and not Missao.estaComBotas(a) and Missao.defesa(a) == 0)
 	assert(not Missao.equipar(a, botas, false) and a.inventario[botas] == 1)
 
+	-- Segunda missão: só depois da primeira e no nível 5.
+	assert(not Missao.aceitarCarga(a) and not Missao.derrotarGuarda(a) and not Missao.recolherCarga(a) and not Missao.entregarCarga(a))
+	local c = Missao.novo()
+	Travessias.adicionarXP(c.progresso, 400)
+	assert(c.progresso.nivel == 5 and not Missao.aceitarCarga(c), "A segunda missão exige a primeira")
+	c.missoes.vigilia = "Concluida"
+	assert(Missao.aceitarCarga(c) and not Missao.aceitarCarga(c))
+	assert(not Missao.recolherCarga(c) and not Missao.entregarCarga(c))
+	assert(Missao.derrotarGuarda(c) and c.missoes.carga == "EmCurso" and not Missao.recolherCarga(c))
+	assert(Missao.derrotarGuarda(c) and c.missoes.carga == "ParaRecolher" and not Missao.derrotarGuarda(c))
+	assert(not Missao.entregarCarga(c) and Missao.recolherCarga(c) and not Missao.recolherCarga(c))
+	assert(Missao.entregarCarga(c) and not Missao.entregarCarga(c) and not Missao.aceitarCarga(c))
+	assert(c.progresso.xp == 560 and c.saldos.moedas == 40 and c.inventario.colete_couro == 1)
+	assert(Missao.equipar(c, "colete_couro", true) and c.equipamentos.Peitoral == "colete_couro" and Missao.defesa(c) == 5)
+	c.inventario[botas] = 1
+	assert(Missao.equipar(c, botas, true) and Missao.defesa(c) == 9 and Missao.equipar(c, botas, false))
+	assert(not Missao.equipar(c, "espada_enferrujada", true) and Missao.equipar(c, "colete_couro", false) and Missao.defesa(c) == 0)
+
 	Travessias.adicionarXP(a.progresso, 100)
 	assert(a.progresso.nivel == 4 and a.progresso.xp == 300)
 	xpInicioNivel, xpProximoNivel = Travessias.limitesXP(a.progresso.nivel)

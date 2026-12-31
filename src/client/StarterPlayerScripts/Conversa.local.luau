@@ -16,13 +16,13 @@ local playerGui = jogador:WaitForChild("PlayerGui")
 local pedido = ReplicatedStorage:WaitForChild("Vigilia"):WaitForChild("Conversa") :: RemoteEvent
 local px, rgb = UDim2.fromOffset, Color3.fromRGB
 local cores, escrever, quadro = Pecas.cores, Pecas.escrever, Pecas.quadro
-local RONDA = Catalogo.missoes.vigilia
+local RONDA, CARGA = Catalogo.missoes.vigilia, Catalogo.missoes.carga
 local ABERTA = "ConversaAberta" -- atributo lido pelas outras telas
 local LETRAS_POR_SEGUNDO = 55
 local DISTANCIA = 11
 
 type Opcao = { texto: string, faz: () -> () }
-type Fala = { texto: string, opcoes: { Opcao }, paga: boolean? }
+type Fala = { texto: string, opcoes: { Opcao }, paga: string? }
 
 local tela = Instance.new("ScreenGui")
 tela.Name = "Conversa"
@@ -54,16 +54,23 @@ adiantar.Parent = folha
 
 local paga = quadro(folha, "Recompensa", cores.papel)
 paga.BackgroundTransparency = 1
-local ganhos: { { icone: Frame, texto: TextLabel } } = {}
-for n, dados in {
-	{ "Moeda", tostring(RONDA.entrega.moedas) .. " moedas", rgb(158, 106, 32) },
-	{ "Botas", Catalogo.itens[RONDA.entrega.item].nome, rgb(104, 62, 36) },
-	{ "Crítico", tostring(RONDA.entrega.xp) .. " de experiência", rgb(150, 36, 30) },
-} do
-	local icone = quadro(paga, "Icone", cores.papel)
-	icone.BackgroundTransparency = 1
-	Pecas.desenharGlifo(icone, dados[1] :: string, dados[3] :: Color3, 0, 1)
-	ganhos[n] = { icone = icone, texto = escrever(paga, "Ganho", dados[2] :: string, Enum.Font.Garamond, cores.tinta) }
+-- O prêmio de cada missão, na ordem em que aparece.
+type Ganho = { icone: Frame, texto: TextLabel }
+local premios: { [string]: { Ganho } } = {}
+for id, missao in { vigilia = RONDA, carga = CARGA } do
+	local item = Catalogo.itens[missao.entrega.item]
+	local ganhos: { Ganho } = {}
+	for n, dados in {
+		{ "Moeda", tostring(missao.entrega.moedas) .. " moedas", rgb(158, 106, 32) },
+		{ item.espaco, item.nome, rgb(104, 62, 36) },
+		{ "Crítico", tostring(missao.entrega.xp) .. " de experiência", rgb(150, 36, 30) },
+	} do
+		local icone = quadro(paga, "Icone", cores.papel)
+		icone.BackgroundTransparency = 1
+		Pecas.desenharGlifo(icone, dados[1] :: string, dados[3] :: Color3, 0, 1)
+		ganhos[n] = { icone = icone, texto = escrever(paga, "Ganho", dados[2] :: string, Enum.Font.Garamond, cores.tinta) }
+	end
+	premios[id] = ganhos
 end
 
 local botoes = { Pecas.botaoVinho(folha, "Primeira", ""), Pecas.botaoMadeira(folha, "Segunda", "") }
@@ -97,13 +104,16 @@ local function arrumar()
 	por(fala, x, topo, util, (if atual and atual.paga then yPaga else yBotao) - topo - 4)
 	por(paga, if emPe then borda else x, yPaga, if emPe then dentroX - borda * 2 else util, linhaPaga)
 	local lado = if compacto then 14 else 19
-	local passo = 0
-	for _, g in ganhos do
-		g.texto.TextSize = if compacto then 16 else 21
-		por(g.icone, passo, (linhaPaga - lado) / 2, lado, lado)
-		local largo = g.texto.TextBounds.X
-		por(g.texto, passo + lado + 5, 0, largo + 4, linhaPaga)
-		passo += lado + 5 + largo + (if compacto then 13 else 22)
+	for id, ganhos in premios do
+		local passo = 0
+		for _, g in ganhos do
+			g.icone.Visible, g.texto.Visible = atual ~= nil and atual.paga == id, atual ~= nil and atual.paga == id
+			g.texto.TextSize = if compacto then 16 else 21
+			por(g.icone, passo, (linhaPaga - lado) / 2, lado, lado)
+			local largo = g.texto.TextBounds.X
+			por(g.texto, passo + lado + 5, 0, largo + 4, linhaPaga)
+			passo += lado + 5 + largo + (if compacto then 13 else 22)
+		end
 	end
 	local larguraBotao = if emPe then (dentroX - borda * 2 - 10) / 2 elseif compacto then 150 else 188
 	local direita = dentroX - borda
@@ -140,7 +150,7 @@ end
 local function dizer(f: Fala)
 	atual = f
 	fala.Text, fala.MaxVisibleGraphemes = f.texto, 0
-	paga.Visible = f.paga == true
+	paga.Visible = f.paga ~= nil
 	arrumar()
 	rotular()
 	if som then som("Toque") end
@@ -179,19 +189,19 @@ local NUMEROS = { "um", "dois", "três", "quatro", "cinco" }
 local function porExtenso(n: number): string
 	return NUMEROS[n] or tostring(n)
 end
-local function restantes(n: number): string
-	return if n == 1 then "Falta um bandido." else string.format("Faltam %s bandidos.", porExtenso(n))
+local function restantes(n: number, nome: string): string
+	return if n == 1 then string.format("Falta um %s.", nome) else string.format("Faltam %s %ss.", porExtenso(n), nome)
 end
 
 -- Pede ao servidor e só segue quando a missão muda de verdade.
-local function pedir(resposta: string, esperado: string, depois: Fala)
+local function pedir(resposta: string, missao: string, esperado: string, depois: Fala)
 	pedido:FireServer(resposta)
 	local vez, limite = restaurar, os.clock() + 2
 	atual = nil
 	for _, b in botoes do b.Visible = false end
-	while restaurar == vez and jogador:GetAttribute("MissaoVigilia") ~= esperado and os.clock() < limite do task.wait() end
+	while restaurar == vez and jogador:GetAttribute(missao) ~= esperado and os.clock() < limite do task.wait() end
 	if restaurar ~= vez then return end
-	if jogador:GetAttribute("MissaoVigilia") == esperado then
+	if jogador:GetAttribute(missao) == esperado then
 		if som then som(if esperado == "Concluida" then "Aco" else "Papel") end
 		dizer(depois)
 	else
@@ -207,10 +217,10 @@ local falas: { [string]: () -> Fala } = {
 			opcoes = { { texto = "Continuar", faz = function()
 				dizer({
 					texto = string.format("Eu mesmo iria, se os joelhos deixassem. Vença %s deles e as botas boas que guardei são suas.", porExtenso(RONDA.alvo)),
-					paga = true,
+					paga = "vigilia",
 					opcoes = {
 						{ texto = "Aceitar", faz = function()
-							pedir("Aceitar", "EmCurso", { texto = "Assim é que se fala. Siga as pedras a oeste. E olho aberto: quando a lâmina brilhar, saia da frente.", opcoes = { ate } })
+							pedir("Aceitar", "MissaoVigilia", "EmCurso", { texto = "Assim é que se fala. Siga as pedras a oeste. E olho aberto: quando a lâmina brilhar, saia da frente.", opcoes = { ate } })
 						end },
 						{ texto = "Agora não", faz = fechar },
 					},
@@ -220,14 +230,55 @@ local falas: { [string]: () -> Fala } = {
 	end,
 	EmCurso = function()
 		local faltam = RONDA.alvo - (tonumber(jogador:GetAttribute("BandidosVencidos")) or 0)
-		return { texto = restantes(faltam) .. " Eles rondam as pedras a oeste. Se faltar fôlego, recue e respire antes de voltar.", opcoes = { { texto = "Já vou", faz = fechar } } }
+		return { texto = restantes(faltam, "bandido") .. " Eles rondam as pedras a oeste. Se faltar fôlego, recue e respire antes de voltar.", opcoes = { { texto = "Já vou", faz = fechar } } }
 	end,
 	ParaEntregar = function()
 		return {
 			texto = "Ouvi a correria daqui. Quem diria, a trilha está livre! Trato é trato: tome o que é seu.",
-			paga = true,
+			paga = "vigilia",
 			opcoes = { { texto = "Receber", faz = function()
-				pedir("Entregar", "Concluida", { texto = "As botas estão na sua bolsa. Calce logo, antes que eu mude de ideia. E apareça, serviço aqui não falta.", opcoes = { ate } })
+				pedir("Entregar", "MissaoVigilia", "Concluida", { texto = "As botas estão na sua bolsa. Calce logo, antes que eu mude de ideia. E apareça, serviço aqui não falta.", opcoes = { ate } })
+			end } },
+		}
+	end,
+}
+local falasCarga: { [string]: () -> Fala } = {
+	Disponivel = function()
+		if (tonumber(jogador:GetAttribute("Nivel")) or 1) < CARGA.nivel then
+			return {
+				texto = string.format("Tenho serviço mais pesado, mas ainda não é para você. Treine na costa e volte no nível %d.", CARGA.nivel),
+				opcoes = { ate },
+			}
+		end
+		return {
+			texto = "Agora sim, tem braço para isto. Os bandidos levaram um caixote da vila para o acampamento deles, além das ruínas.",
+			opcoes = { { texto = "Continuar", faz = function()
+				dizer({
+					texto = string.format("Vença %s guardas, pegue o caixote e traga de volta. Tenho um colete de couro que vai servir em você.", porExtenso(CARGA.alvo)),
+					paga = "carga",
+					opcoes = {
+						{ texto = "Aceitar", faz = function()
+							pedir("AceitarCarga", "MissaoCarga", "EmCurso", { texto = "Eles batem mais forte que os da costa. Enfrente um de cada vez e não largue o escudo à toa.", opcoes = { ate } })
+						end },
+						{ texto = "Agora não", faz = fechar },
+					},
+				})
+			end }, ate },
+		}
+	end,
+	EmCurso = function()
+		local faltam = CARGA.alvo - (tonumber(jogador:GetAttribute("GuardasVencidos")) or 0)
+		return { texto = restantes(faltam, "guarda") .. " O acampamento fica além das ruínas, entre duas torres de madeira.", opcoes = { { texto = "Já vou", faz = fechar } } }
+	end,
+	ParaRecolher = function()
+		return { texto = "Venceu os guardas e voltou de mãos vazias? O caixote está lá, perto da carroça. Vá antes que cheguem outros.", opcoes = { { texto = "Já vou", faz = fechar } } }
+	end,
+	ParaEntregar = function()
+		return {
+			texto = "Esse é o caixote! E inteiro, ainda por cima. Ponha aqui no chão e tome o que combinamos.",
+			paga = "carga",
+			opcoes = { { texto = "Entregar", faz = function()
+				pedir("EntregarCarga", "MissaoCarga", "Concluida", { texto = "O colete está na sua bolsa. Vista antes da próxima briga, que couro guardado não protege ninguém.", opcoes = { ate } })
 			end } },
 		}
 	end,
@@ -236,8 +287,9 @@ local falas: { [string]: () -> Fala } = {
 	end,
 }
 comecar = function()
-	local fase = jogador:GetAttribute("MissaoVigilia")
-	local montar = falas[if typeof(fase) == "string" then fase else "Disponivel"]
+	local fase, lista = jogador:GetAttribute("MissaoVigilia"), falas
+	if fase == "Concluida" then fase, lista = jogador:GetAttribute("MissaoCarga"), falasCarga end
+	local montar = lista[if typeof(fase) == "string" then fase else "Disponivel"]
 	if montar then dizer(montar()) else fechar() end
 end
 

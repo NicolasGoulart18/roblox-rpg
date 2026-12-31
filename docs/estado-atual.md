@@ -1,5 +1,19 @@
 # Estado atual do RPG
 
+## Segunda missão, a carga roubada (31/12/2026, Sabrina)
+
+- O proprietário aprovou o visual do acampamento e pediu para continuar.
+- Fluxo: o vigia libera no nível 5, depois da primeira missão. O jogador vence dois guardas, pega o caixote com o pano da vila, perto da carroça, e volta. A carga aparece nas costas e continua com o jogador se ele cair.
+- Prêmio único: 160 XP, 40 moedas e o Colete de couro (Comum, defesa 5), primeira peça do espaço Peitoral. Cada guarda segue pagando 70 XP. Quantidades propostas pela Sabrina, em `Catalogo.missoes.carga`.
+- Mapa: `Ponto do guarda` junto da carroça, com o segundo guarda, e `Carga da vila` em `Acampamento dos bandidos`. Um guarda vencido volta em 25 s; um bandido, em 9 s.
+- Servidor: aceitar e entregar valem só ao lado do vigia; recolher, só ao lado do caixote e com os dois guardas vencidos. A defesa de cada peça agora vem de `Catalogo.itens`.
+- Entre as missões, o painel mostra o nível pedido e quanto XP vale cada inimigo.
+- Play local no computador: as duas missões seguidas, com golpes reais, e deslocamento e vida ajustados por script. Recusas conferidas: aceitar antes da primeira missão, aceitar no nível 3 e entregar sem a carga. Morte com a carga nas costas, entrega, colete equipado e Defesa em 5. Final: 725 XP, nível 8, 70 moedas. Console sem mensagens.
+- Revisor em subagente: sem falha grave. Conferidos depois, pelas regras: recusa no nível 4 e Defesa 9 com botas e colete.
+- Limite conhecido: o caixote levado some só para quem o levou; no servidor ele continua sólido.
+- Não testados: afastar-se e voltar com o mapa recarregando, celular, controle, dois jogadores, o caminho a pé da vila ao acampamento e a dificuldade dos guardas sem ajuda. O desenho final do colete foi conferido no corpo e no inventário, sem repetir a missão.
+- Pendente: aceite do proprietário. Próximo passo: arena com o chefe de nível 10, baú e raridades.
+
 ## Visual do acampamento (31/12/2026, Sabrina)
 
 - `Acampamento dos bandidos`, na ilha: paliçada, duas torres com escada, cinco tendas, fogueira, carroça com a carga, estandartes, chão batido e mata em volta. Malhas próprias feitas no Blender (`tools/acampamento.py`), com caixotes, barris, baú e plantas já usados no projeto.
@@ -7,7 +21,7 @@
 - As sete caixas cinza do território estão em `ServerStorage/Volumes antigos do acampamento`.
 - Play local no computador: trilhas, portão, tenda, muro e subida na torre percorridos sem travar. O guarda persegue e golpeia. 61 quadros por segundo no meio do acampamento, medida curta. Console sem erros.
 - Não testados: celular, dois jogadores e o trajeto completo da vila até lá. Os blocos cinza do bosque ainda aparecem ao fundo e ficam para a etapa do restante do mapa.
-- Pendente: aceite do proprietário. Próximo passo: segunda missão, com mais um guarda, a carga para recolher e a trava do nível 5.
+- Visual aprovado pelo proprietário em 31/12/2026.
 
 ## Níveis dos inimigos (31/12/2026, Sabrina)
 

@@ -14,7 +14,6 @@ local DISTANCIA_MINIMA = 2.9
 -- O Humanoid ignora destinos a menos de um passo. Dentro deste limite o inimigo já golpeia.
 local DISTANCIA_DE_ATAQUE = 5.4
 local RECUPERACAO = 16
-local RETORNO_BANDIDO = 9
 -- Marcos em segundos, relativos à autorização do servidor, no ritmo de referência.
 -- A força multiplica o dano da arma. A velocidade da arma estica ou encurta os marcos.
 local COMBO = {
@@ -186,9 +185,12 @@ function Combate.iniciar(
 	end
 	local terras = ilha and ilha:FindFirstChild("Terras do Estuário")
 	local campo = terras and terras:FindFirstChild("Acampamento dos saqueadores")
-	local ponto = campo and campo:FindFirstChild("Ponto do saqueador")
-	if campo and campo:IsA("Model") and ponto and ponto:IsA("BasePart") then
-		table.insert(zonas, { tipo = "guarda", localidade = campo, centro = ponto.CFrame, novoApos = 0 })
+	if campo and campo:IsA("Model") then
+		for _, ponto in campo:GetChildren() do
+			if ponto:IsA("BasePart") and (ponto.Name == "Ponto do saqueador" or ponto.Name == "Ponto do guarda") then
+				table.insert(zonas, { tipo = "guarda", localidade = campo, centro = ponto.CFrame, novoApos = 0 })
+			end
+		end
 	end
 
 	-- A ação trava em um único alvo. O contato revalida a mesma instância.
@@ -615,7 +617,7 @@ function Combate.iniciar(
 			controle:FireAllClients("Impacto", "Derrota", atual.raiz.Position, { alvo = atual.modelo, dano = 0, forte = true, critico = false })
 			game:GetService("Debris"):AddItem(atual.modelo, 1.5)
 			zona.inimigo = nil
-			zona.novoApos = agora + RETORNO_BANDIDO
+			zona.novoApos = agora + Catalogo.inimigos[zona.tipo].retorno
 			return
 		end
 
