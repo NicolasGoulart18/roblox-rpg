@@ -189,6 +189,17 @@ Gerar com `tools/casa_aberta.py` e saída em `.evidencias-alpha05.tmp/CasaAberta
 
 Ao copiar acessórios de um boneco para outro, apagar o `AccessoryRigidConstraint` antigo: ele continua preso à pessoa de origem e arrasta a cópia.
 
+## Farol (31/12/2026)
+
+Gerar com `tools/farol.py` e saída em `.evidencias-alpha05.tmp/Farol` (`--render` cria cinco prévias). Chão em z = 0 e porta para −Y, que vira a frente (−Z) no Studio. Escala 1/0,28 e a mesma SurfaceAppearance da ponte. Cada degrau sobe 1 stud e gira 20°, a partir de −65°. A colisão é de caixas: parede com chapas opacas finas dentro da pedra, por causa da câmera, e dois blocos por degrau, um interno e outro externo.
+
+| Malha | Triângulos | ID |
+|---|---|---|
+| Farol_Fuste | 15.568 | 123929506276629 |
+| Farol_Dentro | 10.760 | 89343042529995 |
+| Farol_Galeria | 7.822 | 101513604894302 |
+| Farol_Telhado | 4.272 | 137489829843328 |
+
 ## Prévia descartável
 
 1. Confirmar Ilhas.rbxlx local no MCP e 355 descendentes na forja original. Iniciar Play local. Registrar a base antes da transferência. Nunca executar a prévia em Edit ou servidor.

@@ -111,6 +111,7 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	Bigorna = function(s) return "Serviço feito", "O ferreiro terá mais trabalho em " .. quanto(s) .. "." end,
 	Gaveta = function(s) return "Já revirada", "Dê " .. quanto(s) .. " para o dono guardar mais alguma coisa." end,
 	GavetaOcupada = function() return "Agora não", "Tem alguém mexendo nas coisas desta casa." end,
+	Farol = function(s) return "A chama está forte", "Ela pede lenha de novo em " .. quanto(s) .. "." end,
 	Bau = function(s) return "Baú vazio", "Volte em " .. quanto(s) .. "." end,
 }
 function ACOES.Recusa(ponto, _, dados)
@@ -183,6 +184,18 @@ end
 function ACOES.Pagamento(ponto, _, dados)
 	Efeitos.recompensa(ponto.Position + Vector3.yAxis, { xp = 0, moedas = dados.moedas })
 	recado("Bom trabalho!", "O ferreiro pagou " .. dados.moedas .. " moedas.")
+end
+
+function ACOES.Farol(ponto, _, dados)
+	local onde = ponto.Position
+	Brilhos.clarao(BRASA, 0.5, 0.5)
+	Brilhos.coluna(onde, BRASA, 22, 3.4, 2.4)
+	Brilhos.aneis(onde, BRASA, 14, 3)
+	Brilhos.centelhas(onde, BRASA, 70, 1, 2)
+	Efeitos.som("Tchim", onde, 0.8)
+	Efeitos.tremer(0.35)
+	if dados.moedas > 0 then Efeitos.recompensa(onde + Vector3.new(0, 1.5, 0), { xp = 0, moedas = dados.moedas }) end
+	recado("O farol está aceso!", string.format("A luz corre a ilha por %s.%s", quanto(dados.dura), if dados.moedas > 0 then " O faroleiro pagou " .. dados.moedas .. " moedas." else ""))
 end
 
 function ACOES.Bau(ponto, prompt, dados)

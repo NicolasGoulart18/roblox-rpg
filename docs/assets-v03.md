@@ -63,6 +63,8 @@ Também da conta Roblox, com o mesmo uso por ID. Os dois usam as Calças de moto
 
 Só peças já creditadas acima, algumas recoloridas, com as Calças de motocicleta marrom, as Botas militares pretas e o Moletom tricotado bege. Tecelão: Curto e elegante marrom e Bigode do Mestre do Disfarce. Pescador: Coque Masculino e Barba do Bárbaro. Lenhador: Coque Masculino, Barba do Andrew e Jaqueta de couro com colarinho marrom. Casa, móveis e gavetas são malhas próprias.
 
+Faroleiro: as mesmas peças do Estalajadeiro, recoloridas. Capa, lanterna e farol são próprios. A mata do leste repete as árvores e plantas já creditadas.
+
 ## Ambientação, bichos da mata e sons do lugar
 
 - Lobo e slime: malhas geradas para este projeto com a ferramenta de geração do Roblox Studio (modelos 138205849982815 e 76491499987988). O lobo foi alongado e ganhou ossos próprios. A textura do slime foi descartada; cor, olhos e núcleo são próprios.

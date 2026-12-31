@@ -62,6 +62,8 @@ local C = {
 		dormir = { dura = 300, folego = 6 },
 		bigorna = { golpes = 3, moedas = 4, espera = 300 },
 		bau = { moedas = { 5, 15 }, espera = 600 },
+		-- Quem acende a chama do farol recebe do faroleiro. "dura" é quanto ela brilha para o mapa todo.
+		farol = { moedas = 6, dura = 300 },
 		-- Gavetas das casas com dono. "vazia" é a chance de não ter nada; "tempo", quanto leva para revirar;
 		-- "testemunha", por quanto tempo depois o dono ainda flagra; "raiva", quanto ele fica sem falar.
 		gaveta = { vazia = 0.3, moedas = { 1, 5 }, espera = 600, tempo = 0.9, testemunha = 3, raiva = 300 },

@@ -1,5 +1,5 @@
 --!strict
--- Sons do lugar: vento sempre baixo, água perto da ponte e, de vez em quando, um bicho ou um galho ao longe.
+-- Sons do lugar: vento sempre baixo, água perto das pontes e, de vez em quando, um bicho ou um galho ao longe.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local jogador = Players.LocalPlayer
@@ -10,7 +10,7 @@ pasta.Parent = workspace
 
 -- Pro Sound Effects, pela Creator Store. Créditos em docs/assets-v03.md.
 local VENTO, AGUA = "rbxassetid://9112781689", "rbxassetid://9120549639"
-local PONTE = Vector3.new(-112, 12, 86)
+local PONTES = { Vector3.new(-112, 12, 86), Vector3.new(184, 13, 112) }
 -- Ao sul do rio fica a vila; ao norte, a mata, onde também se ouvem lobos.
 local RIO_Z = 86
 -- Campos: arquivo, volume e se toca só na mata.
@@ -54,10 +54,12 @@ ligar(vento, saida)
 vento:Play()
 TweenService:Create(vento, TweenInfo.new(4), { Volume = 0.22 }):Play()
 
-local margem, emissorDaAgua = ponto(PONTE, { [15] = 1, [60] = 0.3, [120] = 0 })
-local agua = tocador(AGUA, 0.22, true, margem)
-ligar(agua, emissorDaAgua)
-agua:Play()
+for _, onde in PONTES do
+	local margem, emissorDaAgua = ponto(onde, { [15] = 1, [60] = 0.3, [120] = 0 })
+	local agua = tocador(AGUA, 0.22, true, margem)
+	ligar(agua, emissorDaAgua)
+	agua:Play()
+end
 
 local dados = Random.new()
 local ultimo = 0

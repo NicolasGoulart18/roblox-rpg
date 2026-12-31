@@ -2,9 +2,20 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Lado leste e farol (31/12/2026, Sabrina)
+
+- À espera da aprovação visual do proprietário.
+- Mapa, em `Ponta da Vigília/Ponta do farol`: farol de pedra com porta, escada em caracol de 52 degraus, varanda e braseiro; casa do faroleiro ao lado, no alto, e não mais na água; ponte de pedra igual à do oeste; mata no lugar de 25 volumes cinza, um deles no morro ao norte; cinco lampiões na trilha. O farol é `Persistent`, para aparecer de longe. Volumes antigos em `ServerStorage/Volumes antigos do leste`.
+- Uso: acender a chama no alto. Dois fachos varrem a ilha por 5 minutos, para todos, e quem acendeu ganha 6 moedas. Enquanto brilha, ninguém acende nem recebe. Valores em `Catalogo.lugares.farol`, proposta da Sabrina. `Lugares.luau` confere e paga; `Farol.local.luau` só mostra.
+- Faroleiro com falas próprias, capa e lanterna (`Trajes.faroleiro`). A casa dele tem interior, sem gaveta: a regra combinada é de duas ou três casas.
+- Conferido em Play no computador: subida a pé até a varanda, ponte e casa a pé, conversa, chama acesa, recusada, apagada pelo prazo e reacesa, 60 quadros por segundo e console sem mensagens. Passaram os seis testes automáticos. Depois do último Play mudaram só a largura inicial do facho e a cor do cabelo.
+- Revisor (subagente, só leitura): sem problemas. Não testados: dois jogadores acendendo juntos, entrar com o farol aceso, celular, controle e sons ouvidos por uma pessoa.
+- Ainda cinza: pórticos do santuário, mata do oeste e molhe.
+- Próximo passo: aprovação; depois, santuário e mata oeste.
+
 ## Casas com dono e gavetas (31/12/2026, Sabrina)
 
-- À espera da aprovação do proprietário. Última parte do mapa interativo combinado; o acabamento do mapa segue pelo lado leste e farol.
+- Aprovadas pelo proprietário em 31/12/2026. Última parte do mapa interativo combinado.
 - Mapa: as casas do Tecelão, do Pescador e da Ponte (Lenhador) agora têm porta aberta e cômodo de verdade, com lareira acesa, mesa, cama e cômoda. Casca, interior, móveis e gaveta vêm de `tools/casa_aberta.py`; o telhado é o antigo. Colisores finos no lugar do bloco maciço. Terreno sob o piso virou terra, para o capim não atravessar.
 - Rotina: cada dono (boneco R15 comum) alterna lareira, quarto e frente da casa, e conversa.
 - Regra em `Catalogo.lugares.gaveta`: 30% vazia, senão 1 a 5 moedas, uma vez a cada 10 min por jogador e por casa. Revirar leva 0,9 s e o dono ainda flagra por 3 s, com visão de frente e sem parede no meio. A chance de vazia, os tempos e a vida do dono (40) são proposta da Sabrina.
@@ -14,7 +25,6 @@
 - Revisor (subagente, só leitura): sem duplicação de moedas nem dano em terceiros. Corrigidos: briga sem prazo (agora 75 s), dois ladrões na mesma cômoda (um por vez), dono virando alvo na tela de quem não roubou, conexões que sobravam a cada briga e dono salvo fora da casa.
 - Não testados: prazo de 75 s, arco contra o dono, sair do jogo no meio da briga, dois jogadores, celular, controle e sons ouvidos por uma pessoa.
 - Quando houver salvamento, a espera das gavetas precisa ser salva.
-- Próximo passo: aprovação; depois, lado leste do mapa e farol.
 
 ## Ambientação sombria, bichos da mata e clima (31/12/2026, Sabrina)
 

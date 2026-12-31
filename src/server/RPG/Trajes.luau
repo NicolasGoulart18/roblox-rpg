@@ -183,6 +183,24 @@ local function respirar(humano: Humanoid)
 	faixa:Play(0,1,.7)
 end
 
+-- Lanterna de latão que pende da mão esquerda.
+local function pendurarLanterna(por: any, esquerda: BasePart)
+	local lanterna = cf(0,-.15,-.05)*giro(-18,-4,24)*cf(0,-.78,0)
+	por(esquerda,"Alça",v(.07,.5,.07),lanterna*cf(0,.55,0),ferro,metal)
+	por(esquerda,"Tampa",v(.34,.14,.34),lanterna*cf(0,.33,0),rgb(168,120,58),metal)
+	por(esquerda,"Aba da lanterna",v(.56,.09,.56),lanterna*cf(0,.23,0),rgb(168,120,58),metal)
+	por(esquerda,"Fundo da lanterna",v(.56,.12,.56),lanterna*cf(0,-.4,0),rgb(168,120,58),metal)
+	for _, x in {-.22,.22} do
+		for _, z in {-.22,.22} do
+			por(esquerda,"Grade da lanterna",v(.06,.56,.06),lanterna*cf(x,-.08,z),rgb(168,120,58),metal)
+		end
+	end
+	local chama = por(esquerda,"Chama",v(.26,.4,.26),lanterna*cf(0,-.12,0),rgb(255,190,104),Enum.Material.Neon,"oval")
+	local luz = Instance.new("PointLight")
+	luz.Color, luz.Brightness, luz.Range, luz.Shadows = rgb(255,186,110), .9, 11, false
+	luz.Parent = chama
+end
+
 -- Vigia do cais: boneco R15 comum vestido no mapa com peças do catálogo da Roblox.
 -- Aqui entram só a postura, o cajado, a lanterna e a respiração.
 function Trajes.sentinela(modelo: Model)
@@ -198,7 +216,7 @@ function Trajes.sentinela(modelo: Model)
 	local objetos = Instance.new("Model")
 	objetos.Name = "Cajado e lanterna"
 	local por = oficina(objetos)
-	local madeira, latao = rgb(94,62,38), rgb(168,120,58)
+	local madeira = rgb(94,62,38)
 	-- Giros medidos na mão já em repouso, para as peças ficarem de pé.
 	local cajado = cf(0,-.12,-.05)*giro(-18,2,-17)
 	por(direita,"Cajado",v(.2,5.2,.2),cajado*cf(0,.48,0),madeira,Enum.Material.Wood)
@@ -206,20 +224,7 @@ function Trajes.sentinela(modelo: Model)
 	por(direita,"Couro do cajado",v(.26,.7,.26),cajado,couro,Enum.Material.Leather)
 	por(direita,"Ponteira",v(.25,.22,.25),cajado*cf(0,-2.02,0),ferro,metal)
 
-	local lanterna = cf(0,-.15,-.05)*giro(-18,-4,24)*cf(0,-.78,0)
-	por(esquerda,"Alça",v(.07,.5,.07),lanterna*cf(0,.55,0),ferro,metal)
-	por(esquerda,"Tampa",v(.34,.14,.34),lanterna*cf(0,.33,0),latao,metal)
-	por(esquerda,"Aba da lanterna",v(.56,.09,.56),lanterna*cf(0,.23,0),latao,metal)
-	por(esquerda,"Fundo da lanterna",v(.56,.12,.56),lanterna*cf(0,-.4,0),latao,metal)
-	for _, x in {-.22,.22} do
-		for _, z in {-.22,.22} do
-			por(esquerda,"Grade da lanterna",v(.06,.56,.06),lanterna*cf(x,-.08,z),latao,metal)
-		end
-	end
-	local chama = por(esquerda,"Chama",v(.26,.4,.26),lanterna*cf(0,-.12,0),rgb(255,190,104),Enum.Material.Neon,"oval")
-	local luz = Instance.new("PointLight")
-	luz.Color, luz.Brightness, luz.Range, luz.Shadows = rgb(255,186,110), .9, 11, false
-	luz.Parent = chama
+	pendurarLanterna(por, esquerda)
 	objetos.Parent = modelo
 	respirar(humano)
 end
@@ -263,6 +268,29 @@ function Trajes.oficio(modelo: Model, papel: "Estalajadeiro" | "Ferreiro")
 		por(direita,"Caneca",v(.42,.5,.42),cf(0,-.12,-.3),rgb(150,108,58),metal)
 		por(direita,"Espuma da caneca",v(.36,.12,.36),cf(0,.16,-.3),rgb(244,236,214),pano)
 	end
+	objetos.Parent = modelo
+	respirar(humano)
+end
+
+-- O faroleiro: capa curta de lona e uma lanterna na mão esquerda.
+function Trajes.faroleiro(modelo: Model)
+	local tronco, esquerda = modelo:FindFirstChild("UpperTorso"), modelo:FindFirstChild("LeftHand")
+	local humano = modelo:FindFirstChildOfClass("Humanoid")
+	if not tronco or not tronco:IsA("BasePart") or not esquerda or not esquerda:IsA("BasePart") or not humano then return end
+	dobrar(modelo,"UpperTorso","RightShoulderRigAttachment",4,7)
+	dobrar(modelo,"RightUpperArm","RightElbowRigAttachment",16,0)
+	dobrar(modelo,"UpperTorso","LeftShoulderRigAttachment",14,-8)
+	dobrar(modelo,"LeftUpperArm","LeftElbowRigAttachment",38,0)
+	local objetos = Instance.new("Model")
+	objetos.Name = "Capa e lanterna"
+	local por = oficina(objetos)
+	local t = tronco.Size
+	local lona, couro = rgb(92,84,58), rgb(58,38,26)
+	por(tronco,"Capa",v(t.X*1.12,2.5,.1),cf(0,-.5,t.Z/2+.3)*giro(-5,0,0),lona,pano)
+	por(tronco,"Gola",v(t.X*1.1,.26,t.Z+.5),cf(0,t.Y*.46,.02),lona,pano)
+	por(tronco,"Fivela",v(.24,.24,.1),cf(0,t.Y*.4,-t.Z/2-.26),rgb(170,128,62),metal)
+	por(tronco,"Correia",v(.2,t.Y*1.2,.07),cf(0,0,-t.Z/2-.24)*giro(0,0,38),couro,Enum.Material.Leather)
+	pendurarLanterna(por, esquerda)
 	objetos.Parent = modelo
 	respirar(humano)
 end

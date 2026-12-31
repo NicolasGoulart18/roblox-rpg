@@ -352,6 +352,17 @@ local PESSOAS: { [string]: () -> Fala } = {
 			end }, ate },
 		}
 	end,
+	Faroleiro = function()
+		return {
+			texto = "Suba com calma, que são cinquenta e dois degraus. Meus joelhos já contaram cada um.",
+			opcoes = { { texto = "Posso ajudar?", faz = function()
+				dizer({
+					texto = string.format("A chama anda fraca. Acenda o braseiro lá em cima e eu pago %d moedas. A luz alcança a ilha inteira.", Catalogo.lugares.farol.moedas),
+					opcoes = { { texto = "Vou subir", faz = fechar } },
+				})
+			end }, ate },
+		}
+	end,
 	Estalajadeiro = function()
 		return {
 			texto = "Entre, entre! Aqui tem fogo aceso, comida quente e cama limpa.",

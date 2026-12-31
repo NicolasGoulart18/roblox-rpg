@@ -56,6 +56,8 @@ for _, papel in { "Estalajadeiro", "Ferreiro" } do
 	local pessoa = ilha:FindFirstChild(papel, true)
 	if pessoa and pessoa:IsA("Model") then Trajes.oficio(pessoa, papel :: any) else warn(papel .. " não encontrado no mapa.") end
 end
+local faroleiro = ilha:FindFirstChild("Faroleiro", true)
+if faroleiro and faroleiro:IsA("Model") then Trajes.faroleiro(faroleiro) else warn("Faroleiro não encontrado no mapa.") end
 for _, morador in ilha:WaitForChild("Moradores"):GetChildren() do
 	if not morador:IsA("Model") then continue end
 	if morador.Name == "Cavaleiro" then
