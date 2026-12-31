@@ -12,9 +12,9 @@
 
 - Visual aprovado pelo proprietário. Seis armas com malhas próprias (`tools/armas_futuras.py`), importadas em `ServerStorage/Modelos da Vigília/Armas` e com ficha em `Catalogo.itens`. `Trajes` liga cada peça à sua malha pela tabela `malhas`.
 - Nenhum jogador consegue obtê-las ainda: não há loja, sorteio nem missão que as entregue.
-- Proposta, a aprovar pelo proprietário (dano da fórmula do catálogo, não foi mudada):
+- Preços, níveis e origens aprovados pelo proprietário em 31/12/2026 (dano da fórmula do catálogo, não foi mudada):
 
-| Arma | Nível e raridade | Dano · golpes/s | Origem proposta |
+| Arma | Nível e raridade | Dano · golpes/s | Origem aprovada |
 |---|---|---|---|
 | Espada do ferreiro | 3, Comum | 7,2 · 1,7 | Loja, 60 moedas |
 | Alfanje do porto | 8, Comum | 10,2 · 1,7 | Loja, 200 moedas |
@@ -24,11 +24,11 @@
 | Montante das brasas | 25, Épico | 54,4 · 1,21 | Ferreiro das brasas |
 
 - O martelo e o montante usam o tipo Machado (golpe pesado). O nível da ficha só define o dano: ainda não impede equipar.
-- Equilíbrio a decidir: por segundo, a Espada do cavaleiro (28,3) passa um pouco o Machado do chefe (27,1). Vender só em uma loja mais adiante evita desvalorizar o baú.
+- Aprovado junto: vender a Espada do cavaleiro só em uma loja mais adiante, porque por segundo ela (28,3) passa o Machado do chefe (27,1); e exigir o nível da peça para equipar quando as lojas existirem.
 - Testado em Play local, com arma e vida ajustadas por script: as seis golpearam um bandido pelo pedido do cliente e tiraram o dano da ficha; ícones no inventário; três épicas vistas na mão. `tests/missao-vigilia.luau` e `tests/status-armas.luau` passaram. Sem erros no console.
 - Não testados: celular, dois jogadores, equipar pelo botão do inventário (ninguém possui as peças) e a aparência do rastro em luta.
 - Revisor (subagente, só leitura): sem falhas. Aviso: o mapa precisa ter as seis pastas de malha, senão a Vitrine falha ao iniciar. Conferidas antes de salvar.
-- Próximo passo: resposta do proprietário sobre preços, níveis e chefes.
+- Lojas e chefes novos seguem sem autorização de início. Preços só no documento, fora do código.
 
 ## Baú do chefe ligado e efeito de subir de nível (31/12/2026, Sabrina)
 
