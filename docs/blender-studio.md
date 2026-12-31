@@ -164,6 +164,18 @@ Geradas por `tools/armas_futuras.py`, que também cria as pranchas e o JSON com 
 | Sino_Ferragem | 2.176 | 85981916270685 |
 | Sino_Cabo | 1.616 | 138847539249236 |
 
+## Caminho da costa (31/12/2026)
+
+Gerar com `tools/caminho.py` e saída em `.evidencias-alpha05.tmp/Caminho` (`--render` cria três prévias). A ponte corre no eixo X, com o piso em z = 0 e arco de raio 15. Montagem igual à do acampamento, com os centros em `caminho.json`, e SurfaceAppearance da forja. A frente da placa fica em +Z depois da montagem. `ruina`, `pedra` e `linha` passaram de `arena.py` para `tools/kit_vila.py`; a arena gerada depois disso saiu com as mesmas medidas.
+
+| Malha | Triângulos | ID |
+|---|---|---|
+| Ponte_Arco | 18.264 | 111813029684054 |
+| Ponte_Piso | 15.900 | 81423945668014 |
+| Ruina_Arco | 1.164 | 75185529919984 |
+| Ruina_Coluna | 600 | 135849930819315 |
+| Placa | 400 | 139096609861206 |
+
 ## Prévia descartável
 
 1. Confirmar Ilhas.rbxlx local no MCP e 355 descendentes na forja original. Iniciar Play local. Registrar a base antes da transferência. Nunca executar a prévia em Edit ou servidor.

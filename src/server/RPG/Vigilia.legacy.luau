@@ -8,6 +8,7 @@ local Progresso = require(script.Parent.ProgressoVigilia)
 local Trajes = require(script.Parent.Trajes)
 local Lugares = require(script.Parent.Lugares)
 local Forja = require(script.Parent.Forja)
+local BausEscondidos = require(script.Parent.BausEscondidos)
 local Players = game:GetService("Players")
 local ilha = workspace:WaitForChild("Ponta da Vigília")
 local encontro = ilha:WaitForChild("Costa do Saqueador") :: Model
@@ -81,4 +82,10 @@ Lugares.iniciar(rede, progresso.premiar, function(personagem, pose, contato, dur
 end)
 local ferreiro = ilha:FindFirstChild("Ferreiro", true)
 if ferreiro and ferreiro:IsA("Model") then Forja.iniciar(rede, ferreiro, progresso.juntar) end
+local moldeDoBau, esconderijos = modelos:FindFirstChild("Baú perdido"), ilha:FindFirstChild("Esconderijos")
+if moldeDoBau and moldeDoBau:IsA("Model") and esconderijos then
+	BausEscondidos.iniciar(rede, moldeDoBau, esconderijos, progresso.abrirEscondido)
+else
+	warn("Baús escondidos sem molde ou sem esconderijos no mapa.")
+end
 rede.Parent = ReplicatedStorage

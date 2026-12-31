@@ -2,9 +2,22 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Caminho da primeira missão e baús escondidos (31/12/2026, Sabrina)
+
+- À espera da aprovação visual do proprietário. Segunda parte do mapa interativo.
+- Mapa, em `Ponta da Vigília/Caminho da costa`: ponte oeste de pedra com lampiões, casa de guarda em ruína no lugar dos dois vestígios, placa na bifurcação, posto dos bandidos e mata no lugar de 15 volumes cinza do lado oeste. A ruína reaproveita muros da arena. Os volumes antigos estão em `ServerStorage/Volumes antigos do caminho` e os moldes novos em `ServerStorage/Peças do caminho`.
+- Ainda cinza: ponte e mata do leste, farol, molhe, pórticos do santuário e a mata mais a oeste, das partes seguintes.
+- Baús escondidos: 26 esconderijos na pasta `Esconderijos`, todos com rota a pé calculada desde o cais. O primeiro baú surge 20 s depois de o servidor abrir e depois um a cada 5 min, até 3 fechados, nunca a menos de 80 studs de alguém. O primeiro que abrir leva. Brilho e tilintar só de perto.
+- Valores em `Catalogo.baus.escondidos`. Bronze 80%: 10 a 25 moedas e 6% de arma comum. Prata 17%: 25 a 45 moedas e 25% de arma comum. Ouro 3%: 60 a 100 moedas e sempre uma arma rara. Os números de prata, de ouro e das chances de arma são proposta da Sabrina.
+- `BausEscondidos.luau` (servidor) esconde, confere e paga; `Missao.abrirEscondido` sorteia. A cena de abertura saiu de `BauDoChefe.local.luau` para `AberturaDeBau.luau`, usada pelos dois baús.
+- Conferido em Play no computador: baús de ouro e de prata abertos, limite de três, troca de lugar, cena do baú do chefe, travessia da ponte até a ruína a pé e 60 quadros por segundo. Passaram os testes `baus-escondidos`, `forja`, `missao-vigilia` e `status-armas`. Console sem mensagens.
+- Revisão em leitura feita por subagente, sem falha grave; os quatro ajustes sugeridos no código entraram. Oito esconderijos foram afastados das copas depois do último Play. Quando houver salvamento, trocar de servidor não pode virar fonte de baús.
+- Não testado: dois jogadores no mesmo baú, celular e controle.
+- Próximo passo: aprovação; depois, gavetas com dono em duas ou três casas.
+
 ## Forja que junta três armas (31/12/2026, Sabrina)
 
-- Pedido do proprietário, à espera da aprovação visual dele. Três armas do mesmo tipo e raridade viram uma da raridade seguinte: Comum para Raro por 30 moedas, Raro para Épico por 120. Sempre dá certo. A arma inicial e a que está na mão não entram.
+- Aprovada pelo proprietário em 31/12/2026. Três armas do mesmo tipo e raridade viram uma da raridade seguinte: Comum para Raro por 30 moedas, Raro para Épico por 120. Sempre dá certo. A arma inicial e a que está na mão não entram.
 - Valem espadas e arcos. Machado e martelo entram quando tiverem versões comuns e raras. Épicas de chefe não saem da forja.
 - Seis armas novas, só com cores novas sobre malhas que já existiam: Sabre de bandido e Arco de caça (Comum, caem na luta), Espada de aço dobrado e Arco reforçado (Raro), Lâmina do mestre e Arco do mestre (Épico, só da forja). Nomes escolhidos pela Sabrina, podem mudar.
 - Bandidos soltam arma em 20% das vitórias que contam para a missão ou a ronda, e guardas em 40%. Depois de sete seguidas sem nada, a oitava vem certa. Em geral vem do tipo que o jogador usa.

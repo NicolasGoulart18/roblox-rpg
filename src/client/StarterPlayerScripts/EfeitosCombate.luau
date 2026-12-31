@@ -67,7 +67,7 @@ local function ponto(posicao: Vector3, vida: number): Part
 	return p
 end
 
-function Efeitos.som(nome: string, posicao: Vector3, tom: number?)
+function Efeitos.som(nome: string, posicao: Vector3, tom: number?, forca: number?)
 	local som, molde = sons[nome], moldes[nome]
 	if not som or not molde then return end
 	local origem = ponto(posicao, 2)
@@ -75,6 +75,7 @@ function Efeitos.som(nome: string, posicao: Vector3, tom: number?)
 	local variacao = (tom or 1) * (0.94 + math.random() * 0.12)
 	tocador.PlaybackSpeed = som[3] * variacao
 	tocador.TimePosition = som[4]
+	tocador.Volume = som[2] * (forca or 1)
 	tocador.Parent = origem
 	local emissor = Instance.new("AudioEmitter")
 	emissor:SetDistanceAttenuation({ [12] = 1, [40] = 0.35, [90] = 0 })

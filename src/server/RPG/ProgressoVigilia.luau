@@ -342,6 +342,13 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			publicar(jogador, perfil)
 			return true
 		end,
+		-- Baú achado no mapa. O lugar e a vez já foram conferidos em BausEscondidos.
+		abrirEscondido = function(jogador: Player, tipo: number): Missao.Premio?
+			local perfil = perfis[jogador]
+			local premio = perfil and Missao.abrirEscondido(perfil, tipo, sortear)
+			if perfil and premio then publicar(jogador, perfil) end
+			return premio
+		end,
 		defesa = function(jogador: Player): number
 			local perfil = perfis[jogador]
 			return if perfil then Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura else 0

@@ -7,40 +7,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from kit_vila import *
 
-def ruina(x1,x2,topo,d=2.2,h=1.15,vao=None,y=0,z0=-2.3,quebras=()):
-    # Fiadas de pedra que param onde o muro desabou. vao(x,z) abre janelas.
-    row=0
-    while True:
-        z=z0+row*h; a=x1-(.7 if row%2 else 0); algum=False
-        while x2-a>.12:
-            b=min(x2,a+rng.uniform(1.5,3.2))
-            if x2-b<.8: b=x2
-            for q in quebras:
-                if a<q-.01<b: b=q
-            l=max(a,x1)+.02; r=b-.02; m=(l+r)/2
-            if r-l>.3 and z+h*.6<topo(m) and not (vao and vao(m,z+h/2)):
-                t=z+h-.03
-                box((max(a,x1)+b)/2,y,z+h/2,b-max(a,x1),d-.34,h,stone)
-                e=d+rng.uniform(-.16,.16)+(.5 if z<.9 else 0)
-                panel([(l+.12,z),(r-.1,z),(r,z+.12),(r-.06,t-.1),(r-.2,t),(l+.1,t),(l,t-.15),(l,z+.13)],
-                      y+rng.uniform(-.09,.09),e,stone)
-                algum=True
-            a=b
-        row+=1
-        if not algum: break
-
-def pedra(x,y,r,z=0):
-    n=7; f=rng.uniform(0,pi)
-    solid([[(x+q*r*rng.uniform(.8,1.15)*cos(f+k*2*pi/n),y+q*r*rng.uniform(.8,1.15)*sin(f+k*2*pi/n),z+t*r) for k in range(n)]
-           for t,q in ((-.5,.9),(.15,1.05),(.6,.85),(.85,.45))],stone)
-
-def linha(*pts):
-    def f(x):
-        for (a,p),(b,q) in zip(pts,pts[1:]):
-            if a<=x<=b: return p+(q-p)*(x-a)/(b-a)
-        return pts[0][1] if x<pts[0][0] else pts[-1][1]
-    return f
-
 # Muros de 13 studs entre os contrafortes: alto, desabado e com janela.
 rng.seed(101)
 ruina(-6.5,6.5,linha((-6.5,12.2),(-3,12.6),(-1,10.4),(2,9.8),(4,11.6),(6.5,11.2)))

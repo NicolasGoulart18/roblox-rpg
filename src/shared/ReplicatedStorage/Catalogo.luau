@@ -20,6 +20,16 @@ local C = {
 				{ raridade = "Comum", chance = 0.5, repetido = 20, itens = { "elmo_remendado", "calcas_couro" } },
 			},
 		},
+		-- Baús escondidos no mapa. Um novo a cada "espera" segundos, até "maximo" fechados ao mesmo tempo.
+		-- O primeiro jogador que abrir leva. "chance" sorteia o tipo e "item", a arma junto com as moedas.
+		escondidos = {
+			primeiro = 20, espera = 300, maximo = 3,
+			tipos = {
+				{ nome = "Bronze", chance = 0.8, moedas = { 10, 25 }, item = 0.06, raridade = "Comum", itens = { "sabre_bandido", "arco_caca" } },
+				{ nome = "Prata", chance = 0.17, moedas = { 25, 45 }, item = 0.25, raridade = "Comum", itens = { "sabre_bandido", "arco_caca" } },
+				{ nome = "Ouro", chance = 0.03, moedas = { 60, 100 }, item = 1, raridade = "Raro", itens = { "espada_saque", "arco_saque" } },
+			},
+		},
 	},
 	-- Armas que caem na luta. A cada "garantia" vitórias sem arma, a próxima vem certa.
 	-- "preferida" é a chance de vir do tipo que o jogador está usando.

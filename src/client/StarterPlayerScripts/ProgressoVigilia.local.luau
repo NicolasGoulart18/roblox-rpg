@@ -93,7 +93,7 @@ local CONVITES: { [string]: string } = { ["Falar com a vigia"] = "Falar com o vi
 local convite: ProximityPrompt? = nil
 -- Os pontos de uso do mapa trazem o próprio texto no prompt.
 local function textoDoConvite(prompt: ProximityPrompt): string?
-	return CONVITES[prompt.Name] or (if prompt:HasTag("UsoVigilia") or prompt.Name == "Conversar" then prompt.ActionText else nil)
+	return CONVITES[prompt.Name] or (if prompt:HasTag("UsoVigilia") or prompt.Name == "Conversar" or prompt.Name == "Abrir o baú escondido" then prompt.ActionText else nil)
 end
 
 local function rotular()

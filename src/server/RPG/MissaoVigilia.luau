@@ -148,6 +148,33 @@ function Missao.abrirBau(perfil: Perfil, sortear: () -> number): Premio?
 	return premio
 end
 
+-- Tipo de um baú escondido novo: posição em Catalogo.baus.escondidos.tipos.
+local ESCONDIDOS = Catalogo.baus.escondidos.tipos
+function Missao.tipoDeEscondido(sortear: () -> number): number
+	local sorte = sortear()
+	for n, tipo in ESCONDIDOS do
+		if sorte < tipo.chance then return n end
+		sorte -= tipo.chance
+	end
+	return 1
+end
+
+-- Prêmio de um baú escondido. Quem chama garante que cada baú só abre uma vez.
+function Missao.abrirEscondido(perfil: Perfil, tipo: number, sortear: () -> number): Premio?
+	local regra = ESCONDIDOS[tipo]
+	if not regra or not perfil.armaInicial then return nil end
+	local menor, maior = regra.moedas[1], regra.moedas[2]
+	local premio: Premio = { moedas = menor + math.floor(sortear() * (maior - menor + 1)) }
+	if sortear() < regra.item then
+		local id = regra.itens[1 + math.floor(sortear() * #regra.itens)]
+		local total = (perfil.inventario[id] or 0) + 1
+		perfil.inventario[id] = total
+		premio.item, premio.raridade, premio.total = id, regra.raridade, total
+	end
+	perfil.saldos.moedas += premio.moedas
+	return premio
+end
+
 -- Arma que cai de um inimigo vencido, ou nil. Usa o mesmo tipo de sorteio do baú.
 local SAQUES = Catalogo.saques
 function Missao.sortearSaque(perfil: Perfil, inimigo: string, sortear: () -> number): string?
