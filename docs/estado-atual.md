@@ -1,5 +1,12 @@
 # Estado atual do RPG
 
+## Visual do chefe dos bandidos (31/12/2026, Sabrina)
+
+- `Chefe dos bandidos` em `ServerStorage/Modelos da Vigília`: boneco R15 comum com roupas da conta Roblox, listadas em [assets](assets-v03.md). Usa o Machado do projeto. O atributo `Escala` (1,35) deve ser aplicado depois de `Trajes.equipar`, para a arma crescer junto.
+- Conferido em Play na arena, parado ao lado do jogador. Console sem mensagens.
+- O modelo ainda não aparece no jogo. A luta não foi iniciada.
+- Pendente: aprovação do visual pelo proprietário. Próximo passo: golpes, soco no chão em área com aviso e nível 10, com revisão do Revisor. Depois, missão, baú e raridades.
+
 ## Visual da arena do chefe (31/12/2026, Sabrina)
 
 - `Arena do chefe`, na ilha, a oeste do acampamento: ruína circular de pedra tomada pelos bandidos, com portal, trono, quatro braseiros, estandartes, piso de lajes e mata em volta. Malhas próprias do Blender (`tools/arena.py`).

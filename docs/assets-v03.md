@@ -48,3 +48,7 @@ Peças publicadas pela conta Roblox no catálogo de avatar, aplicadas por `Human
 ## Roupas dos bandidos
 
 Também da conta Roblox, com o mesmo uso por ID. Os três usam Jaqueta de couro com colarinho marrom (7192547628), Calças de motocicleta marrom (8721985925) e Botas militares pretas (9614836327 e 9614841343). Bandido 1: Capuz Medieval do Mistério (617605556) e Barba descuidada (8666805867). Bandido 2: Capuz do Arqueiro das Florestas (292020534) e Barba do Bárbaro Bárbaro (3131065332). Bandido 3: Guarda Real (47256060), Barba do Andrew (158066137) e Capote do Arqueiro Ousado (221296891). O sabre é próprio.
+
+## Roupas do chefe dos bandidos
+
+Também da conta Roblox, com o mesmo uso por ID: Capacete de Bloxal, o Bárbaro (1377971447), Kon, o Esmagador – Barba (2585551363), Brafoneiras de Lobo Invernal (3237687929), Capa Sinistra (1772350677) e Cinto do ladrão (6532602239). Jaqueta, calças e botas são as mesmas dos bandidos.
