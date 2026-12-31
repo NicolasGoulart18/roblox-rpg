@@ -81,7 +81,7 @@ Trabalhar em game/Ilhas-graybox.rbxlx, cópia do mapa, sem substituir o original
 | Bosque costeiro | Exploração, trilhas alternativas, encontros, recursos futuros | Floresta medieval predominante, riachos, raízes e relevo |
 | Território dos saqueadores | Acampamento, encontros, arena futura do chefe | Clareiras hostis e paliçada integrada à floresta |
 
-O farol é um marco de orientação, não uma quarta região. Reservar local narrativamente relevante para o futuro Santuário da Vigília (escolha de classe posterior); não implementar sua lógica agora. Pequenas ruínas são pontos de interesse subordinados; grandes complexos e biomas distintos ficam para futuras ilhas.
+O farol é um marco de orientação, não uma quarta região. Reservar local para o futuro Santuário da Vigília (escolha de classe posterior); não implementar sua lógica agora. Pequenas ruínas são pontos de interesse subordinados; grandes complexos e biomas distintos ficam para futuras ilhas.
 
 Priorizar costa orgânica, caminhos transitáveis, rio e pontes, diferenças de altitude, áreas de combate livres, separação segura entre NPCs e hostis, espaço de crescimento do porto/vila e futuras rotas marítimas. Ilhotas distantes apenas cenográficas. Usar volumes cinza provisórios nesta etapa.
 
@@ -113,7 +113,7 @@ Subetapas/branches 05-porto-vila, 05-bosque e 05-acampamento. Farol, pequenas ru
 **Aceite por área:** aprovação visual do dono, circulação livre, sem flutuação, sem perda de missão/combate e desempenho registrado. Só seguir após aprovação do padrão artístico inicial. O mapa completo deve ser aprovado antes de discutir classes e novos sistemas.
 
 ### 05-C — Próxima decisão após o mapa: classes e personalização
-Etapa de design planejada, ainda sem autorização de implementação. Após o aceite integral da etapa 05, apresentar plano curto para estrutura extensível do personagem, fluxo de personalização (cabelo, cores das roupas e outras opções), função narrativa do Santuário e seleção de classe. Candidatos: guerreiro, arqueiro, mago, bruxa, assassino e ninja; quantidade inicial, regras, ordem, habilidades, balanceamento e inclusão na Alpha dependem de aceite específico. Não pressupor que as três ramificações atuais sejam classes. Preservar sete atributos, 12 habilidades, inventário e progressão. Estudar também a referência Ascendia para onboarding (menu cinematográfico original, carregamento, slots sujeitos a aprovação, prévia 3D, escolha de equipamentos, tutorial contextual), interface, animações e VFX; não copiar layout ou regras. Avaliar armadura 3D e modos visuais leves como proposta. Definir critérios de aceitação e dados extensíveis antes de persistência. Avaliar se classes e suas dependências exigem reordenar 06–10; implementação ou revisão de escopo da Alpha só após autorização explícita.
+Etapa de design planejada, ainda sem autorização de implementação. Após o aceite integral da etapa 05, apresentar plano curto para estrutura extensível do personagem, fluxo de personalização (cabelo, cores das roupas e outras opções), seleção de classe e seleção de raça com bônus de atributos. Sem história, conforme o GDD de 31/12/2026. Candidatos: guerreiro, arqueiro, mago, bruxa, assassino e ninja; quantidade inicial, regras, ordem, habilidades, balanceamento e inclusão na Alpha dependem de aceite específico. Não pressupor que as três ramificações atuais sejam classes. Preservar sete atributos, 12 habilidades, inventário e progressão. Estudar também a referência Ascendia para onboarding (menu cinematográfico original, carregamento, slots sujeitos a aprovação, prévia 3D, escolha de equipamentos, tutorial contextual), interface, animações e VFX; não copiar layout ou regras. Avaliar armadura 3D e modos visuais leves como proposta. Definir critérios de aceitação e dados extensíveis antes de persistência. Avaliar se classes e suas dependências exigem reordenar 06–10; implementação ou revisão de escopo da Alpha só após autorização explícita.
 
 ### 06 — Interface responsiva
 Modelo: Sol Medium. Branch etapa/06-ui.
@@ -147,7 +147,7 @@ Modelo: Astra Medium. Branch etapa/09-salvamento.
 ### 10 — Conteúdo Alpha
 Modelo: Sol Medium. Branch etapa/10-conteudo.
 **Gate A:** apresentar uma tabela minuto a minuto para 15–25 minutos (ação, lugar, aprendizado, recompensa, XP). O dono aprova antes da implementação.
-- Quatro missões, um baú de madeira, três itens com diferenças perceptíveis de gameplay e um chefe com três ataques legíveis. Definir missões, inimigos e recompensas como dados. Manter a ronda existente e integrar a sequência sem duplicar recompensa.
+- Quatro missões, um baú de bronze, três itens com diferenças perceptíveis de gameplay e um chefe com três ataques legíveis. Definir missões, inimigos e recompensas como dados. Manter a ronda existente e integrar a sequência sem duplicar recompensa.
 - Uma missão por commit. Revisor obrigatório para recompensas e inventário. Ajustar dificuldade com playtests, não com inflação arbitrária de XP.
 **Aceite:** sessão completa do spawn à vitória do chefe, progressão compreensível e recompensas únicas. Não adicionar mais ilhas/chefes antes da Alpha.
 

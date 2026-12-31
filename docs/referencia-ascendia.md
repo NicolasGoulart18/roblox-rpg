@@ -14,7 +14,7 @@ As colunas "nosso" são **propostas**. Nenhuma autoriza implementação antes do
 | Aparo no tempo certo com aro dourado, luz no chão e recarga numérica no ícone | Guarda de 0,95 s, aparo e riposta sem luz | Clarão curto de metal e faíscas de aço no aparo. Recarga visível no botão |
 | Cada estocada tem rastro claro e longo por 0,1 a 0,2 s, com linhas de ar | Rastro da lâmina por cerca de 0,26 s | Rastro mais nítido no contato, com peso diferente por arma. Sem riscos exagerados de anime |
 | O alvo clareia, solta fragmentos e mostra o dano sobre ele | Cinco faíscas, recuo e dano em texto na tela | Número de dano no alvo, clarão breve, poeira e lascas. Crítico com forma própria |
-| Na derrota, clarão e fichas de XP e moeda que voam até o jogador | Valores mudam no painel | Moedas e centelhas de sino recolhidas pelo jogador, só como apresentação do crédito já feito no servidor |
+| Na derrota, clarão e fichas de XP e moeda que voam até o jogador | Valores mudam no painel | Moedas e centelhas recolhidas pelo jogador, só como apresentação do crédito já feito no servidor |
 | Esquiva com rastro nos pés | Rolamento sem efeito | Poeira ou folhas conforme o piso |
 
 O que evitar: nos vídeos, copas cobrem a câmera por completo em alguns momentos, o capim alto esconde parte da marca no chão e o clarão da derrota encobre o personagem. Na nossa mata, manter corredores de combate limpos, capim baixo nas arenas e copas que não bloqueiem a câmera.
@@ -29,17 +29,17 @@ Os scripts do projeto ainda não têm som, partículas ou AnimationTracks. As po
 - Cartões para escolher a primeira arma, com modelo 3D, papel da arma e um botão.
 - Defeitos a não repetir: textos sobrepostos e idiomas misturados.
 
-Proposta de identidade: madeira escura, ferro, bronze envelhecido, verde profundo e o sino partido como símbolo. Títulos com serifa medieval legível. Evitar os botões inclinados dourados, a fonte futurista e o círculo de constelações, que são a assinatura visual deles.
+Proposta de identidade: madeira escura, ferro, bronze envelhecido, verde profundo. Símbolo do jogo a definir junto com o novo nome. Títulos com serifa medieval legível. Evitar os botões inclinados dourados, a fonte futurista e o círculo de constelações, que são a assinatura visual deles.
 
 ## Tela inicial e criação do personagem
 
 Fluxo observado: carregamento com dica, menu com o mundo ao fundo, vaga de personagem, personalização com prévia 3D, mundo, escolha de arma e aparência da armadura.
 
-Proposta: câmera lenta sobre a Ponta da Vigília ao entardecer, com farol, cais e névoa. Jogar, Personagem e Opções. Depois cabelo, cores da roupa e prévia 3D, e a escolha da classe no Santuário da Vigília.
+Proposta: câmera lenta sobre a Ponta da Vigília ao entardecer, com farol, cais e névoa. Jogar, Personagem e Opções. Depois classe, raça, cabelo e cores da roupa, com prévia 3D e os bônus de cada raça visíveis.
 
 ## Classes
 
-O Ascendia sorteia raça, linhagem e bênção e desenvolve armas em árvores de maestria. Para nós, a classe é **escolha do jogador**, sem sorteio.
+O Ascendia sorteia raça, linhagem e bênção e desenvolve armas em árvores de maestria. Para nós, classe e raça são **escolha do jogador**, e a raça dá bônus de atributos, conforme o proprietário definiu em 31/12/2026. Giros para algo raro continuam em aberto.
 
 Proposta para avaliar em 05-C: começar a Alpha com três classes, aproveitando as armas existentes, e deixar as demais para depois.
 

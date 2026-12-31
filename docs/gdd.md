@@ -6,7 +6,7 @@ O proprietário aprovou o GDD e o roadmap geral em 28/12/2026, com o ajuste de d
 
 ## Visão e requisitos aprovados
 
-RPG de ação, exploração e progressão contínua em um mundo medieval original e expansível, para PC e celular. O foco é a evolução do personagem. A narrativa complementa a experiência e permite expansão, sem impor um encerramento obrigatório. A Ponta da Vigília é a primeira ilha, com sua própria ambientação e missões.
+RPG de ação, exploração e progressão contínua em um mundo medieval original e expansível, para PC e celular. O foco é a evolução do personagem. O jogo não tem história nem roteiro a seguir. A Ponta da Vigília é a primeira ilha, com sua própria ambientação e missões.
 
 - Evolução por XP, níveis, atributos e habilidades.
 - Combate contra inimigos e chefes de dificuldade progressiva.
@@ -20,12 +20,24 @@ RPG de ação, exploração e progressão contínua em um mundo medieval origina
 
 O jogador explora, enfrenta desafios, recebe recompensas, desenvolve seu personagem e escolhe equipamentos e habilidades para enfrentar novos desafios e alcançar outras regiões. O combate com fôlego e escolhas de equipamento com vantagens e custos integram a direção já registrada do projeto. Conteúdo e identidade são originais, sem estética de anime.
 
+## Direção definida pelo proprietário em 31/12/2026
+
+Prevalece sobre qualquer trecho anterior deste e de outros documentos.
+
+- **Sem história:** retirar a história do sino, reis, ordens e enredo semelhante. A pessoa entra, joga, luta, evolui e se equipa, com liberdade para seguir o próprio rumo, no espírito de Skyrim. Missões são tarefas curtas com recompensa, sem enredo.
+- **Classe:** escolha livre do jogador, sem sorteio. Quem quer ser arqueiro começa como arqueiro.
+- **Raça:** escolhida pelo jogador, com bônus em atributos e habilidades. Exemplo dado: elfo. Demais raças, valores e combinações a definir.
+- **Equipamentos:** armas e armaduras com raridades, obtidas em baús de bronze, prata e ouro. Quanto melhor o baú, melhores as peças possíveis.
+- **Árvore de habilidades:** será melhorada depois, junto com as classes.
+- **A definir:** o proprietário citou giros para obter classe ou linhagem melhor e depois preferiu a escolha livre de classe e raça. Falta decidir se haverá giros para algo raro. Giros comprados com Robux, ou com moeda comprada com Robux, exigem chances visíveis e checagem de restrição por jogador ([regras](https://create.roblox.com/docs/production/monetization/paid-random-items)).
+- **Nome do jogo:** "As Ilhas do Sino Partido" é provisório até o proprietário escolher outro.
+
 ## Direção aprovada em 30/12/2026
 
-- **Mundo:** arquipélago original, cada ilha com identidade predominante, história, desafios e motivo para ser visitada. Blox Fruits é referência para sensação de escala, descoberta e navegação, não para copiar o mapa, personagens ou conteúdo. Evitar concentrar muitos biomas e regiões importantes numa ilha. Grandes ruínas, castelos e ecossistemas distintos podem motivar viagens futuras.
+- **Mundo:** arquipélago original, cada ilha com identidade predominante, desafios e motivo para ser visitada. Blox Fruits é referência para sensação de escala, descoberta e navegação, não para copiar o mapa, personagens ou conteúdo. Evitar concentrar muitos biomas e regiões importantes numa ilha. Grandes ruínas, castelos e ecossistemas distintos podem motivar viagens futuras.
 - **Ponta da Vigília:** identidade florestal medieval costeira semirrealista e estilizada, densa, misteriosa e levemente sombria. Skyrim e referências de fantasia servem para atmosfera, vegetação natural, relevo, iluminação e composição, não para reproduzir designs ou assets. Combinar árvores altas, raízes, copas volumosas, musgo, riachos, luz filtrada, névoa suave e arquitetura integrada à mata; evitar acabamento excessivamente blocado e preservar legibilidade e desempenho mobile.
 - **Layout:** três regiões principais — porto e vila (núcleo seguro), bosque costeiro (exploração) e território dos saqueadores (combate). Farol como marco integrado e pequenas ruínas como pontos de interesse. Graybox revisado aprovado: aproximadamente 956 × 920 studs e 635.888 studs² de terra seca estimada, com circuito principal de 131,7 s no teste registrado. O tamanho das demais ilhas, distância marítima e velocidade de navios ainda não estão definidos.
-- **Santuário da Vigília:** reservar espaço agora para um futuro local narrativo de iniciação e escolha de classe. Não implementar seu sistema no lote de mapa. História exata, aparência e funcionamento final sujeitos a aprovação.
+- **Santuário da Vigília:** reservar espaço agora para um futuro local de escolha de classe. Não implementar seu sistema no lote de mapa. Aparência e funcionamento final sujeitos a aprovação.
 - **Personagem:** após a conclusão e aprovação do mapa, planejar personalização de personagem (cabelo e cor das roupas como requisitos; outras opções a definir) e escolha de classe. Guerreiro, arqueiro, mago, bruxa, assassino e ninja são candidatos citados pelo proprietário, não seis classes já autorizadas para a Alpha. Cada classe pode ter estilo, equipamento e habilidades distintos, sujeitos ao design e balanceamento. Preservar atributos, habilidades e inventário existentes e projetar dados extensíveis antes da persistência.
 - **Prioridade:** primeiro concluir estrutura e arte da ilha; depois aprovar escopo de classes/personalização e a ordem de animações, combate e interface medieval responsiva. Não implementar simultaneamente novos sistemas durante o mapa. Navegação funcional, outras ilhas acessíveis e grandes eventos marítimos permanecem objetivos posteriores à Alpha, salvo autorização explícita.
 
@@ -43,7 +55,7 @@ A análise das capturas e dos dois vídeos enviados pelo proprietário identific
 
 **Mapa e arquitetura:** elevar o acabamento da etapa 05 antes de replicar o padrão. A floresta atual é uma base útil; as casas e objetos precisam de silhuetas e funções distintas, telhados com espessura e acabamento, fundações de pedra, madeira envelhecida, vãos, ferragens, interiores e integração com o terreno. Evitar aparência de brinquedo, blocos empilhados, superfícies uniformes, kit repetitivo e excesso de decoração sem propósito. Buscar realismo estilizado viável no Roblox, não fotorrealismo. Avaliar Blender para modelar peças originais ou adaptar assets licenciados, com UVs, materiais, escala, pivôs, colisão simples e orçamento de malhas; usar o Studio para montagem e validação. Não presumir que Blender, importação ou ferramentas estejam configurados. Não ampliar a ilha sem necessidade demonstrada e autorização; manter três regiões e a floresta como identidade predominante.
 
-**Experiência futura:** após o mapa, definir o fluxo original de entrada (menu cinematográfico em cenário próprio, carregamento, seleção/slots se aprovados, personalização com prévia 3D e iniciação no Santuário), HUD responsivo, inventário e apresentação das habilidades. Cabelo e cor das roupas permanecem requisitos; outras opções e número de slots são propostas. Guerreiro, arqueiro, mago, bruxa, assassino e ninja são candidatos, não compromisso de seis classes na Alpha. Armaduras 3D e opção leve de apresentação são propostas. Desenvolver animações próprias ou licenciadas por arma/classe, com antecipação, impacto, recuperação, transições, guarda, esquiva e reação dos inimigos; sincronizar VFX, som original/autorizado e recargas com a ação, sem poluição visual. Projetar identidade visual marítima medieval própria (bronze, ferro, madeira escura, verde profundo e símbolos do Sino Partido como sugestões), com acessibilidade e desempenho em PC e mobile.
+**Experiência futura:** após o mapa, definir o fluxo original de entrada (menu cinematográfico em cenário próprio, carregamento, seleção/slots se aprovados, personalização com prévia 3D e iniciação no Santuário), HUD responsivo, inventário e apresentação das habilidades. Cabelo e cor das roupas permanecem requisitos; outras opções e número de slots são propostas. Guerreiro, arqueiro, mago, bruxa, assassino e ninja são candidatos, não compromisso de seis classes na Alpha. Armaduras 3D e opção leve de apresentação são propostas. Desenvolver animações próprias ou licenciadas por arma/classe, com antecipação, impacto, recuperação, transições, guarda, esquiva e reação dos inimigos; sincronizar VFX, som original/autorizado e recargas com a ação, sem poluição visual. Projetar identidade visual marítima medieval própria (bronze, ferro, madeira escura, verde profundo como sugestões), com acessibilidade e desempenho em PC e mobile.
 
 **Ordem operacional:** terminar o mapa 05 por regiões e gates; depois 05-C (design e dados extensíveis de personagem/classes, inclusive fluxo de entrada e dependências); então revisar a sequência existente 06–10 de interface, animações, inimigos/feedback, persistência e conteúdo com o proprietário. Não implementar menu, classes, combate novo ou persistência durante o mapa. A quantidade de classes, regras, escopo da Alpha e reordenação final ainda exigem aprovação. A direção de qualidade não é aceite das construções atuais nem autorização de publicação.
 
@@ -59,7 +71,7 @@ Atualização V0.2 autorizada pelo proprietário. Os sete atributos são Vitalid
 
 ## Propostas, sujeitas a aprovação
 
-O material anterior propõe escolas de combate, atributos específicos, fórmulas e valores de XP, forja, tabelas de baús, ilhas e chefes nomeados, uma chalupa e histórias locais. São opções para análise e testes, sem definição final. O sino e seus fragmentos podem compor uma história regional. O proprietário decide sua forma e alcance. Detalhes anteriores estão em [jogo.md](jogo.md).
+O material anterior propõe escolas de combate, atributos específicos, fórmulas e valores de XP, forja, tabelas de baús, ilhas e chefes nomeados e uma chalupa. São opções para análise e testes, sem definição final. Detalhes anteriores estão em [jogo.md](jogo.md).
 
 ## Decisões pendentes
 
@@ -69,7 +81,6 @@ O material anterior propõe escolas de combate, atributos específicos, fórmula
 - Regras de inventário, equipamentos, baús, raridades, chances e recompensas.
 - Forma da navegação, multiplayer, eventos marítimos e comportamento das criaturas.
 - Layout e fluxos completos da interface, acessibilidade e controles para cada plataforma.
-- Alcance das histórias locais e quaisquer conclusões narrativas opcionais.
 
 ## Roadmap geral aprovado
 

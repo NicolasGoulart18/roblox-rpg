@@ -1,5 +1,11 @@
 # Estado atual do RPG
 
+## Direção do proprietário · jogo sem história (31/12/2026, Sabrina)
+
+- Decidido: sem história, liberdade de rumo no espírito de Skyrim, classe e raça escolhidas pelo jogador, raça com bônus de atributos, equipamentos com raridade em baús de bronze, prata e ouro. Registrado no [GDD](gdd.md), que prevalece. Nada foi implementado e o mapa não mudou.
+- A definir: giros para algo raro, novo nome do jogo e lista de raças. O letreiro e o sino da estalagem ainda precisam sair do mapa.
+- Proposta aguardando resposta: antes do bosque, fazer uma luta completa contra o saqueador da costa, o que altera a ordem do plano (mapa inteiro primeiro).
+
 ## Etapa 05 · Estalagem do Sino Partido (31/12/2026, Sabrina)
 
 - O proprietário pediu a estalagem depois de ouvir a proposta de nome, salão, quartos e varanda. Construção em `Ponta da Vigília/Vila da Enseada/Estalagem do Sino Partido`, com a frente para a trilha. O volume cinza está em `ServerStorage/Volumes antigos da vila`.
