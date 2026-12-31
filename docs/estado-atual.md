@@ -1,6 +1,14 @@
 # Estado atual do RPG
 
-## Direção revisada · próximo lote da etapa 05
+## Etapa 05 · prova da Forja da Enseada aguardando aceite visual
+
+- Base recuperável `6d2702f`, mapa salvo em Edit em `2512948`. Nas vistas do porto, preservar a relação entre mata, ronda, armazém e cais. Encosta nua, marcadores e volumes cinza continuam fora da prova. A forja tinha pouca profundidade na fachada, exposição excessiva da bancada e iluminação uniforme.
+- Modelagem própria no Studio com recortes CSG, cobertura de duas inclinações por água, emblema, caixilhos, forno, bigorna e tanque. Reuso local do Kit e do Forest Pack já creditados em [assets-v03](assets-v03.md). Nenhum novo asset externo. Blender não localizado no PATH ou nas pastas padrão verificadas. Importação e UVs não testados.
+- Validação local em Play. Percurso de dez pontos entre entrada, forno e bancada com retorno e 100 de vida, câmera Custom, centro livre e colisão no cepo e na base da janela. Vigia acessível a 5,32 studs com prompt habilitado. Piso acima do terreno em 567 amostras em Edit. 15 scripts idênticos por classe, nome e fonte. Sem teste integral de combate ou missão neste lote.
+- Forja com entorno de 171 para 355 descendentes, de 6 para 23 MeshParts e 10 operações CSG finais. Studio 1736 × 764, amostras de 2 s após 1,3 s por câmera fixa, fachada 60 → 60 FPS e interior 58 → 60. Sem contagem disponível de triângulos ou chamadas de desenho. Falta validar celular antes de replicar. Capturas locais em Edit e Play fora do Git.
+- Aguardar aprovação do proprietário. Proposta de kit após aceite: variar perfis de cobertura, vãos e apoios, mantendo insígnias e ferramentas específicas por ofício. Medir custo em celular antes de expandir. Sem integração em master.
+
+## Histórico · direção revisada da etapa 05
 
 - Base remota revisada: `7c93c11` no branch `etapa/05-porto-vila`; master em `c6664a8`. O proprietário solicitou arquitetura mais personalizada e realista, sem aparência de brinquedo, e adotou Ascendia Online como referência de qualidade complementar (onboarding, prévia de personagem, interface, combate, animações e efeitos). Blox Fruits segue referência de escala e navegação; Skyrim de atmosfera e naturalidade. Ver [GDD](gdd.md) e [plano Alpha, etapa 05](PLANO-ALPHA-EXECUCAO.md).
 - Próximo lote: revisar **uma estrutura existente** como prova arquitetônica original, com entorno integrado. Avaliar Blender e malhas originais/licenciadas; não construir novas casas nem espalhar decoração até aceite visual da prova. Preservar 15 scripts, layout, três regiões, rotas e gameplay. Depois do aceite, retomar encosta, trilhas, estalagem e demais regiões por lote.
