@@ -1,5 +1,13 @@
 # Estado atual do RPG
 
+## Sessão de 31/12/2026 · análise do projeto no Claude Code
+
+- O proprietário passou a usar o Claude Code e pediu commit e push de todas as alterações do projeto ao fim de cada tarefa, como já define o AGENTS.md.
+- Análise em leitura do repositório e do Studio em Edit: só o porto tem acabamento e o restante segue em volumes cinza. Os 15 scripts do Studio têm o mesmo tamanho dos fontes (conteúdo não comparado). O mapa oficial mantém a forja feita no Studio; a prova Blender ainda não foi integrada. Play e testes de `tests/` não foram executados.
+- Sem agente próprio para o Claude Code nesta fase. O AGENTS.md é carregado; os perfis em `.codex/agents` não valem nele.
+- Habblaud local reiniciado, com o mod de uso no Claude Code, sem os plugins de permissões e mensagens. A porcentagem de uso do Claude ainda não foi conferida no painel.
+- Próximo passo proposto: integração permanente da forja aprovada, preservando a atual e confirmando permissões antes do upload. Os arquivos da prova seguem apenas no PC, fora do Git.
+
 ## Etapa 05 · prova artística e técnica do Blender aprovada pelo proprietário
 
 - O proprietário aprovou a prova da Forja da Enseada em `baa65d8`. Blender é a ferramenta preferencial de modelagem externa para construções, equipamentos e demais assets.
