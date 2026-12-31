@@ -1,5 +1,7 @@
 # Estado atual do RPG
 
+- Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
+
 ## Forja que junta três armas (31/12/2026, Sabrina)
 
 - Pedido do proprietário, à espera da aprovação visual dele. Três armas do mesmo tipo e raridade viram uma da raridade seguinte: Comum para Raro por 30 moedas, Raro para Épico por 120. Sempre dá certo. A arma inicial e a que está na mão não entram.
