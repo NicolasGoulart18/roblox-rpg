@@ -341,6 +341,11 @@ for n, id in ordem do
 	pecas[n] = { id = id, item = item, linha = linha, medalha = medalha, estado = estado, acao = acao }
 end
 
+local function descreverArma(id: string): string
+	local status = catalogo.status(id)
+	return if status then string.format("  ·  %s de dano  ·  %s golpes/s", catalogo.numero(status.dano), catalogo.numero(status.velocidade)) else ""
+end
+
 local function atualizarEquipamentos()
 	local arma = jogador:GetAttribute("Arma")
 	local escudo = jogador:GetAttribute("Escudo") == true
@@ -360,7 +365,7 @@ local function atualizarEquipamentos()
 		peca.linha.BackgroundColor3 = if ativo then Color3.fromRGB(34, 79, 74) else Color3.fromRGB(32, 50, 61)
 		peca.estado.TextColor3 = if ativo then ouro else cinza
 		peca.estado.Text = if conflito then (if escudo then "Retire o escudo" else "Troque o arco")
-			else "◇ " .. item.raridade .. (if id == "botas_couro" then string.format("  ·  +%d Defesa", defesaBotas) else "")
+			else "◇ " .. item.raridade .. descreverArma(id) .. (if id == "botas_couro" then string.format("  ·  +%d Defesa", defesaBotas) else "")
 		peca.acao.Text = if conflito then "Incompatível" elseif fixo then "Em uso" elseif ativo then "Retirar" else "Equipar"
 		peca.acao.TextSize = if conflito then 11 else 13
 		peca.acao.Interactable = not (conflito or fixo)

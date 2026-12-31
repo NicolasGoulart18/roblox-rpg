@@ -4,7 +4,7 @@ local C = {
 	xpPatrulha = 45,
 	atributos = {
 		{ "Vitalidade", "+8 de vida máxima", "Vida", 8 },
-		{ "Força", "+1 de dano com espada", "DanoExtra", 1 },
+		{ "Força", "+5% de dano", "DanoExtra", 5 },
 		{ "Defesa", "−1 de dano recebido", "Armadura", 1, 11 },
 		{ "Destreza", "+2% de crítico", "CriticoExtra", 2, 36 },
 		{ "Resistência", "+5 de fôlego máximo", "FolegoExtra", 5 },
@@ -13,10 +13,26 @@ local C = {
 	},
 	ramos = { "Guerreiro", "Guardião", "Explorador" },
 	habilidades = {},
+	-- Status de partida de cada tipo de arma: raridade Inicial, nível 1.
+	-- Velocidade em golpes por segundo. Fôlego gasto por golpe comum.
+	armas = {
+		Espada = { dano = 5, velocidade = 1.7, alcance = 5.55, folego = 12 },
+		Arco = { dano = 6, velocidade = 1.1, alcance = 28, folego = 12 },
+		Machado = { dano = 8, velocidade = 1.1, alcance = 5.55, folego = 16 },
+	},
+	-- Quanto a raridade multiplica os status de partida.
+	raridades = {
+		Inicial = { dano = 1, velocidade = 1 },
+		Comum = { dano = 1.2, velocidade = 1 },
+		Raro = { dano = 1.5, velocidade = 1.05 },
+		["Épico"] = { dano = 2, velocidade = 1.1 },
+	},
+	-- Cada nível da arma acima do primeiro soma esta fração do dano de partida.
+	danoPorNivel = 0.1,
 	-- Peças que o jogador pode ter. O tipo define golpes e animação; a peça, nome e aparência.
 	itens = {
-		espada_enferrujada = { nome = "Espada enferrujada", espaco = "arma", tipo = "Espada", raridade = "Inicial", ordem = 1 },
-		arco_madeira = { nome = "Arco de madeira", espaco = "arma", tipo = "Arco", raridade = "Inicial", ordem = 2 },
+		espada_enferrujada = { nome = "Espada enferrujada", espaco = "arma", tipo = "Espada", raridade = "Inicial", nivel = 1, ordem = 1 },
+		arco_madeira = { nome = "Arco de madeira", espaco = "arma", tipo = "Arco", raridade = "Inicial", nivel = 1, ordem = 2 },
 		escudo_velho = { nome = "Escudo velho", espaco = "escudo", tipo = "Escudo", raridade = "Inicial", ordem = 3 },
 		botas_couro = { nome = "Botas de couro", espaco = "Botas", tipo = "Botas", raridade = "Comum", ordem = 4 },
 	},
@@ -27,6 +43,28 @@ local C = {
 	},
 }
 
+-- Status finais de uma arma. Uma arma nova só precisa de tipo, raridade e nível.
+function C.calcular(tipo, raridade, nivel)
+	local base, fator = C.armas[tipo], C.raridades[raridade]
+	if not base or not fator then return nil end
+	return {
+		dano = math.round(base.dano * (1 + C.danoPorNivel * (nivel - 1)) * fator.dano * 10) / 10,
+		velocidade = math.round(base.velocidade * fator.velocidade * 100) / 100,
+		alcance = base.alcance,
+		folego = base.folego,
+	}
+end
+
+function C.status(id)
+	local item = C.itens[id]
+	return if item and item.espaco == "arma" then C.calcular(item.tipo, item.raridade, item.nivel) else nil
+end
+
+-- Número com vírgula, como o jogador lê.
+function C.numero(valor)
+	return (string.gsub(tostring(math.round(valor * 10) / 10), "%.", ","))
+end
+
 local function no(ramo, id, nome, descricao, anterior, efeito, valor)
 	table.insert(C.habilidades, {
 		ramo = ramo, id = id, nome = nome, descricao = descricao,
@@ -34,10 +72,10 @@ local function no(ramo, id, nome, descricao, anterior, efeito, valor)
 	})
 end
 
-no(1, "g1", "Fio afiado", "+3 de dano em cada golpe.", nil, "DanoExtra", 3)
+no(1, "g1", "Fio afiado", "+15% de dano em cada golpe.", nil, "DanoExtra", 15)
 no(1, "g2", "Precisão", "+8% de chance de crítico.", "g1", "CriticoExtra", 8)
 no(1, "g3", "Ritmo", "+4 de fôlego por segundo.", "g2", "RegenExtra", 4)
-no(1, "g4", "Aço real", "+6 de dano com a espada.", "g3", "DanoExtra", 6)
+no(1, "g4", "Aço real", "+30% de dano em cada golpe.", "g3", "DanoExtra", 30)
 no(2, "d1", "Couraça", "Reduz o dano recebido em 2.", nil, "Armadura", 2)
 no(2, "d2", "Bastião", "+20 de vida máxima.", "d1", "Vida", 20)
 no(2, "d3", "Aparo", "Reduz em 2 o dano na guarda.", "d2", "BloqueioExtra", 2)

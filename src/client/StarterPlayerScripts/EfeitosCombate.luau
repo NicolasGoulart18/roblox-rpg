@@ -7,6 +7,7 @@ local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local Efeitos = {}
 local jogador = Players.LocalPlayer
@@ -311,7 +312,7 @@ function Efeitos.impacto(tipo: string, posicao: Vector3, dados: Dados)
 		Efeitos.som(if dados.forte then "AcertoForte" else "Acerto", alto)
 		Efeitos.som("Lamina", alto, if dados.forte then 0.85 else 1.1)
 		if dados.forte then Efeitos.poeira(posicao, 7, 1) end
-		flutuar(alto + Vector3.new(0, 1.3, 0), tostring(dados.dano) .. (if dados.critico then "!" else ""),
+		flutuar(alto + Vector3.new(0, 1.3, 0), Catalogo.numero(dados.dano) .. (if dados.critico then "!" else ""),
 			if dados.critico then ouro else Color3.fromRGB(255, 246, 226), if dados.critico then 40 elseif dados.forte then 34 else 27, 0.85)
 	elseif tipo == "Aparo" then
 		faiscas(alto, direcao, ouro, 34, 1.8)

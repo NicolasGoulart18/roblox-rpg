@@ -1,34 +1,35 @@
 --!strict
 local Players = game:GetService("Players")
 local Trajes = require(script.Parent.Trajes)
+local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local Combate = {}
 local FOLEGO_MAXIMO = 100
-local ALCANCE = 5.55
 local RAIO_DO_ENCONTRO = 14
 local DISTANCIA_ESQUIVA = 5.4
 local DISTANCIA_ROLAMENTO = 8.2
--- A flecha cobre a zona de luta inteira. Fora dela não há dano.
-local ALCANCE_DO_ARCO = 28
 local VELOCIDADE_DA_FLECHA = 105
 local DISTANCIA_DE_COMBATE = 4.1
 local DISTANCIA_MINIMA = 2.9
 -- O Humanoid ignora destinos a menos de um passo. Dentro deste limite o inimigo já golpeia.
 local DISTANCIA_DE_ATAQUE = 5.4
-local VIDA_SAQUEADOR = 110
+local VIDA_SAQUEADOR = 30
 local RECUPERACAO = 16
 local RETORNO_SAQUEADOR = 9
--- Marcos em segundos, relativos à autorização do servidor.
+-- Marcos em segundos, relativos à autorização do servidor, no ritmo de referência.
+-- A força multiplica o dano da arma. A velocidade da arma estica ou encurta os marcos.
 local COMBO = {
-	{ nome = "Talho", contato = 0.19, duracao = 0.49, dano = 18 },
-	{ nome = "Revés", contato = 0.21, duracao = 0.53, dano = 19 },
-	{ nome = "Martelo", contato = 0.32, duracao = 0.71, dano = 25 },
+	{ nome = "Talho", contato = 0.19, duracao = 0.49, forca = 1 },
+	{ nome = "Revés", contato = 0.21, duracao = 0.53, forca = 1 },
+	{ nome = "Martelo", contato = 0.32, duracao = 0.71, forca = 1.4 },
 }
 local JANELA_COMBO = 0.72 -- após recuperar a postura
-local PESADO = { nome = "Pesado", contato = 0.56, duracao = 1.07, dano = 36 }
-local RIPOSTA = { nome = "Riposta", contato = 0.16, duracao = 0.51, dano = 29 }
-local TIRO = { nome = "Disparo", contato = 0.42, duracao = 0.79, dano = 18 }
-local TIRO_FORTE = { nome = "Disparo", contato = 0.75, duracao = 1.22, dano = 30 }
+local PESADO = { nome = "Pesado", contato = 0.56, duracao = 1.07, forca = 2 }
+local RIPOSTA = { nome = "Riposta", contato = 0.16, duracao = 0.51, forca = 1.6 }
+local TIRO = { nome = "Disparo", contato = 0.42, duracao = 0.79, forca = 1 }
+local TIRO_FORTE = { nome = "Disparo", contato = 0.75, duracao = 1.22, forca = 1.5 }
+-- Tempo médio de um golpe comum no ritmo de referência.
+local MEDIA_COMBO = (COMBO[1].duracao + COMBO[2].duracao + COMBO[3].duracao) / #COMBO
 local GUARDA = 0.95
 local APARO = 0.28 -- guarda erguida até este tempo antes do contato
 -- O cliente desenha no chão o mesmo setor que o servidor testa.
@@ -331,11 +332,14 @@ function Combate.iniciar(
 		end
 
 		local arma = jogador:GetAttribute("Arma") or "Espada"
+		local item = jogador:GetAttribute("ArmaItem")
+		local status = Catalogo.status(item)
+		if not status then return end
 		local arco = arma == "Arco"
 		local riposta = pedido == "Atacar" and agora < estado.ripostaAte and not arco
 		local custo = if pedido == "Pesado" then 26 elseif pedido == "Rolar" then 28
 			elseif pedido == "Esquivar" then 20 elseif pedido == "Defender" then 14
-			elseif arma == "Adaga" then 9 elseif arma == "Machado" then 16 else 12
+			else status.folego
 		if estado.folego < custo then
 			controle:FireClient(jogador, "Sem fôlego")
 			return
@@ -389,14 +393,14 @@ function Combate.iniciar(
 				estado.combo = if agora <= estado.proximaAcao + JANELA_COMBO then estado.combo % #COMBO + 1 else 1
 				golpe = COMBO[estado.combo]
 			end
-			local ritmo = if arma == "Adaga" then 0.82 elseif arma == "Machado" then 1.15 else 1
-			local alcance = if arco then ALCANCE_DO_ARCO elseif arma == "Adaga" then 4.95 else ALCANCE
+			local ritmo = 1 / (status.velocidade * (if arco then TIRO.duracao else MEDIA_COMBO))
+			local alcance = status.alcance
 			local cone = if arco then 0.89 elseif golpe.nome == "Martelo" or golpe == PESADO then 0.78 else 0.41
 			estado.proximaAcao = agora + golpe.duracao * ritmo
 			local function lutando(): BasePart?
 				local _, raizContato = vivo(jogador.Character)
 				if lutadores[jogador] ~= estado or jogador.Character ~= estado.personagem or not raizContato
-					or (jogador:GetAttribute("Arma") or "Espada") ~= arma then return nil end
+					or jogador:GetAttribute("ArmaItem") ~= item then return nil end
 				return raizContato
 			end
 			local function aoAlcance(raizContato: BasePart): boolean
@@ -411,8 +415,11 @@ function Combate.iniciar(
 				if not zona or not atual then return end
 				local vidaAntes = atual.humanoide.Health
 				local critico = math.random() < bonus(jogador, "CriticoExtra") / 100
-				local dano = golpe.dano + bonus(jogador, "DanoExtra") + (if arma == "Machado" then 5 elseif arma == "Adaga" then -3 else 0)
-				atual.humanoide:TakeDamage(if critico then math.round(dano * 1.5) else dano)
+				-- DanoExtra é a porcentagem somada de Força e habilidades.
+				local dano = status.dano * golpe.forca * (1 + bonus(jogador, "DanoExtra") / 100)
+				if critico then dano *= 1.5 end
+				dano = math.round(dano * 10) / 10
+				atual.humanoide:TakeDamage(dano)
 				if atual.humanoide.Health >= vidaAntes then
 					controle:FireClient(jogador, "Golpe sem efeito")
 					return
@@ -439,8 +446,7 @@ function Combate.iniciar(
 					end
 				end
 				controle:FireAllClients("Impacto", "Acerto", atual.raiz.Position:Lerp(raizContato.Position, 0.2), {
-					alvo = atual.modelo, autor = estado.personagem, forte = forte, critico = critico,
-					dano = math.round(vidaAntes - atual.humanoide.Health),
+					alvo = atual.modelo, autor = estado.personagem, forte = forte, critico = critico, dano = dano,
 				})
 			end
 			animar(estado.personagem, golpe.nome, golpe.contato * ritmo, golpe.duracao * ritmo, function()
