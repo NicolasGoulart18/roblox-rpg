@@ -175,7 +175,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 	end)
 
 	equipamento.OnServerEvent:Connect(function(jogador: Player, acao: unknown, id: unknown)
-		if (acao ~= "Equipar" and acao ~= "Retirar" and acao ~= "Escolher") or typeof(id) ~= "string" then return end
+		if (acao ~= "Equipar" and acao ~= "Retirar" and acao ~= "Escolher") or typeof(id) ~= "string" or #id > 32 then return end
 		local agora = os.clock()
 		local perfil = perfis[jogador]
 		local personagem = jogador.Character
@@ -183,9 +183,10 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		if not perfil or not personagem or not humanoide or humanoide.Health <= 0 or agora - (ultimaTroca[jogador] or -1) < 0.25 then
 			return
 		end
+		-- Conta toda tentativa, inclusive as recusadas.
+		ultimaTroca[jogador] = agora
 		if acao == "Escolher" then
 			if not PerfilPersonagem.escolherArma(perfil, id) then return end
-			ultimaTroca[jogador] = agora
 			publicar(jogador, perfil)
 			vestirArmas(jogador, personagem)
 			local raiz = personagem:FindFirstChild("HumanoidRootPart")
@@ -194,7 +195,6 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		end
 		if (perfil.inventario[id] or 0) < 1 then return end
 		if workspace:GetServerTimeNow() < (jogador:GetAttribute("OcupadoAte") or 0) then return end
-		ultimaTroca[jogador] = agora
 		local slots = perfil.equipamentos
 		if id == Missao.BOTAS then
 			if not Missao.equipar(perfil, id, acao == "Equipar") then return end

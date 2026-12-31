@@ -1,6 +1,6 @@
 # Agentes da Alpha
 
-Flávia (Codex) e Sabrina (Claude Code) são orquestradoras e se revezam, conforme o [AGENTS.md](../AGENTS.md). Os perfis abaixo pertencem ao Codex. Na vez dela, Flávia trabalha sozinha por padrão e integra as entregas. A configuração do repositório em `.codex/config.toml` permite um subagente simultâneo.
+Flávia (Codex) e Sabrina (Claude Code) são orquestradoras e se revezam, conforme o [AGENTS.md](../AGENTS.md). Os perfis abaixo pertencem ao Codex. Sabrina usa os mesmos papéis em subagentes próprios, quando necessário, sem chamar o Codex. Na vez dela, Flávia trabalha sozinha por padrão e integra as entregas. A configuração do repositório em `.codex/config.toml` permite um subagente simultâneo.
 
 | Perfil | Responsabilidade |
 | --- | --- |

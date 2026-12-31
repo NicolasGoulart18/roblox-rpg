@@ -314280,11 +314280,15 @@ type Lutador = {
 	ultimoPedido: number,
 	proximaAcao: number,
 	guardaAte: number,
+	aparou: boolean,
 	esquivaAte: number,
 	recuperarApos: number,
 	combo: number,
 	ripostaAte: number,
 }
+
+-- Guarda quem acertou e se a primeira missão já estava concluída naquele golpe.
+type Contribuicao = { personagem: Model, patrulha: boolean }
 
 type Inimigo = {
 	modelo: Model,
@@ -314292,7 +314296,7 @@ type Inimigo = {
 	raiz: BasePart,
 	aviso: BillboardGui,
 	contorno: Highlight,
-	contribuicoes: { [Player]: Model },
+	contribuicoes: { [Player]: Contribuicao },
 	atacando: boolean,
 	golpe: number,
 	sequencia: number,
@@ -314464,6 +314468,30 @@ function Combate.iniciar(
 		animar(atual.modelo, "Tonto", 0.12, tempo, nil)
 	end
 
+	local function emPatrulha(jogador: Player): boolean
+		return jogador:GetAttribute("MissaoVigilia") == "Concluida"
+	end
+
+	-- Roda no golpe fatal, para a vitória valer mesmo que o jogador caia logo depois.
+	-- Esvazia a lista antes de pagar, então cada bandido paga uma única vez.
+	local function creditarVitoria(zona: Zona, atual: Inimigo)
+		local participantes = atual.contribuicoes
+		atual.contribuicoes = {}
+		if not aoDerrotar then return end
+		for jogador, participante in participantes do
+			local _, raiz = vivo(jogador.Character)
+			if jogador.Character == participante.personagem and participante.patrulha == emPatrulha(jogador)
+				and raiz and emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO + 1) then
+				local xp, moedas = bonus(jogador, "XP"), bonus(jogador, "Moedas")
+				aoDerrotar(jogador)
+				-- Só apresentação. O crédito já foi feito no perfil.
+				controle:FireClient(jogador, "Recompensa", atual.raiz.Position, {
+					xp = bonus(jogador, "XP") - xp, moedas = bonus(jogador, "Moedas") - moedas,
+				})
+			end
+		end
+	end
+
 	local function prepararMorte(personagem: Model, humanoide: Humanoid)
 		humanoide.BreakJointsOnDeath = false
 		humanoide.Died:Once(function()
@@ -314520,7 +314548,7 @@ function Combate.iniciar(
 		local function prepararPersonagem(personagem: Model)
 			local estado: Lutador = {
 				personagem = personagem, folego = FOLEGO_MAXIMO + bonus(jogador, "FolegoExtra"), combo = 0, ultimoPedido = -1,
-				proximaAcao = 0, guardaAte = 0, esquivaAte = 0, recuperarApos = 0, ripostaAte = 0,
+				proximaAcao = 0, guardaAte = 0, aparou = false, esquivaAte = 0, recuperarApos = 0, ripostaAte = 0,
 			}
 			lutadores[jogador] = estado
 			jogador:SetAttribute("Folego", estado.folego)
@@ -314615,6 +314643,7 @@ function Combate.iniciar(
 		if pedido ~= "Atacar" or arco or riposta then estado.combo = 0 end
 		if pedido == "Defender" then
 			estado.guardaAte = agora + GUARDA
+			estado.aparou = false
 			estado.proximaAcao = agora + 0.97
 			animar(estado.personagem, "Guarda", GUARDA, GUARDA + 0.13, nil)
 			controle:FireClient(jogador, "Guarda erguida")
@@ -314669,9 +314698,10 @@ function Combate.iniciar(
 					return
 				end
 				-- A primeira ronda exige os bandidos da costa. O campo só vale para patrulhas.
-				if (zona.localidade == encontro or jogador:GetAttribute("MissaoVigilia") == "Concluida")
+				local patrulha = emPatrulha(jogador)
+				if (zona.localidade == encontro or patrulha)
 					and (not podeContribuir or podeContribuir(jogador)) then
-					atual.contribuicoes[jogador] = estado.personagem
+					atual.contribuicoes[jogador] = { personagem = estado.personagem, patrulha = patrulha }
 				end
 				local pesado = golpe == PESADO or golpe == RIPOSTA
 				local forte = pesado or golpe == TIRO_FORTE or golpe.nome == "Martelo"
@@ -314692,6 +314722,7 @@ function Combate.iniciar(
 				controle:FireAllClients("Impacto", "Acerto", atual.raiz.Position:Lerp(raizContato.Position, 0.2), {
 					alvo = atual.modelo, autor = estado.personagem, forte = forte, critico = critico, dano = dano,
 				})
+				if atual.humanoide.Health <= 0 then creditarVitoria(zona, atual) end
 			end
 			animar(estado.personagem, golpe.nome, golpe.contato * ritmo, golpe.duracao * ritmo, function()
 				local raizContato = lutando()
@@ -314764,8 +314795,10 @@ function Combate.iniciar(
 		local dano = math.max(1, ataque.dano - (if lerDefesa then lerDefesa(alvo) else 0))
 		local bloqueou = agora < estado.guardaAte and deFrente(raiz, atual.raiz.Position)
 		local arco = alvo:GetAttribute("Arma") == "Arco"
-		if bloqueou and not ataque.forte and not arco and agora - (estado.guardaAte - GUARDA) <= APARO then
+		if bloqueou and not estado.aparou and not ataque.forte and not arco and agora - (estado.guardaAte - GUARDA) <= APARO then
 			-- Aparo no tempo certo: sem dano, devolve o fôlego da guarda e abre a riposta.
+			-- Só o primeiro golpe de cada guarda conta como aparo. Os seguintes são bloqueio comum.
+			estado.aparou = true
 			estado.folego = math.min(FOLEGO_MAXIMO + bonus(alvo, "FolegoExtra"), estado.folego + 14)
 			alvo:SetAttribute("Folego", math.round(estado.folego))
 			estado.ripostaAte = agora + 1.2
@@ -314785,7 +314818,7 @@ function Combate.iniciar(
 				estado.guardaAte = 0
 				estado.proximaAcao = agora + 0.5
 			elseif not arco then
-				estado.ripostaAte = agora + 0.8
+				estado.ripostaAte = math.max(estado.ripostaAte, agora + 0.8)
 				estado.proximaAcao = agora + 0.09
 			end
 			alvo:SetAttribute("OcupadoAte", workspace:GetServerTimeNow() + math.max(0, estado.proximaAcao - agora))
@@ -314809,19 +314842,7 @@ function Combate.iniciar(
 	local function atualizarInimigo(zona: Zona, atual: Inimigo, agora: number)
 		local centro = zona.centro
 		if atual.humanoide.Health <= 0 then
-			if aoDerrotar then
-				for jogador, participante in atual.contribuicoes do
-					local _, raiz = vivo(jogador.Character)
-					if jogador.Character == participante and raiz and emCombate(zona, raiz.Position, RAIO_DO_ENCONTRO + 1) then
-						local xp, moedas = bonus(jogador, "XP"), bonus(jogador, "Moedas")
-						aoDerrotar(jogador)
-						-- Só apresentação. O crédito já foi feito no perfil.
-						controle:FireClient(jogador, "Recompensa", atual.raiz.Position, {
-							xp = bonus(jogador, "XP") - xp, moedas = bonus(jogador, "Moedas") - moedas,
-						})
-					end
-				end
-			end
+			creditarVitoria(zona, atual)
 			cancelarGolpe(atual)
 			controle:FireAllClients("Impacto", "Derrota", atual.raiz.Position, { alvo = atual.modelo, dano = 0, forte = true, critico = false })
 			game:GetService("Debris"):AddItem(atual.modelo, 1.5)
@@ -315374,7 +315395,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 	end)
 
 	equipamento.OnServerEvent:Connect(function(jogador: Player, acao: unknown, id: unknown)
-		if (acao ~= "Equipar" and acao ~= "Retirar" and acao ~= "Escolher") or typeof(id) ~= "string" then return end
+		if (acao ~= "Equipar" and acao ~= "Retirar" and acao ~= "Escolher") or typeof(id) ~= "string" or #id > 32 then return end
 		local agora = os.clock()
 		local perfil = perfis[jogador]
 		local personagem = jogador.Character
@@ -315382,9 +315403,10 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		if not perfil or not personagem or not humanoide or humanoide.Health <= 0 or agora - (ultimaTroca[jogador] or -1) < 0.25 then
 			return
 		end
+		-- Conta toda tentativa, inclusive as recusadas.
+		ultimaTroca[jogador] = agora
 		if acao == "Escolher" then
 			if not PerfilPersonagem.escolherArma(perfil, id) then return end
-			ultimaTroca[jogador] = agora
 			publicar(jogador, perfil)
 			vestirArmas(jogador, personagem)
 			local raiz = personagem:FindFirstChild("HumanoidRootPart")
@@ -315393,7 +315415,6 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		end
 		if (perfil.inventario[id] or 0) < 1 then return end
 		if workspace:GetServerTimeNow() < (jogador:GetAttribute("OcupadoAte") or 0) then return end
-		ultimaTroca[jogador] = agora
 		local slots = perfil.equipamentos
 		if id == Missao.BOTAS then
 			if not Missao.equipar(perfil, id, acao == "Equipar") then return end

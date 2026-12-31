@@ -1,5 +1,17 @@
 # Estado atual do RPG
 
+## Correções do servidor após a revisão (31/12/2026, Sabrina)
+
+- Um piloto de delegação ao Codex revisou o servidor em leitura. O proprietário decidiu não chamar mais o Codex pela Sabrina e autorizou subagentes próprios. A regra do Revisor no AGENTS.md mudou por isso.
+- Vitória: a recompensa sai no golpe fatal. Morrer logo depois não a cancela.
+- Aparo: só o primeiro golpe de cada guarda devolve fôlego. Os seguintes são bloqueio comum.
+- Patrulha: um golpe dado durante a primeira missão não rende o XP de patrulha depois da entrega.
+- Equipamento: toda tentativa conta no intervalo de 0,25 s, e identificadores longos são recusados.
+- Play local: as quatro correções conferidas com um jogador, com posições, vida do bandido e estado da missão ajustados por script. O aparo usou um ponto de luta temporário, já removido. Console sem erros.
+- Revisor em subagente: sem falha grave ou média, e o servidor da conversa e da missão sem problemas. Um ponto leve foi corrigido (o bloqueio depois do aparo encurtava a riposta), conferido só pela leitura.
+- Em aberto: o arqueiro que recua durante o voo da flecha pode sair da área e perder a recompensa (leve, já existia). Um cliente modificado pode ter a proteção da esquiva sem sair do lugar. O perfil precisa ser validado ao carregar quando houver salvamento.
+- Não testado: dois jogadores reais. Pendente: aceite do proprietário. Próximo passo: segunda missão, recuperar a carga.
+
 ## Conversa, missão dos bandidos e painel do jogador (31/12/2026, Sabrina)
 
 - O proprietário aprovou o vigia idoso e pediu para continuar.
@@ -11,7 +23,7 @@
 - Play local no computador: missão completa, com aceite, três lutas, morte no meio, entrega e botas no inventário. Entrega de longe, repetida e aceite repetido recusados. Fechar com Q e por distância. Inventário e Evoluir abrem pelo painel. iPhone 17 Pro simulado: painel e conversa em pé e deitado, aceite por toque em pé. Verificações de `tests/missao-vigilia.luau` repetidas no servidor. Console sem erros.
 - Não testados: celular físico, controle, dois jogadores, sons por escuta e o caminho a pé do cais até a costa (o teste usou teletransporte).
 - A tela Evoluir segue no estilo antigo. A costa ainda tem pedras provisórias, em blocos.
-- Pendente: aceite do proprietário e revisão do Revisor pela Flávia (missão, conversa e pontos de luta no servidor). Próximo passo: segunda missão, recuperar a carga.
+- Pendente: aceite do proprietário. Próximo passo: segunda missão, recuperar a carga.
 
 ## Vigia idoso no cais (31/12/2026, Sabrina)
 
