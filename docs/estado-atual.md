@@ -1,5 +1,10 @@
 # Estado atual do RPG
 
+## Etapa 05 · prova Blender aguardando decisão
+
+- Blender 5.3.1 confirmado. Gerador em `7bc13c5`, prévia local em `5d3e08f`. [Fluxo, comandos, orçamento e limites](blender-studio.md). Modelo original da prova criado em paralelo à forja oficial. Capturas e arquivos regeneráveis em `.evidencias-alpha05.tmp`.
+- Play local com três malhas do FBX releito, quatro mapas e 14 colisores. Fachada e interior a 60 FPS, aumento de triângulos de cena e queda de chamadas de desenho. Percurso aprovado no cliente. Edit restaurado com 355 descendentes e mapa idêntico a `9c8a72a`. Nenhum upload, integração permanente ou aceite artístico. Aguardar o proprietário.
+
 ## Etapa 05 · prova da Forja da Enseada aguardando aceite visual
 
 - Base recuperável `6d2702f`, mapa salvo em Edit em `2512948`. Nas vistas do porto, preservar a relação entre mata, ronda, armazém e cais. Encosta nua, marcadores e volumes cinza continuam fora da prova. A forja tinha pouca profundidade na fachada, exposição excessiva da bancada e iluminação uniforme.

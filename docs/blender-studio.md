@@ -1,0 +1,41 @@
+# Forja da Enseada · prova Blender → Studio
+
+## Gerar na raiz do projeto
+
+PowerShell, Blender 5.3.1 com bpy e NumPy incluídos, Python externo 3.14 para Zstandard. Trabalhar em uma pasta ignorada nova por variante. O gerador sobrescreve as saídas de mesmo nome. Geometria, UV e padrões PBR autorais, sem download. O entorno, a chama e as luzes pertencem ao mapa existente.
+
+```powershell
+$blender = Join-Path $env:ProgramFiles 'Blender Foundation\Blender 5.3\blender.exe'
+$out = '.evidencias-alpha05.tmp/Blender'
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+$env:BLENDER_USER_RESOURCES = (Resolve-Path .evidencias-alpha05.tmp).Path
+& $blender --background --factory-startup --python-expr "import bpy,numpy;print(bpy.app.version_string,numpy.__version__)"
+& $blender --background --factory-startup --python-exit-code 1 --python tools/enseada.py -- $out --render
+if ($LASTEXITCODE) { throw 'Falha na geração' }
+python.exe tools/pacote_local.py $out
+if ($LASTEXITCODE) { throw 'Falha ao empacotar' }
+```
+
+Saídas locais regeneráveis fora do Git, inclusive para evitar caminhos pessoais em binários. Conferir Enseada.blend, Enseada.fbx, vista.png e quatro PNG. A cena reaberta contém as três malhas e quatro imagens empacotadas de 1024 × 512. O FBX usa metros, frente -Z e cima Y. A releitura no Blender verifica triângulos e extrai vértices e UVs de cada face em roundtrip.json. Os mapas da prévia vêm dos mesmos arrays originais, em RGBA 512 × 256. Não se presume que o importador nativo recupere PBR do FBX.
+
+## Prévia descartável
+
+1. Confirmar Ilhas.rbxlx local no MCP e 355 descendentes na forja original. Iniciar Play local. Registrar a base antes da transferência. Nunca executar a prévia em Edit ou servidor.
+2. No cliente, executar via execute_luau o conteúdo de cada arquivo gerado *.client.txt da variante nova. Cada trecho grava apenas dados no ReplicatedStorage local em TesteBpy05. Conferir o tamanho retornado. A soma por nome deve bater com o comprimento Base64 impresso pelo empacotador. Executar tools/previa_enseada.luau no mesmo cliente. A transferência foi testada com os comandos equivalentes pelo MCP. Não instalar como scripts do jogo.
+3. O leitor converte XYZ para X,Z,-Y, usa 0,28 m/stud na geração, coordenadas em milésimos de stud e UV com V invertido. Reconstrói EditableMesh, EditableImage e SurfaceAppearance. Três malhas visuais sem colisão, 14 colisores simples, efeitos reaproveitados. Apenas o cliente desloca a arquitetura anterior para fora da cena. Parar Play descarta tudo. Conferir Edit e git diff --exit-code -- game/Ilhas.rbxlx. Não salvar a simulação sobre o mapa.
+4. Não houve upload. O MCP retornou PLACE_NOT_PUBLISHED ao consultar permissões. Importação permanente exige consentimento separado, destino do criador, permissões e verificação de escala, orientação, texturas, moderação e colisão. Não publicar o jogo para viabilizar a prova.
+
+## Medições da prova
+
+Studio Play local, 1736 × 764, 1,3 s de espera e 2 s de RenderStepped por vista. Fachada (-39,24,220) mirando (-58,26,190), interior (-50,23,196) mirando (-65,22.7,189). Médias de Stats.SceneTriangleCount e SceneDrawcallCount da cena inteira. Rodada curta, sem conclusão para celular.
+
+| Vista | FPS base → prova | Triângulos da cena | Chamadas de desenho |
+|---|---|---|---|
+| Fachada | 60 → 60 | 441.509 → 450.087 | 455 → 394 |
+| Interior | 60 → 60 | 545.479 → 548.500 | 493 → 428 |
+
+Forja com entorno em Workspace de 355 para 80 descendentes ativos (53 preservados + 27 da prova, sem contar raízes). A versão anterior permanece em memória no cliente durante a comparação. Não inferir economia de RAM. FBX de 16.080 triângulos em Ardosia 8.352, Oficina 5.484 e Fornalha 2.244, todos abaixo de 20 mil por malha. Largura do telhado de 32,315 studs. Contagem isolada de triângulos da forja antiga indisponível. Passagem central livre, bloqueios na bigorna e janela e dez pontos percorridos com 100 de vida. Sem teste de telhado, servidor ou aparelho físico.
+
+## Reuso proposto
+
+Separar casca, cobertura e interior por material e distância de leitura. Revisar juntas dos beirais e UV do piso antes da produção. Para armas, definir pivô na pega e validar escala na mão. Para armaduras, testar folgas e deformação no rig. Para embarcações, usar origem na linha de água e casco de colisão separado. Adaptar o leitor a cada caso. Esta prova estática não valida rig, física naval ou persistência.
