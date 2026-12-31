@@ -1,5 +1,9 @@
 # Créditos da V0.3
 
+## Floresta da etapa 05
+
+[Forest Pack](https://create.roblox.com/store/asset/6432306802), de Roblox, modelo gratuito da Creator Store para uso em experiências Roblox conforme os [termos da plataforma](https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use). Foram usados MeshParts e SurfaceAppearance de árvores, folhagem, troncos e rochas, com ajustes de escala, implantação e sombras. Os 13 scripts do pacote foram excluídos. Os recursos permanecem vinculados aos IDs da plataforma.
+
 ## Candidatos para a etapa 05
 
 Triagem de catálogo, sem importação no graybox. Licença e especificações conforme páginas consultadas. A validação de arquivos, scripts, materiais, colisão e desempenho no Studio depende da prova isolada após o graybox.

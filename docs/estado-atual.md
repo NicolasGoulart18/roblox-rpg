@@ -1,8 +1,13 @@
 # Estado atual do RPG
 
+## Etapa 05 · porto e vila em execução
+
+- Refinamento da trilha e do acesso à ronda. Redução dos arbustos, revisão dos apoios no declive e retirada de 76 detalhes baixos sobrepostos. A mata passou de 420 para 344 modelos. Play confirmou interação com a vigia, entrada e saída da casa e passagem até a curva norte com 100 de vida.
+- O enquadramento local anterior está em `237c651`. Continuar a substituição dos volumes do porto e da vila.
+
 ## Etapa 05 · Casa da Ronda aprovada (porto junto à vigia)
 
-- `Workspace/Ponta da Vigília/Casa da Ronda` substituiu o volume cinza `Gate A / Porto e vila / Ronda segura` em `(-36.8, 7.0, 360.4)` (`rotY = -12°`, ~132 studs² internos, 253 instâncias ancoradas, 26 MeshParts verificados do `ServerStorage/Kit`, 0 scripts novos — mantidos os 15 oficiais). Materiais nativos do Roblox: reboco bege acinzentado, vigas e porta escuras mais grossas, base/chaminé em pedra irregular acinzentada, telhado de telhas de madeira sobrepostas com beiral maior, venezianas, lenha, barris, cordas e lanterna de ferro.
+- `Workspace/Ponta da Vigília/Casa da Ronda` substituiu o volume cinza `Gate A / Porto e vila / Ronda segura` em `(-36.8, 7.0, 360.4)` (`rotY = -12°`, ~132 studs² internos, 253 instâncias, 237 peças ancoradas, 28 MeshParts verificados do `ServerStorage/Kit`, 0 scripts novos — mantidos os 15 oficiais). Materiais nativos do Roblox: reboco bege acinzentado, vigas e porta escuras mais grossas, base/chaminé em pedra irregular acinzentada, telhado de telhas de madeira sobrepostas com beiral maior, venezianas, lenha, barris, cordas e lanterna de ferro.
 - Entorno imediato ajustado: vista da fachada e entrada liberada a partir da trilha, `BroadLeafTree_Var01` afastada da Vigia (`(23,0, 370,0)`), `Vigia do cais` conferida apoiada no solo (`+0,03` studs), 3 `MaterialVariant` vazios removidos (`0` em `MaterialService`) e terreno sob a fundação convertido de `Grass`/`LeafyGrass` para `Ground`. Play confirmou entrada/saída livre sem travar, piso interno sem capim e console limpo.
 - **Pendências abertas:** capim pontudo e repetido no entorno, arbusto grande à direita do caminho, demais volumes cinza do porto/vila e teste em celular físico.
 
