@@ -6,7 +6,7 @@ Repositório: https://github.com/NicolasGoulart18/roblox-rpg
 
 Este é o plano operacional único. A visão de longo prazo permanece no GDD. O dono aprovou a direção geral do Claude; os pontos de aceite abaixo continuam exigindo teste e aprovação. Verifique a situação local antes de executar: o GitHub não comprova que o arquivo aberto no Studio contém as últimas mudanças.
 
-**Revisão de direção — 30/12/2026:** a etapa 03 é uma base intermediária; o graybox revisado e o padrão artístico definitivo ainda dependem de aceite.
+**Revisão de direção — 30/12/2026:** etapa 04 aprovada e integrada; etapa 05 em execução. A referência complementar Ascendia Online e a revisão de arquitetura estão no [GDD](gdd.md). Não confundir aceite do graybox ou de lotes anteriores com aceite do novo padrão artístico.
 
 ## 1. Objetivo e escopo
 
@@ -16,7 +16,7 @@ Preservar o progresso da V0.3: sete atributos existentes, 12 habilidades, cinco 
 
 Até a Alpha, salvo revisão explícita de escopo pelo proprietário, não implementar segunda ilha acessível, navegação funcional, Leviatã, monetização, novas habilidades, novos atributos ou economia adicional de diamantes. Ilhas distantes podem ser cenográficas. Ocultar diamantes do HUD e simplificar a interface é mudança de apresentação da Alpha, não exclusão do dado ou abandono do GDD. Registrar exceção de escopo no GDD antes de alterar a interface; manter a visão futura. Não reduzir os sete atributos sem decisão específica do dono.
 
-**Prioridade atual:** concluir 04 e 05 (estrutura, arte e validação da ilha). Não implementar classes, personalização, novas habilidades, reformulação de combate ou HUD neste lote. Após o aceite do mapa, definir e aprovar o escopo de classes e personalização (05-C) antes de novos sistemas. Preservar a ronda e a arquitetura existente.
+**Prioridade atual:** concluir 05 (arte e validação da ilha), preservando a estrutura aprovada na etapa 04. Não implementar classes, personalização, novas habilidades, reformulação de combate ou HUD neste lote. Após o aceite do mapa, definir e aprovar o escopo de classes e personalização (05-C) antes de novos sistemas. Preservar a ronda e a arquitetura existente.
 
 ## 2. Regras de execução e contexto
 
@@ -93,7 +93,7 @@ Priorizar costa orgânica, caminhos transitáveis, rio e pontes, diferenças de 
 Manter diversidade arquitetônica, fundações e interiores acessíveis, baús detalhados, barris com aros, costuras e suportes nas tendas, lenha, brasas e pedras nas fogueiras. Comparar custo e leitura em celular. Para equipamentos e NPCs futuros, reduzir formas quadradas e preservar encaixes e articulações R15.
 
 Modelo: Sol Medium; Astra para modelagem/integração complexa; Mundo_UI quando necessário.
-Subetapas/branches 05-porto-vila, 05-bosque e 05-acampamento. Farol, pequenas ruínas e reserva do santuário entram na região correspondente. Uma área por sessão. Validar primeiro um trecho representativo da floresta junto ao porto para estabelecer a linguagem artística.
+Subetapas/branches 05-porto-vila, 05-bosque e 05-acampamento. Farol, pequenas ruínas e reserva do santuário entram na região correspondente. Uma área por sessão. A prova florestal já existe; preservar os resultados e elevar o padrão arquitetônico antes de expandir. Seguir o checkpoint mais recente, não reiniciar a ilha.
 
 - Direção obrigatória: fantasia medieval costeira semirrealista e estilizada; floresta predominante densa, misteriosa e levemente sombria, mas legível no combate e em celular. Imagens de Skyrim são referências de atmosfera, vegetação, luz e naturalidade, não autorização para copiar seu mapa, modelos ou arquitetura específica. Blox Fruits é referência apenas de escala, navegação e identidade distinta por ilha.
 - Evitar aparência blocada: árvores altas com troncos, raízes, galhos e copas volumétricas irregulares; vegetação em camadas; rochas naturais, musgo, riachos, margens e relevo orgânicos. Esferas/cones empilhados, caixas e placas aparentes não são acabamento final. Preservar corredores e visibilidade da câmera.
@@ -101,21 +101,30 @@ Subetapas/branches 05-porto-vila, 05-bosque e 05-acampamento. Farol, pequenas ru
 - Usar MeshParts de qualidade e SurfaceAppearance/PBR quando adequado. Pesquisar assets (Creator Store, Poly Haven, Sketchfab, Quaternius ou outros) e verificar origem, licença, atribuição, permissões, escala, geometria, texturas, colisões, peso e scripts suspeitos antes de importar. Não inventar IDs nem alegar importação de candidatos. Guardar referências privadas localmente; não enviar imagens de terceiros ao Git sem autorização de redistribuição.
 - Colisão simples nos sólidos, decoração não colidível quando adequado, estruturas ancoradas e fundações apoiadas. Névoa leve, luz filtrada pelas copas e fontes quentes nas zonas seguras. Reutilizar malhas e medir custo em dispositivos de referência.
 - Para cada área, apresentar comparações reais por ângulos equivalentes, percurso e FPS observado com equipamento/condições de teste anotados. Marcar teste físico como pendente se não realizado.
+#### 05-porto-vila — revisão de qualidade antes da expansão (próximo lote)
+
+- Conferir branch, HEAD, alterações locais e Studio em Edit; reconciliar a revisão documental com o trabalho local sem sobrescrever câmera, mapa ou fontes. Usar o checkpoint 7c93c11 como referência recuperável, não como obrigação de reset.
+- Registrar vistas reais próximas ao personagem da Casa da Ronda, Armazém da Maré, Forja da Enseada, Cais das Lanternas e mata; diagnosticar silhueta, escala, materiais, repetição, fundações, interiores, integração com a encosta e trilhas. Identificar o que preservar.
+- Antes de construir a estalagem ou replicar casas, escolher **uma** construção existente como prova representativa (preferência: Casa da Ronda ou Forja, conforme diagnóstico). Fazer uma revisão visual de alta qualidade, com arquitetura própria, materiais coerentes, detalhes tridimensionais e integração do entorno. Sem simplesmente empilhar mais Parts. Avaliar Blender local para criar ou ajustar malhas; só utilizar fluxo testado, autorizado e reversível. Se indisponível, registrar limitação e usar malhas licenciadas ou modelagem apropriada no Studio; não ocultar a limitação.
+- Planejar kit modular autoral com variação de telhados, fachadas, estruturas, materiais e acessórios; reutilização otimizada sem criar construções visualmente idênticas. Comparar custo antes/depois (triângulos, draw calls, FPS, instâncias e condições quando disponíveis). Não importar scripts externos. Registrar créditos e fontes; não publicar assets/jogo sem autorização quando necessária.
+- Mostrar imagens reais antes/depois em Edit e Play, fachada, interior e perspectiva do jogador. Verificar circulação, apoios, colisão, câmera, acesso à Vigia e integridade dos 15 scripts em relação ao checkpoint, sem alterar gameplay. Manter o restante da ilha intacto neste lote. Salvar, checkpoint, commit e push na branch atual; parar no aceite visual.
+- Depois do aceite da prova, continuar por lotes do porto/vila (encosta, trilhas, construções restantes e estalagem), depois bosque e acampamento com o mesmo padrão e marcos integrados. Substituir volumes cinza apenas na região trabalhada. Cada região deve ser aprovada antes de avançar. Não iniciar classes, HUD ou combate durante a etapa 05.
+
 **Aceite por área:** aprovação visual do dono, circulação livre, sem flutuação, sem perda de missão/combate e desempenho registrado. Só seguir após aprovação do padrão artístico inicial. O mapa completo deve ser aprovado antes de discutir classes e novos sistemas.
 
 ### 05-C — Próxima decisão após o mapa: classes e personalização
-Etapa de design planejada, ainda sem autorização de implementação. Após o aceite integral da etapa 05, apresentar plano curto para estrutura extensível do personagem, fluxo de personalização (cabelo, cores das roupas e outras opções), função narrativa do Santuário e seleção de classe. Candidatos: guerreiro, arqueiro, mago, bruxa, assassino e ninja; quantidade inicial, regras, ordem, habilidades, balanceamento e inclusão na Alpha dependem de aceite específico. Não pressupor que as três ramificações atuais sejam classes. Preservar sete atributos, 12 habilidades, inventário e progressão. Avaliar se classes e suas dependências exigem reordenar 06–10; implementação ou revisão de escopo da Alpha só após autorização explícita.
+Etapa de design planejada, ainda sem autorização de implementação. Após o aceite integral da etapa 05, apresentar plano curto para estrutura extensível do personagem, fluxo de personalização (cabelo, cores das roupas e outras opções), função narrativa do Santuário e seleção de classe. Candidatos: guerreiro, arqueiro, mago, bruxa, assassino e ninja; quantidade inicial, regras, ordem, habilidades, balanceamento e inclusão na Alpha dependem de aceite específico. Não pressupor que as três ramificações atuais sejam classes. Preservar sete atributos, 12 habilidades, inventário e progressão. Estudar também a referência Ascendia para onboarding (menu cinematográfico original, carregamento, slots sujeitos a aprovação, prévia 3D, escolha de equipamentos, tutorial contextual), interface, animações e VFX; não copiar layout ou regras. Avaliar armadura 3D e modos visuais leves como proposta. Definir critérios de aceitação e dados extensíveis antes de persistência. Avaliar se classes e suas dependências exigem reordenar 06–10; implementação ou revisão de escopo da Alpha só após autorização explícita.
 
 ### 06 — Interface responsiva
 Modelo: Sol Medium. Branch etapa/06-ui.
-- Criar módulo Tema para cores, fontes, espaçamento. Esboçar primeiro o HUD: nível, vida, fôlego, XP compactos no alto à esquerda; missão separada; mochila e evolução no alto à direita. Ações embaixo no PC; no celular, ataque em destaque à direita, outras ações em arco.
+- Usar Ascendia como referência de polimento, não de layout. Projetar visual próprio medieval marítimo e, se aprovado em 05-C, menu inicial, prévia 3D, carregamento e fluxo de entrada. Criar módulo Tema para cores, fontes, espaçamento. Esboçar primeiro o HUD: nível, vida, fôlego, XP compactos no alto à esquerda; missão separada; mochila e evolução no alto à direita. Ações embaixo no PC; no celular, ataque em destaque à direita, outras ações em arco.
 - Ocultar retrato e diamantes no HUD da Alpha conforme decisão de escopo, sem apagar informações do perfil. Manter os sete atributos e as 12 habilidades existentes.
 - Ícones ImageLabel licenciados com atribuição (Lorc ou aprovados), atalhos existentes, áreas seguras do Roblox, alvo de toque mínimo de 56 px na escala testada, analógico e pulo livres.
 **Gate A:** esboço aprovado. **Gate B:** capturas e testes de PC, celular pequeno e tablet (identificar emulação), menu Stats, habilidades, mochila e ações realmente funcionais.
 
 ### 07 — Animações reais
 Modelo: Astra Medium. Branch etapa/07-animacoes.
-- Identificar rig e animações atuais. Substituir movimentos procedurais por AnimationTracks em R15 onde compatível. Usar Universal Animation Library (versão gratuita adequada) ou recursos autorizados. Nunca inventar asset IDs; verificar licença, retargeting e permissões.
+- Usar os vídeos do Ascendia como referência de legibilidade e acabamento, não para copiar movimentos ou extrair assets. Preparar estilos distintos por arma e classe após aprovação de escopo. Identificar rig e animações atuais. Substituir movimentos procedurais por AnimationTracks em R15 onde compatível. Usar Universal Animation Library (versão gratuita adequada) ou recursos autorizados. Nunca inventar asset IDs; verificar licença, retargeting e permissões.
 - Primeiro um único ataque leve, com postura, antecipação, golpe, recuperação, arma corretamente presa e marcador Impacto. Validar importação/publicação de animação separadamente, com aprovação do dono quando necessária; não publicar o jogo.
 - O servidor valida ação, janela de acerto, alcance e dano; o marcador é referência de sincronização e feedback, não autorização de dano do cliente.
 - Após aprovação, integrar postura/locomoção, combo de três, pesado, guarda, esquiva, dano e morte, preservando riposta, rolamento e arqueiro/disparo existentes quando aplicável.
@@ -124,7 +133,7 @@ Modelo: Astra Medium. Branch etapa/07-animacoes.
 ### 08 — Inimigos e feedback de combate
 Modelo: Sol/Astra Medium. Branch etapa/08-inimigos.
 - Saqueador: ataque rápido bloqueável e forte que exija esquiva, com avisos distintos em pose, cor/efeito, som original ou autorizado, e janela experimental 0,4–0,8 s. Não depender só de cor.
-- Feedback de impacto com som, faísca e números de dano legíveis, sem ocultar personagem. Adicionar arqueiro com comportamento e distância próprios.
+- Feedback de impacto com som original/autorizado, rastros de armas, partículas, faísca, recarga e números de dano legíveis, sem ocultar personagem; sincronizar com os eventos validados da ação, com intensidade ajustável para mobile. Adicionar arqueiro com comportamento e distância próprios.
 - Balanceamento em configuração. Revisão somente leitura pelo Revisor, incluindo segurança, dano, recompensas e encontros.
 **Aceite:** dono luta e distingue os ataques; zona segura respeitada; bloqueio/esquiva têm efeitos reais; multiplayer testado ou pendência explícita.
 
