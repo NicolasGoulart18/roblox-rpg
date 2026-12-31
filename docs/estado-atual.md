@@ -1,5 +1,13 @@
 # Estado atual do RPG
 
+## Direção do mapa: lugares interativos (31/12/2026, Sabrina)
+
+- Pedido do proprietário: todo lugar visitado precisa ter algo para usar, inclusive a forja, as casas e a estalagem de dois andares. Vale para o acabamento do mapa.
+- Ideia dele para depois, sem autorização de início: montarias desbloqueáveis, como cavalos, com raças mais raras.
+- Levantamento, sem alterar o jogo: há só três interações (vigia, carga e baú do chefe) e nenhum assento. A pé, saindo do cais a 16 studs/s: costa 28 s, farol 35 s, arena 47 s, acampamento 51 s (rota calculada no Studio).
+- Restam 73 blocos cinza visíveis em `Gate A`: 60 gabaritos de mata, duas pontes com bordas (6), ruínas (2), farol e casa do guarda (2), santuário (2) e molhe (1).
+- Proposta, a aprovar: começar por estalagem e forja interativas; depois, por partes, caminho da primeira missão, lado leste com farol, santuário com a mata oeste, e quebra-mar com o restante. Cada parte sai com cenário e interações juntos. Moedas, itens e bônus validados no servidor.
+
 ## Efeitos do baú e do nível refeitos (31/12/2026, Sabrina)
 
 - A pedido do proprietário, o facho liso do baú virou um conjunto de luzes em `Brilhos.luau`: carga antes de abrir, coluna de bordas macias, círculo mágico no chão, raios, espirais, relâmpagos e clarão. A força segue a raridade. A peça surge como luz, gira e voa para o jogador.
