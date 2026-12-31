@@ -189,6 +189,17 @@ Gerar com `tools/casa_aberta.py` e saída em `.evidencias-alpha05.tmp/CasaAberta
 
 Ao copiar acessórios de um boneco para outro, apagar o `AccessoryRigidConstraint` antigo: ele continua preso à pessoa de origem e arrasta a cópia.
 
+## Santuário (31/12/2026)
+
+Gerar com `tools/santuario.py` e saída em `.evidencias-alpha05.tmp/Santuario` (`--render` cria três prévias; `santuario.json` traz centro e medida). Chão em z = 0 e entrada para −Y. Já chega girado do importador: o ponto (x, y, z) do Blender vira (−x, z, y) no Studio, sem outro giro. O pórtico tem origem própria e fica 35 studs à frente do centro. Escala 1/0,28 e a mesma SurfaceAppearance da ponte. `setor` e `fiada` passaram do gerador do farol para `kit_vila.py`; o farol gerado de novo manteve triângulos e medidas.
+
+| Malha | Triângulos | ID |
+|---|---|---|
+| Santuario_Terraco | 8.136 | 94286143677263 |
+| Santuario_Arcada | 8.992 | 110443626351487 |
+| Santuario_Fonte | 3.196 | 73272511617179 |
+| Santuario_Portico | 1.540 | 136574408252148 |
+
 ## Farol (31/12/2026)
 
 Gerar com `tools/farol.py` e saída em `.evidencias-alpha05.tmp/Farol` (`--render` cria cinco prévias). Chão em z = 0 e porta para −Y, que vira a frente (−Z) no Studio. Escala 1/0,28 e a mesma SurfaceAppearance da ponte. Cada degrau sobe 1 stud e gira 20°, a partir de −65°. A colisão é de caixas: parede com chapas opacas finas dentro da pedra, por causa da câmera, e dois blocos por degrau, um interno e outro externo.

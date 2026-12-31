@@ -712,7 +712,9 @@ function Combate.iniciar(
 				local vidaAntes = atual.humanoide.Health
 				local critico = math.random() < bonus(jogador, "CriticoExtra") / 100
 				-- DanoExtra é a porcentagem somada de Força e habilidades.
-				local dano = status.dano * golpe.forca * (1 + bonus(jogador, "DanoExtra") / 100)
+				-- A bênção da fonte do santuário soma enquanto durar.
+				local bencao = if workspace:GetServerTimeNow() < bonus(jogador, "AbencoadoAte") then Catalogo.lugares.fonte.dano else 0
+				local dano = status.dano * golpe.forca * (1 + (bonus(jogador, "DanoExtra") + bencao) / 100)
 				if critico then dano *= 1.5 end
 				dano = math.round(dano * 10) / 10
 				-- O dono da casa se rende com um fio de vida.

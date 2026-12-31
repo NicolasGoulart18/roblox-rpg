@@ -1,6 +1,6 @@
 """Materiais e peças comuns às construções da vila. Importado pelos geradores no Blender."""
 import bpy, sys, random
-from math import pi, sin, cos, radians
+from math import pi, sin, cos, radians, degrees
 from pathlib import Path
 from mathutils import Vector as V
 
@@ -376,3 +376,28 @@ def planks(x1,x2,y1,y2,top,th=.35):
             if x2-b<2: b=x2
             box((a+b)/2,y1+(r+.5)*d,top-th/2-rng.uniform(0,.025),b-a-.03,d-.03,th,oak)
             a=b
+
+def setor(r1,r2,a,b,z1,z2,k=stone,n=1,ch=0):
+    # Bloco em arco entre dois raios e dois ângulos em graus, com quinas gastas.
+    def anel(e,z):
+        f=degrees(e/r2)
+        ang=[a+f+(b-a-2*f)*i/n for i in range(n+1)]
+        return [((r2-e)*cos(radians(t)),(r2-e)*sin(radians(t)),z) for t in ang]+[((r1+e)*cos(radians(t)),(r1+e)*sin(radians(t)),z) for t in ang[::-1]]
+    solid([anel(e,z) for e,z in ([(ch,z1),(0,z1+ch),(0,z2-ch),(ch,z2)] if ch else [(0,z1),(0,z2)])],k)
+
+def fiada(r1,r2,z1,z2,n,giro=0,ch=0,vao=0,k=stone,solto=0,seg=1):
+    # Anel de pedras. vao é a meia largura, em graus, da abertura da porta em -90.
+    passo=360/n
+    for i in range(n):
+        a=giro+i*passo; b=a+passo
+        d=(a+passo/2+90+180)%360-180
+        a,b=d-passo/2,d+passo/2     # relativo à porta
+        if vao:
+            if b>-vao and a<vao:
+                partes=[(a,-vao),(vao,b)]
+            else: partes=[(a,b)]
+        else: partes=[(a,b)]
+        for p,q in partes:
+            if q-p<1.2: continue
+            e=rng.uniform(-solto,solto)
+            setor(r1,r2+e,p-90+.12,q-90-.12,z1,z2-.03,k,seg,ch)

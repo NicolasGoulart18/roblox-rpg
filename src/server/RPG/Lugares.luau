@@ -1,5 +1,5 @@
 --!strict
--- O que o jogador pode usar nos lugares do mapa: sentar, comer, dormir, bater na bigorna, acender o farol e abrir baús.
+-- O que o jogador pode usar nos lugares do mapa: sentar, comer, dormir, bater na bigorna, acender o farol, beber da fonte e abrir baús.
 -- Cada ponto é um ProximityPrompt com a etiqueta UsoVigilia e o atributo Uso. O servidor confere e paga.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -128,6 +128,18 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		animar(personagem, "Receber", 0.2, 0.9)
 		local pagou = premiar(jogador, REGRAS.farol.moedas)
 		aviso:FireClient(jogador, "Farol", prompt, { moedas = if pagou then REGRAS.farol.moedas else 0, dura = REGRAS.farol.dura })
+	end
+
+	function USOS.Fonte(jogador, estado, personagem, humanoide, _, prompt)
+		local resta = (tonumber(jogador:GetAttribute("AbencoadoAte")) or 0) - workspace:GetServerTimeNow()
+		if resta > 0 then recusar(jogador, prompt, "Fonte", resta) return end
+		if humanoide.Sit then return end
+		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
+		estado.ocupadoAte = os.clock() + 1
+		jogador:SetAttribute("AbencoadoAte", workspace:GetServerTimeNow() + REGRAS.fonte.dura)
+		humanoide.Health = humanoide.MaxHealth
+		animar(personagem, "Receber", 0.2, 0.9)
+		aviso:FireClient(jogador, "Fonte", prompt, { dano = REGRAS.fonte.dano, dura = REGRAS.fonte.dura })
 	end
 
 	function USOS.Gaveta(jogador, estado, personagem, humanoide, raiz, prompt)

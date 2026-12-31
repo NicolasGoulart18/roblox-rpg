@@ -525,11 +525,12 @@ local function atualizar()
 	local arma = noEspaco("arma")
 	local status = arma and Catalogo.status(arma)
 	local ganho, faixa = numero("XP") - numero("XPInicioNivel"), numero("XPProximoNivel") - numero("XPInicioNivel")
+	local bencao = if workspace:GetServerTimeNow() < numero("AbencoadoAte") then Catalogo.lugares.fonte.dano else 0
 	local valores = {
 		Vida = if humanoide then string.format("%d / %d", math.ceil(humanoide.Health), math.ceil(humanoide.MaxHealth)) else "",
 		["Fôlego"] = tostring(100 + numero("FolegoExtra")),
-		-- Mesma conta do servidor: a arma e a porcentagem de Força e habilidades.
-		Dano = if status then Catalogo.numero(status.dano * (1 + numero("DanoExtra") / 100)) else "0",
+		-- Mesma conta do servidor: a arma e a porcentagem de Força, habilidades e bênção da fonte.
+		Dano = if status then Catalogo.numero(status.dano * (1 + (numero("DanoExtra") + bencao) / 100)) else "0",
 		Velocidade = if status then Catalogo.numero(status.velocidade) .. " /s" else "0",
 		Defesa = tostring(numero("Defesa")),
 		["Crítico"] = numero("CriticoExtra") .. "%",
@@ -944,7 +945,11 @@ atalho.Pressed:Connect(function()
 end)
 atalho.Parent, contexto.Parent = contexto, script
 
-for _, nome in { "ArmaItem", "EscudoItem", "Estoque", "BotasEquipadas", "PeitoralItem", "CapaceteItem", "CalcasItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "CriticoExtra", "FolegoExtra" } do
+for _, nome in { "ArmaItem", "EscudoItem", "Estoque", "BotasEquipadas", "PeitoralItem", "CapaceteItem", "CalcasItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "CriticoExtra", "FolegoExtra", "AbencoadoAte" } do
 	jogador:GetAttributeChangedSignal(nome):Connect(atualizar)
 end
+-- O fim da bênção não muda atributo nenhum: a ficha se refaz na hora em que ela acaba.
+jogador:GetAttributeChangedSignal("AbencoadoAte"):Connect(function()
+	task.delay(math.max(0, numero("AbencoadoAte") - workspace:GetServerTimeNow()) + 0.2, atualizar)
+end)
 tela.Parent, cobertura.Parent = playerGui, playerGui

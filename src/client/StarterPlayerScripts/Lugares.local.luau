@@ -112,6 +112,7 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	Gaveta = function(s) return "Já revirada", "Dê " .. quanto(s) .. " para o dono guardar mais alguma coisa." end,
 	GavetaOcupada = function() return "Agora não", "Tem alguém mexendo nas coisas desta casa." end,
 	Farol = function(s) return "A chama está forte", "Ela pede lenha de novo em " .. quanto(s) .. "." end,
+	Fonte = function(s) return "Já abençoado", "A bênção da fonte ainda dura " .. quanto(s) .. "." end,
 	Bau = function(s) return "Baú vazio", "Volte em " .. quanto(s) .. "." end,
 }
 function ACOES.Recusa(ponto, _, dados)
@@ -196,6 +197,19 @@ function ACOES.Farol(ponto, _, dados)
 	Efeitos.tremer(0.35)
 	if dados.moedas > 0 then Efeitos.recompensa(onde + Vector3.new(0, 1.5, 0), { xp = 0, moedas = dados.moedas }) end
 	recado("O farol está aceso!", string.format("A luz corre a ilha por %s.%s", quanto(dados.dura), if dados.moedas > 0 then " O faroleiro pagou " .. dados.moedas .. " moedas." else ""))
+end
+
+function ACOES.Fonte(ponto, _, dados)
+	local onde = meuCorpo() or ponto.Position
+	Brilhos.clarao(AZUL, 0.4, 0.5)
+	Brilhos.coluna(ponto.Position, AZUL, 20, 3, 2.4)
+	Efeitos.som("Tchim", onde, 1.05)
+	Efeitos.som("Sininhos", onde, 1)
+	Brilhos.espirais(onde - Vector3.new(0, 2.6, 0), AZUL, 3, 2.2, 5, 2)
+	Brilhos.aneis(onde - Vector3.new(0, 2.8, 0), AZUL, 8, 3)
+	Brilhos.centelhas(onde, AZUL, 40, 0.8, 2)
+	Brilhos.lampada(onde, AZUL.cor, 14, 1.6, 2)
+	recado("Bênção da Vigília!", string.format("Vida cheia e %d%% mais dano por %s.", dados.dano, quanto(dados.dura)))
 end
 
 function ACOES.Bau(ponto, prompt, dados)

@@ -2,16 +2,26 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
-## Lado leste e farol (31/12/2026, Sabrina)
+## Santuário e mata oeste (31/12/2026, Sabrina)
 
 - À espera da aprovação visual do proprietário.
+- Mapa, em `Ponta da Vigília/Santuário da Vigília`: terraço redondo de três degraus, doze colunas com seis arcos de pé, fonte com a pedra da Vigília, três pedestais vazios, quatro bancos, duas piras e um pórtico no caminho. O morro foi aplainado embaixo. `Mata do oeste` pôs 86 árvores e 161 plantas no lugar de 11 volumes cinza. Volumes antigos em `ServerStorage/Volumes antigos do oeste`.
+- Uso: beber da fonte enche a vida e dá 10% de dano por 5 minutos (`Catalogo.lugares.fonte`, proposta da Sabrina). Só volta a servir quando a bênção acaba. Os 10 pontos somam com Força e habilidades. `Lugares.luau` confere, `Combate.luau` aplica e a ficha do inventário mostra. Dá para sentar nos bancos, com oito lugares.
+- Os pedestais são só cenário, reservados para a escolha de classe. Nenhuma lógica de classe foi feita.
+- Conferido em Play no computador: chegada a pé pelo pórtico até a fonte, beber, recusa com a bênção ativa, sentar, dano na slime de 5,0 para 5,5, ficha indo a 5,5 e voltando a 5 no fim da bênção, 60 quadros por segundo e console sem mensagens. Passaram os seis testes automáticos, antes do ajuste da ficha.
+- Revisor (subagente, só leitura): ficha sem a bênção, corrigida. Fica como está: "em luta" conta só dano recebido nos últimos 6 segundos, regra que já valia para comer, dormir e farol.
+- Não testados: beber ferido, recusa em luta, arco com a bênção, dois jogadores, celular, controle e sons ouvidos por uma pessoa.
+- Ainda cinza: só o molhe.
+- Próximo passo: aprovação; depois, quebra-mar, última parte do mapa.
+
+## Lado leste e farol (31/12/2026, Sabrina)
+
+- Aprovado pelo proprietário em 31/12/2026.
 - Mapa, em `Ponta da Vigília/Ponta do farol`: farol de pedra com porta, escada em caracol de 52 degraus, varanda e braseiro; casa do faroleiro ao lado, no alto, e não mais na água; ponte de pedra igual à do oeste; mata no lugar de 25 volumes cinza, um deles no morro ao norte; cinco lampiões na trilha. O farol é `Persistent`, para aparecer de longe. Volumes antigos em `ServerStorage/Volumes antigos do leste`.
 - Uso: acender a chama no alto. Dois fachos varrem a ilha por 5 minutos, para todos, e quem acendeu ganha 6 moedas. Enquanto brilha, ninguém acende nem recebe. Valores em `Catalogo.lugares.farol`, proposta da Sabrina. `Lugares.luau` confere e paga; `Farol.local.luau` só mostra.
 - Faroleiro com falas próprias, capa e lanterna (`Trajes.faroleiro`). A casa dele tem interior, sem gaveta: a regra combinada é de duas ou três casas.
 - Conferido em Play no computador: subida a pé até a varanda, ponte e casa a pé, conversa, chama acesa, recusada, apagada pelo prazo e reacesa, 60 quadros por segundo e console sem mensagens. Passaram os seis testes automáticos. Depois do último Play mudaram só a largura inicial do facho e a cor do cabelo.
 - Revisor (subagente, só leitura): sem problemas. Não testados: dois jogadores acendendo juntos, entrar com o farol aceso, celular, controle e sons ouvidos por uma pessoa.
-- Ainda cinza: pórticos do santuário, mata do oeste e molhe.
-- Próximo passo: aprovação; depois, santuário e mata oeste.
 
 ## Casas com dono e gavetas (31/12/2026, Sabrina)
 
