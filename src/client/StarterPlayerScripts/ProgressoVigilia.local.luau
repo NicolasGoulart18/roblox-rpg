@@ -159,7 +159,7 @@ local function atualizarRotulos()
 	abrir.Position = if gui.AbsoluteSize.X >= 900 then UDim2.new(0.5, 124, 0, 58) else UDim2.new(1, -12, 0, 58)
 	local teclado = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	abrir.Text = if teclado and abrir.AbsoluteSize.X >= 110 then "Inventário [B]" else "Inventário"
-	conversar.Text = if teclado then "Falar com a vigia [E]" else "Falar com a vigia"
+	conversar.Text = if teclado then "Falar com o vigia [E]" else "Falar com o vigia"
 end
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(atualizarRotulos)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(atualizarRotulos)
@@ -198,9 +198,9 @@ sincronizarPainel()
 abrir.Activated:Connect(function() playerGui:SetAttribute("MochilaVigiliaAberta", true) end)
 
 local objetivos = {
-	Disponivel = "Fale com a vigia junto ao cais.",
-	EmCurso = "Derrote o saqueador a oeste. Siga as pedras depois da vigia.",
-	ParaEntregar = "Volte à vigia e receba sua recompensa.",
+	Disponivel = "Fale com o vigia junto ao cais.",
+	EmCurso = "Derrote o saqueador a oeste. Siga as pedras depois do vigia.",
+	ParaEntregar = "Volte ao vigia e receba sua recompensa.",
 	Concluida = string.format("Vença o saqueador de novo para ganhar +%d XP por vitória.", catalogo.xpPatrulha),
 }
 

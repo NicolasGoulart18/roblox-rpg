@@ -30,7 +30,7 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Equipamentos:** armas e armaduras com raridades, obtidas em baús de bronze, prata e ouro. Quanto melhor o baú, melhores as peças possíveis.
 - **Árvore de habilidades:** será melhorada depois, junto com as classes.
 - **A definir:** o proprietário citou giros para obter classe ou linhagem melhor e depois preferiu a escolha livre de classe e raça. Falta decidir se haverá giros para algo raro. Giros comprados com Robux, ou com moeda comprada com Robux, exigem chances visíveis e checagem de restrição por jogador ([regras](https://create.roblox.com/docs/production/monetization/paid-random-items)).
-- **Missões com personagem:** o proprietário pediu depois um pequeno enredo por missão, com alguém que a entrega. O vigia do cais será refeito. O jogador segue livre, sem história geral.
+- **Missões com personagem:** o proprietário pediu depois um pequeno enredo por missão, com alguém que a entrega. O vigia do cais é um idoso de barba branca, com cajado e lanterna. Os personagens usam o boneco comum do Roblox com roupas melhores, sem corpos modelados. O jogador segue livre, sem história geral.
 - **Bandidos** é o nome dos inimigos da ilha, no lugar de saqueadores. A troca nos textos e no mapa ainda não foi feita.
 - **Armas:** três tipos: espada, arco e machado. No começo o jogador escolhe espada ou arco em cartas medievais. As outras são liberadas jogando. A adaga sai das opções.
 - **Peças iniciais:** o jogador começa com peças gastas: espada enferrujada com escudo velho, ou arco de madeira. As melhores vêm depois, com as raridades.
@@ -75,7 +75,7 @@ Atualização V0.2 autorizada pelo proprietário. Os sete atributos são Vitalid
 
 ### Base da V0.1
 
-- A Ponta da Vigília contém porto, farol, praia, duas rotas para o cais e uma missão da vigia. A ronda inclui um saqueador, concede 55 XP, 20 moedas e um par de botas na primeira conclusão. A mochila permite equipar e retirar as botas, que acrescentam 4 de Defesa.
+- A Ponta da Vigília contém porto, farol, praia, duas rotas para o cais e uma missão do vigia. A ronda inclui um saqueador, concede 55 XP, 20 moedas e um par de botas na primeira conclusão. A mochila permite equipar e retirar as botas, que acrescentam 4 de Defesa.
 - Ataque, guarda, esquiva, fôlego, participação, recompensa e equipamento são validados no servidor. A interface atual mostra objetivo, nível, XP e moedas e oferece mochila e controles de combate. Ainda falta a interface principal completa requerida.
 - O perfil dura apenas a sessão. As regras de técnicas e travessias existem em módulos e testes, mas as escolas e as travessias entre ilhas não estão integradas ao ciclo jogável. A memória registra testes em PC e Galaxy A06 emulado. Multiplayer, celular físico e persistência seguem pendentes. Consulte [estado atual](estado-atual.md) para evidências e limitações.
 

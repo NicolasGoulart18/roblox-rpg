@@ -1,5 +1,14 @@
 # Estado atual do RPG
 
+## Vigia idoso no cais (31/12/2026, Sabrina)
+
+- O inventário foi aprovado e o proprietário pediu para começar o vigia. Bonecos modelados no Blender foram recusados: ele quer o personagem comum do Roblox, com roupas melhores. Escolheu um só, idoso e barbudo.
+- **Regra para os próximos personagens:** boneco R15 comum, vestido com peças feitas pela própria Roblox no catálogo. Não modelar corpos novos.
+- `Vigia do cais` no mapa agora é R15, com capuz de couro, barba branca, casaco com ombreiras, suéter, calça e botas. As peças e os números estão em [assets](assets-v03.md). `Trajes.sentinela` põe a postura, o cajado, a lanterna acesa e a respiração. O papel "Vigia" saiu de `Trajes.vestir`.
+- Textos visíveis passaram de "a vigia" para "o vigia". O nome interno do ProximityPrompt continua "Falar com a vigia".
+- Play local no computador: aparência, pés no chão, conversa com E e missão de Disponivel para EmCurso. Console sem mensagens. Não testados: celular, dois jogadores e a missão até o fim com o vigia novo.
+- Pendente: aceite do proprietário. Próximo passo: janela de conversa medieval, missão dos bandidos da costa (trocar "saqueador" nos textos) e painel de objetivo no mesmo estilo.
+
 ## Status das armas e inventário novo (31/12/2026, Sabrina)
 
 - Status: espada inicial com 5 de dano e 1,7 golpe por segundo; arco inicial com 6 e 1,1. `Catalogo.calcular` define as próximas armas por tipo, raridade e nível: Comum ×1,2, Raro ×1,5, Épico ×2 e mais 10% do dano de partida por nível. O bônus de Força virou porcentagem. A vida do saqueador baixou de 110 para 30, para a nova escala.

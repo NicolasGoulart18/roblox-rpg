@@ -12,9 +12,9 @@ O mapa guarda a cena e uma cópia executável dos scripts. Os arquivos de `src` 
 
 ## Primeiro teste jogável
 
-1. Nasça, chegue ao posto de ronda e fale com a vigia usando **E** ou o botão de conversa.
+1. Nasça, chegue ao posto de ronda e fale com o vigia usando **E** ou o botão de conversa.
 2. Siga as pedras a oeste. Ataque com **R**, defenda com **F** e esquive com **Q**, ou use os botões. O saqueador avisa antes de golpear. Após a derrota, o objetivo deve pedir o retorno com 10 XP e 5 moedas.
-3. Volte à vigia e converse duas vezes. O total deve permanecer em 55 XP e 20 moedas, com um único par de botas no inventário.
+3. Volte ao vigia e converse duas vezes. O total deve permanecer em 55 XP e 20 moedas, com um único par de botas no inventário.
 4. Abra o inventário com **B** ou pelo botão. Equipe e retire as botas. A Defesa deve passar de 0 a 4 e voltar a 0. A aparência acompanha a troca.
 5. Equipe novamente e renasça na mesma sessão. Confira se o progresso e as botas voltam. Revise os consoles do cliente e do servidor. A sessão de teste ainda usa perfil em memória.
 6. Após entregar a ronda, derrote outro saqueador na costa ou no acampamento além das ruínas. Três ataques com cerca de 0,75 s de intervalo encadeiam Talho, Revés e Martelo. A patrulha experimental concede 45 XP.

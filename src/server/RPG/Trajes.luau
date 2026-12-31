@@ -1,7 +1,7 @@
 --!strict
 -- Oficina da Vigília. Cada detalhe segue um único membro, sem unir articulações.
 local Trajes = {}
-type Papel = "Vigia" | "Saqueador" | "Jogador" | "Cavaleiro" | "Comerciante" | "Habitante"
+type Papel = "Saqueador" | "Jogador" | "Cavaleiro" | "Comerciante" | "Habitante"
 local v, cf, rgb = Vector3.new, CFrame.new, Color3.fromRGB
 local metal, pano = Enum.Material.Metal, Enum.Material.Fabric
 local couro, sola = rgb(96, 55, 36), rgb(49, 33, 29)
@@ -47,12 +47,12 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 	local cabeca = membro(modelo, "Head", "Head")
 	if not tronco or not cintura or not cabeca then return end
 	local cavaleiro = papel == "Cavaleiro"
-	local vigia, bandido = papel == "Vigia" or cavaleiro, papel == "Saqueador"
+	local bandido = papel == "Saqueador"
 	local civil = papel == "Habitante" or papel == "Comerciante"
 	local r6 = tronco == cintura
-	local cor = if vigia then rgb(43, 81, 149) elseif bandido then rgb(168, 43, 32) else rgb(16, 126, 122)
-	local sombra = if vigia then rgb(21, 40, 81) elseif bandido then rgb(62, 39, 36) else rgb(13, 65, 73)
-	local placa = if bandido then couro elseif vigia then aco else ferro
+	local cor = if bandido then rgb(168, 43, 32) else rgb(16, 126, 122)
+	local sombra = if bandido then rgb(62, 39, 36) else rgb(13, 65, 73)
+	local placa = if bandido then couro else ferro
 	local friso = if bandido then rgb(169, 126, 81) else ouro
 	if cavaleiro then
 		cor, sombra, placa = rgb(113,38,63), rgb(63,30,56), rgb(183,193,201)
@@ -95,7 +95,7 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 
 	local costas = cf(0,topo,.5*z+.14)*giro(-10,0,if bandido then -16 else 0)
 	local largura = x * (if bandido then .54 else .97)
-	local altura = if civil then 1.22 elseif vigia then 3.29 elseif bandido then 1.95 else 2.74
+	local altura = if civil then 1.22 elseif cavaleiro then 3.29 elseif bandido then 1.95 else 2.74
 	por(tronco,"Manto",v(largura,altura,.13),costas*cf(0,-altura/2,0),cor,pano)
 	por(tronco,"Bainha",v(largura,.13,.15),costas*cf(0,-altura+.12,0),friso,pano)
 	if civil then
@@ -126,7 +126,7 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 		if not (braco and pulso and coxa and canela) then continue end
 		local a, b = braco.Size, pulso.Size
 		por(braco,"Manga",v(a.X+.06,a.Y*.73,a.Z+.06),cf(0,a.Y*.11,0),sombra,pano)
-		if not civil and (vigia or lado == "Left") then
+		if not civil and (cavaleiro or lado == "Left") then
 			por(braco,"Espaldeira",v(a.X+.32,.78,a.Z+.37),cf(0,a.Y/2-.19,0),if bandido then ferro else aco,metal,"oval")
 			por(braco,"Debrum",v(a.X+.18,.14,a.Z+.18),cf(0,a.Y/2-.39,0),friso,metal)
 		end
@@ -155,22 +155,14 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 			por(cabeca,"Copa",v(1.49,.77,1.48),cf(0,.58,0),rgb(220,189,118),pano,"oval")
 			por(cabeca,"Fita",v(1.47,.14,1.44),cf(0,.53,0),cor,pano,"oval")
 		end
-	elseif vigia then
+	elseif cavaleiro then
 		por(cabeca,"Elmo",v(1.47,.94,1.44),cf(0,.39,0),aco,metal,"oval")
 		por(cabeca,"Aba do elmo",v(1.8,.16,1.64),cf(0,.26,-.03),ouro,metal,"oval")
 		por(cabeca,"Crista",v(.17,.32,1.05),cf(0,.78,.04),ouro,metal)
 		por(cabeca,"Penacho",v(.26,.49,1.46),cf(0,1,.32)*giro(18,0,0),cor,pano,"oval")
-		local mao = membro(modelo,"RightHand","Right Arm")
-		if cavaleiro then
-			por(cabeca,"Viseira",v(1.26,.55,.28),cf(0,-.16,-.53),ferro,metal)
-			for i=-2,2 do
-				por(cabeca,"Grade",v(.083,.49,.09),cf(i*.22,-.17,-.68),aco,metal)
-			end
-		elseif mao then
-			local haste = cf(.27,if r6 then -.63 else 0,-.6)*giro(-4,0,-8)
-			por(mao,"Lança de freixo",v(.13,5.8,.13),haste*cf(0,1,0),couro,Enum.Material.Wood)
-			por(mao,"Ponta de lança",v(.41,.41,.13),haste*cf(0,4.08,0)*giro(0,0,45),aco,metal)
-			por(mao,"Soquete",v(.24,.31,.24),haste*cf(0,3.76,0),ouro,metal)
+		por(cabeca,"Viseira",v(1.26,.55,.28),cf(0,-.16,-.53),ferro,metal)
+		for i=-2,2 do
+			por(cabeca,"Grade",v(.083,.49,.09),cf(i*.22,-.17,-.68),aco,metal)
 		end
 	elseif bandido then
 		por(cabeca,"Capuz",v(1.57,1.51,1.51),cf(0,.14,.24),sombra,pano,"oval")
@@ -183,6 +175,59 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 	local anterior = modelo:FindFirstChild(traje.Name)
 	if anterior then anterior:Destroy() end
 	traje.Parent = modelo
+end
+
+-- Vigia do cais: boneco R15 comum vestido no mapa com peças do catálogo da Roblox.
+-- Aqui entram só a postura, o cajado, a lanterna e a respiração.
+function Trajes.sentinela(modelo: Model)
+	local direita, esquerda = modelo:FindFirstChild("RightHand"), modelo:FindFirstChild("LeftHand")
+	local humano = modelo:FindFirstChildOfClass("Humanoid")
+	if not direita or not direita:IsA("BasePart") or not esquerda or not esquerda:IsA("BasePart") or not humano then return end
+	local function dobrar(parte: string, encaixe: string, x: number, z: number)
+		local ponto = modelo:FindFirstChild(parte) and (modelo:FindFirstChild(parte) :: Instance):FindFirstChild(encaixe)
+		if ponto and ponto:IsA("Attachment") then ponto.CFrame *= giro(x,0,z) end
+	end
+	dobrar("UpperTorso","RightShoulderRigAttachment",24,12)
+	dobrar("RightUpperArm","RightElbowRigAttachment",58,0)
+	dobrar("UpperTorso","LeftShoulderRigAttachment",14,-8)
+	dobrar("LeftUpperArm","LeftElbowRigAttachment",38,0)
+	dobrar("UpperTorso","NeckRigAttachment",-5,0)
+
+	local objetos = Instance.new("Model")
+	objetos.Name = "Cajado e lanterna"
+	local por = oficina(objetos)
+	local madeira, latao = rgb(94,62,38), rgb(168,120,58)
+	-- Giros medidos na mão já em repouso, para as peças ficarem de pé.
+	local cajado = cf(0,-.12,-.05)*giro(-18,2,-17)
+	por(direita,"Cajado",v(.2,5.2,.2),cajado*cf(0,.48,0),madeira,Enum.Material.Wood)
+	por(direita,"Nó do cajado",v(.42,.5,.42),cajado*cf(0,3.1,0),madeira,Enum.Material.Wood,"oval")
+	por(direita,"Couro do cajado",v(.26,.7,.26),cajado,couro,Enum.Material.Leather)
+	por(direita,"Ponteira",v(.25,.22,.25),cajado*cf(0,-2.02,0),ferro,metal)
+
+	local lanterna = cf(0,-.15,-.05)*giro(-18,-4,24)*cf(0,-.78,0)
+	por(esquerda,"Alça",v(.07,.5,.07),lanterna*cf(0,.55,0),ferro,metal)
+	por(esquerda,"Tampa",v(.34,.14,.34),lanterna*cf(0,.33,0),latao,metal)
+	por(esquerda,"Aba da lanterna",v(.56,.09,.56),lanterna*cf(0,.23,0),latao,metal)
+	por(esquerda,"Fundo da lanterna",v(.56,.12,.56),lanterna*cf(0,-.4,0),latao,metal)
+	for _, x in {-.22,.22} do
+		for _, z in {-.22,.22} do
+			por(esquerda,"Grade da lanterna",v(.06,.56,.06),lanterna*cf(x,-.08,z),latao,metal)
+		end
+	end
+	local chama = por(esquerda,"Chama",v(.26,.4,.26),lanterna*cf(0,-.12,0),rgb(255,190,104),Enum.Material.Neon,"oval")
+	local luz = Instance.new("PointLight")
+	luz.Color, luz.Brightness, luz.Range, luz.Shadows = rgb(255,186,110), .9, 11, false
+	luz.Parent = chama
+	objetos.Parent = modelo
+
+	local animador = humano:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+	animador.Parent = humano
+	local parado = Instance.new("Animation")
+	parado.AnimationId = "rbxassetid://507766388"
+	local faixa = animador:LoadAnimation(parado)
+	faixa.Looped = true
+	faixa.Priority = Enum.AnimationPriority.Idle
+	faixa:Play(0,1,.7)
 end
 
 -- Malhas próprias modeladas no Blender por tools/armas.py. A origem de cada

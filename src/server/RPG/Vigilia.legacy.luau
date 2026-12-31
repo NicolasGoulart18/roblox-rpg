@@ -32,7 +32,7 @@ for id, item in Catalogo.itens do
 end
 vitrine.Parent = rede
 
-Trajes.vestir(vigia :: Model, "Vigia")
+Trajes.sentinela(vigia :: Model)
 Trajes.vestir(saqueador, "Saqueador")
 for _, morador in ilha:WaitForChild("Moradores"):GetChildren() do
 	if not morador:IsA("Model") then continue end

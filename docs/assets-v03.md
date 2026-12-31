@@ -40,3 +40,7 @@ A mata reutiliza os modelos CC0 do [Ultimate Nature de Quaternius](https://quate
 ## Sons da luta
 
 Efeitos da Pro Sound Effects, publicados na Creator Store do Roblox para uso em experiências da plataforma e referenciados por ID, sem arquivo no repositório: [Corte](https://create.roblox.com/store/asset/9114159981), [Corte pesado](https://create.roblox.com/store/asset/9114156391), [Acerto](https://create.roblox.com/store/asset/9120271740), [Acerto forte](https://create.roblox.com/store/asset/9113525643), [Lâmina e bloqueio](https://create.roblox.com/store/asset/9119747120), [Aparo](https://create.roblox.com/store/asset/9119747163), [Guarda quebrada](https://create.roblox.com/store/asset/9113224751), [Alerta](https://create.roblox.com/store/asset/9116460378), [Flecha e cravar](https://create.roblox.com/store/asset/9113160396), [Corda](https://create.roblox.com/store/asset/9120951616), [Virada das cartas](https://create.roblox.com/store/asset/9118835414). A recompensa usa `electronicpingshort.wav`, som nativo do Studio.
+
+## Roupas do vigia do cais
+
+Peças publicadas pela conta Roblox no catálogo de avatar, aplicadas por `HumanoidDescription` e referenciadas por ID, sem arquivo próprio no repositório: Capuz de Druida (54925475), Barba de Bruxo Ancestral (461493477), Cavaleiro Oco - Casaco (131987233005366), Moletom tricotado bege (6984769289), Calças de motocicleta marrom (8721985925) e Botas militares pretas (9614836327 e 9614841343). Animação de repouso padrão da Roblox (507766388). Cajado e lanterna são próprios, feitos com peças nativas.
