@@ -2,6 +2,7 @@
 -- Primeira entrada: duas cartas em 3D, espada ou arco. Só apresentação e pedido.
 -- O servidor aceita uma única escolha e entrega a arma.
 local ContentProvider = game:GetService("ContentProvider")
+local Lighting = game:GetService("Lighting")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -513,12 +514,23 @@ confirmar.Activated:Connect(function()
 end)
 
 cena.Parent = workspace
-apagar = Sala.iluminar()
+-- As velas e os focos levam segundos para clarear uma sala nova, ainda mais com o mapa carregando.
+-- Até lá, uma luz de fundo forte mostra as cartas. Ela baixa devagar, sem voltar ao escuro.
+local apagarSala = Sala.iluminar()
+Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.ExposureCompensation = rgb(255, 226, 196), rgb(255, 226, 196), 0.7
+local assentar: Tween? = nil
+apagar = function()
+	if assentar then assentar:Cancel() end
+	apagarSala()
+end
 GuiService.TouchControlsEnabled = false
 RunService:BindToRenderStep("CartasDaVigilia", Enum.RenderPriority.Camera.Value + 10, atualizar)
 pcall(function() ContentProvider:PreloadAsync({ vitrine, cena }) end)
 inicio = os.clock()
-cair(1, 0.6)
+assentar = TweenService:Create(Lighting, TweenInfo.new(4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, false, 3),
+	{ Ambient = rgb(104, 94, 84), OutdoorAmbient = rgb(104, 94, 84), ExposureCompensation = 0.1 })
+if assentar then assentar:Play() end
+cair(1, 0.35)
 mostrarTexto(titulo, true, 0.8)
 task.wait(1.9)
 fase = "Escolha"

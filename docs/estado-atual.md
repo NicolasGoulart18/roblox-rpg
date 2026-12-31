@@ -2,6 +2,12 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Escolha de arma mais clara (31/12/2026, Sabrina)
+
+- Pedido do proprietário: a tela ficava escura por muito tempo. As cartas já estavam lá, mas as luzes da sala levam segundos para acender enquanto o mapa carrega; aos 4 segundos de jogo ainda estava quase preta.
+- `EscolhaDeArma.local.luau` agora abre com uma luz de fundo forte, que baixa entre 3 e 7 segundos para um tom médio, sem voltar ao escuro. A cortina abre em 0,35 segundo, antes 0,6.
+- Conferido em Play no computador: cartas visíveis desde a primeira captura (2 segundos de jogo) e legíveis aos 3; escolha rápida do arco no meio da transição devolvendo a luz original do mapa; console sem mensagens. Não testado em celular.
+
 ## Quebra-mar e pesca (31/12/2026, Sabrina)
 
 - À espera da aprovação visual do proprietário. Com ele, `Gate A` não tem mais nenhum bloco cinza visível: todas as partes do mapa têm acabamento.

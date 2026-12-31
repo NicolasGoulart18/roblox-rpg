@@ -132,18 +132,18 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>305.265625</X>
-					<Y>103.62307</Y>
-					<Z>28.7789764</Z>
-					<R00>0.992753625</R00>
-					<R01>0.118688725</R01>
-					<R02>-0.0187988598</R02>
-					<R10>-1.86264515e-09</R10>
-					<R11>0.156437844</R11>
-					<R12>0.987687826</R12>
-					<R20>0.120168254</R20>
-					<R21>-0.980530679</R21>
-					<R22>0.155304208</R22>
+					<X>304.058319</X>
+					<Y>102.683693</Y>
+					<Z>27.2950115</Z>
+					<R00>-0.685886204</R00>
+					<R01>0.376959145</R01>
+					<R02>-0.622464418</R02>
+					<R10>-0</R10>
+					<R11>0.855375648</R11>
+					<R12>0.518008232</R12>
+					<R20>0.727708817</R20>
+					<R21>0.355294704</R21>
+					<R22>-0.586690366</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
@@ -1187439,6 +1187439,7 @@ return Postura
 -- Primeira entrada: duas cartas em 3D, espada ou arco. Só apresentação e pedido.
 -- O servidor aceita uma única escolha e entrega a arma.
 local ContentProvider = game:GetService("ContentProvider")
+local Lighting = game:GetService("Lighting")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -1187950,12 +1187951,23 @@ confirmar.Activated:Connect(function()
 end)
 
 cena.Parent = workspace
-apagar = Sala.iluminar()
+-- As velas e os focos levam segundos para clarear uma sala nova, ainda mais com o mapa carregando.
+-- Até lá, uma luz de fundo forte mostra as cartas. Ela baixa devagar, sem voltar ao escuro.
+local apagarSala = Sala.iluminar()
+Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.ExposureCompensation = rgb(255, 226, 196), rgb(255, 226, 196), 0.7
+local assentar: Tween? = nil
+apagar = function()
+	if assentar then assentar:Cancel() end
+	apagarSala()
+end
 GuiService.TouchControlsEnabled = false
 RunService:BindToRenderStep("CartasDaVigilia", Enum.RenderPriority.Camera.Value + 10, atualizar)
 pcall(function() ContentProvider:PreloadAsync({ vitrine, cena }) end)
 inicio = os.clock()
-cair(1, 0.6)
+assentar = TweenService:Create(Lighting, TweenInfo.new(4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, false, 3),
+	{ Ambient = rgb(104, 94, 84), OutdoorAmbient = rgb(104, 94, 84), ExposureCompensation = 0.1 })
+if assentar then assentar:Play() end
+cair(1, 0.35)
 mostrarTexto(titulo, true, 0.8)
 task.wait(1.9)
 fase = "Escolha"
