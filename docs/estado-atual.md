@@ -1,5 +1,14 @@
 # Estado atual do RPG
 
+## Peças iniciais e mochila (31/12/2026, Sabrina)
+
+- Pedido do proprietário antes do vigia: as armas das cartas pareciam as melhores do jogo. Agora são espada enferrujada, escudo velho e arco de madeira, sobre as mesmas malhas, com cor e material gastos.
+- `Catalogo.itens` traz a ficha de cada peça (nome, espaço, tipo, raridade). `Catalogo.iniciais` diz o que cada carta entrega. O inventário guarda a peça, e o atributo `Arma` segue com o tipo usado na luta. A aparência fica em `acabamentos`, no `Trajes`. Cavaleiro e saqueadores mantêm o acabamento original.
+- A mochila lista só o que o jogador possui. O layout novo fica para a etapa do inventário.
+- O dano não mudou: os medidores das cartas ficaram mais baixos para dar espaço às peças melhores, cujos valores ainda serão definidos.
+- Play local no computador: escolha das duas cartas, mochila, golpe de espada, retirar e pôr o escudo, itens não possuídos recusados, renascimento com a mesma peça. Verificações de `tests/escolha-arma.luau` repetidas no servidor. Console sem mensagens. Não testados nesta mudança: celular e dois jogadores.
+- Pendente: aceite do proprietário e revisão do Revisor pela Flávia. Próximo passo: vigia novo com conversa, primeira missão e interface.
+
 ## Cartas de escolha da arma (31/12/2026, Sabrina)
 
 - O proprietário aprovou começar pelas cartas, depois vigia e inventário. É uma exceção à ordem do plano. As decisões da conversa estão no [GDD](gdd.md).

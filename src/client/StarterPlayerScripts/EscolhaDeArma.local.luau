@@ -58,12 +58,12 @@ local metal, pano, couro = Enum.Material.Metal, Enum.Material.Fabric, Enum.Mater
 
 local OPCOES = {
 	{
-		id = "Espada", nome = "Espada", frase = "Firme de perto,\ncom escudo ao lado.", botao = "Lutar com a espada",
-		fundo = rgb(92, 26, 28), lacre = rgb(150, 28, 26), dano = 3, alcance = 1, defesa = 5,
+		id = "Espada", nome = "Espada enferrujada", frase = "Gasta, mas firme de perto.\nVem com um escudo velho.", botao = "Lutar com a espada",
+		fundo = rgb(92, 26, 28), lacre = rgb(150, 28, 26), dano = 2, alcance = 1, defesa = 3,
 	},
 	{
-		id = "Arco", nome = "Arco", frase = "Acerta antes que\ncheguem até você.", botao = "Lutar com o arco",
-		fundo = rgb(26, 62, 44), lacre = rgb(34, 98, 62), dano = 3, alcance = 5, defesa = 1,
+		id = "Arco", nome = "Arco de madeira", frase = "Simples e leve.\nAcerta de longe.", botao = "Lutar com o arco",
+		fundo = rgb(26, 62, 44), lacre = rgb(34, 98, 62), dano = 2, alcance = 4, defesa = 1,
 	},
 }
 
@@ -225,7 +225,7 @@ local function criarCarta(dados: typeof(OPCOES[1]), indice: number): Carta
 	folha.PixelsPerStud = 120
 	folha.LightInfluence, folha.ClipsDescendants = 0.75, true
 	folha.Parent = base
-	escrever(folha, dados.nome, Enum.Font.GrenzeGotisch, 86, 394, 80)
+	escrever(folha, dados.nome, Enum.Font.GrenzeGotisch, 60, 398, 70)
 	escrever(folha, dados.frase, Enum.Font.Garamond, 36, 462, 92)
 	for n, linha in { { "Dano", dados.dano }, { "Alcance", dados.alcance }, { "Defesa", dados.defesa } } do
 		local y = 554 + (n - 1) * 36
@@ -319,7 +319,7 @@ local function letreiro(nome: string, conteudo: string, fonte: Enum.Font, y: num
 	return t
 end
 local titulo = letreiro("Titulo", "Escolha sua arma", Enum.Font.GrenzeGotisch, 0.075, 0.115, 84)
-local nota = letreiro("Nota", "Você poderá liberar as outras armas depois", Enum.Font.Garamond, 0.93, 0.062, 30)
+local nota = letreiro("Nota", "É só o começo. Armas melhores virão depois", Enum.Font.Garamond, 0.93, 0.062, 30)
 
 local confirmar = Instance.new("TextButton")
 confirmar.Name = "Confirmar"

@@ -197,6 +197,33 @@ local laminas: { [string]: { Vector3 } } = {
 	Machado = { v(.75,1.45,0), v(1.24,2.8,0) },
 }
 
+-- Aparência de cada peça sobre a mesma malha: cor, material e brilho.
+type Acabamento = { [string]: { any } }
+local corroido, madeira = Enum.Material.CorrodedMetal, Enum.Material.Wood
+local acabamentos: { [string]: Acabamento } = {
+	espada_enferrujada = {
+		Lamina = { rgb(142,122,108), corroido }, Ferragem = { rgb(84,62,50), corroido },
+		Joia = { rgb(60,48,42), corroido }, Cabo = { rgb(70,54,42), Enum.Material.Leather },
+	},
+	arco_madeira = {
+		Braco = { rgb(134,100,66), madeira }, Punho = { rgb(120,88,58), madeira },
+		Couro = { rgb(98,80,58), pano }, Ferragem = { rgb(98,80,58), pano },
+	},
+	escudo_velho = {
+		Aro = { rgb(74,70,68), Enum.Material.Metal }, Emblema = { rgb(62,46,34), madeira },
+		Face = { rgb(112,82,56), Enum.Material.WoodPlanks }, Costas = { rgb(88,64,44), madeira },
+	},
+}
+
+local function acabar(modelo: Model, item: string?)
+	local pecas = item and acabamentos[item]
+	if not pecas then return end
+	for _, parte in modelo:GetDescendants() do
+		local a = parte:IsA("MeshPart") and pecas[parte:GetAttribute("Peca") or parte.Name]
+		if a then parte.Color, parte.Material, parte.Reflectance = a[1], a[2], 0 end
+	end
+end
+
 local function solda(base: BasePart, parte: BasePart)
 	local junta = Instance.new("WeldConstraint")
 	junta.Part0, junta.Part1 = base, parte
@@ -206,13 +233,14 @@ end
 local function colocar(destino: Instance, molde: string, nome: string, base: BasePart, pose: CFrame): BasePart
 	local original = (armas:FindFirstChild(molde) :: Instance):FindFirstChild(nome) :: BasePart
 	local parte = original:Clone()
+	parte:SetAttribute("Peca", nome)
 	parte.CFrame = base.CFrame * pose * original.CFrame
 	solda(base, parte)
 	parte.Parent = destino
 	return parte
 end
 
-local function escudoDaCosta(modelo: Model)
+local function escudoDaCosta(modelo: Model, item: string?)
 	local braco = membro(modelo,"LeftLowerArm","Left Arm")
 	if not braco then return end
 	local escudo = Instance.new("Model")
@@ -224,6 +252,8 @@ local function escudoDaCosta(modelo: Model)
 	for _, nome in { "Aro", "Face", "Costas", "Emblema" } do
 		colocar(escudo, "Escudo", nome, braco, centro)
 	end
+	acabar(escudo, item)
+	escudo:SetAttribute("Item", item)
 	escudo.PrimaryPart = escudo:FindFirstChild("Aro") :: BasePart
 	escudo.Parent = modelo
 end
@@ -264,7 +294,7 @@ local function arco(arma: Model, cabo: BasePart)
 	end
 end
 
-local function montar(modelo: Model, tipo: string): Motor6D?
+local function montar(modelo: Model, tipo: string, item: string?): Motor6D?
 	local r6 = modelo:FindFirstChild("Right Arm") ~= nil
 	-- O arco vai na mão esquerda. A direita puxa a corda.
 	local lado = if tipo == "Arco" then "Left" else "Right"
@@ -273,7 +303,7 @@ local function montar(modelo: Model, tipo: string): Motor6D?
 	local anterior = modelo:FindFirstChild("Espada de guarda")
 	if anterior then
 		local motor = anterior:FindFirstChild("Empunhadura da espada",true)
-		if anterior:GetAttribute("Tipo") == tipo and motor and motor:IsA("Motor6D") and motor.Part0 == mao then
+		if anterior:GetAttribute("Tipo") == tipo and anterior:GetAttribute("Item") == item and motor and motor:IsA("Motor6D") and motor.Part0 == mao then
 			return motor
 		end
 		anterior:Destroy()
@@ -287,6 +317,7 @@ local function montar(modelo: Model, tipo: string): Motor6D?
 	-- A animação procura este mesmo ponto de montagem para todas as armas.
 	arma.Name = "Espada de guarda"
 	arma:SetAttribute("Tipo",tipo)
+	arma:SetAttribute("Item",item)
 	local por = oficina(arma)
 	local cabo = por(mao,"Eixo da pega",v(.2,1,.2),pose,sola,pano,"livre")
 	cabo.Transparency = 1
@@ -301,6 +332,7 @@ local function montar(modelo: Model, tipo: string): Motor6D?
 		ponto("Base", cabo, laminas[molde][1])
 		ponto("Ponta", cabo, laminas[molde][2])
 	end
+	acabar(arma, item)
 	local junta = Instance.new("Motor6D")
 	junta.Name = "Empunhadura da espada"
 	junta.Part0, junta.Part1, junta.C0 = mao,cabo,pose
@@ -309,23 +341,24 @@ local function montar(modelo: Model, tipo: string): Motor6D?
 	return junta
 end
 
-function Trajes.equipar(modelo: Model, arma: string, escudo: boolean): Motor6D?
+-- Sem as peças, usa o acabamento original das malhas, como no cavaleiro da vila.
+function Trajes.equipar(modelo: Model, arma: string, escudo: boolean, itemArma: string?, itemEscudo: string?): Motor6D?
 	if arma~="Espada" and arma~="Adaga" and arma~="Machado" and arma~="Arco" then return nil end
 	local anterior = modelo:FindFirstChild("Escudo da costa")
 	local braco = membro(modelo,"LeftLowerArm","Left Arm")
 	if anterior then
 		local junta = anterior:FindFirstChildWhichIsA("WeldConstraint",true)
-		if not escudo or arma=="Arco" or not junta or junta.Part0~=braco then
+		if not escudo or arma=="Arco" or not junta or junta.Part0~=braco or anterior:GetAttribute("Item")~=itemEscudo then
 			anterior:Destroy()
 			anterior = nil
 		end
 	end
-	if escudo and arma~="Arco" and not anterior then escudoDaCosta(modelo) end
-	return montar(modelo,arma)
+	if escudo and arma~="Arco" and not anterior then escudoDaCosta(modelo,itemEscudo) end
+	return montar(modelo,arma,itemArma)
 end
 
 -- Cópia parada da arma, para o cliente mostrar nas cartas.
-function Trajes.vitrine(tipo: string): Model
+function Trajes.vitrine(tipo: string, item: string?): Model
 	local modelo = Instance.new("Model")
 	modelo.Name = tipo
 	local cabo = Instance.new("Part")
@@ -339,11 +372,12 @@ function Trajes.vitrine(tipo: string): Model
 			colocar(modelo, tipo, parte.Name, cabo, cf())
 		end
 	end
-	for _, item in modelo:GetDescendants() do
-		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
-			item:Destroy()
-		elseif item:IsA("BasePart") then
-			item.Anchored, item.CanCollide, item.CanTouch, item.CanQuery = true, false, false, false
+	acabar(modelo, item)
+	for _, objeto in modelo:GetDescendants() do
+		if objeto:IsA("JointInstance") or objeto:IsA("WeldConstraint") then
+			objeto:Destroy()
+		elseif objeto:IsA("BasePart") then
+			objeto.Anchored, objeto.CanCollide, objeto.CanTouch, objeto.CanQuery = true, false, false, false
 		end
 	end
 	return modelo

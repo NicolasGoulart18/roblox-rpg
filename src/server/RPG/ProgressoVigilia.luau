@@ -2,7 +2,6 @@
 local Players = game:GetService("Players")
 local Trajes = require(script.Parent.Trajes)
 local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
-local armas: {[string]: boolean} = { Espada = true, Machado = true, Arco = true }
 local Missao = require(script.Parent.MissaoVigilia)
 local Travessias = require(script.Parent.Travessias)
 local Evolucao = require(script.Parent.Evolucao)
@@ -86,14 +85,28 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		jogador:SetAttribute("BotasDisponiveis", (perfil.inventario[Missao.BOTAS] or 0) > 0)
 		jogador:SetAttribute("BotasEquipadas", Missao.estaComBotas(perfil))
 		jogador:SetAttribute("DefesaBotas", Missao.DEFESA_BOTAS)
-		jogador:SetAttribute("Arma", perfil.equipamentos.arma)
+		local slots = perfil.equipamentos
+		local arma = slots.arma and Catalogo.itens[slots.arma]
+		-- "Arma" é o tipo, usado na luta. "ArmaItem" é a peça em uso.
+		jogador:SetAttribute("ArmaItem", slots.arma)
+		jogador:SetAttribute("Arma", arma and arma.tipo)
+		jogador:SetAttribute("EscudoItem", slots.escudo)
+		jogador:SetAttribute("Escudo", slots.escudo ~= nil)
 		jogador:SetAttribute("ArmaInicial", perfil.armaInicial)
-		for id in armas do jogador:SetAttribute("Tem" .. id, (perfil.inventario[id] or 0) > 0) end
-		jogador:SetAttribute("TemEscudo", (perfil.inventario.Escudo or 0) > 0)
-		jogador:SetAttribute("Escudo", perfil.equipamentos.escudo == "Escudo")
+		local possui = {}
+		for id, quantidade in perfil.inventario do
+			if quantidade > 0 then table.insert(possui, id) end
+		end
+		table.sort(possui)
+		jogador:SetAttribute("Itens", table.concat(possui, ","))
 		Evolucao.publicar(jogador, perfil)
 		jogador:SetAttribute("Defesa", Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura)
 		jogador:SetAttribute("MissaoVigilia", perfil.missoes.vigilia)
+	end
+
+	local function vestirArmas(jogador: Player, personagem: Model)
+		Trajes.equipar(personagem, jogador:GetAttribute("Arma"), jogador:GetAttribute("Escudo") == true,
+			jogador:GetAttribute("ArmaItem"), jogador:GetAttribute("EscudoItem"))
 	end
 
 	local function carregar(jogador: Player)
@@ -166,7 +179,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 			if not PerfilPersonagem.escolherArma(perfil, id) then return end
 			ultimaTroca[jogador] = agora
 			publicar(jogador, perfil)
-			Trajes.equipar(personagem, id, perfil.equipamentos.escudo == "Escudo")
+			vestirArmas(jogador, personagem)
 			local raiz = personagem:FindFirstChild("HumanoidRootPart")
 			if raiz and raiz:IsA("BasePart") then raiz.Anchored = false end
 			return
@@ -179,18 +192,24 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 			if not Missao.equipar(perfil, id, acao == "Equipar") then return end
 			montarBotas(personagem, Missao.estaComBotas(perfil))
 		else
-			if id == "Escudo" then
-				if slots.arma == "Arco" then return end
+			local item = Catalogo.itens[id]
+			if not item then return end
+			local arma = slots.arma and Catalogo.itens[slots.arma]
+			if item.espaco == "escudo" then
+				if arma and arma.tipo == "Arco" then return end
+				if acao == "Retirar" and slots.escudo ~= id then return end
 				slots.escudo = if acao == "Equipar" then id else nil
-			elseif armas[id] then
+			elseif item.espaco == "arma" then
 				-- Sempre há uma arma em uso. Para mudar, basta equipar outra.
 				if acao ~= "Equipar" then return end
-				if id == "Arco" and slots.escudo then return end
+				if item.tipo == "Arco" and slots.escudo then return end
 				slots.arma = id
 			else
 				return
 			end
-			Trajes.equipar(personagem, slots.arma or "Espada", slots.escudo == "Escudo")
+			publicar(jogador, perfil)
+			vestirArmas(jogador, personagem)
+			return
 		end
 		publicar(jogador, perfil)
 	end)

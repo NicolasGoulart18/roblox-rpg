@@ -13,6 +13,18 @@ local C = {
 	},
 	ramos = { "Guerreiro", "Guardião", "Explorador" },
 	habilidades = {},
+	-- Peças que o jogador pode ter. O tipo define golpes e animação; a peça, nome e aparência.
+	itens = {
+		espada_enferrujada = { nome = "Espada enferrujada", espaco = "arma", tipo = "Espada", raridade = "Inicial", ordem = 1 },
+		arco_madeira = { nome = "Arco de madeira", espaco = "arma", tipo = "Arco", raridade = "Inicial", ordem = 2 },
+		escudo_velho = { nome = "Escudo velho", espaco = "escudo", tipo = "Escudo", raridade = "Inicial", ordem = 3 },
+		botas_couro = { nome = "Botas de couro", espaco = "Botas", tipo = "Botas", raridade = "Comum", ordem = 4 },
+	},
+	-- O que cada carta entrega na primeira entrada.
+	iniciais = {
+		Espada = { arma = "espada_enferrujada", escudo = "escudo_velho" },
+		Arco = { arma = "arco_madeira" },
+	},
 }
 
 local function no(ramo, id, nome, descricao, anterior, efeito, valor)

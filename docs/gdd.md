@@ -33,6 +33,8 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Missões com personagem:** o proprietário pediu depois um pequeno enredo por missão, com alguém que a entrega. O vigia do cais será refeito. O jogador segue livre, sem história geral.
 - **Bandidos** é o nome dos inimigos da ilha, no lugar de saqueadores. A troca nos textos e no mapa ainda não foi feita.
 - **Armas:** três tipos: espada, arco e machado. No começo o jogador escolhe espada ou arco em cartas medievais. As outras são liberadas jogando. A adaga sai das opções.
+- **Peças iniciais:** o jogador começa com peças gastas: espada enferrujada com escudo velho, ou arco de madeira. As melhores vêm depois, com as raridades.
+- **Lojas:** no futuro, o jogador verá e comprará peças em lojas dentro do jogo, com as moedas das missões. A mochila mostra só o que ele possui, sem itens bloqueados. O layout dela será refeito.
 - **Inventário:** equipar armas e armaduras conquistadas, no lugar da mochila que troca tudo livremente.
 - **Chefe dos bandidos:** ataque especial de soco no chão em área maior e com mais dano. Sorteio de item por vitória: 50% comum, 10% raro e 2% épico. São propostas da Sabrina, sem confirmação: item garantido na primeira vitória, épico garantido na 60ª e repetido virando moedas.
 - **Sacar e guardar armas** na cintura e nas costas: ideia do proprietário, pausada por ele.

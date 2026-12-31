@@ -1,5 +1,6 @@
 --!strict
 local Travessias = require(script.Parent.Travessias)
+local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local PerfilPersonagem = {}
 PerfilPersonagem.VERSAO = 2
@@ -33,16 +34,15 @@ function PerfilPersonagem.novo(): Dados
 	}
 end
 
--- Escolha única das cartas. A espada vem com o escudo e o arco ocupa as duas mãos.
-function PerfilPersonagem.escolherArma(dados: Dados, arma: unknown): boolean
-	if dados.armaInicial or (arma ~= "Espada" and arma ~= "Arco") then return false end
-	local id = arma :: string
-	dados.armaInicial = id
-	dados.inventario[id] = 1
-	dados.equipamentos.arma = id
-	if id == "Espada" then
-		dados.inventario.Escudo = 1
-		dados.equipamentos.escudo = "Escudo"
+-- Escolha única das cartas. Entrega as peças iniciais, já equipadas.
+function PerfilPersonagem.escolherArma(dados: Dados, tipo: unknown): boolean
+	if dados.armaInicial or typeof(tipo) ~= "string" then return false end
+	local pecas = Catalogo.iniciais[tipo]
+	if not pecas then return false end
+	dados.armaInicial = tipo
+	for espaco, id in pecas do
+		dados.inventario[id] = 1
+		dados.equipamentos[espaco] = id
 	end
 	return true
 end

@@ -23,7 +23,9 @@ equipamento.Name = "Equipamento"
 equipamento.Parent = rede
 local vitrine = Instance.new("Folder")
 vitrine.Name = "Vitrine"
-for _, tipo in { "Espada", "Escudo", "Arco" } do Trajes.vitrine(tipo).Parent = vitrine end
+for tipo, item in { Espada = "espada_enferrujada", Escudo = "escudo_velho", Arco = "arco_madeira" } do
+	Trajes.vitrine(tipo, item).Parent = vitrine
+end
 vitrine.Parent = rede
 
 Trajes.vestir(vigia :: Model, "Vigia")

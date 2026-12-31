@@ -292,19 +292,29 @@ resumo.TextXAlignment = Enum.TextXAlignment.Center
 conteudo.Position = UDim2.fromOffset(11, 66)
 conteudo.Size = UDim2.new(1, -22, 1, -114)
 conteudo.ScrollBarThickness = 6
-local nomes = { "Espada", "Arco", "Machado", "Escudo", "botas_couro" }
-local GLIFO = { Espada = 1, Arco = 4, Machado = 3, Escudo = 5, botas_couro = 6 }
+local GLIFO = { Espada = 1, Arco = 4, Machado = 3, Escudo = 5, Botas = 6 }
+local ordem = {}
+for id in catalogo.itens do table.insert(ordem, id) end
+table.sort(ordem, function(a, b) return catalogo.itens[a].ordem < catalogo.itens[b].ordem end)
+local lista = Instance.new("UIListLayout")
+lista.Padding = UDim.new(0, 6)
+lista.SortOrder = Enum.SortOrder.LayoutOrder
+lista.Parent = conteudo
+local margem = Instance.new("UIPadding")
+margem.PaddingLeft, margem.PaddingTop, margem.PaddingBottom = UDim.new(0, 4), UDim.new(0, 4), UDim.new(0, 4)
+margem.Parent = conteudo
 local pecas = {}
 local function emUso(id: string): boolean
 	if id == "botas_couro" then return jogador:GetAttribute("BotasEquipadas") == true end
-	if id == "Escudo" then return jogador:GetAttribute("Escudo") == true end
-	return jogador:GetAttribute("Arma") == id
+	return jogador:GetAttribute("ArmaItem") == id or jogador:GetAttribute("EscudoItem") == id
 end
 
-for n, id in nomes do
+for n, id in ordem do
+	local item = catalogo.itens[id]
 	local linha = Instance.new("Frame")
 	linha.Name = id
-	linha.Position = UDim2.fromOffset(4, (n - 1) * 64 + 4)
+	linha.LayoutOrder = n
+	linha.Visible = false
 	linha.Size = UDim2.new(1, -16, 0, 58)
 	linha.BackgroundColor3 = Color3.fromRGB(33, 51, 62)
 	linha.Parent = conteudo
@@ -317,7 +327,7 @@ for n, id in nomes do
 	medalha.Parent = linha
 	contorno(medalha)
 	local nome = texto("Nome", linha, UDim2.new(1,-150,0,25), UDim2.fromOffset(53,5), 16, pergaminho, true)
-	nome.Text = if id == "botas_couro" then "Botas de couro" else id
+	nome.Text = item.nome
 	nome.TextTruncate = Enum.TextTruncate.AtEnd
 	local estado = texto("Estado", linha, UDim2.new(1,-150,0,26), UDim2.fromOffset(53,28), 12, cinza, false)
 	estado.TextWrapped = true
@@ -328,36 +338,36 @@ for n, id in nomes do
 			equipamento:FireServer(if emUso(id) then "Retirar" else "Equipar", id)
 		end
 	end)
-	pecas[n] = { id = id, linha = linha, medalha = medalha, estado = estado, acao = acao }
+	pecas[n] = { id = id, item = item, linha = linha, medalha = medalha, estado = estado, acao = acao }
 end
 
 local function atualizarEquipamentos()
-	local arma = jogador:GetAttribute("Arma") or ""
-	local escudo = emUso("Escudo")
-	local botas = emUso("botas_couro")
+	local arma = jogador:GetAttribute("Arma")
+	local escudo = jogador:GetAttribute("Escudo") == true
 	local defesaBotas = jogador:GetAttribute("DefesaBotas") or 0
-	resumo.Text = arma .. (if escudo then "   ·   Escudo" else "") .. (if botas then "   ·   Botas de couro" else "")
+	local possui = {}
+	for _, id in string.split(jogador:GetAttribute("Itens") or "", ",") do possui[id] = true end
+	local emUsoAgora = {}
+	-- Só aparece o que o jogador tem.
 	for _, peca in pecas do
-		local id = peca.id
+		local id, item = peca.id, peca.item
+		peca.linha.Visible = possui[id] == true
+		if not possui[id] then continue end
 		local ativo = emUso(id)
-		local botasFaltam = id == "botas_couro" and not jogador:GetAttribute("BotasDisponiveis")
-		local falta = botasFaltam or (id ~= "botas_couro" and not jogador:GetAttribute("Tem" .. id))
-		local conflito = (id == "Escudo" and arma == "Arco") or (id == "Arco" and escudo)
-		local padrao = ativo and id ~= "botas_couro" and id ~= "Escudo"
+		if ativo then table.insert(emUsoAgora, item.nome) end
+		local conflito = (item.tipo == "Escudo" and arma == "Arco") or (item.tipo == "Arco" and escudo)
+		local fixo = ativo and item.espaco == "arma"
 		peca.linha.BackgroundColor3 = if ativo then Color3.fromRGB(34, 79, 74) else Color3.fromRGB(32, 50, 61)
 		peca.estado.TextColor3 = if ativo then ouro else cinza
-		peca.estado.Text = if botasFaltam then "Conclua a ronda"
-			elseif falta then "Ainda não liberado"
-			elseif conflito then (if escudo then "Retire o escudo" else "Troque o arco")
-			elseif id == "botas_couro" then string.format("◇ Comum  ·  +%d Defesa", defesaBotas)
-			else "◇ Comum"
-		peca.acao.Text = if falta then "Bloqueado" elseif conflito then "Incompatível" elseif padrao then "Em uso"
-			elseif ativo then "Retirar" else "Equipar"
+		peca.estado.Text = if conflito then (if escudo then "Retire o escudo" else "Troque o arco")
+			else "◇ " .. item.raridade .. (if id == "botas_couro" then string.format("  ·  +%d Defesa", defesaBotas) else "")
+		peca.acao.Text = if conflito then "Incompatível" elseif fixo then "Em uso" elseif ativo then "Retirar" else "Equipar"
 		peca.acao.TextSize = if conflito then 11 else 13
-		peca.acao.Interactable = not (falta or conflito or padrao)
-		peca.acao.BackgroundColor3 = if ativo or falta or conflito then carvao else ouro
-		peca.acao.TextColor3 = if ativo then ouro elseif falta or conflito then cinza else carvao
+		peca.acao.Interactable = not (conflito or fixo)
+		peca.acao.BackgroundColor3 = if ativo or conflito then carvao else ouro
+		peca.acao.TextColor3 = if ativo then ouro elseif conflito then cinza else carvao
 	end
+	resumo.Text = table.concat(emUsoAgora, "   ·   ")
 end
 
 local function exibirMochila(visivel: boolean)
@@ -367,7 +377,7 @@ local function exibirMochila(visivel: boolean)
 		conteudo.CanvasPosition = Vector2.zero
 		for _, peca in pecas do
 			if not peca.medalha:FindFirstChild("Selo") then
-				icone(peca.medalha, GLIFO[peca.id], UDim2.fromScale(0.5, 0.5), ouro)
+				icone(peca.medalha, GLIFO[peca.item.tipo], UDim2.fromScale(0.5, 0.5), ouro)
 			end
 		end
 	end
@@ -434,7 +444,7 @@ local function apresentar()
 	atualizarEquipamentos()
 end
 
-for _, atributo in { "Arma", "TemEspada", "TemArco", "TemMachado", "TemEscudo", "Escudo", "XP", "Nivel", "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "Defesa", "BotasDisponiveis", "BotasEquipadas", "DefesaBotas", "MissaoVigilia" } do
+for _, atributo in { "Arma", "ArmaItem", "Escudo", "EscudoItem", "Itens", "XP", "Nivel", "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "Defesa", "BotasDisponiveis", "BotasEquipadas", "DefesaBotas", "MissaoVigilia" } do
 	jogador:GetAttributeChangedSignal(atributo):Connect(apresentar)
 end
 

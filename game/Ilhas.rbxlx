@@ -132,27 +132,27 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>-80.0591888</X>
-					<Y>152.593414</Y>
-					<Z>225.514938</Z>
-					<R00>0.986207604</R00>
-					<R01>-0.0842542425</R01>
-					<R02>0.142463163</R02>
-					<R10>-7.45057971e-09</R10>
-					<R11>0.860737324</R11>
-					<R12>0.509049356</R12>
-					<R20>-0.165512934</R20>
-					<R21>-0.502028346</R21>
-					<R22>0.848865747</R22>
+					<X>-86.8110962</X>
+					<Y>197.419617</Y>
+					<Z>264.466492</Z>
+					<R00>0.154256299</R00>
+					<R01>-0.799322605</R01>
+					<R02>0.580765426</R02>
+					<R10>7.45058149e-09</R10>
+					<R11>0.58780092</R11>
+					<R12>0.809005678</R12>
+					<R20>-0.98803091</R20>
+					<R21>-0.124794215</R21>
+					<R22>0.0906719938</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>-80.3440933</X>
-					<Y>151.575394</Y>
-					<Z>223.817337</Z>
+					<X>-87.9725723</X>
+					<Y>195.801682</Y>
+					<Z>264.285156</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -301564,19 +301564,29 @@ resumo.TextXAlignment = Enum.TextXAlignment.Center
 conteudo.Position = UDim2.fromOffset(11, 66)
 conteudo.Size = UDim2.new(1, -22, 1, -114)
 conteudo.ScrollBarThickness = 6
-local nomes = { "Espada", "Arco", "Machado", "Escudo", "botas_couro" }
-local GLIFO = { Espada = 1, Arco = 4, Machado = 3, Escudo = 5, botas_couro = 6 }
+local GLIFO = { Espada = 1, Arco = 4, Machado = 3, Escudo = 5, Botas = 6 }
+local ordem = {}
+for id in catalogo.itens do table.insert(ordem, id) end
+table.sort(ordem, function(a, b) return catalogo.itens[a].ordem < catalogo.itens[b].ordem end)
+local lista = Instance.new("UIListLayout")
+lista.Padding = UDim.new(0, 6)
+lista.SortOrder = Enum.SortOrder.LayoutOrder
+lista.Parent = conteudo
+local margem = Instance.new("UIPadding")
+margem.PaddingLeft, margem.PaddingTop, margem.PaddingBottom = UDim.new(0, 4), UDim.new(0, 4), UDim.new(0, 4)
+margem.Parent = conteudo
 local pecas = {}
 local function emUso(id: string): boolean
 	if id == "botas_couro" then return jogador:GetAttribute("BotasEquipadas") == true end
-	if id == "Escudo" then return jogador:GetAttribute("Escudo") == true end
-	return jogador:GetAttribute("Arma") == id
+	return jogador:GetAttribute("ArmaItem") == id or jogador:GetAttribute("EscudoItem") == id
 end
 
-for n, id in nomes do
+for n, id in ordem do
+	local item = catalogo.itens[id]
 	local linha = Instance.new("Frame")
 	linha.Name = id
-	linha.Position = UDim2.fromOffset(4, (n - 1) * 64 + 4)
+	linha.LayoutOrder = n
+	linha.Visible = false
 	linha.Size = UDim2.new(1, -16, 0, 58)
 	linha.BackgroundColor3 = Color3.fromRGB(33, 51, 62)
 	linha.Parent = conteudo
@@ -301589,7 +301599,7 @@ for n, id in nomes do
 	medalha.Parent = linha
 	contorno(medalha)
 	local nome = texto("Nome", linha, UDim2.new(1,-150,0,25), UDim2.fromOffset(53,5), 16, pergaminho, true)
-	nome.Text = if id == "botas_couro" then "Botas de couro" else id
+	nome.Text = item.nome
 	nome.TextTruncate = Enum.TextTruncate.AtEnd
 	local estado = texto("Estado", linha, UDim2.new(1,-150,0,26), UDim2.fromOffset(53,28), 12, cinza, false)
 	estado.TextWrapped = true
@@ -301600,36 +301610,36 @@ for n, id in nomes do
 			equipamento:FireServer(if emUso(id) then "Retirar" else "Equipar", id)
 		end
 	end)
-	pecas[n] = { id = id, linha = linha, medalha = medalha, estado = estado, acao = acao }
+	pecas[n] = { id = id, item = item, linha = linha, medalha = medalha, estado = estado, acao = acao }
 end
 
 local function atualizarEquipamentos()
-	local arma = jogador:GetAttribute("Arma") or ""
-	local escudo = emUso("Escudo")
-	local botas = emUso("botas_couro")
+	local arma = jogador:GetAttribute("Arma")
+	local escudo = jogador:GetAttribute("Escudo") == true
 	local defesaBotas = jogador:GetAttribute("DefesaBotas") or 0
-	resumo.Text = arma .. (if escudo then "   ·   Escudo" else "") .. (if botas then "   ·   Botas de couro" else "")
+	local possui = {}
+	for _, id in string.split(jogador:GetAttribute("Itens") or "", ",") do possui[id] = true end
+	local emUsoAgora = {}
+	-- Só aparece o que o jogador tem.
 	for _, peca in pecas do
-		local id = peca.id
+		local id, item = peca.id, peca.item
+		peca.linha.Visible = possui[id] == true
+		if not possui[id] then continue end
 		local ativo = emUso(id)
-		local botasFaltam = id == "botas_couro" and not jogador:GetAttribute("BotasDisponiveis")
-		local falta = botasFaltam or (id ~= "botas_couro" and not jogador:GetAttribute("Tem" .. id))
-		local conflito = (id == "Escudo" and arma == "Arco") or (id == "Arco" and escudo)
-		local padrao = ativo and id ~= "botas_couro" and id ~= "Escudo"
+		if ativo then table.insert(emUsoAgora, item.nome) end
+		local conflito = (item.tipo == "Escudo" and arma == "Arco") or (item.tipo == "Arco" and escudo)
+		local fixo = ativo and item.espaco == "arma"
 		peca.linha.BackgroundColor3 = if ativo then Color3.fromRGB(34, 79, 74) else Color3.fromRGB(32, 50, 61)
 		peca.estado.TextColor3 = if ativo then ouro else cinza
-		peca.estado.Text = if botasFaltam then "Conclua a ronda"
-			elseif falta then "Ainda não liberado"
-			elseif conflito then (if escudo then "Retire o escudo" else "Troque o arco")
-			elseif id == "botas_couro" then string.format("◇ Comum  ·  +%d Defesa", defesaBotas)
-			else "◇ Comum"
-		peca.acao.Text = if falta then "Bloqueado" elseif conflito then "Incompatível" elseif padrao then "Em uso"
-			elseif ativo then "Retirar" else "Equipar"
+		peca.estado.Text = if conflito then (if escudo then "Retire o escudo" else "Troque o arco")
+			else "◇ " .. item.raridade .. (if id == "botas_couro" then string.format("  ·  +%d Defesa", defesaBotas) else "")
+		peca.acao.Text = if conflito then "Incompatível" elseif fixo then "Em uso" elseif ativo then "Retirar" else "Equipar"
 		peca.acao.TextSize = if conflito then 11 else 13
-		peca.acao.Interactable = not (falta or conflito or padrao)
-		peca.acao.BackgroundColor3 = if ativo or falta or conflito then carvao else ouro
-		peca.acao.TextColor3 = if ativo then ouro elseif falta or conflito then cinza else carvao
+		peca.acao.Interactable = not (conflito or fixo)
+		peca.acao.BackgroundColor3 = if ativo or conflito then carvao else ouro
+		peca.acao.TextColor3 = if ativo then ouro elseif conflito then cinza else carvao
 	end
+	resumo.Text = table.concat(emUsoAgora, "   ·   ")
 end
 
 local function exibirMochila(visivel: boolean)
@@ -301639,7 +301649,7 @@ local function exibirMochila(visivel: boolean)
 		conteudo.CanvasPosition = Vector2.zero
 		for _, peca in pecas do
 			if not peca.medalha:FindFirstChild("Selo") then
-				icone(peca.medalha, GLIFO[peca.id], UDim2.fromScale(0.5, 0.5), ouro)
+				icone(peca.medalha, GLIFO[peca.item.tipo], UDim2.fromScale(0.5, 0.5), ouro)
 			end
 		end
 	end
@@ -301706,7 +301716,7 @@ local function apresentar()
 	atualizarEquipamentos()
 end
 
-for _, atributo in { "Arma", "TemEspada", "TemArco", "TemMachado", "TemEscudo", "Escudo", "XP", "Nivel", "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "Defesa", "BotasDisponiveis", "BotasEquipadas", "DefesaBotas", "MissaoVigilia" } do
+for _, atributo in { "Arma", "ArmaItem", "Escudo", "EscudoItem", "Itens", "XP", "Nivel", "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "Defesa", "BotasDisponiveis", "BotasEquipadas", "DefesaBotas", "MissaoVigilia" } do
 	jogador:GetAttributeChangedSignal(atributo):Connect(apresentar)
 end
 
@@ -303032,12 +303042,12 @@ local metal, pano, couro = Enum.Material.Metal, Enum.Material.Fabric, Enum.Mater
 
 local OPCOES = {
 	{
-		id = "Espada", nome = "Espada", frase = "Firme de perto,\ncom escudo ao lado.", botao = "Lutar com a espada",
-		fundo = rgb(92, 26, 28), lacre = rgb(150, 28, 26), dano = 3, alcance = 1, defesa = 5,
+		id = "Espada", nome = "Espada enferrujada", frase = "Gasta, mas firme de perto.\nVem com um escudo velho.", botao = "Lutar com a espada",
+		fundo = rgb(92, 26, 28), lacre = rgb(150, 28, 26), dano = 2, alcance = 1, defesa = 3,
 	},
 	{
-		id = "Arco", nome = "Arco", frase = "Acerta antes que\ncheguem até você.", botao = "Lutar com o arco",
-		fundo = rgb(26, 62, 44), lacre = rgb(34, 98, 62), dano = 3, alcance = 5, defesa = 1,
+		id = "Arco", nome = "Arco de madeira", frase = "Simples e leve.\nAcerta de longe.", botao = "Lutar com o arco",
+		fundo = rgb(26, 62, 44), lacre = rgb(34, 98, 62), dano = 2, alcance = 4, defesa = 1,
 	},
 }
 
@@ -303199,7 +303209,7 @@ local function criarCarta(dados: typeof(OPCOES[1]), indice: number): Carta
 	folha.PixelsPerStud = 120
 	folha.LightInfluence, folha.ClipsDescendants = 0.75, true
 	folha.Parent = base
-	escrever(folha, dados.nome, Enum.Font.GrenzeGotisch, 86, 394, 80)
+	escrever(folha, dados.nome, Enum.Font.GrenzeGotisch, 60, 398, 70)
 	escrever(folha, dados.frase, Enum.Font.Garamond, 36, 462, 92)
 	for n, linha in { { "Dano", dados.dano }, { "Alcance", dados.alcance }, { "Defesa", dados.defesa } } do
 		local y = 554 + (n - 1) * 36
@@ -303293,7 +303303,7 @@ local function letreiro(nome: string, conteudo: string, fonte: Enum.Font, y: num
 	return t
 end
 local titulo = letreiro("Titulo", "Escolha sua arma", Enum.Font.GrenzeGotisch, 0.075, 0.115, 84)
-local nota = letreiro("Nota", "Você poderá liberar as outras armas depois", Enum.Font.Garamond, 0.93, 0.062, 30)
+local nota = letreiro("Nota", "É só o começo. Armas melhores virão depois", Enum.Font.Garamond, 0.93, 0.062, 30)
 
 local confirmar = Instance.new("TextButton")
 confirmar.Name = "Confirmar"
@@ -304232,6 +304242,18 @@ local C = {
 	},
 	ramos = { "Guerreiro", "Guardião", "Explorador" },
 	habilidades = {},
+	-- Peças que o jogador pode ter. O tipo define golpes e animação; a peça, nome e aparência.
+	itens = {
+		espada_enferrujada = { nome = "Espada enferrujada", espaco = "arma", tipo = "Espada", raridade = "Inicial", ordem = 1 },
+		arco_madeira = { nome = "Arco de madeira", espaco = "arma", tipo = "Arco", raridade = "Inicial", ordem = 2 },
+		escudo_velho = { nome = "Escudo velho", espaco = "escudo", tipo = "Escudo", raridade = "Inicial", ordem = 3 },
+		botas_couro = { nome = "Botas de couro", espaco = "Botas", tipo = "Botas", raridade = "Comum", ordem = 4 },
+	},
+	-- O que cada carta entrega na primeira entrada.
+	iniciais = {
+		Espada = { arma = "espada_enferrujada", escudo = "escudo_velho" },
+		Arco = { arma = "arco_madeira" },
+	},
 }
 
 local function no(ramo, id, nome, descricao, anterior, efeito, valor)
@@ -305122,7 +305144,8 @@ function Combate.iniciar(
 	local function prepararJogador(jogador: Player)
 		local function vestirArma(personagem: Model)
 			if not jogador:GetAttribute("ArmaInicial") then return end
-			Trajes.equipar(personagem, jogador:GetAttribute("Arma") or "Espada", jogador:GetAttribute("Escudo") == true)
+			Trajes.equipar(personagem, jogador:GetAttribute("Arma") or "Espada", jogador:GetAttribute("Escudo") == true,
+				jogador:GetAttribute("ArmaItem"), jogador:GetAttribute("EscudoItem"))
 		end
 		local function prepararPersonagem(personagem: Model)
 			local estado: Lutador = {
@@ -305569,7 +305592,9 @@ equipamento.Name = "Equipamento"
 equipamento.Parent = rede
 local vitrine = Instance.new("Folder")
 vitrine.Name = "Vitrine"
-for _, tipo in { "Espada", "Escudo", "Arco" } do Trajes.vitrine(tipo).Parent = vitrine end
+for tipo, item in { Espada = "espada_enferrujada", Escudo = "escudo_velho", Arco = "arco_madeira" } do
+	Trajes.vitrine(tipo, item).Parent = vitrine
+end
 vitrine.Parent = rede
 
 Trajes.vestir(vigia :: Model, "Vigia")
@@ -305785,7 +305810,6 @@ return Missao
 local Players = game:GetService("Players")
 local Trajes = require(script.Parent.Trajes)
 local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
-local armas: {[string]: boolean} = { Espada = true, Machado = true, Arco = true }
 local Missao = require(script.Parent.MissaoVigilia)
 local Travessias = require(script.Parent.Travessias)
 local Evolucao = require(script.Parent.Evolucao)
@@ -305869,14 +305893,28 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 		jogador:SetAttribute("BotasDisponiveis", (perfil.inventario[Missao.BOTAS] or 0) > 0)
 		jogador:SetAttribute("BotasEquipadas", Missao.estaComBotas(perfil))
 		jogador:SetAttribute("DefesaBotas", Missao.DEFESA_BOTAS)
-		jogador:SetAttribute("Arma", perfil.equipamentos.arma)
+		local slots = perfil.equipamentos
+		local arma = slots.arma and Catalogo.itens[slots.arma]
+		-- "Arma" é o tipo, usado na luta. "ArmaItem" é a peça em uso.
+		jogador:SetAttribute("ArmaItem", slots.arma)
+		jogador:SetAttribute("Arma", arma and arma.tipo)
+		jogador:SetAttribute("EscudoItem", slots.escudo)
+		jogador:SetAttribute("Escudo", slots.escudo ~= nil)
 		jogador:SetAttribute("ArmaInicial", perfil.armaInicial)
-		for id in armas do jogador:SetAttribute("Tem" .. id, (perfil.inventario[id] or 0) > 0) end
-		jogador:SetAttribute("TemEscudo", (perfil.inventario.Escudo or 0) > 0)
-		jogador:SetAttribute("Escudo", perfil.equipamentos.escudo == "Escudo")
+		local possui = {}
+		for id, quantidade in perfil.inventario do
+			if quantidade > 0 then table.insert(possui, id) end
+		end
+		table.sort(possui)
+		jogador:SetAttribute("Itens", table.concat(possui, ","))
 		Evolucao.publicar(jogador, perfil)
 		jogador:SetAttribute("Defesa", Missao.defesa(perfil) + Evolucao.bonus(perfil).Armadura)
 		jogador:SetAttribute("MissaoVigilia", perfil.missoes.vigilia)
+	end
+
+	local function vestirArmas(jogador: Player, personagem: Model)
+		Trajes.equipar(personagem, jogador:GetAttribute("Arma"), jogador:GetAttribute("Escudo") == true,
+			jogador:GetAttribute("ArmaItem"), jogador:GetAttribute("EscudoItem"))
 	end
 
 	local function carregar(jogador: Player)
@@ -305949,7 +305987,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 			if not PerfilPersonagem.escolherArma(perfil, id) then return end
 			ultimaTroca[jogador] = agora
 			publicar(jogador, perfil)
-			Trajes.equipar(personagem, id, perfil.equipamentos.escudo == "Escudo")
+			vestirArmas(jogador, personagem)
 			local raiz = personagem:FindFirstChild("HumanoidRootPart")
 			if raiz and raiz:IsA("BasePart") then raiz.Anchored = false end
 			return
@@ -305962,18 +306000,24 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent)
 			if not Missao.equipar(perfil, id, acao == "Equipar") then return end
 			montarBotas(personagem, Missao.estaComBotas(perfil))
 		else
-			if id == "Escudo" then
-				if slots.arma == "Arco" then return end
+			local item = Catalogo.itens[id]
+			if not item then return end
+			local arma = slots.arma and Catalogo.itens[slots.arma]
+			if item.espaco == "escudo" then
+				if arma and arma.tipo == "Arco" then return end
+				if acao == "Retirar" and slots.escudo ~= id then return end
 				slots.escudo = if acao == "Equipar" then id else nil
-			elseif armas[id] then
+			elseif item.espaco == "arma" then
 				-- Sempre há uma arma em uso. Para mudar, basta equipar outra.
 				if acao ~= "Equipar" then return end
-				if id == "Arco" and slots.escudo then return end
+				if item.tipo == "Arco" and slots.escudo then return end
 				slots.arma = id
 			else
 				return
 			end
-			Trajes.equipar(personagem, slots.arma or "Espada", slots.escudo == "Escudo")
+			publicar(jogador, perfil)
+			vestirArmas(jogador, personagem)
+			return
 		end
 		publicar(jogador, perfil)
 	end)
@@ -306026,6 +306070,7 @@ return Progresso
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[--!strict
 local Travessias = require(script.Parent.Travessias)
+local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local PerfilPersonagem = {}
 PerfilPersonagem.VERSAO = 2
@@ -306059,16 +306104,15 @@ function PerfilPersonagem.novo(): Dados
 	}
 end
 
--- Escolha única das cartas. A espada vem com o escudo e o arco ocupa as duas mãos.
-function PerfilPersonagem.escolherArma(dados: Dados, arma: unknown): boolean
-	if dados.armaInicial or (arma ~= "Espada" and arma ~= "Arco") then return false end
-	local id = arma :: string
-	dados.armaInicial = id
-	dados.inventario[id] = 1
-	dados.equipamentos.arma = id
-	if id == "Espada" then
-		dados.inventario.Escudo = 1
-		dados.equipamentos.escudo = "Escudo"
+-- Escolha única das cartas. Entrega as peças iniciais, já equipadas.
+function PerfilPersonagem.escolherArma(dados: Dados, tipo: unknown): boolean
+	if dados.armaInicial or typeof(tipo) ~= "string" then return false end
+	local pecas = Catalogo.iniciais[tipo]
+	if not pecas then return false end
+	dados.armaInicial = tipo
+	for espaco, id in pecas do
+		dados.inventario[id] = 1
+		dados.equipamentos[espaco] = id
 	end
 	return true
 end
@@ -306375,6 +306419,33 @@ local laminas: { [string]: { Vector3 } } = {
 	Machado = { v(.75,1.45,0), v(1.24,2.8,0) },
 }
 
+-- Aparência de cada peça sobre a mesma malha: cor, material e brilho.
+type Acabamento = { [string]: { any } }
+local corroido, madeira = Enum.Material.CorrodedMetal, Enum.Material.Wood
+local acabamentos: { [string]: Acabamento } = {
+	espada_enferrujada = {
+		Lamina = { rgb(142,122,108), corroido }, Ferragem = { rgb(84,62,50), corroido },
+		Joia = { rgb(60,48,42), corroido }, Cabo = { rgb(70,54,42), Enum.Material.Leather },
+	},
+	arco_madeira = {
+		Braco = { rgb(134,100,66), madeira }, Punho = { rgb(120,88,58), madeira },
+		Couro = { rgb(98,80,58), pano }, Ferragem = { rgb(98,80,58), pano },
+	},
+	escudo_velho = {
+		Aro = { rgb(74,70,68), Enum.Material.Metal }, Emblema = { rgb(62,46,34), madeira },
+		Face = { rgb(112,82,56), Enum.Material.WoodPlanks }, Costas = { rgb(88,64,44), madeira },
+	},
+}
+
+local function acabar(modelo: Model, item: string?)
+	local pecas = item and acabamentos[item]
+	if not pecas then return end
+	for _, parte in modelo:GetDescendants() do
+		local a = parte:IsA("MeshPart") and pecas[parte:GetAttribute("Peca") or parte.Name]
+		if a then parte.Color, parte.Material, parte.Reflectance = a[1], a[2], 0 end
+	end
+end
+
 local function solda(base: BasePart, parte: BasePart)
 	local junta = Instance.new("WeldConstraint")
 	junta.Part0, junta.Part1 = base, parte
@@ -306384,13 +306455,14 @@ end
 local function colocar(destino: Instance, molde: string, nome: string, base: BasePart, pose: CFrame): BasePart
 	local original = (armas:FindFirstChild(molde) :: Instance):FindFirstChild(nome) :: BasePart
 	local parte = original:Clone()
+	parte:SetAttribute("Peca", nome)
 	parte.CFrame = base.CFrame * pose * original.CFrame
 	solda(base, parte)
 	parte.Parent = destino
 	return parte
 end
 
-local function escudoDaCosta(modelo: Model)
+local function escudoDaCosta(modelo: Model, item: string?)
 	local braco = membro(modelo,"LeftLowerArm","Left Arm")
 	if not braco then return end
 	local escudo = Instance.new("Model")
@@ -306402,6 +306474,8 @@ local function escudoDaCosta(modelo: Model)
 	for _, nome in { "Aro", "Face", "Costas", "Emblema" } do
 		colocar(escudo, "Escudo", nome, braco, centro)
 	end
+	acabar(escudo, item)
+	escudo:SetAttribute("Item", item)
 	escudo.PrimaryPart = escudo:FindFirstChild("Aro") :: BasePart
 	escudo.Parent = modelo
 end
@@ -306442,7 +306516,7 @@ local function arco(arma: Model, cabo: BasePart)
 	end
 end
 
-local function montar(modelo: Model, tipo: string): Motor6D?
+local function montar(modelo: Model, tipo: string, item: string?): Motor6D?
 	local r6 = modelo:FindFirstChild("Right Arm") ~= nil
 	-- O arco vai na mão esquerda. A direita puxa a corda.
 	local lado = if tipo == "Arco" then "Left" else "Right"
@@ -306451,7 +306525,7 @@ local function montar(modelo: Model, tipo: string): Motor6D?
 	local anterior = modelo:FindFirstChild("Espada de guarda")
 	if anterior then
 		local motor = anterior:FindFirstChild("Empunhadura da espada",true)
-		if anterior:GetAttribute("Tipo") == tipo and motor and motor:IsA("Motor6D") and motor.Part0 == mao then
+		if anterior:GetAttribute("Tipo") == tipo and anterior:GetAttribute("Item") == item and motor and motor:IsA("Motor6D") and motor.Part0 == mao then
 			return motor
 		end
 		anterior:Destroy()
@@ -306465,6 +306539,7 @@ local function montar(modelo: Model, tipo: string): Motor6D?
 	-- A animação procura este mesmo ponto de montagem para todas as armas.
 	arma.Name = "Espada de guarda"
 	arma:SetAttribute("Tipo",tipo)
+	arma:SetAttribute("Item",item)
 	local por = oficina(arma)
 	local cabo = por(mao,"Eixo da pega",v(.2,1,.2),pose,sola,pano,"livre")
 	cabo.Transparency = 1
@@ -306479,6 +306554,7 @@ local function montar(modelo: Model, tipo: string): Motor6D?
 		ponto("Base", cabo, laminas[molde][1])
 		ponto("Ponta", cabo, laminas[molde][2])
 	end
+	acabar(arma, item)
 	local junta = Instance.new("Motor6D")
 	junta.Name = "Empunhadura da espada"
 	junta.Part0, junta.Part1, junta.C0 = mao,cabo,pose
@@ -306487,23 +306563,24 @@ local function montar(modelo: Model, tipo: string): Motor6D?
 	return junta
 end
 
-function Trajes.equipar(modelo: Model, arma: string, escudo: boolean): Motor6D?
+-- Sem as peças, usa o acabamento original das malhas, como no cavaleiro da vila.
+function Trajes.equipar(modelo: Model, arma: string, escudo: boolean, itemArma: string?, itemEscudo: string?): Motor6D?
 	if arma~="Espada" and arma~="Adaga" and arma~="Machado" and arma~="Arco" then return nil end
 	local anterior = modelo:FindFirstChild("Escudo da costa")
 	local braco = membro(modelo,"LeftLowerArm","Left Arm")
 	if anterior then
 		local junta = anterior:FindFirstChildWhichIsA("WeldConstraint",true)
-		if not escudo or arma=="Arco" or not junta or junta.Part0~=braco then
+		if not escudo or arma=="Arco" or not junta or junta.Part0~=braco or anterior:GetAttribute("Item")~=itemEscudo then
 			anterior:Destroy()
 			anterior = nil
 		end
 	end
-	if escudo and arma~="Arco" and not anterior then escudoDaCosta(modelo) end
-	return montar(modelo,arma)
+	if escudo and arma~="Arco" and not anterior then escudoDaCosta(modelo,itemEscudo) end
+	return montar(modelo,arma,itemArma)
 end
 
 -- Cópia parada da arma, para o cliente mostrar nas cartas.
-function Trajes.vitrine(tipo: string): Model
+function Trajes.vitrine(tipo: string, item: string?): Model
 	local modelo = Instance.new("Model")
 	modelo.Name = tipo
 	local cabo = Instance.new("Part")
@@ -306517,11 +306594,12 @@ function Trajes.vitrine(tipo: string): Model
 			colocar(modelo, tipo, parte.Name, cabo, cf())
 		end
 	end
-	for _, item in modelo:GetDescendants() do
-		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
-			item:Destroy()
-		elseif item:IsA("BasePart") then
-			item.Anchored, item.CanCollide, item.CanTouch, item.CanQuery = true, false, false, false
+	acabar(modelo, item)
+	for _, objeto in modelo:GetDescendants() do
+		if objeto:IsA("JointInstance") or objeto:IsA("WeldConstraint") then
+			objeto:Destroy()
+		elseif objeto:IsA("BasePart") then
+			objeto.Anchored, objeto.CanCollide, objeto.CanTouch, objeto.CanQuery = true, false, false, false
 		end
 	end
 	return modelo
