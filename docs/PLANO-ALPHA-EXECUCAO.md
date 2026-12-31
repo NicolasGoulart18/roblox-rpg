@@ -20,7 +20,7 @@ Até a Alpha, salvo revisão explícita de escopo pelo proprietário, não imple
 
 ## 2. Regras de execução e contexto
 
-- Flávia permanece agente principal (Construtor). Trabalha sozinha por padrão, com até um subagente simultâneo: Mundo_UI ou Revisor. Os nove perfis antigos ficam recuperáveis no Git; não mantê-los ativos em paralelo.
+- Flávia (Codex) e Sabrina (Claude Code) são orquestradoras e se revezam, uma por vez, conforme o AGENTS.md (decisão do proprietário em 31/12/2026). Cada uma trabalha sozinha por padrão, com até um subagente simultâneo: Mundo_UI ou Revisor. Os nove perfis antigos ficam recuperáveis no Git; não mantê-los ativos em paralelo.
 - Mundo_UI: Terrain, modelos, iluminação e interface. Revisor: somente leitura, no máximo cinco problemas concretos, obrigatório em alterações de remotes, dano/recompensas, inventário e persistência. A função de auditor não é uma garantia técnica de isolamento: quando necessário, use modo de leitura apropriado.
 - Não gastar turnos com nomes no Habblaud. Se o papel personalizado não carregar, registrar o bloqueio em uma linha; não reiniciar investigações extensas.
 - Executar uma etapa por vez. No início, plano curto de até dez linhas. A autorização para a etapa corrente permite implementar, testar e corrigir sem perguntar a cada detalhe. Parar nos gates explícitos de aceite, necessidade de ação manual, risco fora do escopo, alterações locais inesperadas ou repetição de falha após duas tentativas.
