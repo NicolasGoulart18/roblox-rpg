@@ -82,10 +82,10 @@ Players.PlayerAdded:Connect(vestirJogador)
 for _, jogador in Players:GetPlayers() do vestirJogador(jogador) end
 
 local progresso = Progresso.iniciar(prompt, equipamento, carga, bau)
-Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defesa, progresso.emMissao, chefe, bichos)
+local combate = Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defesa, progresso.emMissao, chefe, bichos)
 Lugares.iniciar(rede, progresso.premiar, function(personagem, pose, contato, duracao)
 	controle:FireAllClients("Pose", personagem, pose, workspace:GetServerTimeNow(), contato, duracao)
-end)
+end, progresso.cobrar, combate.enfrentar)
 local ferreiro = ilha:FindFirstChild("Ferreiro", true)
 if ferreiro and ferreiro:IsA("Model") then Forja.iniciar(rede, ferreiro, progresso.juntar) end
 local moldeDoBau, esconderijos = modelos:FindFirstChild("Baú perdido"), ilha:FindFirstChild("Esconderijos")

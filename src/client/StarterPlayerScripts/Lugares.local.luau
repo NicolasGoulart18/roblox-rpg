@@ -109,6 +109,8 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	Luta = function() return "Agora não", "Espere a briga acabar e tente de novo." end,
 	Ocupada = function() return "Cama ocupada", "Alguém já está dormindo aqui." end,
 	Bigorna = function(s) return "Serviço feito", "O ferreiro terá mais trabalho em " .. quanto(s) .. "." end,
+	Gaveta = function(s) return "Já revirada", "Dê " .. quanto(s) .. " para o dono guardar mais alguma coisa." end,
+	GavetaOcupada = function() return "Agora não", "Tem alguém mexendo nas coisas desta casa." end,
 	Bau = function(s) return "Baú vazio", "Volte em " .. quanto(s) .. "." end,
 }
 function ACOES.Recusa(ponto, _, dados)
@@ -205,6 +207,60 @@ function ACOES.Bau(ponto, prompt, dados)
 	girar(tampa, fechada, -78, 0, 0.4)
 	prompt.Enabled = true
 	tampas[tampa] = nil
+end
+
+-- GAVETAS: uma delas desliza, mostra o que tinha e fecha sozinha.
+local gavetas: { [Instance]: boolean } = {}
+function ACOES.Revirar(ponto)
+	local comoda = ponto.Parent
+	local gaveta = comoda and comoda:FindFirstChild("Gaveta " .. math.random(1, 3))
+	if not comoda or not gaveta or not gaveta:IsA("BasePart") or gavetas[comoda] then return end
+	gavetas[comoda] = true
+	local fechada = gaveta.CFrame
+	Efeitos.som("Cravar", ponto.Position, 0.7)
+	-- A frente da cômoda é o lado em que fica o ponto de uso.
+	local frente = ponto.CFrame.LookVector
+	if frente:Dot(ponto.Position - fechada.Position) < 0 then frente = -frente end
+	TweenService:Create(gaveta, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = fechada + frente * 0.85 }):Play()
+	task.wait(4.5)
+	if gaveta.Parent then
+		TweenService:Create(gaveta, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { CFrame = fechada }):Play()
+		task.wait(0.4)
+	end
+	gavetas[comoda] = nil
+end
+
+function ACOES.Gaveta(ponto, _, dados)
+	local onde = ponto.Position + Vector3.new(0, 1.2, 0)
+	if dados.moedas == 0 then
+		Efeitos.som("Bloqueio", onde, 0.7)
+		recado("Gaveta vazia", "Só meias velhas e poeira.")
+		return
+	end
+	Efeitos.som("Tchim", onde, 1.25)
+	Brilhos.centelhas(onde, OURO, 18, 0.5, 1.2)
+	Efeitos.recompensa(onde, { xp = 0, moedas = dados.moedas })
+	recado("Na surdina!", if dados.moedas == 1 then "1 moeda para a sua bolsa." else dados.moedas .. " moedas para a sua bolsa.")
+end
+
+function ACOES.Flagrante(ponto, _, dados)
+	Efeitos.som("Alerta", ponto.Position, 1)
+	Efeitos.tremer(0.35)
+	recado("Pego no flagra!", "O " .. string.lower(dados.nome):gsub("Ã", "ã") .. " viu você. Lute ou fuja!")
+end
+
+function ACOES.Rendicao(ponto, _, dados)
+	local onde = meuCorpo() or ponto.Position
+	Efeitos.som("Tchim", onde, 0.9)
+	Brilhos.aneis(onde - Vector3.new(0, 2.8, 0), OURO, 7, 2)
+	if dados.achou then Efeitos.recompensa(ponto.Position + Vector3.new(0, 1.2, 0), { xp = 0, moedas = dados.moedas }) end
+	recado("Ele se rendeu!", if dados.moedas > 0 then "O que você achou na gaveta é seu." else "Pena que a gaveta não deu nada.")
+end
+
+function ACOES.Devolucao(ponto, _, dados)
+	Efeitos.som("Bloqueio", meuCorpo() or ponto.Position, 0.6)
+	local sumiu = if dados.moedas == 0 then "" elseif dados.moedas == 1 then "A moeda voltou para o dono. " else "As " .. dados.moedas .. " moedas voltaram para o dono. "
+	recado("O dono levou a melhor", sumiu .. "Ele não fala com você por " .. quanto(dados.raiva) .. ".")
 end
 
 -- Já sentado, os outros assentos param de chamar e sobra o que dá para fazer dali, como comer.

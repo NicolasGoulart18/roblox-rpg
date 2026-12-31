@@ -60,7 +60,8 @@ local function inimigoPerto(raiz: BasePart, alcance: number): BasePart?
 	for _, inimigo in CollectionService:GetTagged("InimigoVigilia") do
 		local corpo = inimigo:FindFirstChild("HumanoidRootPart")
 		local vida = inimigo:FindFirstChildOfClass("Humanoid")
-		if corpo and corpo:IsA("BasePart") and vida and vida.Health > 0 then
+		local ladrao = inimigo:GetAttribute("Ladrao")
+		if corpo and corpo:IsA("BasePart") and vida and vida.Health > 0 and (not ladrao or ladrao == jogador.UserId) then
 			local d = (corpo.Position - raiz.Position).Magnitude
 			if d < distancia then perto, distancia = corpo, d end
 		end
@@ -241,6 +242,8 @@ local malhoAlto = pose(giro(7,-16,0), giro(114,0,10), giro(26,0,-8), CFrame.iden
 local malhoBaixo = pose(giro(-14,10,0), giro(54,0,-10), giro(34,0,-8), CFrame.identity, 10,-10, 0, 34)
 malhoAlto.RightWrist, malhoBaixo.RightWrist = giro(-45,0,0), giro(-110,0,0)
 local maos = pose(giro(-5,0,0), giro(40,0,-4), giro(62,0,4), CFrame.identity, 0,0, 24, 34)
+-- Mãos ao alto, de quem se rende.
+local rendido = pose(CFrame.new(0,-0.12,0)*giro(-6,0,0), giro(158,0,20), giro(158,0,-20), CFrame.identity, 3,-3, 34, 34)
 local cortes: { [string]: { Pose } } = {
 	Malhar = { malhoAlto, malhoBaixo, malhoBaixo },
 	Talho = { alto, centro, baixo },
@@ -360,6 +363,9 @@ local function amostra(acao: Canal, t: number): (Pose, Pose, number, number)
 	end
 	if nome == "Tonto" then
 		return tonto, guarda, 0.12+0.12*math.sin(t*9), suave(t/contato)*suave((acao.duracao-t)/0.25)
+	end
+	if nome == "Rendido" then
+		return rendido, rendido, 0, suave(t/contato)*suave((acao.duracao-t)/0.5)
 	end
 	if nome == "Receber" then
 		return maos, maos, 0, suave(t/contato)*suave((acao.duracao-t)/0.25)

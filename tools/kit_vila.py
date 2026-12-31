@@ -352,3 +352,27 @@ def linha(*pts):
             if a<=x<=b: return p+(q-p)*(x-a)/(b-a)
         return pts[0][1] if x<pts[0][0] else pts[-1][1]
     return f
+
+def plaster(x1,x2,z1,z2,y,d):
+    # Painéis curtos para a textura não esticar.
+    n=max(1,round((x2-x1)/5.2)); m=max(1,round((z2-z1)/5.2))
+    for i in range(n):
+        for j in range(m):
+            w,h=(x2-x1)/n,(z2-z1)/m
+            box(x1+(i+.5)*w,y,z1+(j+.5)*h,w,d,h,lime)
+
+def framed(x1,x2,z1,z2,cols,both=True):
+    plaster(x1,x2,z1,z2,.2,.5)
+    for y in ((-.12,.52) if both else (-.12,)):
+        for x in cols: beam((x,y,z1),(x,y,z2),.48,.36)
+        for z in (z1+.22,z2-.22): box((x1+x2)/2,y-.02*(1 if y<0 else -1),z,x2-x1,.42,.46,wood)
+
+def planks(x1,x2,y1,y2,top,th=.35):
+    n=round((y2-y1)/1.15); d=(y2-y1)/n
+    for r in range(n):
+        a=x1
+        while x2-a>.1:
+            b=min(x2,a+rng.uniform(5,9))
+            if x2-b<2: b=x2
+            box((a+b)/2,y1+(r+.5)*d,top-th/2-rng.uniform(0,.025),b-a-.03,d-.03,th,oak)
+            a=b

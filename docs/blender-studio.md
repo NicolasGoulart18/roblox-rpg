@@ -176,6 +176,19 @@ Gerar com `tools/caminho.py` e saída em `.evidencias-alpha05.tmp/Caminho` (`--r
 | Ruina_Coluna | 600 | 135849930819315 |
 | Placa | 400 | 139096609861206 |
 
+## Casa aberta (31/12/2026)
+
+Gerar com `tools/casa_aberta.py` e saída em `.evidencias-alpha05.tmp/CasaAberta` (`--render` cria três prévias). Substitui o `Corpo` de CasaA e mantém o telhado de `tools/vila.py`. Ponto (x, y, z) do Blender fica em (1,1375 − x, z − 9,85, y + 1,725) no espaço da casa. A gaveta é uma malha só, repetida em z 0,96, 2,13 e 3,3. `plaster`, `framed` e `planks` passaram de `estalagem.py` para `tools/kit_vila.py`. Dentro das paredes há chapas opacas finas, porque a câmera ignora peças transparentes.
+
+| Malha | Triângulos | ID |
+|---|---|---|
+| CasaAberta_Casca | 5.500 | 122925343480820 |
+| CasaAberta_Interior | 1.648 | 81279119006544 |
+| CasaAberta_Moveis | 1.152 | 113430034711088 |
+| CasaAberta_Gaveta | 116 | 81870436771506 |
+
+Ao copiar acessórios de um boneco para outro, apagar o `AccessoryRigidConstraint` antigo: ele continua preso à pessoa de origem e arrasta a cópia.
+
 ## Prévia descartável
 
 1. Confirmar Ilhas.rbxlx local no MCP e 355 descendentes na forja original. Iniciar Play local. Registrar a base antes da transferência. Nunca executar a prévia em Edit ou servidor.

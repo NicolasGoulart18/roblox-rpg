@@ -5,6 +5,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
+local Casas = require(script.Parent.Casas)
 
 local Lugares = {}
 local ETIQUETA = "UsoVigilia"
@@ -16,11 +17,13 @@ local REGRAS = Catalogo.lugares
 type Estado = { livreEm: { [string]: number }, ocupadoAte: number, golpes: number, feridoEm: number }
 type Uso = (jogador: Player, estado: Estado, personagem: Model, humanoide: Humanoid, raiz: BasePart, prompt: ProximityPrompt) -> ()
 
-function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, animar: (Model, string, number, number) -> ())
+function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, animar: (Model, string, number, number) -> (),
+	cobrar: (Player, number) -> number, lutar: Casas.Luta)
 	local aviso = Instance.new("RemoteEvent")
 	aviso.Name = "Lugar"
 	aviso.Parent = rede
 	local sorte = Random.new()
+	local casas = Casas.iniciar(aviso, premiar, cobrar, lutar)
 	local estados: { [Player]: Estado } = {}
 
 	-- Quanto falta para usar de novo. Zero quando já pode.
@@ -111,6 +114,22 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		if not premiar(jogador, moedas) then return end
 		estado.livreEm[chave] = os.clock() + REGRAS.bau.espera
 		aviso:FireClient(jogador, "Bau", prompt, { moedas = moedas, espera = REGRAS.bau.espera })
+	end
+
+	function USOS.Gaveta(jogador, estado, personagem, humanoide, raiz, prompt)
+		local chave = chaveDe(prompt)
+		local resta = falta(estado, chave)
+		if resta > 0 then recusar(jogador, prompt, "Gaveta", resta) return end
+		if humanoide.Sit then return end
+		local pode, motivo = casas.podeRevirar(prompt, raiz.Position)
+		if not pode then
+			if motivo then recusar(jogador, prompt, motivo) end
+			return
+		end
+		estado.livreEm[chave] = os.clock() + REGRAS.gaveta.espera
+		estado.ocupadoAte = os.clock() + REGRAS.gaveta.tempo
+		animar(personagem, "Receber", 0.2, REGRAS.gaveta.tempo + 0.3)
+		casas.revirar(jogador, prompt, function() return sorte:NextNumber() end)
 	end
 
 	local function ligar(prompt: Instance)

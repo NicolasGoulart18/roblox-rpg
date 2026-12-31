@@ -59,6 +59,10 @@ Também da conta Roblox, com o mesmo uso por ID: Capacete de Bloxal, o Bárbaro 
 
 Também da conta Roblox, com o mesmo uso por ID. Os dois usam as Calças de motocicleta marrom e as Botas militares pretas já creditadas. Estalajadeiro: Curto e elegante marrom (6993758617), Bigode do Mestre do Disfarce (987022351) e Moletom tricotado bege (6984769289). Ferreiro: Coque Masculino (343584973), recolorido, Barba do Bárbaro (3131065332) e Camiseta básica cinza (9112474888). Aventais, martelo, caneca e pano são próprios, feitos com peças nativas.
 
+## Roupas dos donos das casas
+
+Só peças já creditadas acima, algumas recoloridas, com as Calças de motocicleta marrom, as Botas militares pretas e o Moletom tricotado bege. Tecelão: Curto e elegante marrom e Bigode do Mestre do Disfarce. Pescador: Coque Masculino e Barba do Bárbaro. Lenhador: Coque Masculino, Barba do Andrew e Jaqueta de couro com colarinho marrom. Casa, móveis e gavetas são malhas próprias.
+
 ## Ambientação, bichos da mata e sons do lugar
 
 - Lobo e slime: malhas geradas para este projeto com a ferramenta de geração do Roblox Studio (modelos 138205849982815 e 76491499987988). O lobo foi alongado e ganhou ossos próprios. A textura do slime foi descartada; cor, olhos e núcleo são próprios.

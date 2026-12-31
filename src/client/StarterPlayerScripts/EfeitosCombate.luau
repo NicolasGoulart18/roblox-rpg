@@ -615,11 +615,19 @@ local function barra(instancia: Instance)
 		TweenService:Create(perda, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0.22), { Size = parte }):Play()
 		if humanoide.Health <= 0 then Debris:AddItem(placa, 0.6) end
 	end
-	humanoide.HealthChanged:Connect(atualizar)
+	local mudou = humanoide.HealthChanged:Connect(atualizar)
 	atualizar()
-	instancia.Destroying:Once(function() placa:Destroy() end)
-	instancia.AncestryChanged:Connect(function()
+	local sumiu = instancia.Destroying:Once(function() placa:Destroy() end)
+	-- O dono da casa deixa de ser inimigo quando a briga acaba.
+	local saida: RBXScriptConnection
+	saida = CollectionService:GetInstanceRemovedSignal("InimigoVigilia"):Connect(function(quem)
+		if quem == instancia then placa:Destroy() end
+	end)
+	local mudouDeLugar = instancia.AncestryChanged:Connect(function()
 		if not instancia:IsDescendantOf(workspace) then placa:Destroy() end
+	end)
+	placa.Destroying:Once(function()
+		for _, c in { mudou, sumiu, saida, mudouDeLugar } do c:Disconnect() end
 	end)
 end
 CollectionService:GetInstanceAddedSignal("InimigoVigilia"):Connect(function(i) task.spawn(barra, i) end)

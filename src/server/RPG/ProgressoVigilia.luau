@@ -348,6 +348,14 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			publicar(jogador, perfil)
 			return true
 		end,
+		-- Dinheiro devolvido ao dono da casa. Devolve quanto saiu da bolsa.
+		cobrar = function(jogador: Player, moedas: number): number
+			local perfil = perfis[jogador]
+			if not perfil then return 0 end
+			local saida = Missao.cobrar(perfil, moedas)
+			if saida > 0 then publicar(jogador, perfil) end
+			return saida
+		end,
 		-- Baú achado no mapa. O lugar e a vez já foram conferidos em BausEscondidos.
 		abrirEscondido = function(jogador: Player, tipo: number): Missao.Premio?
 			local perfil = perfis[jogador]

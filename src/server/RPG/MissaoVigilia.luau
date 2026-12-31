@@ -160,6 +160,14 @@ function Missao.tipoDeEscondido(sortear: () -> number): number
 end
 
 -- Prêmio de um baú escondido. Quem chama garante que cada baú só abre uma vez.
+-- Tira moedas sem deixar a bolsa negativa. Devolve quanto saiu.
+function Missao.cobrar(perfil: Perfil, moedas: number): number
+	if moedas ~= moedas or moedas <= 0 then return 0 end
+	local saida = math.min(perfil.saldos.moedas, math.floor(moedas))
+	perfil.saldos.moedas -= saida
+	return saida
+end
+
 function Missao.abrirEscondido(perfil: Perfil, tipo: number, sortear: () -> number): Premio?
 	local regra = ESCONDIDOS[tipo]
 	if not regra or not perfil.armaInicial then return nil end

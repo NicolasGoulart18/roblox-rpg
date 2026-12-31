@@ -2,6 +2,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Trajes = require(script.Parent.Trajes)
+local Caminho = require(script.Parent.Caminho)
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local Combate = {}
@@ -64,12 +65,16 @@ local SEQUENCIAS: { [string]: { Ataque } } = {
 	chefe = { ATAQUES.Varrer, ATAQUES.Volta, ATAQUES.Rachar, ATAQUES.Varrer, ATAQUES.Volta, ATAQUES.Soco },
 	lobo = { ATAQUES.Mordida, ATAQUES.Mordida, ATAQUES.Bote },
 	slime = { ATAQUES.Pulo, ATAQUES.Pulo, ATAQUES.Esborracho },
+	morador = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 }
 local TEMPO_DO_SALTO = 0.28
 -- Os bichos rondam um pedaço de mata em terreno inclinado. A folga de altura é maior que a dos pontos planos.
 local RAIO_DOS_BICHOS, ALTURA_DOS_BICHOS = 22, 16
 local ALTURA_COMUM = 7
 local RAIO_DA_ARENA = 36
+-- Quem sai deste raio em volta da casa fugiu da briga.
+local RAIO_DA_CASA = 26
+local PRAZO_DA_BRIGA = 75 -- segundos; depois disso o ladrão perde
 local RUGIDO = { contato = 0.55, duracao = 1.7 }
 
 type Lutador = {
@@ -112,6 +117,8 @@ type Inimigo = {
 	passeioApos: number,
 }
 
+type Briga = { ladrao: Player, personagem: Model, andar: Caminho.Andar, ate: number, aoFim: ("venceu" | "perdeu") -> () }
+
 type Zona = {
 	tipo: string,
 	localidade: Model,
@@ -121,6 +128,7 @@ type Zona = {
 	altura: number,
 	inimigo: Inimigo?,
 	novoApos: number,
+	briga: Briga?, -- só nas casas: quem o dono flagrou
 }
 
 local function bonus(jogador: Player, nome: string): number
@@ -271,14 +279,19 @@ function Combate.iniciar(
 		end
 	end
 
+	-- O dono da casa só existe na luta para quem ele flagrou.
+	local function podeFerir(jogador: Player, zona: Zona): boolean
+		return zona.tipo ~= "morador" or (zona.briga ~= nil and zona.briga.ladrao == jogador)
+	end
+
 	-- A ação trava em um único alvo. O contato revalida a mesma instância.
-	local function maisProximo(posicao: Vector3): (Zona?, Inimigo?)
+	local function maisProximo(jogador: Player, posicao: Vector3): (Zona?, Inimigo?)
 		local zona: Zona? = nil
 		local alvo: Inimigo? = nil
 		local distancia = math.huge
 		for _, candidata in zonas do
 			local npc = candidata.inimigo
-			if npc and npc.humanoide.Health > 0 and npc.modelo.Parent then
+			if npc and npc.humanoide.Health > 0 and npc.modelo.Parent and podeFerir(jogador, candidata) then
 				local d = (posicao - npc.raiz.Position).Magnitude
 				if d < distancia then
 					zona, alvo, distancia = candidata, npc, d
@@ -289,12 +302,12 @@ function Combate.iniciar(
 	end
 
 	-- Primeiro inimigo vivo na linha da mira, até a distância dada.
-	local function naMira(saida: Vector3, direcao: Vector3, distancia: number): (Zona?, Inimigo?)
+	local function naMira(jogador: Player, saida: Vector3, direcao: Vector3, distancia: number): (Zona?, Inimigo?)
 		local zona: Zona?, alvo: Inimigo? = nil, nil
 		local perto = distancia
 		for _, candidata in zonas do
 			local npc = candidata.inimigo
-			if npc and npc.humanoide.Health > 0 and npc.modelo.Parent then
+			if npc and npc.humanoide.Health > 0 and npc.modelo.Parent and podeFerir(jogador, candidata) then
 				local ate = npc.raiz.Position + Vector3.new(0, 0.3, 0) - saida
 				local avanco = ate:Dot(direcao)
 				local folga = if candidata.tipo == "chefe" then FOLGA_DO_CHEFE else FOLGA_DA_MIRA
@@ -321,6 +334,21 @@ function Combate.iniciar(
 		atual.aviso.Enabled = false
 		atual.contorno.Enabled = false
 		controle:FireAllClients("Cancelar", atual.modelo)
+	end
+
+	-- Fim da briga na casa: guarda a arma, deixa de ser alvo e volta à rotina.
+	local function encerrarBriga(zona: Zona, atual: Inimigo, resultado: "venceu" | "perdeu")
+		local briga = zona.briga
+		if not briga then return end
+		zona.briga, zona.inimigo = nil, nil
+		cancelarGolpe(atual)
+		atual.modelo:RemoveTag("InimigoVigilia")
+		local arma = atual.modelo:FindFirstChild("Espada de guarda")
+		if arma then arma:Destroy() end
+		atual.humanoide:MoveTo(atual.raiz.Position)
+		atual.humanoide.Health = atual.humanoide.MaxHealth
+		if resultado == "venceu" then animar(atual.modelo, "Rendido", 0.25, 4, nil) end
+		briga.aoFim(resultado)
 	end
 
 	local function atordoar(atual: Inimigo, tempo: number)
@@ -610,7 +638,7 @@ function Combate.iniciar(
 			controle:FireClient(jogador, "Sem fôlego")
 			return
 		end
-		local zona, atual = maisProximo(raiz.Position)
+		local zona, atual = maisProximo(jogador, raiz.Position)
 		local evadir = pedido == "Esquivar" or pedido == "Rolar"
 		local percurso: Vector3? = nil
 		local frente = rumo(frentePedida) or rumo(raiz.CFrame.LookVector) or Vector3.zAxis
@@ -687,6 +715,10 @@ function Combate.iniciar(
 				local dano = status.dano * golpe.forca * (1 + bonus(jogador, "DanoExtra") / 100)
 				if critico then dano *= 1.5 end
 				dano = math.round(dano * 10) / 10
+				-- O dono da casa se rende com um fio de vida.
+				local morador = zona.tipo == "morador"
+				local rendeu = morador and dano >= vidaAntes - 1
+				if rendeu then dano = math.max(0.1, vidaAntes - 1) end
 				atual.humanoide:TakeDamage(dano)
 				if atual.humanoide.Health >= vidaAntes then
 					controle:FireClient(jogador, "Golpe sem efeito")
@@ -696,8 +728,8 @@ function Combate.iniciar(
 				local patrulha = emPatrulha(jogador)
 				local antes = atual.contribuicoes[jogador]
 				-- Bicho vale XP para qualquer um, com ou sem missão.
-				if Catalogo.inimigos[zona.tipo].bicho or ((zona.localidade == encontro or patrulha)
-					and (not podeContribuir or podeContribuir(jogador))) then
+				if not morador and (Catalogo.inimigos[zona.tipo].bicho or ((zona.localidade == encontro or patrulha)
+					and (not podeContribuir or podeContribuir(jogador)))) then
 					atual.contribuicoes[jogador] = {
 						personagem = estado.personagem, patrulha = patrulha,
 						dano = (if antes then antes.dano else 0) + vidaAntes - math.max(0, atual.humanoide.Health),
@@ -705,7 +737,7 @@ function Combate.iniciar(
 				end
 				local pesado = golpe == PESADO or golpe == RIPOSTA
 				local forte = pesado or golpe == TIRO_FORTE or golpe.nome == "Martelo"
-				if atual.humanoide.Health > 0 then
+				if atual.humanoide.Health > 0 and not rendeu then
 					-- O golpe pesado e a riposta interrompem o ataque rápido. O forte continua.
 					if pesado and atual.atacando and not atual.golpeForte then
 						atordoar(atual, 0.9)
@@ -722,7 +754,7 @@ function Combate.iniciar(
 				controle:FireAllClients("Impacto", "Acerto", atual.raiz.Position:Lerp(raizContato.Position, 0.2), {
 					alvo = atual.modelo, autor = estado.personagem, forte = forte, critico = critico, dano = dano,
 				})
-				if atual.humanoide.Health <= 0 then creditarVitoria(zona, atual) end
+				if rendeu then encerrarBriga(zona, atual, "venceu") elseif atual.humanoide.Health <= 0 then creditarVitoria(zona, atual) end
 			end
 			animar(estado.personagem, golpe.nome, golpe.contato * ritmo, golpe.duracao * ritmo, function()
 				local raizContato = lutando()
@@ -742,7 +774,7 @@ function Combate.iniciar(
 					-- O corpo leva um instante para virar, mas ninguém atira pelas costas.
 					if horizontal(pedida).Magnitude < 0.3 or horizontal(pedida).Unit:Dot(horizontal(olhar).Unit) > -0.2 then direcao = pedida end
 				end
-				zona, atual = naMira(saida, direcao, alcance)
+				zona, atual = naMira(jogador, saida, direcao, alcance)
 				local noAlvo = zona ~= nil and atual ~= nil and emCombate(zona, raizContato.Position, zona.raio)
 					and emCombate(zona, atual.raiz.Position, zona.raio + 1) and emVista(raizContato, atual.raiz)
 				local destino = saida + direcao * 90
@@ -755,7 +787,8 @@ function Combate.iniciar(
 						destino = batida.Position
 						cravar = batida.Material ~= Enum.Material.Water
 						local dono = batida.Instance:FindFirstAncestorOfClass("Model")
-						if dono and dono:HasTag("InimigoVigilia") then
+						local ladrao = dono and dono:GetAttribute("Ladrao")
+						if dono and dono:HasTag("InimigoVigilia") and (not ladrao or ladrao == jogador.UserId) then
 							controle:FireClient(jogador, "Longe demais • aproxime-se para acertar")
 						end
 					end
@@ -860,6 +893,16 @@ function Combate.iniciar(
 	end
 
 	local function atualizarInimigo(zona: Zona, atual: Inimigo, agora: number)
+		local briga = zona.briga
+		if briga then
+			local _, raiz = vivo(briga.ladrao.Character)
+			local ficha = lutadores[briga.ladrao]
+			if agora >= briga.ate or not raiz or not ficha or ficha.personagem ~= briga.personagem or not atual.modelo.Parent
+				or not emCombate(zona, raiz.Position, zona.raio) or not emCombate(zona, atual.raiz.Position, zona.raio + 1) then
+				encerrarBriga(zona, atual, "perdeu")
+				return
+			end
+		end
 		if atual.humanoide.Health <= 0 then
 			creditarVitoria(zona, atual)
 			cancelarGolpe(atual)
@@ -875,9 +918,10 @@ function Combate.iniciar(
 		local maisPerto = math.huge
 		for jogador in lutadores do
 			local _, raiz = vivo(jogador.Character)
-			if raiz and emCombate(zona, raiz.Position, zona.raio) then
+			if raiz and (not briga or briga.ladrao == jogador) and emCombate(zona, raiz.Position, zona.raio) then
 				local distancia = (raiz.Position - atual.raiz.Position).Magnitude
-				if distancia < maisPerto and emVista(atual.raiz, raiz) then
+				-- Dentro de casa, o dono sabe para onde o ladrão foi.
+				if distancia < maisPerto and (briga or emVista(atual.raiz, raiz)) then
 					alvo, raizAlvo, maisPerto = jogador, raiz, distancia
 				end
 			end
@@ -936,7 +980,9 @@ function Combate.iniciar(
 		local ordem = SEQUENCIAS[zona.tipo]
 		local ataque = ordem[atual.sequencia % #ordem + 1]
 		local distanciaDeAtaque = if pronto then ataque.distancia or DISTANCIA_DE_ATAQUE else DISTANCIA_DE_ATAQUE
-		if not atual.atacando and (separacao.Magnitude > distanciaDeAtaque
+		if briga and not atual.atacando and (separacao.Magnitude > distanciaDeAtaque or not emVista(atual.raiz, raizAlvo)) then
+			briga.andar(raizAlvo.Position, agora, true)
+		elseif not atual.atacando and (separacao.Magnitude > distanciaDeAtaque
 			or (separacao.Magnitude < DISTANCIA_MINIMA and not pronto)) then
 			local direcao = if separacao.Magnitude > 0.05 then separacao.Unit else -horizontal(raizAlvo.CFrame.LookVector).Unit
 			local destino = raizAlvo.Position + direcao * DISTANCIA_DE_COMBATE
@@ -1035,6 +1081,43 @@ function Combate.iniciar(
 			end
 		end
 	end)
+
+	-- Uma briga por dono. O mesmo boneco do mapa vira adversário só de quem ele flagrou.
+	local moradores: { [Model]: Zona } = {}
+	return {
+		enfrentar = function(dono: Model, centro: CFrame, jogador: Player, aoFim: ("venceu" | "perdeu") -> ()): boolean
+			local humanoide, raiz = vivo(dono)
+			local _, raizLadrao = vivo(jogador.Character)
+			local estado = lutadores[jogador]
+			local aviso, contorno = dono:FindFirstChild("Aviso de golpe", true), dono:FindFirstChildOfClass("Highlight")
+			local zona = moradores[dono]
+			if not humanoide or not raiz or not raizLadrao or not estado or not aviso or not aviso:IsA("BillboardGui") or not contorno
+				or (zona and zona.briga) then return false end
+			if not zona then
+				zona = { tipo = "morador", localidade = dono.Parent :: Model, centro = centro, raio = RAIO_DA_CASA, casa = centro, altura = ALTURA_COMUM, novoApos = math.huge }
+				moradores[dono] = zona
+				table.insert(zonas, zona)
+			end
+			if not emCombate(zona, raizLadrao.Position, zona.raio) then return false end
+			local ficha, agora = Catalogo.inimigos.morador, os.clock()
+			humanoide.MaxHealth, humanoide.Health = ficha.vida, ficha.vida
+			humanoide.WalkSpeed = 12
+			dono:SetAttribute("Nivel", ficha.nivel)
+			dono:SetAttribute("Territorio", centro.Position)
+			dono:SetAttribute("RaioDoTerritorio", RAIO_DA_CASA)
+			Trajes.equipar(dono, "Espada", false, "espada_enferrujada")
+			-- Nos aparelhos dos outros, ele não vira alvo da mira nem do golpe.
+			dono:SetAttribute("Ladrao", jogador.UserId)
+			dono:AddTag("InimigoVigilia")
+			zona.briga = { ladrao = jogador, personagem = estado.personagem, andar = Caminho.novo(humanoide, raiz), ate = agora + PRAZO_DA_BRIGA, aoFim = aoFim }
+			zona.inimigo = {
+				modelo = dono, humanoide = humanoide, raiz = raiz, aviso = aviso, contorno = contorno,
+				contribuicoes = {}, atacando = false, golpe = 0, sequencia = 0, golpeForte = false, atordoadoAte = 0,
+				proximoGolpe = agora + 0.6, presoAte = 0, rugiu = true, ultimaPresenca = agora, saltoAte = 0, passeioApos = 0,
+			}
+			return true
+		end,
+	}
 end
 
 return Combate

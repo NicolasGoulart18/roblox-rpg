@@ -2,6 +2,20 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Casas com dono e gavetas (31/12/2026, Sabrina)
+
+- À espera da aprovação do proprietário. Última parte do mapa interativo combinado; o acabamento do mapa segue pelo lado leste e farol.
+- Mapa: as casas do Tecelão, do Pescador e da Ponte (Lenhador) agora têm porta aberta e cômodo de verdade, com lareira acesa, mesa, cama e cômoda. Casca, interior, móveis e gaveta vêm de `tools/casa_aberta.py`; o telhado é o antigo. Colisores finos no lugar do bloco maciço. Terreno sob o piso virou terra, para o capim não atravessar.
+- Rotina: cada dono (boneco R15 comum) alterna lareira, quarto e frente da casa, e conversa.
+- Regra em `Catalogo.lugares.gaveta`: 30% vazia, senão 1 a 5 moedas, uma vez a cada 10 min por jogador e por casa. Revirar leva 0,9 s e o dono ainda flagra por 3 s, com visão de frente e sem parede no meio. A chance de vazia, os tempos e a vida do dono (40) são proposta da Sabrina.
+- Flagrante: o dono puxa a espada só contra quem mexeu. Ele se rende sem morrer; vencer dá só o que havia na gaveta, sem XP. Perder, fugir a mais de 26 studs ou morrer devolve as moedas e ele fica 5 min sem conversar.
+- Código: `Casas.luau` (rotina, visão, furto), `Caminho.luau` (rota entre móveis), `Combate.enfrentar` (briga só com o ladrão), `Missao.cobrar` (bolsa nunca negativa).
+- Conferido em Play no computador, com posição e sorteio ajustados por script: furto escondido com 5 moedas, segunda tentativa recusada, flagrante antes e depois de a gaveta abrir, vitória com rendição (sem XP, com as moedas da gaveta), morte, fuga com a moeda devolvida, recusa de conversa e rotina dos três donos. Passaram `gavetas`, `missao-vigilia`, `forja`, `status-armas`, `baus-escondidos` e `evolucao`. Console sem erros do jogo.
+- Revisor (subagente, só leitura): sem duplicação de moedas nem dano em terceiros. Corrigidos: briga sem prazo (agora 75 s), dois ladrões na mesma cômoda (um por vez), dono virando alvo na tela de quem não roubou, conexões que sobravam a cada briga e dono salvo fora da casa.
+- Não testados: prazo de 75 s, arco contra o dono, sair do jogo no meio da briga, dois jogadores, celular, controle e sons ouvidos por uma pessoa.
+- Quando houver salvamento, a espera das gavetas precisa ser salva.
+- Próximo passo: aprovação; depois, lado leste do mapa e farol.
+
 ## Ambientação sombria, bichos da mata e clima (31/12/2026, Sabrina)
 
 - Pedido do proprietário: mais vegetação e clima medieval levemente sombrio, árvores sem flutuar, bichos no caminho com pouco XP, vento e chuva de vez em quando.

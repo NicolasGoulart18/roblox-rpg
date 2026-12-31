@@ -326,7 +326,32 @@ local falasChefe: { [string]: () -> Fala } = {
 }
 -- Quem não dá missão só conversa. O nome vem do atributo Quem, no prompt.
 local quem: string? = nil
+local zanga: string? = nil
 local PESSOAS: { [string]: () -> Fala } = {
+	["Tecelão"] = function()
+		return {
+			texto = "Pode entrar e se aquecer. Só cuidado com o tear, que o fio embaraça.",
+			opcoes = { { texto = "Mora aqui há muito?", faz = function()
+				dizer({ texto = "Desde que o cais tinha uma tábua só. Guardo umas moedinhas para a velhice. E não, não digo onde.", opcoes = { ate } })
+			end }, ate },
+		}
+	end,
+	Pescador = function()
+		return {
+			texto = "A maré hoje está braba. Melhor ficar perto do fogo.",
+			opcoes = { { texto = "Alguma dica?", faz = function()
+				dizer({ texto = "Escute a mata antes de entrar nela. Lobo avisa. Slime, não.", opcoes = { ate } })
+			end }, ate },
+		}
+	end,
+	Lenhador = function()
+		return {
+			texto = "Se a ponte ranger, é normal. Fui eu que cortei a madeira.",
+			opcoes = { { texto = "Isso me acalma.", faz = function()
+				dizer({ texto = "Que bom! Agora, uma coisa: na minha casa, visita não mexe em gaveta.", opcoes = { ate } })
+			end }, ate },
+		}
+	end,
 	Estalajadeiro = function()
 		return {
 			texto = "Entre, entre! Aqui tem fogo aceso, comida quente e cama limpa.",
@@ -356,6 +381,12 @@ local PESSOAS: { [string]: () -> Fala } = {
 	end,
 }
 comecar = function()
+	-- Quem foi roubado e levou a melhor fica um tempo sem conversa.
+	local ateQuando = if zanga then jogador:GetAttribute(zanga) else nil
+	if typeof(ateQuando) == "number" and ateQuando > workspace:GetServerTimeNow() then
+		dizer({ texto = "Com você eu não falo. Eu vi o que fez na minha gaveta.", opcoes = { ate } })
+		return
+	end
 	local pessoa = quem and PESSOAS[quem]
 	if pessoa then dizer(pessoa()) return end
 	local fase, lista = jogador:GetAttribute("MissaoVigilia"), falas
@@ -401,6 +432,8 @@ local function abrir(prompt: ProximityPrompt)
 	som = som or Sala.sonoplastia(tela)
 	local nome = prompt:GetAttribute("Quem")
 	quem = if typeof(nome) == "string" then nome else nil
+	local marca = prompt:GetAttribute("Zanga")
+	zanga = if typeof(marca) == "string" then marca else nil
 	local titulo = fita:FindFirstChild("Nome", true)
 	if titulo and titulo:IsA("TextLabel") then titulo.Text = quem or "Vigia do cais" end
 	retratar(vigia)

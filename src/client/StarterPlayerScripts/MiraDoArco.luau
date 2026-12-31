@@ -57,7 +57,9 @@ local function calcular(personagem: Model, raiz: BasePart)
 	for _, inimigo in CollectionService:GetTagged("InimigoVigilia") do
 		local corpo = inimigo:FindFirstChild("HumanoidRootPart")
 		local vida = inimigo:FindFirstChildOfClass("Humanoid")
-		if corpo and corpo:IsA("BasePart") and vida and vida.Health > 0 then
+		-- O dono de casa só é alvo de quem ele flagrou.
+		local ladrao = inimigo:GetAttribute("Ladrao")
+		if corpo and corpo:IsA("BasePart") and vida and vida.Health > 0 and (not ladrao or ladrao == jogador.UserId) then
 			local ate = corpo.Position - raio.Origin
 			local avanco = ate:Dot(raio.Direction)
 			if avanco > 0 and avanco < limite then

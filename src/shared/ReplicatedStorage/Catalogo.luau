@@ -11,6 +11,8 @@ local C = {
 		-- "passeio" é o passo sem alvo e "corrida", o passo atrás do jogador.
 		slime = { nome = "Slime", nivel = 1, vida = 22, forca = 1, xp = 6, retorno = 45, passeio = 4, bicho = { corrida = 10 } },
 		lobo = { nome = "Lobo", nivel = 2, vida = 34, forca = 1, xp = 12, retorno = 60, passeio = 6, bicho = { corrida = 18 } },
+		-- Dono de casa, só contra quem ele flagrou. Não morre, não dá XP e não larga nada.
+		morador = { nome = "Dono da casa", nivel = 2, vida = 40, forca = 0.8, xp = 0, retorno = 0 },
 	},
 	-- Baú do chefe, um por vitória. As chances somam 0,62; no resto das vezes vêm só moedas.
 	-- A primeira vitória sempre dá item, e a de número "garantia" sem épico dá um épico.
@@ -60,6 +62,9 @@ local C = {
 		dormir = { dura = 300, folego = 6 },
 		bigorna = { golpes = 3, moedas = 4, espera = 300 },
 		bau = { moedas = { 5, 15 }, espera = 600 },
+		-- Gavetas das casas com dono. "vazia" é a chance de não ter nada; "tempo", quanto leva para revirar;
+		-- "testemunha", por quanto tempo depois o dono ainda flagra; "raiva", quanto ele fica sem falar.
+		gaveta = { vazia = 0.3, moedas = { 1, 5 }, espera = 600, tempo = 0.9, testemunha = 3, raiva = 300 },
 	},
 	-- Quanto cada missão pede e paga. O servidor entrega; o cliente só mostra.
 	missoes = {
