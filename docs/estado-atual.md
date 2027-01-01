@@ -2,10 +2,28 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Teste real do salvamento (01/01/2027, Sabrina)
+
+- Autorizado pelo proprietário em 01/01/2027: mapa publicado como experiência **privada** na conta dele e acesso do Studio às APIs ligado. Nada à venda, ninguém convidado. Criação em equipe e compartilhamento de dados para IA ficaram desligados.
+- **Passou, com o DataStore de verdade, no Studio:**
+  - Jogador novo cria o registro em `PerfisDeTeste`, com a trava. `Perfis` nem foi criada.
+  - Classe, raça, XP, moedas, missão, atributos, árvore, arma, botas e cabelo ganhos pelos pedidos normais do cliente voltaram iguais na entrada seguinte, direto no mapa e sem cartas.
+  - Gravação automática aos 83 s e aos 172 s de jogo, renovando a trava.
+  - Saída com o servidor aberto: gravou e soltou a trava em cerca de 2 s.
+  - Fechamento do servidor: três fechamentos conferidos, um deles logo depois de um golpe especial. A última mudança entrou, e a espera do especial continuou de onde estava.
+  - Console sem erro de salvamento. Nenhum código mudou, então não houve revisão nem repetição dos testes automáticos.
+- Um dos testes parou sozinho 12 s depois de começar, sem comando da Sabrina e sem travar o Studio. Causa não confirmada. O progresso foi gravado.
+- **Achado, lobo sem ossos:** experiência publicada bloqueia o EditableMesh, e os seis lobos ficaram com a peça inteira, sem esqueleto. Era o aviso já anotado na entrega do lobo. Proposta: montar a malha com ossos uma vez no Studio, guardar como asset na conta do proprietário e tirar a montagem do cliente. A outra saída é ligar "Permitir APIs de Mesh/Imagem" na experiência. Espera a decisão dele.
+- **Achado, chão que some:** apareceu logo depois de entrar, com a câmera levada de repente a cerca de 440 studs do personagem. Em menos de 10 s o chão estava desenhado, e a colisão do terreno estava lá. Indica demora do Roblox para desenhar o terreno, não falha do mapa. A cortina de 1,2 s cobre a entrada normal.
+- Não testados: entrada pelo aplicativo do Roblox (loja `Perfis`), celular de verdade, dois jogadores, trava disputada por dois servidores reais, queda do DataStore e furto com saída no meio.
+- O perfil de teste do proprietário ficou guardado em `PerfisDeTeste`: o Play no lugar publicado entra como mago anão de nível 3. Com o arquivo local aberto, cada Play continua começando do zero.
+- O mapa não mudou, e `game/Ilhas.rbxlx` segue o do commit `ab92939`. Cuidados com o lugar publicado no [guia do mapa](../game/README.md#lugar-publicado-para-teste).
+- Próximo passo: decisão sobre o lobo e aceite do salvamento. Depois, plano curto da etapa de conteúdo.
+
 ## Salvamento do progresso (31/12/2026, Sabrina)
 
 - Autorizado pelo proprietário em 31/12/2026, junto da aprovação do mago, do HUD e da bússola.
-- **Ainda não guarda nada entre um teste e outro:** o DataStore só existe em experiência publicada. Com o mapa local, o jogo usa uma loja de memória e avisa no console. O teste com o DataStore de verdade depende de o proprietário autorizar uma experiência privada.
+- O DataStore só existe em experiência publicada. Com o mapa local, o jogo usa uma loja de memória, avisa no console e não guarda nada entre um teste e outro. O teste com o DataStore de verdade está na seção acima.
 - `Salvamento.luau`: um perfil por jogador na chave `User_<id>`, com trava de sessão no mesmo registro. Só o servidor dono grava. A trava vence em 300 s se ele cair. Grava a cada 90 s (15 s depois de uma falha), ao sair e ao fechar o servidor. No Studio publicado usa a loja `PerfisDeTeste`, separada de `Perfis`.
 - Sem conseguir ler, o jogador espera na cortina com um aviso e o servidor insiste. Nunca começa do zero por falha. Perfil gravado por versão mais nova ou irreconhecível fica intacto.
 - `PerfilPersonagem.guardar` e `restaurar`: XP, atributos, árvore, moedas, diamantes, bolsa com quantidades, equipamento, classe, raça, giros, redefinição, aparência, missões, baús do chefe, `semSaque`, cardume e esperas. Nível e pontos livres são recalculados: tirar um nó ou mudar o custo devolve os pontos. Item fora do catálogo fica guardado e volta quando existir.
@@ -15,8 +33,7 @@
 - Conferido em Play: jogador novo; jogador de nível 12 voltando com tudo; compra, venda, giro e aparência gravados na saída e lidos na entrada seguinte; espera da bigorna e do especial mantidas; loja fora do ar na entrada; renascimento. Doze testes automáticos passaram, com o novo `tests/salvamento.luau` (dois servidores, trava vencida, falha antes e depois de gravar, dados estragados, saída no meio de uma gravação).
 - Revisor (subagente, só leitura): sem falha grave. Corrigidos: farol que pagaria de novo em cada servidor, despedida que desistia em queda longa e erro ao refazer o perfil que prenderia o jogador.
 - Risco que resta: numa queda do DataStore de mais de 5 minutos, quem trocar de servidor pode voltar à última gravação que deu certo.
-- Não testados: DataStore de verdade, dois jogadores ou dois servidores reais, fechamento real do servidor e briga por furto com saída no meio.
-- Próximo passo: depois da aprovação, experiência privada para o teste real. Em seguida, a etapa de conteúdo.
+- Não testados nesta entrega: dois jogadores ou dois servidores reais e briga por furto com saída no meio.
 
 ## HUD novo, bússola e chão da ilha (31/12/2026, Sabrina)
 

@@ -6,6 +6,16 @@
 4. Antes de mudar a ilha, registre a versão inicial com a autorização do proprietário. Confira a presença de dados privados, scripts desconhecidos e conteúdo que não possa ser distribuído publicamente. O repositório é público.
 5. Para cada atualização, trabalhe no modo Edit. Teste no modo Play, confira a saída e pare o teste. Grave a cópia local pelo save_place do MCP. Confirme que o arquivo mudou no Git e use o fluxo do AGENTS.md. Uma mudança só no modo Play pode desaparecer ao parar o teste.
 
+## Lugar publicado para teste
+
+Há uma experiência privada na conta do proprietário, só para testar o que depende do Roblox, como o salvamento. O arquivo `Ilhas.rbxlx` continua sendo a versão oficial do mapa.
+
+- **Arquivo local aberto** (GameId 0): cada Play começa do zero, com a loja de memória. É o modo do trabalho diário.
+- **Lugar publicado aberto:** o Play guarda o progresso em `PerfisDeTeste`. Fora do Studio, o jogo usa `Perfis`.
+- Depois de publicar, o Studio deixa de mostrar o caminho do arquivo no título, e Ctrl+S ou o `save_place` do MCP podem gravar na nuvem. Para atualizar o mapa do projeto, use **Arquivo → Salvar em arquivo** e confira no Git se o arquivo mudou.
+- Na experiência já publicada, **Arquivo → Publicar** pode abrir a tela de lançamento ao público. Não avance nela sem autorização explícita.
+- **Permitir acesso do Studio aos serviços API** está ligado em **Configurações de experiência → Segurança**. Desligue antes de abrir o jogo a outras pessoas.
+
 ## Integração dos módulos
 
 O mapa guarda a cena e uma cópia executável dos scripts. Os arquivos de `src` guardam os fontes. Consulte o [mapeamento abaixo](#script-sync-na-alpha). Enquanto a retomada automática do Script Sync estiver pendente, edite os fontes no disco e integre pelo MCP no mapa local. Confirme a correspondência no Studio e salve o mapa antes de registrar mudanças.
@@ -16,7 +26,7 @@ O mapa guarda a cena e uma cópia executável dos scripts. Os arquivos de `src` 
 2. Siga as pedras a oeste. Clique na bússola ou aperte **G** para ver o caminho no chão. Ataque com **R**, defenda com **F** e esquive com **Q**, ou use os botões. Os bandidos avisam antes de golpear. Cada vitória pinta um losango e dá 20 XP e 5 moedas. Após a terceira, o objetivo deve pedir o retorno.
 3. Volte ao vigia, receba a recompensa e converse de novo. O total deve permanecer em 200 XP e 30 moedas, no nível 3, com um único par de botas no inventário.
 4. Abra o inventário com **B** ou pelo botão. Equipe e retire as botas. A Defesa deve passar de 0 a 4 e voltar a 0. A aparência acompanha a troca.
-5. Equipe novamente e renasça na mesma sessão. Confira se o progresso e as botas voltam. Revise os consoles do cliente e do servidor. No mapa local o perfil fica só na memória do teste; o salvamento exige experiência publicada ([detalhes](../docs/estado-atual.md)).
+5. Equipe novamente e renasça na mesma sessão. Confira se o progresso e as botas voltam. Revise os consoles do cliente e do servidor. No mapa local o perfil fica só na memória do teste; o salvamento exige o [lugar publicado](#lugar-publicado-para-teste).
 6. Após entregar a ronda, derrote outro bandido na costa ou no acampamento além das ruínas. Três ataques com cerca de 0,75 s de intervalo encadeiam Talho, Revés e Martelo. A patrulha concede 45 XP por bandido da costa e 70 XP pelo guarda do acampamento, que é nível 5.
 7. No nível 5, fale com o vigia e aceite "A carga roubada". Vença dois guardas no acampamento, pegue o caixote destacado perto da carroça e volte. A entrega dá 160 XP, 40 moedas e o Colete de couro, que soma 5 de Defesa. Falar com o vigia de novo não deve repetir o prêmio.
 8. No nível 2, abra Evoluir ou pressione **T** e invista em Vitalidade. Confira a vida máxima de 108. Abra Habilidades com **H** ou pela aba. Aprenda Fio afiado, verifique se Mão pesada e Ritmo se acendem e teste o aumento de dano. Use os botões de zoom e arraste a árvore com o mouse ou o dedo.
