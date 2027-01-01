@@ -5,10 +5,19 @@
 ## Agora (01/01/2027)
 
 - **Pronto e aprovado:** mapa, três missões, chefe, baús, forja, árvore, raças, aparência, três classes, HUD, bússola e salvamento. Situação por etapa no [plano](PLANO-ALPHA-EXECUCAO.md).
-- **Próximo passo:** o proprietário decidir a [proposta de conteúdo](proposta-conteudo.md), refeita em quatro levas depois da [análise geral](analise-projeto.md). Nada dela pode começar antes do aval.
+- **Próximo passo:** o proprietário ver o [posto do leste](#posto-do-leste-01012027-sabrina) e decidir a [proposta de conteúdo](proposta-conteudo.md), refeita em quatro levas depois da [análise geral](analise-projeto.md). Nada dela pode começar antes do aval.
 - **Decisões paradas do proprietário:** integrar ou não a `master`, parada em `c6664a8`; nome do jogo; venda de giros, hoje proibida a menores de 18 no Brasil; Força sem teto, que derruba o chefe em um golpe muito acima do nível 20; arqueiro que circula o chefe quase sem risco.
 - **Nunca testado:** dois jogadores nas classes, chefe, baús, furto e salvamento; internet lenta; sessão inteira cronometrada.
 - Entregas anteriores ao HUD e ao salvamento ficam no [histórico](historico.md).
+
+## Posto do leste (01/01/2027, Sabrina)
+
+- Pedido do proprietário em 01/01/2027: voltar a mexer no mapa. **À espera da aprovação visual dele.**
+- Só cenário, em `Ponta da Vigília/Posto do leste`, na bifurcação da trilha do farol: torre com escada, paliçada com um trecho torto e outro derrubado, duas tendas, fogueira, estandartes, dois alvos de arco com flechas e carroça saqueada na beira da trilha. A clareira foi aplainada sem mudar a trilha.
+- Reaproveita as malhas do acampamento. Os alvos são peças próprias, montadas no Studio. Nenhum asset novo, nenhum script mudou.
+- Adianta o lugar previsto na Leva 3 da [proposta](proposta-conteudo.md). **Inimigos, arqueiro, missão e prêmio não foram feitos** e seguem à espera do aval. O baú do posto é enfeite.
+- Conferido em Play: caminhada da trilha até a entrada, tendas e baú, saída e volta pela brecha, subida à torre, cerca bloqueando, 60 quadros por segundo no computador e console sem erros. Peças ancoradas e travadas.
+- Não testados: celular e dois jogadores. Os testes de `tests/` não foram repetidos, porque nenhum código mudou. A experiência privada publicada não recebeu esta versão.
 
 ## Lobo com ossos no lugar publicado (01/01/2027, Sabrina)
 
