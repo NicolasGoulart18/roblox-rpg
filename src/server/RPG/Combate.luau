@@ -713,9 +713,6 @@ function Combate.iniciar(
 		game:GetService("Debris"):AddItem(forca, 0.22)
 	end
 
-	-- Espera do golpe especial, por jogador. Morrer ou trocar de classe não a zera.
-	local especiais: { [Player]: number } = {}
-	Players.PlayerRemoving:Connect(function(jogador) especiais[jogador] = nil end)
 
 	controle.OnServerEvent:Connect(function(jogador: Player, pedido: unknown, direcaoPedida: unknown, frentePedida: unknown)
 		-- Enquanto a corda está puxada, o cliente atualiza para onde aponta.
@@ -773,7 +770,7 @@ function Combate.iniciar(
 				controle:FireClient(jogador, classe.golpe.falta)
 				return
 			end
-			if agora < (especiais[jogador] or 0) then return end
+			if workspace:GetServerTimeNow() < bonus(jogador, "EspecialAte") then return end
 		end
 		local custo = if pedido == "Especial" and classe then classe.golpe.folego elseif pedido == "Pesado" then 26 elseif pedido == "Rolar" then 28 - bonus(jogador, "EsquivaFolego")
 			elseif pedido == "Esquivar" then 20 - bonus(jogador, "EsquivaFolego")
@@ -825,7 +822,6 @@ function Combate.iniciar(
 			controle:FireClient(jogador, nome)
 		elseif pedido == "Especial" and classe then
 			local regra = classe.golpe
-			especiais[jogador] = agora + regra.espera
 			jogador:SetAttribute("EspecialAte", workspace:GetServerTimeNow() + regra.espera)
 			local function lutando(): BasePart?
 				local _, corpo = vivo(jogador.Character)
@@ -891,7 +887,6 @@ function Combate.iniciar(
 							if #naArea(jogador, corpo.Position, centro + Vector3.new(0, 3, 0), regra.raio, 6) == 0 then
 								valeu = false
 								controle:FireClient(jogador, "Longe demais • aproxime-se para acertar")
-								especiais[jogador] = os.clock() + 3
 								jogador:SetAttribute("EspecialAte", workspace:GetServerTimeNow() + 3)
 							end
 							break

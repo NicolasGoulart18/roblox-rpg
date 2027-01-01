@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Casas = require(script.Parent.Casas)
 local Pesca = require(script.Parent.Pesca)
+local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
 
 local Lugares = {}
 local ETIQUETA = "UsoVigilia"
@@ -15,11 +16,14 @@ local SONO = 3.2 -- segundos deitado, com a tela escura
 local CALMA = 6 -- segundos sem levar dano antes de comer ou dormir
 local REGRAS = Catalogo.lugares
 
-type Estado = { livreEm: { [string]: number }, ocupadoAte: number, golpes: number, feridoEm: number }
+-- "perfil" chega quando o progresso carrega. As esperas ficam nele, para trocar de servidor não zerar nada.
+type Perfil = PerfilPersonagem.Dados
+type Estado = { perfil: Perfil, ocupadoAte: number, golpes: number, feridoEm: number }
 type Uso = (jogador: Player, estado: Estado, personagem: Model, humanoide: Humanoid, raiz: BasePart, prompt: ProximityPrompt) -> ()
 
 function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, animar: (Model, string, number, number) -> (),
-	cobrar: (Player, number) -> number, lutar: Casas.Luta, trocarClasse: (Player, unknown) -> (boolean, string?))
+	cobrar: (Player, number) -> number, lutar: Casas.Luta, trocarClasse: (Player, unknown) -> (boolean, string?),
+	perfilDe: (Player) -> Perfil?, reter: (Player, number) -> ())
 	local aviso = Instance.new("RemoteEvent")
 	aviso.Name = "Lugar"
 	aviso.Parent = rede
@@ -29,13 +33,16 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 	pedidoDeClasse.Parent = rede
 	local pedestais: { [string]: ProximityPrompt } = {}
 	local sorte = Random.new()
-	local casas = Casas.iniciar(aviso, premiar, cobrar, lutar)
+	local casas = Casas.iniciar(aviso, premiar, cobrar, lutar, reter)
 	local pesca = Pesca.iniciar(aviso, premiar, sorte)
 	local estados: { [Player]: Estado } = {}
 
 	-- Quanto falta para usar de novo. Zero quando já pode.
 	local function falta(estado: Estado, chave: string): number
-		return math.max(0, (estado.livreEm[chave] or 0) - os.clock())
+		return math.max(0, (estado.perfil.esperas[chave] or 0) - workspace:GetServerTimeNow())
+	end
+	local function descansar(estado: Estado, chave: string, segundos: number)
+		estado.perfil.esperas[chave] = workspace:GetServerTimeNow() + segundos
 	end
 	local function chaveDe(prompt: ProximityPrompt): string
 		local chave = prompt:GetAttribute("Chave")
@@ -62,7 +69,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		if resta > 0 then recusar(jogador, prompt, "Comer", resta) return end
 		if humanoide.Health >= humanoide.MaxHealth then recusar(jogador, prompt, "Cheio") return end
 		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
-		estado.livreEm.Comer = os.clock() + REGRAS.comer.espera
+		descansar(estado, "Comer", REGRAS.comer.espera)
 		humanoide.Health = humanoide.MaxHealth
 		aviso:FireClient(jogador, "Comer", prompt, { espera = REGRAS.comer.espera })
 	end
@@ -103,7 +110,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		animar(personagem, "Martelo", 0.32, 0.71)
 		if golpe >= REGRAS.bigorna.golpes then
 			estado.golpes = 0
-			estado.livreEm.Bigorna = os.clock() + REGRAS.bigorna.espera
+			descansar(estado, "Bigorna", REGRAS.bigorna.espera)
 		end
 		task.delay(0.32, function()
 			aviso:FireAllClients("Martelada", prompt, { golpe = golpe, golpes = REGRAS.bigorna.golpes })
@@ -119,7 +126,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		if resta > 0 then recusar(jogador, prompt, "Bau", resta) return end
 		local moedas = sorte:NextInteger(REGRAS.bau.moedas[1], REGRAS.bau.moedas[2])
 		if not premiar(jogador, moedas) then return end
-		estado.livreEm[chave] = os.clock() + REGRAS.bau.espera
+		descansar(estado, chave, REGRAS.bau.espera)
 		aviso:FireClient(jogador, "Bau", prompt, { moedas = moedas, espera = REGRAS.bau.espera })
 	end
 
@@ -142,8 +149,12 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		if not chama or humanoide.Sit then return end
 		local resta = (tonumber(chama:GetAttribute("AcesaAte")) or 0) - workspace:GetServerTimeNow()
 		if resta > 0 then recusar(jogador, prompt, "Farol", resta) return end
+		-- A espera também é do jogador: em outro servidor a chama estaria apagada.
+		resta = falta(estado, "Farol")
+		if resta > 0 then recusar(jogador, prompt, "Farol", resta) return end
 		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
 		estado.ocupadoAte = os.clock() + 1
+		descansar(estado, "Farol", REGRAS.farol.dura)
 		chama:SetAttribute("AcesaAte", workspace:GetServerTimeNow() + REGRAS.farol.dura)
 		animar(personagem, "Receber", 0.2, 0.9)
 		local pagou = premiar(jogador, REGRAS.farol.moedas)
@@ -166,7 +177,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 	function USOS.Pescar(jogador, estado, personagem, humanoide, raiz, prompt)
 		if humanoide.Sit then return end
 		estado.ocupadoAte = os.clock() + 0.4
-		local motivo, resta = pesca.usar(jogador, prompt, humanoide, raiz, emLuta(estado))
+		local motivo, resta = pesca.usar(jogador, estado.perfil, prompt, humanoide, raiz, emLuta(estado))
 		if motivo then recusar(jogador, prompt, motivo, resta) return end
 		animar(personagem, "Receber", 0.2, 0.7)
 	end
@@ -181,7 +192,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 			if motivo then recusar(jogador, prompt, motivo) end
 			return
 		end
-		estado.livreEm[chave] = os.clock() + REGRAS.gaveta.espera
+		descansar(estado, chave, REGRAS.gaveta.espera)
 		estado.ocupadoAte = os.clock() + REGRAS.gaveta.tempo
 		animar(personagem, "Receber", 0.2, REGRAS.gaveta.tempo + 0.3)
 		casas.revirar(jogador, prompt, function() return sorte:NextNumber() end)
@@ -207,6 +218,9 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 			if not estado or not personagem or not humanoide or humanoide.Health <= 0 or not raiz or not raiz:IsA("BasePart")
 				or os.clock() < estado.ocupadoAte or not jogador:GetAttribute("ArmaInicial")
 				or (raiz.Position - parte.Position).Magnitude > prompt.MaxActivationDistance + FOLGA then return end
+			local perfil = perfilDe(jogador)
+			if not perfil then return end
+			estado.perfil = perfil
 			uso(jogador, estado, personagem, humanoide, raiz, prompt)
 		end)
 	end
@@ -231,7 +245,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 	end)
 
 	local function entrar(jogador: Player)
-		estados[jogador] = { livreEm = {}, ocupadoAte = 0, golpes = 0, feridoEm = -math.huge }
+		estados[jogador] = { perfil = PerfilPersonagem.novo(), ocupadoAte = 0, golpes = 0, feridoEm = -math.huge }
 		local function vigiar(personagem: Model)
 			local humanoide = personagem:WaitForChild("Humanoid", 10)
 			if not humanoide or not humanoide:IsA("Humanoid") then return end

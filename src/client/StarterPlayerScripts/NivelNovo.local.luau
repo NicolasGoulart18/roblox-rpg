@@ -196,6 +196,8 @@ gastar.Activated:Connect(function()
 end)
 
 -- Junta níveis ganhos quase ao mesmo tempo e espera as outras telas fecharem.
+-- O nível que chega com o progresso salvo não é conquista nova.
+while not jogador:GetAttribute("PerfilPronto") do jogador:GetAttributeChangedSignal("PerfilPronto"):Wait() end
 local mostrado = tonumber(jogador:GetAttribute("Nivel")) or 1
 local aguardando = false
 local function verificar()

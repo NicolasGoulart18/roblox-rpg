@@ -80,7 +80,7 @@ Atualização V0.2 autorizada pelo proprietário. Os sete atributos são Vitalid
 
 - A Ponta da Vigília contém porto, farol, praia, duas rotas para o cais e uma missão do vigia. A missão pede três bandidos e concede 200 XP, 30 moedas e um par de botas na primeira conclusão. A mochila permite equipar e retirar as botas, que acrescentam 4 de Defesa.
 - Ataque, guarda, esquiva, fôlego, participação, recompensa e equipamento são validados no servidor. A interface atual mostra objetivo, nível, XP e moedas e oferece mochila e controles de combate. Ainda falta a interface principal completa requerida.
-- O perfil dura apenas a sessão. As regras de técnicas e travessias existem em módulos e testes, mas as escolas e as travessias entre ilhas não estão integradas ao ciclo jogável. A memória registra testes em PC e Galaxy A06 emulado. Multiplayer, celular físico e persistência seguem pendentes. Consulte [estado atual](estado-atual.md) para evidências e limitações.
+- O salvamento do perfil existe desde 31/12/2026 e espera o teste em experiência privada. As regras de técnicas e travessias existem em módulos e testes, mas as escolas e as travessias entre ilhas não estão integradas ao ciclo jogável. A memória registra testes em PC e Galaxy A06 emulado. Multiplayer, celular físico e persistência no DataStore real seguem pendentes. Consulte [estado atual](estado-atual.md) para evidências e limitações.
 
 ## Propostas, sujeitas a aprovação
 

@@ -124,6 +124,7 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	VaraOcupada = function() return "Vara ocupada", "Alguém já está pescando aqui. Tente outra." end,
 	MesmaClasse = function() return "Este já é o seu caminho", "Escolha outro pedestal para mudar de classe." end,
 	SemMoedas = function() return "Faltam moedas", "A troca de classe custa " .. Catalogo.trocaDeClasse .. " moedas." end,
+	Escondido = function(s) return "Mãos cheias", "Você já abriu muitos baús. Espere " .. quanto(s) .. "." end,
 	Bau = function(s) return "Baú vazio", "Volte em " .. quanto(s) .. "." end,
 }
 function ACOES.Recusa(ponto, _, dados)

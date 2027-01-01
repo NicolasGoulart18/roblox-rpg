@@ -2,9 +2,25 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Salvamento do progresso (31/12/2026, Sabrina)
+
+- Autorizado pelo proprietário em 31/12/2026, junto da aprovação do mago, do HUD e da bússola.
+- **Ainda não guarda nada entre um teste e outro:** o DataStore só existe em experiência publicada. Com o mapa local, o jogo usa uma loja de memória e avisa no console. O teste com o DataStore de verdade depende de o proprietário autorizar uma experiência privada.
+- `Salvamento.luau`: um perfil por jogador na chave `User_<id>`, com trava de sessão no mesmo registro. Só o servidor dono grava. A trava vence em 300 s se ele cair. Grava a cada 90 s (15 s depois de uma falha), ao sair e ao fechar o servidor. No Studio publicado usa a loja `PerfisDeTeste`, separada de `Perfis`.
+- Sem conseguir ler, o jogador espera na cortina com um aviso e o servidor insiste. Nunca começa do zero por falha. Perfil gravado por versão mais nova ou irreconhecível fica intacto.
+- `PerfilPersonagem.guardar` e `restaurar`: XP, atributos, árvore, moedas, diamantes, bolsa com quantidades, equipamento, classe, raça, giros, redefinição, aparência, missões, baús do chefe, `semSaque`, cardume e esperas. Nível e pontos livres são recalculados: tirar um nó ou mudar o custo devolve os pontos. Item fora do catálogo fica guardado e volta quando existir.
+- Contra abuso por troca de servidor: esperas de comida, bigorna, baús, gavetas, pesca, farol, fonte, sono e golpe especial vão com o perfil; no máximo três baús escondidos por jogador a cada 15 minutos; moedas de um furto flagrado não são salvas enquanto a briga não acaba.
+- Quem volta entra direto no mapa, sem cartas, com a cortina de 1,2 s, e sem festa de nível.
+- Para simular a volta no Studio: o que seria gravado aparece no atributo `PerfilGravado` do `ServerStorage` durante o Play. Copiado para `PerfilDeTeste` em Edit, vira o perfil de entrada. Apagar `PerfilDeTeste` antes de salvar o mapa.
+- Conferido em Play: jogador novo; jogador de nível 12 voltando com tudo; compra, venda, giro e aparência gravados na saída e lidos na entrada seguinte; espera da bigorna e do especial mantidas; loja fora do ar na entrada; renascimento. Doze testes automáticos passaram, com o novo `tests/salvamento.luau` (dois servidores, trava vencida, falha antes e depois de gravar, dados estragados, saída no meio de uma gravação).
+- Revisor (subagente, só leitura): sem falha grave. Corrigidos: farol que pagaria de novo em cada servidor, despedida que desistia em queda longa e erro ao refazer o perfil que prenderia o jogador.
+- Risco que resta: numa queda do DataStore de mais de 5 minutos, quem trocar de servidor pode voltar à última gravação que deu certo.
+- Não testados: DataStore de verdade, dois jogadores ou dois servidores reais, fechamento real do servidor e briga por furto com saída no meio.
+- Próximo passo: depois da aprovação, experiência privada para o teste real. Em seguida, a etapa de conteúdo.
+
 ## HUD novo, bússola e chão da ilha (31/12/2026, Sabrina)
 
-- Pedido do proprietário em 31/12/2026, com capturas. Aguarda a aprovação visual dele.
+- Pedido do proprietário em 31/12/2026, com capturas. Aprovado por ele na mesma data.
 - HUD: saíram as caixas de madeira. Medalhão do nível com anel de experiência, barras finas de vida e fôlego, bolsa, botões redondos com ícones de traço próprios (`Path2D`) e missão só em texto, à direita. Os botões de luta viraram uma fileira no centro de baixo no computador e seguem em volta do pulo no celular. Os nomes aparecem nos primeiros 25 segundos e, depois, só com o mouse em cima. Os botões das outras telas ficaram com uma borda só. Fica em `PecasDoHud.luau`, `ProgressoVigilia.local.luau` e `BotoesDeToque.luau`.
 - Bússola (`Bussola.local.luau`): no canto direito, gira com a câmera, aponta para a missão, mostra a distância e pinta de vermelho os inimigos dela a até 90 studs. Ao clicar, tocar ou apertar **G** (direcional para cima no controle), liga setas no chão pelo caminho e uma marca com nome e distância sobre o destino. Só lê atributos: nada mudou no servidor.
 - Chão: o proprietário viu a ilha sem o terreno, com cara de água. O terreno salvo está inteiro: 32.064 pontos medidos, nenhum sem chão. **O defeito não se repetiu** em três qualidades gráficas e com trocas bruscas de câmera, então a causa não está provada. Duas proteções: a água que existia escondida embaixo da ilha virou rocha (196.543 células), e a cortina da entrada espera 1,2 s com a câmera já no mapa. Se voltar, anotar o que foi feito antes e a qualidade gráfica.
@@ -14,7 +30,7 @@
 
 ## Mago e animações de combate (31/12/2026, Sabrina)
 
-- Autorizado pelo proprietário em 31/12/2026. Aguarda a aprovação visual dele.
+- Autorizado e aprovado pelo proprietário em 31/12/2026.
 - Terceira classe. Cajado, +2 de fôlego por segundo e Bola de fogo: 2,6 vezes o dano da arma a todos em 7,5 studs de onde cai, 20 de fôlego, espera de 12 s. De fora do território do inimigo vale a mesma regra da chuva de flechas: avisa, não fere e a espera cai para 3 s.
 - Cajado: 7 de dano base, 0,95 golpe por segundo, 25 studs de alcance e 13 de fôlego. Ocupa as duas mãos, atira pela mira e não apara nem dá riposta, como o arco. Os bônus de arco da árvore e do elfo não valem para ele. `Catalogo.deLonge` junta os dois tipos.
 - Cinco cajados: aprendiz (inicial), andarilho (bandidos e baús), do saque (baús), reforçado e do mestre (forja). Uma malha só, com cor de madeira e cristal própria. O cristal dá a cor ao feitiço.

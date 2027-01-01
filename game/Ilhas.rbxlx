@@ -1192542,15 +1192542,21 @@ cortina.ZIndex = 20
 cortina.Parent = tela
 tela.Parent = playerGui
 
+-- Quem volta ao jogo vai direto para o mapa. A cortina espera o chão ser desenhado.
 local function concluir()
+	if not game:IsLoaded() then game.Loaded:Wait() end
+	task.wait(1.2)
 	playerGui:SetAttribute("EscolhaConcluida", true)
+	local t = TweenService:Create(cortina, TweenInfo.new(0.7, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 })
+	t:Play()
+	t.Completed:Wait()
 	tela:Destroy()
 end
 
 local rede = ReplicatedStorage:WaitForChild("Vigilia")
 local equipamento = rede:WaitForChild("Equipamento") :: RemoteEvent
 local vitrine = rede:WaitForChild("Vitrine")
-while jogador:GetAttribute("Nivel") == nil do jogador.AttributeChanged:Wait() end
+while not jogador:GetAttribute("PerfilPronto") do jogador:GetAttributeChangedSignal("PerfilPronto"):Wait() end
 if jogador:GetAttribute("ArmaInicial") then
 	concluir()
 	return
@@ -1195456,6 +1195462,8 @@ gastar.Activated:Connect(function()
 end)
 
 -- Junta níveis ganhos quase ao mesmo tempo e espera as outras telas fecharem.
+-- O nível que chega com o progresso salvo não é conquista nova.
+while not jogador:GetAttribute("PerfilPronto") do jogador:GetAttributeChangedSignal("PerfilPronto"):Wait() end
 local mostrado = tonumber(jogador:GetAttribute("Nivel")) or 1
 local aguardando = false
 local function verificar()
@@ -1195956,6 +1195964,7 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	VaraOcupada = function() return "Vara ocupada", "Alguém já está pescando aqui. Tente outra." end,
 	MesmaClasse = function() return "Este já é o seu caminho", "Escolha outro pedestal para mudar de classe." end,
 	SemMoedas = function() return "Faltam moedas", "A troca de classe custa " .. Catalogo.trocaDeClasse .. " moedas." end,
+	Escondido = function(s) return "Mãos cheias", "Você já abriu muitos baús. Espere " .. quanto(s) .. "." end,
 	Bau = function(s) return "Baú vazio", "Volte em " .. quanto(s) .. "." end,
 }
 function ACOES.Recusa(ponto, _, dados)
@@ -1201382,6 +1201391,77 @@ chamar()
 					<UniqueId name="UniqueId">0489de19365d67550b48869900021289</UniqueId>
 				</Properties>
 			</Item>
+			<Item class="LocalScript" referent="RBX35E4E9CE544F4A1991DDFBFC1BDFF2F8">
+				<Properties>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- Avisos do salvamento: a espera na entrada, quando o progresso demora, e a falha durante o jogo.
+-- Só mostra o que o servidor informa no atributo Salvamento.
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local jogador = Players.LocalPlayer
+local DEMORA = 2 -- segundos de tela preta antes de explicar a espera
+local ESPERAS: { [string]: string } = {
+	Ocupado = "Seu progresso ainda está sendo guardado no outro servidor. Já já você entra.",
+	Falhou = "O Roblox demorou para responder. Seu progresso está guardado. Tentando de novo…",
+	Novo = "O jogo foi atualizado. Saia e entre de novo para continuar.",
+	Estranho = "Não foi possível ler seu progresso. Nada foi apagado. Tentando de novo…",
+}
+
+local tela = Instance.new("ScreenGui")
+tela.Name, tela.ResetOnSpawn, tela.DisplayOrder = "AvisoDeSalvamento", false, 60
+tela.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+local texto = Instance.new("TextLabel")
+texto.Name = "Recado"
+texto.BackgroundTransparency, texto.TextTransparency = 1, 1
+texto.Font, texto.TextSize, texto.TextWrapped = Enum.Font.Merriweather, 20, true
+texto.TextColor3, texto.TextStrokeColor3 = Color3.fromRGB(246, 226, 188), Color3.fromRGB(20, 14, 10)
+texto.AnchorPoint, texto.Position, texto.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.84, 0.3)
+local limite = Instance.new("UISizeConstraint")
+limite.MaxSize, limite.Parent = Vector2.new(560, 160), texto
+texto.Parent = tela
+tela.Parent = jogador:WaitForChild("PlayerGui")
+
+local function mostrar(frase: string?)
+	if frase then texto.Text = frase end
+	TweenService:Create(texto, TweenInfo.new(0.4), { TextTransparency = if frase then 0 else 1, TextStrokeTransparency = if frase then 0.4 else 1 }):Play()
+end
+
+local inicio = os.clock()
+while not jogador:GetAttribute("PerfilPronto") do
+	if os.clock() - inicio > DEMORA then
+		local frase = ESPERAS[tostring(jogador:GetAttribute("Salvamento"))] or "Preparando sua jornada…"
+		if texto.Text ~= frase then mostrar(frase) end
+	end
+	task.wait(0.25)
+end
+mostrar(nil)
+task.wait(0.5)
+
+-- Em jogo, o aviso fica pequeno, embaixo da barra do Roblox, só enquanto a gravação falha.
+texto.AnchorPoint, texto.Position, texto.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.new(0.5, 0, 0, 44)
+texto.TextSize = 15
+local function conferir()
+	mostrar(if jogador:GetAttribute("Salvamento") == "Falhando" then "Não conseguimos salvar agora. Tentando de novo…" else nil)
+end
+jogador:GetAttributeChangedSignal("Salvamento"):Connect(conferir)
+conferir()
+]]></ProtectedString>
+					<bool name="Disabled">false</bool>
+					<Content name="LinkedSource"><null></null></Content>
+					<token name="RunContext">0</token>
+					<string name="ScriptGuid">{36CC80D0-12AC-4C59-A345-56BD7B566B46}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Salvamento</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">0489de19365d67550b48869900026afd</UniqueId>
+				</Properties>
+			</Item>
 		</Item>
 		<Item class="StarterCharacterScripts" referent="RBX9E35103F47234D679735F45806885F8A">
 			<Properties>
@@ -1205827,9 +1205907,6 @@ function Combate.iniciar(
 		game:GetService("Debris"):AddItem(forca, 0.22)
 	end
 
-	-- Espera do golpe especial, por jogador. Morrer ou trocar de classe não a zera.
-	local especiais: { [Player]: number } = {}
-	Players.PlayerRemoving:Connect(function(jogador) especiais[jogador] = nil end)
 
 	controle.OnServerEvent:Connect(function(jogador: Player, pedido: unknown, direcaoPedida: unknown, frentePedida: unknown)
 		-- Enquanto a corda está puxada, o cliente atualiza para onde aponta.
@@ -1205887,7 +1205964,7 @@ function Combate.iniciar(
 				controle:FireClient(jogador, classe.golpe.falta)
 				return
 			end
-			if agora < (especiais[jogador] or 0) then return end
+			if workspace:GetServerTimeNow() < bonus(jogador, "EspecialAte") then return end
 		end
 		local custo = if pedido == "Especial" and classe then classe.golpe.folego elseif pedido == "Pesado" then 26 elseif pedido == "Rolar" then 28 - bonus(jogador, "EsquivaFolego")
 			elseif pedido == "Esquivar" then 20 - bonus(jogador, "EsquivaFolego")
@@ -1205939,7 +1206016,6 @@ function Combate.iniciar(
 			controle:FireClient(jogador, nome)
 		elseif pedido == "Especial" and classe then
 			local regra = classe.golpe
-			especiais[jogador] = agora + regra.espera
 			jogador:SetAttribute("EspecialAte", workspace:GetServerTimeNow() + regra.espera)
 			local function lutando(): BasePart?
 				local _, corpo = vivo(jogador.Character)
@@ -1206005,7 +1206081,6 @@ function Combate.iniciar(
 							if #naArea(jogador, corpo.Position, centro + Vector3.new(0, 3, 0), regra.raio, 6) == 0 then
 								valeu = false
 								controle:FireClient(jogador, "Longe demais • aproxime-se para acertar")
-								especiais[jogador] = os.clock() + 3
 								jogador:SetAttribute("EspecialAte", workspace:GetServerTimeNow() + 3)
 							end
 							break
@@ -1206534,7 +1206609,7 @@ local progresso = Progresso.iniciar(prompt, equipamento, carga, bau)
 local combate = Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defesa, progresso.emMissao, chefe, bichos)
 Lugares.iniciar(rede, progresso.premiar, function(personagem, pose, contato, duracao)
 	controle:FireAllClients("Pose", personagem, pose, workspace:GetServerTimeNow(), contato, duracao)
-end, progresso.cobrar, combate.enfrentar, progresso.trocarClasse)
+end, progresso.cobrar, combate.enfrentar, progresso.trocarClasse, progresso.perfil, progresso.reter)
 local ferreiro = ilha:FindFirstChild("Ferreiro", true)
 if ferreiro and ferreiro:IsA("Model") then Forja.iniciar(rede, ferreiro, progresso.juntar) end
 local moldeDoBau, esconderijos = modelos:FindFirstChild("Baú perdido"), ilha:FindFirstChild("Esconderijos")
@@ -1206804,7 +1206879,22 @@ function Missao.tipoDeEscondido(sortear: () -> number): number
 	return 1
 end
 
--- Prêmio de um baú escondido. Quem chama garante que cada baú só abre uma vez.
+-- Trocar de servidor não pode render mais baús do que um servidor só esconde.
+-- Devolve quantos segundos faltam, ou zero quando a vez foi usada agora.
+function Missao.vezDoEscondido(perfil: Perfil, agora: number): number
+	local regra = Catalogo.baus.escondidos
+	local cedo = math.huge
+	for n = 1, regra.maximo do
+		local resta = (perfil.esperas["Escondido" .. n] or 0) - agora
+		if resta <= 0 then
+			perfil.esperas["Escondido" .. n] = agora + regra.espera * regra.maximo
+			return 0
+		end
+		cedo = math.min(cedo, resta)
+	end
+	return cedo
+end
+
 -- Tira moedas sem deixar a bolsa negativa. Devolve quanto saiu.
 function Missao.cobrar(perfil: Perfil, moedas: number): number
 	if moedas ~= moedas or moedas <= 0 then return 0 end
@@ -1206813,6 +1206903,7 @@ function Missao.cobrar(perfil: Perfil, moedas: number): number
 	return saida
 end
 
+-- Prêmio de um baú escondido. Quem chama garante que cada baú só abre uma vez.
 function Missao.abrirEscondido(perfil: Perfil, tipo: number, sortear: () -> number): Premio?
 	local regra = ESCONDIDOS[tipo]
 	if not regra or not perfil.armaInicial then return nil end
@@ -1206943,6 +1207034,7 @@ return Missao
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[--!strict
 local Players = game:GetService("Players")
+local Salvamento = require(script.Parent.Salvamento)
 local Trajes = require(script.Parent.Trajes)
 local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
 local Missao = require(script.Parent.MissaoVigilia)
@@ -1206955,6 +1207047,8 @@ local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Cata
 local Progresso = {}
 -- O jogador pode se mexer um pouco enquanto lê a conversa.
 local FOLGA_DA_CONVERSA = 4
+-- Esperas que a luta e os lugares deixam em atributos do jogador. Vão e voltam com o perfil.
+local TEMPOS = { "EspecialAte", "DescansadoAte", "AbencoadoAte" }
 
 local function montarBotas(personagem: Model, equipadas: boolean)
 	local anterior = personagem:FindFirstChild("Botas da Vigília")
@@ -1207038,6 +1207132,12 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local ultimaTroca: { [Player]: number } = {}
 	local ultimoGiro: { [Player]: number } = {}
 	local ultimaAparencia: { [Player]: number } = {}
+	local loja, guarda = Salvamento.loja()
+	if not guarda then warn("Progresso só na memória: nada fica salvo depois deste teste.") end
+	local cofre = Salvamento.novo(loja)
+	local sessoes: { [Player]: Salvamento.Sessao } = {}
+	local retidas: { [Player]: number } = {} -- moedas de furto em disputa
+	local presentes: { [Player]: boolean } = {}
 	local vigia = assert(prompt:FindFirstAncestorOfClass("Model"))
 	local raizVigia = vigia:WaitForChild("HumanoidRootPart") :: BasePart
 
@@ -1207103,23 +1207203,58 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		Aparencia.esconder(personagem, perfil.aparencia)
 	end
 
+	local function capturar(jogador: Player, perfil: Missao.Perfil): any
+		for _, nome in TEMPOS do perfil.esperas[nome] = tonumber(jogador:GetAttribute(nome)) end
+		return PerfilPersonagem.guardar(perfil, workspace:GetServerTimeNow(), retidas[jogador])
+	end
+
 	local function carregar(jogador: Player)
-		local perfil = Missao.novo()
-		perfis[jogador] = perfil
+		if presentes[jogador] then return end
+		presentes[jogador] = true
+		-- Sem perfil, o personagem espera parado. Nada do jogo responde a ele.
+		local function prender(personagem: Model)
+			local raiz = personagem:WaitForChild("HumanoidRootPart", 10)
+			if raiz and raiz:IsA("BasePart") and not perfis[jogador] then raiz.Anchored = true end
+		end
+		jogador.CharacterAdded:Connect(prender)
+		if jogador.Character then task.spawn(prender, jogador.Character) end
+		local sessao, salvo = cofre.entrar(jogador.UserId, function() return presentes[jogador] == true end, function(motivo)
+			jogador:SetAttribute("Salvamento", motivo)
+		end)
+		if not sessao then return end
+		local certo, perfil = pcall(PerfilPersonagem.restaurar, salvo, workspace:GetServerTimeNow())
+		if not certo then
+			-- Solta a trava sem tocar no que está guardado.
+			warn("Perfil não pôde ser refeito: " .. tostring(perfil))
+			task.spawn(cofre.sair, sessao, nil)
+			jogador:Kick("Não conseguimos ler seu progresso. Nada foi apagado. Tente entrar de novo mais tarde.")
+			return
+		end
+		perfis[jogador], sessoes[jogador] = perfil, sessao
+		for _, nome in TEMPOS do jogador:SetAttribute(nome, perfil.esperas[nome]) end
 		publicar(jogador, perfil)
+		jogador:SetAttribute("Salvamento", "Certo")
+		task.spawn(cofre.acompanhar, sessao, function() return capturar(jogador, perfil) end, function(certo: boolean)
+			jogador:SetAttribute("Salvamento", if certo then "Certo" else "Falhando")
+		end, function()
+			-- Outro servidor assumiu este perfil. Seguir jogando aqui perderia tudo.
+			perfis[jogador] = nil
+			jogador:Kick("Seu personagem foi aberto em outro servidor. Entre de novo para continuar.")
+		end)
 
 		local function restaurarVisual(personagem: Model)
 			local humanoide = personagem:WaitForChild("Humanoid", 5)
 			if not humanoide or not humanoide:IsA("Humanoid") then return end
 			-- Fica parado até escolher a arma nas cartas.
 			local raiz = personagem:WaitForChild("HumanoidRootPart", 5)
-			if raiz and raiz:IsA("BasePart") and not perfil.armaInicial then raiz.Anchored = true end
+			if raiz and raiz:IsA("BasePart") then raiz.Anchored = perfil.armaInicial == nil end
 			local r6 = humanoide.RigType == Enum.HumanoidRigType.R6
 			personagem:WaitForChild(if r6 then "Left Leg" else "LeftFoot", 5)
 			personagem:WaitForChild(if r6 then "Right Leg" else "RightFoot", 5)
 			personagem:WaitForChild(if r6 then "Torso" else "UpperTorso", 5)
 			if jogador.Character ~= personagem then return end
 			Evolucao.publicar(jogador, perfil)
+			if perfil.armaInicial then vestirArmas(jogador, personagem) end
 			vestirPecas(personagem, perfil)
 			vestirCorpo(personagem, perfil)
 		end
@@ -1207131,18 +1207266,36 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			vestirCorpo(personagem, perfil)
 		end)
 		if jogador.Character then task.spawn(restaurarVisual, jogador.Character) end
+		-- Por último: a tela de entrada só lê o perfil depois deste aviso.
+		jogador:SetAttribute("PerfilPronto", true)
 	end
+
+	-- Copia o perfil na hora e grava em seguida. Depois daqui nada mais entra nele.
+	local function despedir(jogador: Player)
+		local perfil, sessao = perfis[jogador], sessoes[jogador]
+		presentes[jogador], sessoes[jogador], perfis[jogador] = nil, nil, nil
+		if perfil and sessao then
+			local certo, copia = pcall(capturar, jogador, perfil)
+			if not certo then warn("Perfil não pôde ser copiado: " .. tostring(copia)) end
+			task.spawn(cofre.sair, sessao, if certo then copia else nil)
+		end
+		retidas[jogador] = nil
+	end
+	game:BindToClose(function()
+		for jogador in table.clone(presentes) do despedir(jogador) end
+		cofre.terminar(27)
+	end)
 
 	Players.PlayerAdded:Connect(carregar)
 	Players.PlayerRemoving:Connect(function(jogador)
-		perfis[jogador] = nil
+		despedir(jogador)
 		ultimoUso[jogador] = nil
 		ultimaTroca[jogador] = nil
 		ultimaCompra[jogador] = nil
 		ultimoGiro[jogador] = nil
 		ultimaAparencia[jogador] = nil
 	end)
-	for _, jogador in Players:GetPlayers() do carregar(jogador) end
+	for _, jogador in Players:GetPlayers() do task.spawn(carregar, jogador) end
 
 	local RESPOSTAS: { [string]: (Missao.Perfil) -> boolean } = {
 		Aceitar = Missao.aceitar, Entregar = Missao.entregar,
@@ -1207357,12 +1207510,24 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			if saida > 0 then publicar(jogador, perfil) end
 			return saida
 		end,
+		-- Moedas de um furto flagrado. Valor negativo devolve ao dono do bolso.
+		reter = function(jogador: Player, moedas: number)
+			if perfis[jogador] then retidas[jogador] = math.max(0, (retidas[jogador] or 0) + moedas) end
+		end,
+		-- Ficha em uso, para as esperas dos lugares. Nada antes de carregar.
+		perfil = function(jogador: Player): Missao.Perfil?
+			return perfis[jogador]
+		end,
 		-- Baú achado no mapa. O lugar e a vez já foram conferidos em BausEscondidos.
-		abrirEscondido = function(jogador: Player, tipo: number): Missao.Premio?
+		-- Sem prêmio, devolve quanto falta para este jogador poder abrir outro.
+		abrirEscondido = function(jogador: Player, tipo: number): (Missao.Premio?, number?)
 			local perfil = perfis[jogador]
-			local premio = perfil and Missao.abrirEscondido(perfil, tipo, sortear)
-			if perfil and premio then publicar(jogador, perfil) end
-			return premio
+			if not perfil or not perfil.armaInicial then return nil, nil end
+			local resta = Missao.vezDoEscondido(perfil, workspace:GetServerTimeNow())
+			if resta > 0 then return nil, resta end
+			local premio = Missao.abrirEscondido(perfil, tipo, sortear)
+			if premio then publicar(jogador, perfil) end
+			return premio, nil
 		end,
 		defesa = function(jogador: Player): number
 			local perfil = perfis[jogador]
@@ -1207416,6 +1207581,9 @@ export type Dados = {
 	giros: number,
 	redefinicoes: number, -- quantas vezes ainda pode refazer a árvore
 	aparencia: { [string]: string }, -- uma opção de cada lista de Catalogo.aparencia
+	esperas: { [string]: number }, -- até quando cada coisa descansa, na hora do servidor
+	cardume: number, -- peixes já tirados do cardume atual
+	desconhecidos: { [string]: number }, -- itens que esta versão do catálogo não tem. Voltam quando ele os tiver.
 }
 
 function PerfilPersonagem.novo(): Dados
@@ -1207434,7 +1207602,134 @@ function PerfilPersonagem.novo(): Dados
 		giros = Catalogo.giros,
 		redefinicoes = Catalogo.redefinicoes,
 		aparencia = Catalogo.aparenciaInicial(),
+		esperas = {},
+		cardume = 0,
+		desconhecidos = {},
 	}
+end
+
+-- SALVAMENTO
+-- Cópia pronta para gravar. "retidas" são moedas em disputa: quem sai no meio de uma briga por furto não as leva.
+function PerfilPersonagem.guardar(dados: Dados, agora: number, retidas: number?): { [string]: any }
+	local esperas, vitorias = {}, {}
+	for chave, ate in dados.esperas do
+		if ate > agora then esperas[chave] = ate end
+	end
+	for ilha in dados.progresso.vitorias do table.insert(vitorias, ilha) end
+	return {
+		versao = dados.versao,
+		xp = dados.progresso.xp, liberadas = dados.progresso.liberadas, vitorias = vitorias,
+		atributos = table.clone(dados.atributos),
+		habilidades = table.clone(dados.habilidades),
+		moedas = math.max(0, dados.saldos.moedas - (retidas or 0)), diamantes = dados.saldos.diamantes,
+		inventario = table.clone(dados.inventario), desconhecidos = table.clone(dados.desconhecidos),
+		armaInicial = dados.armaInicial, classe = dados.classe, raca = dados.raca,
+		equipamentos = table.clone(dados.equipamentos),
+		missoes = table.clone(dados.missoes), chefe = table.clone(dados.chefe),
+		semSaque = dados.semSaque, giros = dados.giros, redefinicoes = dados.redefinicoes,
+		aparencia = table.clone(dados.aparencia), esperas = esperas, cardume = dados.cardume,
+	}
+end
+
+local LIMITE = 1e9
+local DIA = 86400
+local function inteiro(valor: unknown, padrao: number, maximo: number?): number
+	if typeof(valor) ~= "number" or valor ~= valor then return padrao end
+	return math.clamp(math.floor(valor), 0, maximo or LIMITE)
+end
+local function tabela(valor: unknown): { [any]: any }
+	return if typeof(valor) == "table" then valor :: any else {}
+end
+local FASES: { [string]: { [string]: boolean } } = {
+	vigilia = { Disponivel = true, EmCurso = true, ParaEntregar = true, Concluida = true },
+	carga = { Disponivel = true, EmCurso = true, ParaRecolher = true, ParaEntregar = true, Concluida = true },
+	chefe = { Disponivel = true, EmCurso = true, ParaEntregar = true, Concluida = true },
+}
+
+-- Refaz o perfil a partir do que foi gravado. Campo ausente ou estragado volta ao valor de quem começa.
+-- Nível e pontos livres são contas, não dados: mudar o custo de um nó ou tirá-lo devolve os pontos sozinho.
+function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
+	local p = PerfilPersonagem.novo()
+	if typeof(bruto) ~= "table" then return p end
+	local g = bruto :: any
+
+	p.progresso.liberadas = math.clamp(inteiro(g.liberadas, 1), 1, #Travessias.ilhas)
+	for _, ilha in tabela(g.vitorias) do
+		if Travessias.ilhas[ilha] then p.progresso.vitorias[ilha] = true end
+	end
+	Travessias.adicionarXP(p.progresso, inteiro(g.xp, 0))
+
+	local ganhos = p.progresso.nivel - 1
+	local livres = ganhos * Catalogo.porNivel.atributos
+	local gastos = tabela(g.atributos)
+	for _, a in Catalogo.atributos do
+		local pontos = inteiro(gastos[a[1]], 0, a[5])
+		if pontos > 0 then p.atributos[a[1]] = pontos end
+		livres -= pontos
+	end
+	p.pontos.atributos = math.max(0, livres)
+	livres = ganhos * Catalogo.porNivel.habilidades
+	local aprendidas = tabela(g.habilidades)
+	for _, h in Catalogo.habilidades do
+		if aprendidas[h.id] == true then
+			p.habilidades[h.id] = true
+			livres -= h.custo
+		end
+	end
+	p.pontos.habilidades = math.max(0, livres)
+	p.pontos.nivelCreditado = p.progresso.nivel
+
+	p.saldos.moedas, p.saldos.diamantes = inteiro(g.moedas, 0), inteiro(g.diamantes, 0)
+	for _, lista in { tabela(g.inventario), tabela(g.desconhecidos) } do
+		for id, quantas in lista do
+			quantas = inteiro(quantas, 0)
+			if typeof(id) ~= "string" or quantas < 1 then continue end
+			local destino = if Catalogo.itens[id] then p.inventario else p.desconhecidos
+			destino[id] = (destino[id] or 0) + quantas
+		end
+	end
+
+	-- Sem as duas escolhas válidas, as cartas aparecem de novo. Os itens ficam.
+	local classe = Catalogo.classe(g.classe)
+	if classe and typeof(g.armaInicial) == "string" and Catalogo.iniciais[g.armaInicial] then
+		p.classe, p.armaInicial = classe.id, g.armaInicial
+		for espaco, id in tabela(g.equipamentos) do
+			local item = Catalogo.itens[id]
+			if item and item.espaco == espaco and (p.inventario[id] or 0) > 0 then p.equipamentos[espaco] = id end
+		end
+		if not p.equipamentos.arma then
+			local id = Catalogo.iniciais[classe.arma].arma
+			p.inventario[id] = math.max(1, p.inventario[id] or 0)
+			p.equipamentos.arma = id
+		end
+		if Catalogo.deLonge(Catalogo.itens[p.equipamentos.arma].tipo) then p.equipamentos.escudo = nil end
+	end
+
+	local missoes, fases = p.missoes :: any, tabela(g.missoes)
+	for nome, aceitas in FASES do
+		if aceitas[fases[nome]] then missoes[nome] = fases[nome] end
+	end
+	missoes.bandidos = inteiro(fases.bandidos, 0, Catalogo.missoes.vigilia.alvo)
+	missoes.guardas = inteiro(fases.guardas, 0, Catalogo.missoes.carga.alvo)
+	local chefe = tabela(g.chefe)
+	p.chefe = { baus = inteiro(chefe.baus, 0), abertos = inteiro(chefe.abertos, 0), semEpico = inteiro(chefe.semEpico, 0) }
+	p.semSaque = inteiro(g.semSaque, 0)
+
+	p.giros, p.redefinicoes = inteiro(g.giros, Catalogo.giros), inteiro(g.redefinicoes, Catalogo.redefinicoes)
+	if Catalogo.raca(g.raca) then p.raca = g.raca end
+	local aparencia = tabela(g.aparencia)
+	for _, campo in Catalogo.camposAparencia do
+		local id = aparencia[campo]
+		if typeof(id) == "string" and Catalogo.opcaoAparencia(campo, id) then p.aparencia[campo] = id end
+	end
+
+	for chave, ate in tabela(g.esperas) do
+		if typeof(chave) == "string" and typeof(ate) == "number" and ate > agora then
+			p.esperas[chave] = math.min(ate, agora + DIA)
+		end
+	end
+	p.cardume = inteiro(g.cardume, 0, Catalogo.lugares.pesca.cardume - 1)
+	return p
 end
 
 -- Escolha única das cartas. Entrega as peças iniciais, já equipadas.
@@ -1207444,7 +1207739,7 @@ function PerfilPersonagem.escolherArma(dados: Dados, tipo: unknown): boolean
 	if not pecas then return false end
 	dados.armaInicial = tipo
 	for espaco, id in pecas do
-		dados.inventario[id] = 1
+		dados.inventario[id] = math.max(1, dados.inventario[id] or 0)
 		dados.equipamentos[espaco] = id
 	end
 	return true
@@ -1208440,6 +1208735,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Casas = require(script.Parent.Casas)
 local Pesca = require(script.Parent.Pesca)
+local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
 
 local Lugares = {}
 local ETIQUETA = "UsoVigilia"
@@ -1208448,11 +1208744,14 @@ local SONO = 3.2 -- segundos deitado, com a tela escura
 local CALMA = 6 -- segundos sem levar dano antes de comer ou dormir
 local REGRAS = Catalogo.lugares
 
-type Estado = { livreEm: { [string]: number }, ocupadoAte: number, golpes: number, feridoEm: number }
+-- "perfil" chega quando o progresso carrega. As esperas ficam nele, para trocar de servidor não zerar nada.
+type Perfil = PerfilPersonagem.Dados
+type Estado = { perfil: Perfil, ocupadoAte: number, golpes: number, feridoEm: number }
 type Uso = (jogador: Player, estado: Estado, personagem: Model, humanoide: Humanoid, raiz: BasePart, prompt: ProximityPrompt) -> ()
 
 function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, animar: (Model, string, number, number) -> (),
-	cobrar: (Player, number) -> number, lutar: Casas.Luta, trocarClasse: (Player, unknown) -> (boolean, string?))
+	cobrar: (Player, number) -> number, lutar: Casas.Luta, trocarClasse: (Player, unknown) -> (boolean, string?),
+	perfilDe: (Player) -> Perfil?, reter: (Player, number) -> ())
 	local aviso = Instance.new("RemoteEvent")
 	aviso.Name = "Lugar"
 	aviso.Parent = rede
@@ -1208462,13 +1208761,16 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 	pedidoDeClasse.Parent = rede
 	local pedestais: { [string]: ProximityPrompt } = {}
 	local sorte = Random.new()
-	local casas = Casas.iniciar(aviso, premiar, cobrar, lutar)
+	local casas = Casas.iniciar(aviso, premiar, cobrar, lutar, reter)
 	local pesca = Pesca.iniciar(aviso, premiar, sorte)
 	local estados: { [Player]: Estado } = {}
 
 	-- Quanto falta para usar de novo. Zero quando já pode.
 	local function falta(estado: Estado, chave: string): number
-		return math.max(0, (estado.livreEm[chave] or 0) - os.clock())
+		return math.max(0, (estado.perfil.esperas[chave] or 0) - workspace:GetServerTimeNow())
+	end
+	local function descansar(estado: Estado, chave: string, segundos: number)
+		estado.perfil.esperas[chave] = workspace:GetServerTimeNow() + segundos
 	end
 	local function chaveDe(prompt: ProximityPrompt): string
 		local chave = prompt:GetAttribute("Chave")
@@ -1208495,7 +1208797,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		if resta > 0 then recusar(jogador, prompt, "Comer", resta) return end
 		if humanoide.Health >= humanoide.MaxHealth then recusar(jogador, prompt, "Cheio") return end
 		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
-		estado.livreEm.Comer = os.clock() + REGRAS.comer.espera
+		descansar(estado, "Comer", REGRAS.comer.espera)
 		humanoide.Health = humanoide.MaxHealth
 		aviso:FireClient(jogador, "Comer", prompt, { espera = REGRAS.comer.espera })
 	end
@@ -1208536,7 +1208838,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		animar(personagem, "Martelo", 0.32, 0.71)
 		if golpe >= REGRAS.bigorna.golpes then
 			estado.golpes = 0
-			estado.livreEm.Bigorna = os.clock() + REGRAS.bigorna.espera
+			descansar(estado, "Bigorna", REGRAS.bigorna.espera)
 		end
 		task.delay(0.32, function()
 			aviso:FireAllClients("Martelada", prompt, { golpe = golpe, golpes = REGRAS.bigorna.golpes })
@@ -1208552,7 +1208854,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		if resta > 0 then recusar(jogador, prompt, "Bau", resta) return end
 		local moedas = sorte:NextInteger(REGRAS.bau.moedas[1], REGRAS.bau.moedas[2])
 		if not premiar(jogador, moedas) then return end
-		estado.livreEm[chave] = os.clock() + REGRAS.bau.espera
+		descansar(estado, chave, REGRAS.bau.espera)
 		aviso:FireClient(jogador, "Bau", prompt, { moedas = moedas, espera = REGRAS.bau.espera })
 	end
 
@@ -1208575,8 +1208877,12 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		if not chama or humanoide.Sit then return end
 		local resta = (tonumber(chama:GetAttribute("AcesaAte")) or 0) - workspace:GetServerTimeNow()
 		if resta > 0 then recusar(jogador, prompt, "Farol", resta) return end
+		-- A espera também é do jogador: em outro servidor a chama estaria apagada.
+		resta = falta(estado, "Farol")
+		if resta > 0 then recusar(jogador, prompt, "Farol", resta) return end
 		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
 		estado.ocupadoAte = os.clock() + 1
+		descansar(estado, "Farol", REGRAS.farol.dura)
 		chama:SetAttribute("AcesaAte", workspace:GetServerTimeNow() + REGRAS.farol.dura)
 		animar(personagem, "Receber", 0.2, 0.9)
 		local pagou = premiar(jogador, REGRAS.farol.moedas)
@@ -1208599,7 +1208905,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 	function USOS.Pescar(jogador, estado, personagem, humanoide, raiz, prompt)
 		if humanoide.Sit then return end
 		estado.ocupadoAte = os.clock() + 0.4
-		local motivo, resta = pesca.usar(jogador, prompt, humanoide, raiz, emLuta(estado))
+		local motivo, resta = pesca.usar(jogador, estado.perfil, prompt, humanoide, raiz, emLuta(estado))
 		if motivo then recusar(jogador, prompt, motivo, resta) return end
 		animar(personagem, "Receber", 0.2, 0.7)
 	end
@@ -1208614,7 +1208920,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 			if motivo then recusar(jogador, prompt, motivo) end
 			return
 		end
-		estado.livreEm[chave] = os.clock() + REGRAS.gaveta.espera
+		descansar(estado, chave, REGRAS.gaveta.espera)
 		estado.ocupadoAte = os.clock() + REGRAS.gaveta.tempo
 		animar(personagem, "Receber", 0.2, REGRAS.gaveta.tempo + 0.3)
 		casas.revirar(jogador, prompt, function() return sorte:NextNumber() end)
@@ -1208640,6 +1208946,9 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 			if not estado or not personagem or not humanoide or humanoide.Health <= 0 or not raiz or not raiz:IsA("BasePart")
 				or os.clock() < estado.ocupadoAte or not jogador:GetAttribute("ArmaInicial")
 				or (raiz.Position - parte.Position).Magnitude > prompt.MaxActivationDistance + FOLGA then return end
+			local perfil = perfilDe(jogador)
+			if not perfil then return end
+			estado.perfil = perfil
 			uso(jogador, estado, personagem, humanoide, raiz, prompt)
 		end)
 	end
@@ -1208664,7 +1208973,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 	end)
 
 	local function entrar(jogador: Player)
-		estados[jogador] = { livreEm = {}, ocupadoAte = 0, golpes = 0, feridoEm = -math.huge }
+		estados[jogador] = { perfil = PerfilPersonagem.novo(), ocupadoAte = 0, golpes = 0, feridoEm = -math.huge }
 		local function vigiar(personagem: Model)
 			local humanoide = personagem:WaitForChild("Humanoid", 10)
 			if not humanoide or not humanoide:IsA("Humanoid") then return end
@@ -1208799,7 +1209108,7 @@ local METAIS = {
 }
 local FERRAGENS = { Cinta = true, Canto = true, Moldura = true, Espelho = true, Argola = true, ["Base da argola"] = true, Trinco = true }
 
-function Baus.iniciar(rede: Instance, molde: Model, esconderijos: Instance, abrir: (Player, number) -> Missao.Premio?)
+function Baus.iniciar(rede: Instance, molde: Model, esconderijos: Instance, abrir: (Player, number) -> (Missao.Premio?, number?))
 	local colisor = molde:FindFirstChild("Colisor", true)
 	assert(colisor and colisor:IsA("BasePart"), "O molde do baú escondido precisa de uma peça Colisor")
 	local achado = Instance.new("RemoteEvent")
@@ -1208852,9 +1209161,13 @@ function Baus.iniciar(rede: Instance, molde: Model, esconderijos: Instance, abri
 				or (raiz.Position - corpo.Position).Magnitude > prompt.MaxActivationDistance + FOLGA then return end
 			-- Fecha a vez antes de pagar: só o primeiro leva.
 			aberto = true
-			local certo, premio = pcall(abrir, jogador, tipo)
+			local certo, premio, falta = pcall(abrir, jogador, tipo)
 			if certo and not premio then
 				aberto = false
+				local aviso = rede:FindFirstChild("Lugar")
+				if falta and aviso and aviso:IsA("RemoteEvent") then
+					aviso:FireClient(jogador, "Recusa", prompt, { motivo = "Escondido", segundos = falta })
+				end
 				return
 			end
 			-- Com erro, o baú some sem reabrir: as moedas podem já ter entrado.
@@ -1209060,7 +1209373,8 @@ function Casas.sortear(sorteio: () -> number): number
 	return menor + math.floor(sorteio() * (maior - menor + 1))
 end
 
-function Casas.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean, cobrar: (Player, number) -> number, lutar: Luta)
+function Casas.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean, cobrar: (Player, number) -> number, lutar: Luta,
+	reter: (Player, number) -> ())
 	local casas: { [Model]: Casa } = {}
 
 	local function corpo(jogador: Player): (Model?, BasePart?)
@@ -1209091,6 +1209405,8 @@ function Casas.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean,
 
 	local function flagrar(casa: Casa, jogador: Player, prompt: ProximityPrompt, moedas: number, paga: boolean)
 		casa.ocupado = true
+		-- Até a briga acabar, estas moedas não são salvas. Sair do jogo conta como perder.
+		if paga then reter(jogador, moedas) end
 		casa.fala.Enabled = false
 		casa.humanoide:MoveTo(casa.raiz.Position)
 		local _, raiz = corpo(jogador)
@@ -1209105,6 +1209421,7 @@ function Casas.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean,
 			casa.humanoide.WalkSpeed = PASSO
 			casa.fala.Enabled = true
 			casa.ocupado = false
+			if paga then reter(jogador, -moedas) end
 			if resultado == "venceu" then
 				-- Flagrado antes de a gaveta abrir, o vencedor leva só o que havia nela.
 				local achou = not paga and moedas > 0 and premiar(jogador, moedas)
@@ -1209276,6 +1209593,8 @@ return Casas
 local RunService = game:GetService("RunService")
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
+local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
+
 local Pesca = {}
 local REGRAS = Catalogo.lugares.pesca
 local LONGE = 12 -- quem se afasta da vara larga a linha
@@ -1209300,7 +1209619,6 @@ end
 
 function Pesca.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean, sorte: Random)
 	local linhas: { [ProximityPrompt]: Linha } = {}
-	local peixes: { [Player]: { quantos: number, livreEm: number } } = {}
 
 	local function soltar(linha: Linha, motivo: string, dados: { [string]: any }?)
 		linhas[linha.prompt] = nil
@@ -1209325,29 +1209643,23 @@ function Pesca.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean,
 	end)
 
 	-- Devolve o motivo e a espera quando não dá para pescar.
-	local function usar(jogador: Player, prompt: ProximityPrompt, humanoide: Humanoid, raiz: BasePart, emLuta: boolean): (string?, number?)
+	local function usar(jogador: Player, perfil: PerfilPersonagem.Dados, prompt: ProximityPrompt, humanoide: Humanoid, raiz: BasePart, emLuta: boolean): (string?, number?)
 		local linha = linhas[prompt]
 		if linha then
 			if linha.jogador ~= jogador then return "VaraOcupada", nil end
 			local puxada = Pesca.julgar(os.clock(), linha.morde)
 			if puxada ~= "Pegou" then soltar(linha, puxada) return nil, nil end
 			local n = Pesca.sortear(sorte:NextNumber())
-			local conta = peixes[jogador]
-			conta.quantos += 1
-			local acabou = conta.quantos >= REGRAS.cardume
-			if acabou then conta.quantos, conta.livreEm = 0, os.clock() + REGRAS.espera end
+			perfil.cardume += 1
+			local acabou = perfil.cardume >= REGRAS.cardume
+			if acabou then perfil.cardume, perfil.esperas.Pescar = 0, workspace:GetServerTimeNow() + REGRAS.espera end
 			local pagou = premiar(jogador, REGRAS.peixes[n].moedas)
 			soltar(linha, "Pegou", { peixe = n, moedas = if pagou then REGRAS.peixes[n].moedas else 0, acabou = acabou })
 			return nil, nil
 		end
 		-- Em briga não se lança, mas quem já tem a linha na água pode puxar.
 		if emLuta then return "Luta", nil end
-		local conta = peixes[jogador]
-		if not conta then
-			conta = { quantos = 0, livreEm = 0 }
-			peixes[jogador] = conta
-		end
-		local resta = conta.livreEm - os.clock()
+		local resta = (perfil.esperas.Pescar or 0) - workspace:GetServerTimeNow()
 		if resta > 0 then return "Pescar", resta end
 		-- Uma linha por jogador.
 		for _, outra in linhas do
@@ -1209361,7 +1209673,6 @@ function Pesca.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean,
 		return nil, nil
 	end
 	local function sair(jogador: Player)
-		peixes[jogador] = nil
 		for _, linha in linhas do
 			if linha.jogador == jogador then soltar(linha, "Largou") end
 		end
@@ -1209603,6 +1209914,251 @@ return Racas
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">585a9523a76f32ba0b47ef9800054adf</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX0276C5243E914038A351CC93BB0E41E7">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- Guarda o progresso de cada jogador. Um servidor por vez é o dono do perfil: a trava fica junto dos dados
+-- e vence sozinha se o servidor cair. Nunca grava por cima sem ser o dono, nem troca dados que não conseguiu ler.
+local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Salvamento = {}
+Salvamento.VERSAO = 1 -- formato do envelope abaixo
+Salvamento.TRAVA = 300 -- segundos até outro servidor poder assumir um perfil abandonado
+Salvamento.INTERVALO = 90 -- segundos entre gravações durante o jogo
+local REPETIR = 15 -- depois de uma gravação que falhou
+local DEMORA = 10 -- maior pausa entre tentativas na entrada e na saída
+
+export type Loja = { UpdateAsync: (self: any, chave: string, mudar: (any, any) -> (any, any)) -> any }
+-- Ocupado: outro servidor é o dono. Novo: gravado por uma versão mais nova do jogo. Estranho: dado irreconhecível.
+export type Abertura = "Certo" | "Ocupado" | "Novo" | "Estranho" | "Falhou"
+export type Gravacao = "Certo" | "Perdeu" | "Falhou"
+type Trava = { sessao: string, ate: number }
+type Envelope = { versao: number, perfil: any, trava: Trava?, ultima: string?, salvoEm: number? }
+export type Sessao = { usuario: number, id: string, gravando: boolean, fechada: boolean }
+
+-- Loja de mentira, para o Studio sem publicação e para os testes. Passa por JSON, como a de verdade.
+-- "inicial" é o perfil, em JSON, de quem ainda não tem nada guardado.
+function Salvamento.memoria(inicial: string?): Loja
+	local dados: { [string]: string } = {}
+	return {
+		UpdateAsync = function(_, chave, mudar)
+			local atual = dados[chave] or (inicial and string.format('{"versao":%d,"perfil":%s}', Salvamento.VERSAO, inicial))
+			local novo = mudar(if atual then HttpService:JSONDecode(atual) else nil, nil)
+			if novo ~= nil then dados[chave] = HttpService:JSONEncode(novo) end
+			return novo
+		end,
+	}
+end
+
+-- Devolve a loja e se ela guarda de verdade. No Studio usa outro nome, longe dos dados dos jogadores.
+function Salvamento.loja(): (Loja, boolean)
+	local noStudio = RunService:IsStudio()
+	if game.GameId == 0 then
+		-- Para testar a volta de um jogador: um perfil em JSON neste atributo, só no Studio.
+		local teste = noStudio and ServerStorage:GetAttribute("PerfilDeTeste")
+		local loja = Salvamento.memoria(if typeof(teste) == "string" then teste else nil)
+		return {
+			UpdateAsync = function(_, chave, mudar)
+				local novo = loja:UpdateAsync(chave, mudar)
+				-- Deixa à vista o que seria gravado. Copiar para PerfilDeTeste simula sair e voltar.
+				if novo and novo.perfil then ServerStorage:SetAttribute("PerfilGravado", HttpService:JSONEncode(novo.perfil)) end
+				return novo
+			end,
+		}, false
+	end
+	local nome = if noStudio then "PerfisDeTeste" else "Perfis"
+	if noStudio then
+		local certo, erro = pcall(function() DataStoreService:GetDataStore(nome):GetAsync("Sonda") end)
+		if not certo then
+			warn("Studio sem acesso ao salvamento: " .. tostring(erro))
+			return Salvamento.memoria(), false
+		end
+	end
+	return {
+		UpdateAsync = function(_, chave, mudar) return DataStoreService:GetDataStore(nome):UpdateAsync(chave, mudar) end,
+	}, true
+end
+
+function Salvamento.novo(loja: Loja, relogio: (() -> number)?, dormir: ((number) -> ())?)
+	local agora: () -> number = relogio or os.time
+	local esperar: (number) -> () = dormir or function(s) task.wait(s) end
+	local cofre = {}
+	local pendentes = 0 -- entradas e despedidas ainda em andamento
+	local saindo: { [number]: number } = {} -- despedidas de cada jogador que ainda não entraram na loja
+
+	-- O nome da chave segue o padrão que o Roblox usa para apagar dados a pedido do jogador.
+	local function chave(usuario: number): string
+		return "User_" .. usuario
+	end
+
+	-- Uma tentativa de ler o perfil e virar dono dele, no mesmo pedido.
+	function cofre.abrir(usuario: number, id: string): (Abertura, any)
+		local resposta: Abertura, perfil = "Falhou", nil
+		local certo, erro = pcall(function()
+			loja:UpdateAsync(chave(usuario), function(atual: any)
+				-- O Roblox pode chamar esta função mais de uma vez. Cada volta começa do zero.
+				resposta, perfil = "Falhou", nil
+				if atual ~= nil and (typeof(atual) ~= "table" or typeof(atual.versao) ~= "number") then
+					resposta = "Estranho"
+					return nil
+				end
+				local envelope: Envelope = atual or { versao = Salvamento.VERSAO, perfil = nil }
+				if envelope.versao > Salvamento.VERSAO then
+					resposta = "Novo"
+					return nil
+				end
+				local trava = envelope.trava
+				if trava and trava.sessao ~= id and trava.ate > agora() then
+					resposta = "Ocupado"
+					return nil
+				end
+				resposta, perfil = "Certo", envelope.perfil
+				envelope.trava = { sessao = id, ate = agora() + Salvamento.TRAVA }
+				return envelope, { usuario }
+			end)
+		end)
+		if not certo then
+			warn("Perfil não carregou: " .. tostring(erro))
+			return "Falhou", nil
+		end
+		return resposta, perfil
+	end
+
+	-- Uma tentativa de gravar. Sem perfil, mantém o que já estava guardado. "soltar" devolve a trava.
+	function cofre.gravar(usuario: number, id: string, perfil: any, soltar: boolean): Gravacao
+		local resposta: Gravacao = "Falhou"
+		local certo, erro = pcall(function()
+			loja:UpdateAsync(chave(usuario), function(atual: any)
+				resposta = "Perdeu"
+				if typeof(atual) ~= "table" then return nil end
+				local trava = atual.trava
+				if not trava or trava.sessao ~= id then
+					-- A gravação anterior pode ter entrado sem a resposta chegar.
+					if soltar and atual.ultima == id then resposta = "Certo" end
+					return nil
+				end
+				resposta = "Certo"
+				local envelope: Envelope = {
+					versao = Salvamento.VERSAO, perfil = if perfil ~= nil then perfil else atual.perfil, salvoEm = agora(),
+					trava = if soltar then nil else { sessao = id, ate = agora() + Salvamento.TRAVA },
+					ultima = if soltar then id else nil,
+				}
+				return envelope, { usuario }
+			end)
+		end)
+		if not certo then
+			warn("Perfil não gravou: " .. tostring(erro))
+			return "Falhou"
+		end
+		return resposta
+	end
+
+	-- Insiste enquanto o servidor viver: esta é a única cópia do que o jogador fez por último.
+	local function despedir(usuario: number, id: string, perfil: any)
+		pendentes += 1
+		local pausa = 1
+		while true do
+			local resposta = cofre.gravar(usuario, id, perfil, true)
+			if resposta == "Perdeu" and perfil ~= nil then warn("Última gravação recusada: outro servidor já assumiu o perfil.") end
+			if resposta ~= "Falhou" then break end
+			esperar(pausa)
+			pausa = math.min(DEMORA, pausa * 2)
+		end
+		pendentes -= 1
+	end
+
+	-- Insiste até conseguir o perfil. Devolve nil só quando o jogador vai embora antes.
+	function cofre.entrar(usuario: number, presente: () -> boolean, avisar: (Abertura) -> ()): (Sessao?, any)
+		pendentes += 1
+		local id = HttpService:GenerateGUID(false)
+		local tentativa, duvida = 0, false
+		local sessao: Sessao?, perfil = nil, nil
+		-- Quem volta ao mesmo servidor espera a despedida anterior, que tem a cópia mais nova.
+		while saindo[usuario] and presente() do
+			avisar("Ocupado")
+			esperar(0.5)
+		end
+		while presente() do
+			tentativa += 1
+			local resposta, lido = cofre.abrir(usuario, id)
+			-- Uma falha pode ter deixado a trava gravada.
+			duvida = duvida or resposta == "Falhou" or resposta == "Certo"
+			if resposta == "Certo" then
+				if presente() then
+					sessao, perfil = { usuario = usuario, id = id, gravando = false, fechada = false }, lido
+				end
+				break
+			end
+			avisar(resposta)
+			esperar(math.min(DEMORA, 3 * tentativa))
+		end
+		if not sessao and duvida then despedir(usuario, id, nil) end
+		pendentes -= 1
+		return sessao, perfil
+	end
+
+	-- Grava de tempos em tempos e renova a trava. "avisar" diz se a última deu certo; "perdeu" encerra a visita.
+	function cofre.acompanhar(sessao: Sessao, capturar: () -> any, avisar: (boolean) -> (), perdeu: () -> ())
+		-- O primeiro intervalo é sorteado, para os jogadores não gravarem todos juntos.
+		local pausa = Salvamento.INTERVALO * (0.3 + 0.7 * math.random())
+		while true do
+			esperar(pausa)
+			if sessao.fechada then return end
+			local certo, perfil = pcall(capturar)
+			if not certo then warn("Perfil não pôde ser copiado: " .. tostring(perfil)) end
+			sessao.gravando = true
+			local resposta = if certo then cofre.gravar(sessao.usuario, sessao.id, perfil, false) else "Falhou"
+			sessao.gravando = false
+			if sessao.fechada then return end
+			if resposta == "Perdeu" then
+				sessao.fechada = true
+				perdeu()
+				return
+			end
+			avisar(resposta == "Certo")
+			pausa = if resposta == "Certo" then Salvamento.INTERVALO else REPETIR
+		end
+	end
+
+	-- Última gravação. Só começa depois que a gravação em andamento termina, para não trocar a ordem.
+	function cofre.sair(sessao: Sessao, perfil: any)
+		if sessao.fechada then return end
+		sessao.fechada = true
+		local usuario = sessao.usuario
+		pendentes += 1
+		saindo[usuario] = (saindo[usuario] or 0) + 1
+		while sessao.gravando do esperar(0.1) end
+		despedir(usuario, sessao.id, perfil)
+		saindo[usuario] = if saindo[usuario] > 1 then saindo[usuario] - 1 else nil
+		pendentes -= 1
+	end
+
+	function cofre.terminar(limite: number)
+		local inicio = os.clock()
+		while pendentes > 0 and os.clock() - inicio < limite do task.wait(0.1) end
+	end
+
+	return cofre
+end
+
+return Salvamento
+]]></ProtectedString>
+					<string name="ScriptGuid">{7717C488-5B4E-4FCB-9C00-0BC8A6DE6950}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Salvamento</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">0489de19365d67550b48869900026afb</UniqueId>
 				</Properties>
 			</Item>
 		</Item>

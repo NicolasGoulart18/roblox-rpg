@@ -3,6 +3,8 @@
 local RunService = game:GetService("RunService")
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
+local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
+
 local Pesca = {}
 local REGRAS = Catalogo.lugares.pesca
 local LONGE = 12 -- quem se afasta da vara larga a linha
@@ -27,7 +29,6 @@ end
 
 function Pesca.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean, sorte: Random)
 	local linhas: { [ProximityPrompt]: Linha } = {}
-	local peixes: { [Player]: { quantos: number, livreEm: number } } = {}
 
 	local function soltar(linha: Linha, motivo: string, dados: { [string]: any }?)
 		linhas[linha.prompt] = nil
@@ -52,29 +53,23 @@ function Pesca.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean,
 	end)
 
 	-- Devolve o motivo e a espera quando não dá para pescar.
-	local function usar(jogador: Player, prompt: ProximityPrompt, humanoide: Humanoid, raiz: BasePart, emLuta: boolean): (string?, number?)
+	local function usar(jogador: Player, perfil: PerfilPersonagem.Dados, prompt: ProximityPrompt, humanoide: Humanoid, raiz: BasePart, emLuta: boolean): (string?, number?)
 		local linha = linhas[prompt]
 		if linha then
 			if linha.jogador ~= jogador then return "VaraOcupada", nil end
 			local puxada = Pesca.julgar(os.clock(), linha.morde)
 			if puxada ~= "Pegou" then soltar(linha, puxada) return nil, nil end
 			local n = Pesca.sortear(sorte:NextNumber())
-			local conta = peixes[jogador]
-			conta.quantos += 1
-			local acabou = conta.quantos >= REGRAS.cardume
-			if acabou then conta.quantos, conta.livreEm = 0, os.clock() + REGRAS.espera end
+			perfil.cardume += 1
+			local acabou = perfil.cardume >= REGRAS.cardume
+			if acabou then perfil.cardume, perfil.esperas.Pescar = 0, workspace:GetServerTimeNow() + REGRAS.espera end
 			local pagou = premiar(jogador, REGRAS.peixes[n].moedas)
 			soltar(linha, "Pegou", { peixe = n, moedas = if pagou then REGRAS.peixes[n].moedas else 0, acabou = acabou })
 			return nil, nil
 		end
 		-- Em briga não se lança, mas quem já tem a linha na água pode puxar.
 		if emLuta then return "Luta", nil end
-		local conta = peixes[jogador]
-		if not conta then
-			conta = { quantos = 0, livreEm = 0 }
-			peixes[jogador] = conta
-		end
-		local resta = conta.livreEm - os.clock()
+		local resta = (perfil.esperas.Pescar or 0) - workspace:GetServerTimeNow()
 		if resta > 0 then return "Pescar", resta end
 		-- Uma linha por jogador.
 		for _, outra in linhas do
@@ -88,7 +83,6 @@ function Pesca.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean,
 		return nil, nil
 	end
 	local function sair(jogador: Player)
-		peixes[jogador] = nil
 		for _, linha in linhas do
 			if linha.jogador == jogador then soltar(linha, "Largou") end
 		end

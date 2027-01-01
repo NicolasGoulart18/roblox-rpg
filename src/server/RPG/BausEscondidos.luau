@@ -18,7 +18,7 @@ local METAIS = {
 }
 local FERRAGENS = { Cinta = true, Canto = true, Moldura = true, Espelho = true, Argola = true, ["Base da argola"] = true, Trinco = true }
 
-function Baus.iniciar(rede: Instance, molde: Model, esconderijos: Instance, abrir: (Player, number) -> Missao.Premio?)
+function Baus.iniciar(rede: Instance, molde: Model, esconderijos: Instance, abrir: (Player, number) -> (Missao.Premio?, number?))
 	local colisor = molde:FindFirstChild("Colisor", true)
 	assert(colisor and colisor:IsA("BasePart"), "O molde do baú escondido precisa de uma peça Colisor")
 	local achado = Instance.new("RemoteEvent")
@@ -71,9 +71,13 @@ function Baus.iniciar(rede: Instance, molde: Model, esconderijos: Instance, abri
 				or (raiz.Position - corpo.Position).Magnitude > prompt.MaxActivationDistance + FOLGA then return end
 			-- Fecha a vez antes de pagar: só o primeiro leva.
 			aberto = true
-			local certo, premio = pcall(abrir, jogador, tipo)
+			local certo, premio, falta = pcall(abrir, jogador, tipo)
 			if certo and not premio then
 				aberto = false
+				local aviso = rede:FindFirstChild("Lugar")
+				if falta and aviso and aviso:IsA("RemoteEvent") then
+					aviso:FireClient(jogador, "Recusa", prompt, { motivo = "Escondido", segundos = falta })
+				end
 				return
 			end
 			-- Com erro, o baú some sem reabrir: as moedas podem já ter entrado.

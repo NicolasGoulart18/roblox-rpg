@@ -38,15 +38,21 @@ cortina.ZIndex = 20
 cortina.Parent = tela
 tela.Parent = playerGui
 
+-- Quem volta ao jogo vai direto para o mapa. A cortina espera o chão ser desenhado.
 local function concluir()
+	if not game:IsLoaded() then game.Loaded:Wait() end
+	task.wait(1.2)
 	playerGui:SetAttribute("EscolhaConcluida", true)
+	local t = TweenService:Create(cortina, TweenInfo.new(0.7, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 })
+	t:Play()
+	t.Completed:Wait()
 	tela:Destroy()
 end
 
 local rede = ReplicatedStorage:WaitForChild("Vigilia")
 local equipamento = rede:WaitForChild("Equipamento") :: RemoteEvent
 local vitrine = rede:WaitForChild("Vitrine")
-while jogador:GetAttribute("Nivel") == nil do jogador.AttributeChanged:Wait() end
+while not jogador:GetAttribute("PerfilPronto") do jogador:GetAttributeChangedSignal("PerfilPronto"):Wait() end
 if jogador:GetAttribute("ArmaInicial") then
 	concluir()
 	return

@@ -159,7 +159,22 @@ function Missao.tipoDeEscondido(sortear: () -> number): number
 	return 1
 end
 
--- Prêmio de um baú escondido. Quem chama garante que cada baú só abre uma vez.
+-- Trocar de servidor não pode render mais baús do que um servidor só esconde.
+-- Devolve quantos segundos faltam, ou zero quando a vez foi usada agora.
+function Missao.vezDoEscondido(perfil: Perfil, agora: number): number
+	local regra = Catalogo.baus.escondidos
+	local cedo = math.huge
+	for n = 1, regra.maximo do
+		local resta = (perfil.esperas["Escondido" .. n] or 0) - agora
+		if resta <= 0 then
+			perfil.esperas["Escondido" .. n] = agora + regra.espera * regra.maximo
+			return 0
+		end
+		cedo = math.min(cedo, resta)
+	end
+	return cedo
+end
+
 -- Tira moedas sem deixar a bolsa negativa. Devolve quanto saiu.
 function Missao.cobrar(perfil: Perfil, moedas: number): number
 	if moedas ~= moedas or moedas <= 0 then return 0 end
@@ -168,6 +183,7 @@ function Missao.cobrar(perfil: Perfil, moedas: number): number
 	return saida
 end
 
+-- Prêmio de um baú escondido. Quem chama garante que cada baú só abre uma vez.
 function Missao.abrirEscondido(perfil: Perfil, tipo: number, sortear: () -> number): Premio?
 	local regra = ESCONDIDOS[tipo]
 	if not regra or not perfil.armaInicial then return nil end

@@ -30,7 +30,8 @@ function Casas.sortear(sorteio: () -> number): number
 	return menor + math.floor(sorteio() * (maior - menor + 1))
 end
 
-function Casas.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean, cobrar: (Player, number) -> number, lutar: Luta)
+function Casas.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean, cobrar: (Player, number) -> number, lutar: Luta,
+	reter: (Player, number) -> ())
 	local casas: { [Model]: Casa } = {}
 
 	local function corpo(jogador: Player): (Model?, BasePart?)
@@ -61,6 +62,8 @@ function Casas.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean,
 
 	local function flagrar(casa: Casa, jogador: Player, prompt: ProximityPrompt, moedas: number, paga: boolean)
 		casa.ocupado = true
+		-- Até a briga acabar, estas moedas não são salvas. Sair do jogo conta como perder.
+		if paga then reter(jogador, moedas) end
 		casa.fala.Enabled = false
 		casa.humanoide:MoveTo(casa.raiz.Position)
 		local _, raiz = corpo(jogador)
@@ -75,6 +78,7 @@ function Casas.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean,
 			casa.humanoide.WalkSpeed = PASSO
 			casa.fala.Enabled = true
 			casa.ocupado = false
+			if paga then reter(jogador, -moedas) end
 			if resultado == "venceu" then
 				-- Flagrado antes de a gaveta abrir, o vencedor leva só o que havia nela.
 				local achou = not paga and moedas > 0 and premiar(jogador, moedas)

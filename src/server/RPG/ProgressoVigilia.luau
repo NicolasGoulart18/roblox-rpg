@@ -1,5 +1,6 @@
 --!strict
 local Players = game:GetService("Players")
+local Salvamento = require(script.Parent.Salvamento)
 local Trajes = require(script.Parent.Trajes)
 local PerfilPersonagem = require(script.Parent.PerfilPersonagem)
 local Missao = require(script.Parent.MissaoVigilia)
@@ -12,6 +13,8 @@ local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Cata
 local Progresso = {}
 -- O jogador pode se mexer um pouco enquanto lê a conversa.
 local FOLGA_DA_CONVERSA = 4
+-- Esperas que a luta e os lugares deixam em atributos do jogador. Vão e voltam com o perfil.
+local TEMPOS = { "EspecialAte", "DescansadoAte", "AbencoadoAte" }
 
 local function montarBotas(personagem: Model, equipadas: boolean)
 	local anterior = personagem:FindFirstChild("Botas da Vigília")
@@ -95,6 +98,12 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local ultimaTroca: { [Player]: number } = {}
 	local ultimoGiro: { [Player]: number } = {}
 	local ultimaAparencia: { [Player]: number } = {}
+	local loja, guarda = Salvamento.loja()
+	if not guarda then warn("Progresso só na memória: nada fica salvo depois deste teste.") end
+	local cofre = Salvamento.novo(loja)
+	local sessoes: { [Player]: Salvamento.Sessao } = {}
+	local retidas: { [Player]: number } = {} -- moedas de furto em disputa
+	local presentes: { [Player]: boolean } = {}
 	local vigia = assert(prompt:FindFirstAncestorOfClass("Model"))
 	local raizVigia = vigia:WaitForChild("HumanoidRootPart") :: BasePart
 
@@ -160,23 +169,58 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		Aparencia.esconder(personagem, perfil.aparencia)
 	end
 
+	local function capturar(jogador: Player, perfil: Missao.Perfil): any
+		for _, nome in TEMPOS do perfil.esperas[nome] = tonumber(jogador:GetAttribute(nome)) end
+		return PerfilPersonagem.guardar(perfil, workspace:GetServerTimeNow(), retidas[jogador])
+	end
+
 	local function carregar(jogador: Player)
-		local perfil = Missao.novo()
-		perfis[jogador] = perfil
+		if presentes[jogador] then return end
+		presentes[jogador] = true
+		-- Sem perfil, o personagem espera parado. Nada do jogo responde a ele.
+		local function prender(personagem: Model)
+			local raiz = personagem:WaitForChild("HumanoidRootPart", 10)
+			if raiz and raiz:IsA("BasePart") and not perfis[jogador] then raiz.Anchored = true end
+		end
+		jogador.CharacterAdded:Connect(prender)
+		if jogador.Character then task.spawn(prender, jogador.Character) end
+		local sessao, salvo = cofre.entrar(jogador.UserId, function() return presentes[jogador] == true end, function(motivo)
+			jogador:SetAttribute("Salvamento", motivo)
+		end)
+		if not sessao then return end
+		local certo, perfil = pcall(PerfilPersonagem.restaurar, salvo, workspace:GetServerTimeNow())
+		if not certo then
+			-- Solta a trava sem tocar no que está guardado.
+			warn("Perfil não pôde ser refeito: " .. tostring(perfil))
+			task.spawn(cofre.sair, sessao, nil)
+			jogador:Kick("Não conseguimos ler seu progresso. Nada foi apagado. Tente entrar de novo mais tarde.")
+			return
+		end
+		perfis[jogador], sessoes[jogador] = perfil, sessao
+		for _, nome in TEMPOS do jogador:SetAttribute(nome, perfil.esperas[nome]) end
 		publicar(jogador, perfil)
+		jogador:SetAttribute("Salvamento", "Certo")
+		task.spawn(cofre.acompanhar, sessao, function() return capturar(jogador, perfil) end, function(certo: boolean)
+			jogador:SetAttribute("Salvamento", if certo then "Certo" else "Falhando")
+		end, function()
+			-- Outro servidor assumiu este perfil. Seguir jogando aqui perderia tudo.
+			perfis[jogador] = nil
+			jogador:Kick("Seu personagem foi aberto em outro servidor. Entre de novo para continuar.")
+		end)
 
 		local function restaurarVisual(personagem: Model)
 			local humanoide = personagem:WaitForChild("Humanoid", 5)
 			if not humanoide or not humanoide:IsA("Humanoid") then return end
 			-- Fica parado até escolher a arma nas cartas.
 			local raiz = personagem:WaitForChild("HumanoidRootPart", 5)
-			if raiz and raiz:IsA("BasePart") and not perfil.armaInicial then raiz.Anchored = true end
+			if raiz and raiz:IsA("BasePart") then raiz.Anchored = perfil.armaInicial == nil end
 			local r6 = humanoide.RigType == Enum.HumanoidRigType.R6
 			personagem:WaitForChild(if r6 then "Left Leg" else "LeftFoot", 5)
 			personagem:WaitForChild(if r6 then "Right Leg" else "RightFoot", 5)
 			personagem:WaitForChild(if r6 then "Torso" else "UpperTorso", 5)
 			if jogador.Character ~= personagem then return end
 			Evolucao.publicar(jogador, perfil)
+			if perfil.armaInicial then vestirArmas(jogador, personagem) end
 			vestirPecas(personagem, perfil)
 			vestirCorpo(personagem, perfil)
 		end
@@ -188,18 +232,36 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			vestirCorpo(personagem, perfil)
 		end)
 		if jogador.Character then task.spawn(restaurarVisual, jogador.Character) end
+		-- Por último: a tela de entrada só lê o perfil depois deste aviso.
+		jogador:SetAttribute("PerfilPronto", true)
 	end
+
+	-- Copia o perfil na hora e grava em seguida. Depois daqui nada mais entra nele.
+	local function despedir(jogador: Player)
+		local perfil, sessao = perfis[jogador], sessoes[jogador]
+		presentes[jogador], sessoes[jogador], perfis[jogador] = nil, nil, nil
+		if perfil and sessao then
+			local certo, copia = pcall(capturar, jogador, perfil)
+			if not certo then warn("Perfil não pôde ser copiado: " .. tostring(copia)) end
+			task.spawn(cofre.sair, sessao, if certo then copia else nil)
+		end
+		retidas[jogador] = nil
+	end
+	game:BindToClose(function()
+		for jogador in table.clone(presentes) do despedir(jogador) end
+		cofre.terminar(27)
+	end)
 
 	Players.PlayerAdded:Connect(carregar)
 	Players.PlayerRemoving:Connect(function(jogador)
-		perfis[jogador] = nil
+		despedir(jogador)
 		ultimoUso[jogador] = nil
 		ultimaTroca[jogador] = nil
 		ultimaCompra[jogador] = nil
 		ultimoGiro[jogador] = nil
 		ultimaAparencia[jogador] = nil
 	end)
-	for _, jogador in Players:GetPlayers() do carregar(jogador) end
+	for _, jogador in Players:GetPlayers() do task.spawn(carregar, jogador) end
 
 	local RESPOSTAS: { [string]: (Missao.Perfil) -> boolean } = {
 		Aceitar = Missao.aceitar, Entregar = Missao.entregar,
@@ -414,12 +476,24 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			if saida > 0 then publicar(jogador, perfil) end
 			return saida
 		end,
+		-- Moedas de um furto flagrado. Valor negativo devolve ao dono do bolso.
+		reter = function(jogador: Player, moedas: number)
+			if perfis[jogador] then retidas[jogador] = math.max(0, (retidas[jogador] or 0) + moedas) end
+		end,
+		-- Ficha em uso, para as esperas dos lugares. Nada antes de carregar.
+		perfil = function(jogador: Player): Missao.Perfil?
+			return perfis[jogador]
+		end,
 		-- Baú achado no mapa. O lugar e a vez já foram conferidos em BausEscondidos.
-		abrirEscondido = function(jogador: Player, tipo: number): Missao.Premio?
+		-- Sem prêmio, devolve quanto falta para este jogador poder abrir outro.
+		abrirEscondido = function(jogador: Player, tipo: number): (Missao.Premio?, number?)
 			local perfil = perfis[jogador]
-			local premio = perfil and Missao.abrirEscondido(perfil, tipo, sortear)
-			if perfil and premio then publicar(jogador, perfil) end
-			return premio
+			if not perfil or not perfil.armaInicial then return nil, nil end
+			local resta = Missao.vezDoEscondido(perfil, workspace:GetServerTimeNow())
+			if resta > 0 then return nil, resta end
+			local premio = Missao.abrirEscondido(perfil, tipo, sortear)
+			if premio then publicar(jogador, perfil) end
+			return premio, nil
 		end,
 		defesa = function(jogador: Player): number
 			local perfil = perfis[jogador]
