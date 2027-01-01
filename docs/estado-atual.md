@@ -2,11 +2,23 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Aparência livre (31/12/2026, Sabrina)
+
+- Autorizada pelo proprietário em 31/12/2026. Aguarda a aprovação visual dele.
+- Tela Aparência, aberta depois da escolha da arma e antes da raça. Oito cabelos (mais careca e o do próprio avatar), oito cores de cabelo, quatro rostos, quatro barbas, oito tons de pele e oito cores de roupa. Tem prévia em 3D, Sortear e Pronto. Fechar no × não muda nada.
+- Um espelho de pé no salão da estalagem reabre a tela, de graça e quantas vezes quiser.
+- Só visual, sem bônus. `Catalogo.aparencia` guarda as listas, o servidor confere os seis campos e aceita um pedido a cada 0,5 segundo. `Aparencia.luau` veste o personagem no jogo e nas prévias. Cor de pele da raça (orc) vence a escolhida.
+- Malhas e rostos próprios, feitos em `tools/aparencia.py` e `tools/rostos.py`, guardados no modelo `ReplicatedStorage."Aparência da Vigília"`. IDs em [blender-studio](blender-studio.md).
+- Conferido em Play no computador: botões, sorteio, aplicar, fechar sem aplicar, passagem para a raça, espelho, pedidos falsos ignorados, quatro pedidos juntos valendo um, dano, renascer, sete raças com cabelos, um elmo, primeira pessoa, 60 quadros por segundo e console sem erros. No simulador: Android de 359 pixels, em pé e deitado.
+- Revisor (subagente, só leitura): sem falha de segurança. Corrigidos: cabeça que sumia se faltasse a peça nova, botões do mapa ativos com a tela aberta (também na Evoluir), aparência e raça que não abriam se a mochila estivesse aberta, avatar sem cores de corpo e tom da orelha do elfo na prévia. Nove testes automáticos passaram, com o novo `tests/aparencia.luau`.
+- Não testados: celular e controle de verdade, dois jogadores, avatar R6, cada elmo com cada cabelo. Sem salvamento, a aparência se perde ao sair.
+- Próximo passo: depois da aprovação, guerreiro e arqueiro com golpe especial. Falta decidir a troca de classe por 200 moedas.
+
 ## Raças por giros e redefinição da árvore (31/12/2026, Sabrina)
 
-- Aguarda aprovação do proprietário. Pedido dele: 5 giros com raridades, cada resultado mudando o avatar, e uma redefinição grátis da árvore, com as próximas por Robux.
+- Aprovado pelo proprietário em 31/12/2026, junto com a leva do lobo, mira, corrida e clima. Pedido dele: 5 giros com raridades, cada resultado mudando o avatar, e uma redefinição grátis da árvore, com as próximas por Robux.
 - Aba Raça na tela Evoluir, que abre sozinha depois da escolha da arma. Roleta de cartas, avatar em 3D, bônus e todas as chances em %. Trocar uma raça rara ou melhor pede um segundo toque. A raça nova substitui a antiga.
-- Oito raças: humano, anão e coelho (comuns), elfo e orc (raros), lobo e raposa (épicos) e dragão (lendário). Chances, bônus e nomes em `Catalogo.racas` são proposta da Sabrina. Ele disse "classes" com exemplos de raças; confirmar se as classes de combate também serão sorteadas.
+- Oito raças: humano, anão e coelho (comuns), elfo e orc (raros), lobo e raposa (épicos) e dragão (lendário). Chances, bônus e nomes em `Catalogo.racas` são proposta da Sabrina. Decisão dele: o sorteio fica só nas raças, e a classe de combate é escolhida pelo jogador.
 - `Racas.luau` sorteia no servidor e monta orelhas, chifres, barba e caudas com formas próprias. `TelaDaRaca.luau` só anima o resultado recebido.
 - Redefinir: botão na aba Habilidades, com confirmação. Devolve os pontos gastos na árvore, não os de atributo.
 - Vida: ao mudar o teto, a vida agora mantém a proporção. Antes, subir o teto curava. Vale também para pontos de Vitalidade.
@@ -15,7 +27,7 @@
 - Revisor (subagente, só leitura): cinco achados, todos corrigidos. O maior fechava a tela no meio da roleta quando o teto de vida caía.
 - Para medir depois: anão e dragão têm perto de 140 peças pequenas cada. Com servidor cheio, pode valer trocar por malhas únicas. Em 360 pixels, os textos da aba Atributos ficam espremidos; tratar na etapa da interface no celular.
 - Não testados: celular e controle de verdade, dois jogadores, orelhas com cada elmo, avatar R6, movimento reduzido, cada bônus de raça medido em luta e sons ouvidos por uma pessoa.
-- Próximo passo: aprovação do proprietário e a decisão sobre as classes de combate.
+- Próximo passo: aparência livre, depois as classes de combate.
 
 ## Tela Evoluir e árvore de habilidades (31/12/2026, Sabrina)
 

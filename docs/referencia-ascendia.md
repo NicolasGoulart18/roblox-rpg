@@ -39,7 +39,7 @@ Proposta: câmera lenta sobre a Ponta da Vigília ao entardecer, com farol, cais
 
 ## Classes
 
-O Ascendia sorteia raça, linhagem e bênção e desenvolve armas em árvores de maestria. Para nós, a raça também sai em **giros com raridades**, com 5 grátis, conforme o proprietário definiu em 31/12/2026. Linhagem e bênção não foram pedidas. Falta decidir se as classes de combate serão sorteadas.
+O Ascendia sorteia raça, linhagem e bênção e desenvolve armas em árvores de maestria. Para nós, a raça também sai em **giros com raridades**, com 5 grátis, conforme o proprietário definiu em 31/12/2026. Linhagem e bênção não foram pedidas. As classes de combate são escolha do jogador.
 
 Proposta para avaliar em 05-C: começar a Alpha com três classes, aproveitando as armas existentes, e deixar as demais para depois.
 

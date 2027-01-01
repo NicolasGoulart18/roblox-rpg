@@ -1,6 +1,8 @@
 --!strict
 -- Peças visuais comuns das telas medievais: madeira, pergaminho, fitas, ferragens e ícones.
 -- Usadas pelo inventário, pela conversa e pelo painel do jogador.
+local GuiService = game:GetService("GuiService")
+local TweenService = game:GetService("TweenService")
 local px, rgb = UDim2.fromOffset, Color3.fromRGB
 
 local Pecas = {}
@@ -243,7 +245,29 @@ local function comTecla(conteudo: string, tecla: string, tamanho: number, quebra
 	return string.format('%s%s<font face="Merriweather" size="%d">[%s]</font>', conteudo, if quebra then "\n" else " ", tamanho, tecla)
 end
 
-Pecas.comTecla = comTecla
+-- Onda e estrelas que saem de um ponto da tela, para festejar.
+local function faiscar(pai: Instance, posicao: UDim2, cor: Color3, quantas: number, longe: number)
+	if GuiService.ReducedMotionEnabled then return end
+	local function luz(textura: string, lado: number, tom: Color3): ImageLabel
+		local i = Instance.new("ImageLabel")
+		i.BackgroundTransparency, i.Image, i.ImageColor3 = 1, "rbxasset://textures/particles/" .. textura, tom
+		i.AnchorPoint, i.Position, i.Size, i.ZIndex = Vector2.new(0.5, 0.5), posicao, px(lado, lado), 8
+		i.Parent = pai
+		return i
+	end
+	local saida = TweenInfo.new(0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	local onda = luz("explosion01_shockwave_main.dds", 30, rgb(255, 222, 150))
+	TweenService:Create(onda, saida, { Size = px(longe * 2.6, longe * 2.6), ImageTransparency = 1 }):Play()
+	task.delay(0.7, onda.Destroy, onda)
+	for n = 1, quantas do
+		local f = luz("sparkles_main.dds", math.random(18, 34), if n % 2 == 0 then rgb(255, 222, 150) else cor)
+		local a, d = (n + math.random() * 0.5) / quantas * math.pi * 2, longe * (0.6 + math.random() * 0.6)
+		TweenService:Create(f, saida, { Position = posicao + px(math.cos(a) * d, math.sin(a) * d), Size = px(3, 3), ImageTransparency = 1 }):Play()
+		task.delay(0.7, f.Destroy, f)
+	end
+end
+
+Pecas.comTecla, Pecas.faiscar = comTecla, faiscar
 Pecas.glifos = GLIFOS
 Pecas.quadro, Pecas.traco, Pecas.sombrear, Pecas.escrever, Pecas.losango = quadro, traco, sombrear, escrever, losango
 Pecas.envelhecer, Pecas.fita, Pecas.painel, Pecas.desenharGlifo = envelhecer, fita, painel, desenharGlifo

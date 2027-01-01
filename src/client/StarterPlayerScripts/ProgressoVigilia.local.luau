@@ -198,8 +198,9 @@ evoluir.Activated:Connect(function() playerGui:SetAttribute("EvolucaoAberta", tr
 local function sincronizar()
 	gui.Enabled = playerGui:GetAttribute("EscolhaConcluida") == true and playerGui:GetAttribute("EvolucaoAberta") ~= true
 		and playerGui:GetAttribute("MochilaVigiliaAberta") ~= true and playerGui:GetAttribute("ConversaAberta") ~= true
+		and playerGui:GetAttribute("AparenciaAberta") ~= true
 end
-for _, nome in { "EvolucaoAberta", "EscolhaConcluida", "MochilaVigiliaAberta", "ConversaAberta" } do
+for _, nome in { "EvolucaoAberta", "EscolhaConcluida", "MochilaVigiliaAberta", "ConversaAberta", "AparenciaAberta" } do
 	playerGui:GetAttributeChangedSignal(nome):Connect(sincronizar)
 end
 sincronizar()

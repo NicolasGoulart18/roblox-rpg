@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+local Boneco = require(script.Parent:WaitForChild("Boneco"))
 
 local jogador = Players.LocalPlayer
 local pedido = ReplicatedStorage:WaitForChild("Vigilia"):WaitForChild("Evolucao")
@@ -106,30 +107,8 @@ return function(pai, festa)
 
 	-- AVATAR
 	local function retratar()
-		if boneco then
-			boneco:Destroy()
-			boneco = nil
-		end
-		local personagem = jogador.Character
-		if not personagem then return end
-		local antes = personagem.Archivable
-		personagem.Archivable = true
-		local copia = personagem:Clone()
-		personagem.Archivable = antes
-		for _, d in copia:GetDescendants() do
-			if d:IsA("LuaSourceContainer") or d:IsA("BillboardGui") or d:IsA("Highlight") then d:Destroy()
-			elseif d:IsA("BasePart") then d.Anchored = true end
-		end
-		-- Sem arma nem escudo, que tapariam o rosto.
-		for _, nome in { "Espada de guarda", "Escudo da costa" } do
-			local peca = copia:FindFirstChild(nome)
-			if peca then peca:Destroy() end
-		end
-		local humanoide = copia:FindFirstChildOfClass("Humanoid")
-		if humanoide then humanoide.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None end
-		copia:PivotTo(CFrame.identity)
-		copia.Parent = mundo
-		boneco, nascido = copia, os.clock()
+		if boneco then boneco:Destroy() end
+		boneco, nascido = Boneco.copiar(mundo), os.clock()
 	end
 	RunService.PreRender:Connect(function()
 		if not palco.Visible or not boneco or not vista.Visible or vista.AbsoluteSize.Y < 1 then return end

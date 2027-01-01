@@ -2,6 +2,7 @@
 -- Cada compra envia só o pedido. O que aparece na tela vem da resposta do servidor.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
@@ -307,26 +308,7 @@ local function pular(alvo)
 	TweenService:Create(e, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 end
 
-local function faiscar(pai, posicao, cor, quantas, longe)
-	if GuiService.ReducedMotionEnabled then return end
-	local function luz(textura, lado, tom)
-		local i = Instance.new("ImageLabel")
-		i.BackgroundTransparency, i.Image, i.ImageColor3 = 1, "rbxasset://textures/particles/" .. textura, tom
-		i.AnchorPoint, i.Position, i.Size, i.ZIndex = MEIO, posicao, px(lado, lado), 8
-		i.Parent = pai
-		return i
-	end
-	local saida = TweenInfo.new(0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-	local onda = luz("explosion01_shockwave_main.dds", 30, DESTAQUE)
-	TweenService:Create(onda, saida, { Size = px(longe * 2.6, longe * 2.6), ImageTransparency = 1 }):Play()
-	task.delay(0.7, onda.Destroy, onda)
-	for n = 1, quantas do
-		local f = luz("sparkles_main.dds", math.random(18, 34), if n % 2 == 0 then DESTAQUE else cor)
-		local a, d = (n + math.random() * 0.5) / quantas * math.pi * 2, longe * (0.6 + math.random() * 0.6)
-		TweenService:Create(f, saida, { Position = posicao + px(math.cos(a) * d, math.sin(a) * d), Size = px(3, 3), ImageTransparency = 1 }):Play()
-		task.delay(0.7, f.Destroy, f)
-	end
-end
+local faiscar = Pecas.faiscar
 
 local function tilintar(tom, forca)
 	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
@@ -611,7 +593,7 @@ saida.Name, saida.Enabled = "FecharEvolucao", false
 
 local function mostrar(destino)
 	local corpo = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
-	if destino and (playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("ConversaAberta")
+	if destino and (playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AparenciaAberta")
 		or not playerGui:GetAttribute("EscolhaConcluida") or not corpo or corpo.Health <= 0) then
 		playerGui:SetAttribute(ABERTA, sombra.Visible)
 		return
@@ -634,6 +616,7 @@ local function mostrar(destino)
 			end
 		end
 		GuiService.TouchControlsEnabled = false
+		ProximityPromptService.Enabled = false
 		-- Apanhar ou morrer devolve o jogador à luta.
 		-- Compara a fração, um instante depois: raça e árvore mudam o teto sem ferir ninguém.
 		local aberta = true
@@ -652,6 +635,7 @@ local function mostrar(destino)
 			sombra.Visible, saida.Enabled = false, false
 			raca.visivel(false)
 			GuiService.TouchControlsEnabled = toque
+			ProximityPromptService.Enabled = true
 			GuiService.SelectedObject = nil
 			for _, tipo in escondidos do StarterGui:SetCoreGuiEnabled(tipo, true) end
 			playerGui:SetAttribute(ABERTA, false)
@@ -731,11 +715,16 @@ voltar.Parent = saida
 contexto.Parent, saida.Parent = script, script
 
 local function aposEscolha() gui.Enabled = playerGui:GetAttribute("EscolhaConcluida") == true end
-playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(function()
-	aposEscolha()
-	-- Primeira entrada: depois da arma, o jogador conhece os giros.
-	task.wait(1)
-	if gui.Enabled and not jogador:GetAttribute("Raca") and numero("Giros") > 0 and not sombra.Visible then mostrar("Raca") end
+playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(aposEscolha)
+-- Primeira entrada: depois da arma vem a aparência e, ao fechar, o jogador conhece os giros.
+playerGui:GetAttributeChangedSignal("AparenciaVista"):Connect(function()
+	task.wait(0.4)
+	-- Com outra tela aberta, espera a vez e tenta de novo.
+	while gui.Enabled and not jogador:GetAttribute("Raca") and numero("Giros") > 0 and not sombra.Visible do
+		mostrar("Raca")
+		if sombra.Visible then break end
+		task.wait(0.5)
+	end
 end)
 aposEscolha()
 

@@ -131,7 +131,7 @@ end
 
 local function ocupada(): boolean
 	return playerGui:GetAttribute("ConversaAberta") == true or playerGui:GetAttribute("MochilaVigiliaAberta") == true
-		or playerGui:GetAttribute("EvolucaoAberta") == true or playerGui:GetAttribute("EscolhaConcluida") ~= true
+		or playerGui:GetAttribute("EvolucaoAberta") == true or playerGui:GetAttribute("AparenciaAberta") == true or playerGui:GetAttribute("EscolhaConcluida") ~= true
 end
 
 local vez = 0
@@ -213,7 +213,7 @@ local function verificar()
 	mostrado = agora
 end
 jogador:GetAttributeChangedSignal("Nivel"):Connect(verificar)
-for _, nome in { "ConversaAberta", "MochilaVigiliaAberta", "EvolucaoAberta" } do
+for _, nome in { "ConversaAberta", "MochilaVigiliaAberta", "EvolucaoAberta", "AparenciaAberta" } do
 	playerGui:GetAttributeChangedSignal(nome):Connect(function()
 		if playerGui:GetAttribute(nome) == true and tela.Enabled then esconder() end
 	end)

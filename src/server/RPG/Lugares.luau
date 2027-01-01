@@ -118,6 +118,11 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		aviso:FireClient(jogador, "Bau", prompt, { moedas = moedas, espera = REGRAS.bau.espera })
 	end
 
+	function USOS.Espelho(jogador, estado, _, _, _, prompt)
+		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
+		aviso:FireClient(jogador, "Espelho", prompt)
+	end
+
 	-- A chama é uma só para todos. Enquanto brilha, ninguém acende nem recebe de novo.
 	function USOS.Farol(jogador, estado, personagem, humanoide, _, prompt)
 		local chama = prompt.Parent

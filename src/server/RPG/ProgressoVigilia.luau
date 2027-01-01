@@ -6,6 +6,7 @@ local Missao = require(script.Parent.MissaoVigilia)
 local Travessias = require(script.Parent.Travessias)
 local Evolucao = require(script.Parent.Evolucao)
 local Racas = require(script.Parent.Racas)
+local Aparencia = require(game:GetService("ReplicatedStorage"):WaitForChild("Aparencia"))
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local Progresso = {}
@@ -81,6 +82,9 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local saqueDaLuta = Instance.new("RemoteEvent")
 	saqueDaLuta.Name = "Saque"
 	saqueDaLuta.Parent = equipamento.Parent
+	local aparencia = Instance.new("RemoteEvent")
+	aparencia.Name = "Aparencia"
+	aparencia.Parent = equipamento.Parent
 	local dados = Random.new()
 	local function sortear(): number
 		return dados:NextInteger(0, 999999) / 1000000
@@ -90,6 +94,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local ultimoUso: { [Player]: number } = {}
 	local ultimaTroca: { [Player]: number } = {}
 	local ultimoGiro: { [Player]: number } = {}
+	local ultimaAparencia: { [Player]: number } = {}
 	local vigia = assert(prompt:FindFirstAncestorOfClass("Model"))
 	local raizVigia = vigia:WaitForChild("HumanoidRootPart") :: BasePart
 
@@ -131,6 +136,13 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		jogador:SetAttribute("MissaoCarga", perfil.missoes.carga)
 		jogador:SetAttribute("MissaoChefe", perfil.missoes.chefe)
 		jogador:SetAttribute("BausDoChefe", perfil.chefe.baus)
+		for campo, id in perfil.aparencia do jogador:SetAttribute("Ap_" .. campo, id) end
+	end
+
+	-- Aparência antes da raça: as orelhas usam o tom de pele já escolhido.
+	local function vestirCorpo(personagem: Model, perfil: Missao.Perfil)
+		Aparencia.vestir(personagem, perfil.aparencia, perfil.raca)
+		Racas.vestir(personagem, perfil.raca)
 	end
 
 	local function vestirArmas(jogador: Player, personagem: Model)
@@ -145,6 +157,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		Trajes.capacete(personagem, perfil.equipamentos.Capacete)
 		Trajes.calcas(personagem, perfil.equipamentos["Calças"])
 		Trajes.carregar(personagem, if perfil.missoes.carga == "ParaEntregar" then carga else nil)
+		Aparencia.esconder(personagem, perfil.aparencia)
 	end
 
 	local function carregar(jogador: Player)
@@ -165,14 +178,14 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			if jogador.Character ~= personagem then return end
 			Evolucao.publicar(jogador, perfil)
 			vestirPecas(personagem, perfil)
-			Racas.vestir(personagem, perfil.raca)
+			vestirCorpo(personagem, perfil)
 		end
 		jogador.CharacterAdded:Connect(restaurarVisual)
 		-- O cabelo pode chegar depois do elmo.
 		jogador.CharacterAppearanceLoaded:Connect(function(personagem)
 			if jogador.Character ~= personagem then return end
 			Trajes.capacete(personagem, perfil.equipamentos.Capacete)
-			Racas.vestir(personagem, perfil.raca)
+			vestirCorpo(personagem, perfil)
 		end)
 		if jogador.Character then task.spawn(restaurarVisual, jogador.Character) end
 	end
@@ -184,6 +197,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		ultimaTroca[jogador] = nil
 		ultimaCompra[jogador] = nil
 		ultimoGiro[jogador] = nil
+		ultimaAparencia[jogador] = nil
 	end)
 	for _, jogador in Players:GetPlayers() do carregar(jogador) end
 
@@ -319,13 +333,27 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			ultimoGiro[jogador] = agora
 			if Racas.girar(perfil, sortear()) then
 				publicar(jogador, perfil)
-				Racas.vestir(jogador.Character :: Model, perfil.raca)
+				vestirCorpo(jogador.Character :: Model, perfil)
 			end
 		elseif tipo == "Redefinir" then
 			if Evolucao.redefinir(perfil) then publicar(jogador, perfil) end
 		elseif Evolucao.gastar(perfil, tipo, id) then
 			publicar(jogador, perfil)
 		end
+	end)
+
+	-- Só visual e de graça. O servidor aceita apenas o que está nas listas do catálogo.
+	aparencia.OnServerEvent:Connect(function(jogador: Player, escolha: unknown)
+		local perfil = perfis[jogador]
+		local personagem = jogador.Character
+		local agora = os.clock()
+		if not perfil or not personagem or agora - (ultimaAparencia[jogador] or -1) < 0.5 then return end
+		ultimaAparencia[jogador] = agora
+		local nova = Catalogo.conferirAparencia(escolha)
+		if not nova then return end
+		perfil.aparencia = nova
+		publicar(jogador, perfil)
+		vestirCorpo(personagem, perfil)
 	end)
 
 	return {

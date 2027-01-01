@@ -1,5 +1,6 @@
 --!strict
 -- Oficina da Vigília. Cada detalhe segue um único membro, sem unir articulações.
+local Aparencia = require(game:GetService("ReplicatedStorage"):WaitForChild("Aparencia"))
 local Trajes = {}
 type Papel = "Jogador" | "Cavaleiro" | "Comerciante" | "Habitante"
 local v, cf, rgb = Vector3.new, CFrame.new, Color3.fromRGB
@@ -164,6 +165,7 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 	local anterior = modelo:FindFirstChild(traje.Name)
 	if anterior then anterior:Destroy() end
 	traje.Parent = modelo
+	if papel == "Jogador" then Aparencia.pintarRoupa(modelo) end
 end
 
 -- Postura de quem fica parado no mapa: braços dobrados no encaixe e respiração leve.
@@ -670,22 +672,7 @@ function Trajes.capacete(modelo: Model, item: string?)
 	if anterior then anterior:Destroy() end
 	local cabeca = membro(modelo,"Head","Head")
 	local cobre = item == "elmo_remendado" and cabeca ~= nil
-	-- O cabelo atravessaria o elmo. Volta ao tirar.
-	for _, acessorio in modelo:GetChildren() do
-		if acessorio:IsA("Accessory") and acessorio.AccessoryType == Enum.AccessoryType.Hair then
-			for _, p in acessorio:GetDescendants() do
-				if not p:IsA("BasePart") then continue end
-				local original = p:GetAttribute("TransparenciaOriginal")
-				if cobre and original == nil then
-					p:SetAttribute("TransparenciaOriginal", p.Transparency)
-					p.Transparency = 1
-				elseif not cobre and typeof(original) == "number" then
-					p.Transparency = original
-					p:SetAttribute("TransparenciaOriginal", nil)
-				end
-			end
-		end
-	end
+	-- O cabelo que atravessaria o elmo é escondido por Aparencia.vestir, chamada em seguida.
 	if not cobre or not cabeca then return end
 	local grupo = Instance.new("Model")
 	grupo.Name = "Capacete da Vigília"

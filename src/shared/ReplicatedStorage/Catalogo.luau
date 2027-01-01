@@ -305,6 +305,76 @@ function C.raca(id)
 	return if id then racaPorId[id] else nil
 end
 
+-- Aparência: só visual, de graça e sem limite de trocas. "avatar" mantém o que a pessoa já usa no Roblox.
+-- Cabelos, barbas e rostos são malhas e desenhos próprios, na pasta "Aparência da Vigília".
+local tom = Color3.fromRGB
+C.aparencia = {
+	cabelo = {
+		{ id = "avatar", nome = "Do meu avatar" }, { id = "Curto", nome = "Curto" }, { id = "Baguncado", nome = "Bagunçado" },
+		{ id = "Comprido", nome = "Comprido" }, { id = "Rabo", nome = "Rabo de cavalo" }, { id = "Tranca", nome = "Trança longa" },
+		{ id = "Coque", nome = "Coque trançado" }, { id = "Guerreiro", nome = "Trança de guerra" }, { id = "Cacheado", nome = "Cacheado" },
+		{ id = "careca", nome = "Careca" },
+	},
+	corCabelo = {
+		{ id = "castanho", nome = "Castanho", cor = tom(92, 58, 36) }, { id = "preto", nome = "Preto", cor = tom(34, 29, 31) },
+		{ id = "mel", nome = "Mel", cor = tom(150, 98, 50) }, { id = "loiro", nome = "Loiro", cor = tom(214, 172, 98) },
+		{ id = "ruivo", nome = "Ruivo", cor = tom(172, 74, 32) }, { id = "vinho", nome = "Vinho", cor = tom(104, 32, 38) },
+		{ id = "grisalho", nome = "Grisalho", cor = tom(140, 138, 136) }, { id = "branco", nome = "Branco", cor = tom(226, 222, 212) },
+	},
+	pele = {
+		{ id = "avatar", nome = "Do meu avatar" },
+		{ id = "porcelana", nome = "Porcelana", cor = tom(246, 220, 200) }, { id = "clara", nome = "Clara", cor = tom(232, 194, 164) },
+		{ id = "dourada", nome = "Dourada", cor = tom(216, 168, 124) }, { id = "oliva", nome = "Oliva", cor = tom(188, 142, 100) },
+		{ id = "morena", nome = "Morena", cor = tom(160, 110, 74) }, { id = "canela", nome = "Canela", cor = tom(130, 84, 56) },
+		{ id = "escura", nome = "Escura", cor = tom(98, 62, 44) }, { id = "ebano", nome = "Ébano", cor = tom(68, 44, 34) },
+	},
+	rosto = {
+		{ id = "avatar", nome = "Do meu avatar" }, { id = "Sereno", nome = "Sereno" }, { id = "Decidido", nome = "Decidido" },
+		{ id = "Gentil", nome = "Gentil" }, { id = "Marcado", nome = "Marcado" },
+	},
+	barba = {
+		{ id = "nenhuma", nome = "Sem barba" }, { id = "Bigode", nome = "Bigode" }, { id = "Cavanhaque", nome = "Cavanhaque" },
+		{ id = "Cheia", nome = "Cheia" }, { id = "Longa", nome = "Longa trançada" },
+	},
+	-- "cor" vai no manto e na gola. "sombra" vai no gibão e nas mangas.
+	roupa = {
+		{ id = "mar", nome = "Verde do mar", cor = tom(16, 126, 122), sombra = tom(13, 65, 73) },
+		{ id = "vinho", nome = "Vinho", cor = tom(134, 36, 44), sombra = tom(70, 26, 34) },
+		{ id = "noite", nome = "Azul da noite", cor = tom(40, 72, 138), sombra = tom(26, 38, 72) },
+		{ id = "floresta", nome = "Floresta", cor = tom(66, 108, 50), sombra = tom(38, 58, 34) },
+		{ id = "trigo", nome = "Trigo", cor = tom(198, 144, 52), sombra = tom(98, 66, 34) },
+		{ id = "ameixa", nome = "Ameixa", cor = tom(106, 54, 120), sombra = tom(56, 32, 66) },
+		{ id = "carvao", nome = "Carvão", cor = tom(66, 64, 68), sombra = tom(34, 33, 37) },
+		{ id = "linho", nome = "Linho", cor = tom(206, 192, 162), sombra = tom(120, 102, 78) },
+	},
+}
+C.camposAparencia = { "cabelo", "corCabelo", "rosto", "barba", "pele", "roupa" }
+local opcaoPorId = {}
+for campo, lista in C.aparencia do
+	opcaoPorId[campo] = {}
+	for _, o in lista do opcaoPorId[campo][o.id] = o end
+end
+function C.opcaoAparencia(campo, id)
+	return opcaoPorId[campo][id]
+end
+-- O primeiro de cada lista: o personagem como chegou.
+function C.aparenciaInicial()
+	local nova = {}
+	for _, campo in C.camposAparencia do nova[campo] = C.aparencia[campo][1].id end
+	return nova
+end
+-- Copia só os campos conhecidos. Um valor fora das listas recusa o pedido inteiro.
+function C.conferirAparencia(pedido)
+	if typeof(pedido) ~= "table" then return nil end
+	local limpa = {}
+	for _, campo in C.camposAparencia do
+		local id = pedido[campo]
+		if typeof(id) ~= "string" or not opcaoPorId[campo][id] then return nil end
+		limpa[campo] = id
+	end
+	return limpa
+end
+
 function C.habilidade(id)
 	return porId[id]
 end

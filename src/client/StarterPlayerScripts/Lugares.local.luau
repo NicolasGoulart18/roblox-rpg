@@ -191,6 +191,10 @@ function ACOES.Pagamento(ponto, _, dados)
 	recado("Bom trabalho!", "O ferreiro pagou " .. dados.moedas .. " moedas.")
 end
 
+function ACOES.Espelho()
+	playerGui:SetAttribute("AparenciaAberta", true)
+end
+
 function ACOES.Farol(ponto, _, dados)
 	local onde = ponto.Position
 	Brilhos.clarao(BRASA, 0.5, 0.5)

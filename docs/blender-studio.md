@@ -244,3 +244,32 @@ Gerar com `tools/molhe.py` e saída em `.evidencias-alpha05.tmp/Molhe` (`--rende
 | Molhe_Rochas | 5.928 | 116553825450941 |
 | Molhe_Apetrechos | 3.076 | 77024887187254 |
 | Molhe_Vara | 384 | 79876108365889 |
+
+## Aparência (31/12/2026)
+
+Gerar primeiro os rostos com `python tools/rostos.py .evidencias-alpha05.tmp/Aparencia` e depois `tools/aparencia.py` com a mesma saída (`--render` cria prévias; `--so=Nome,Nome` exporta só algumas malhas). Todas têm menos de 7 mil triângulos.
+
+Medidas para uma cabeça de 1,2 stud, com o centro dela na origem. O importador entrega as malhas com escala 0,28 e viradas 180° em Y: dividir tamanho e posição por 0,28 e girar 180°. Por isso o desenho do rosto usa `Face = Back`. Os moldes ficam em `ReplicatedStorage."Aparência da Vigília"`, um Model, porque pastas entram no Script Sync e geram avisos. Os cabelos longos se afastam atrás para cair por cima da capa.
+
+| Peça | Asset |
+| --- | --- |
+| Cabeca | 75514390111355 |
+| Cabelo_Curto | 125420076930783 |
+| Cabelo_Baguncado | 120198655637061 |
+| Cabelo_Comprido | 117392682274893 |
+| Cabelo_Rabo | 79324261448026 |
+| Cabelo_Tranca | 83255141959847 |
+| Cabelo_Coque | 137728588603576 |
+| Cabelo_Guerreiro | 97618527435447 |
+| Cabelo_Cacheado | 118063008903299 |
+| Barba_Bigode | 86863418007348 |
+| Barba_Cavanhaque | 114122268792186 |
+| Barba_Cheia | 75399385430703 |
+| Barba_Longa | 83395235134720 |
+| Espelho_Moldura | 128583850200373 |
+| Espelho_Ferragem | 132251840462162 |
+| Espelho_Vidro | 85618419751794 |
+| Rosto_Sereno (imagem) | 98783227103561 |
+| Rosto_Decidido (imagem) | 110372556925464 |
+| Rosto_Gentil (imagem) | 136597977214801 |
+| Rosto_Marcado (imagem) | 75364653533678 |

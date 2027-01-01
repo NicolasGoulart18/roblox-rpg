@@ -3,10 +3,12 @@
 -- As formas são ovais encadeados, presos a um membro só. Nada mexe no tamanho nem nas juntas do corpo.
 local C = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 local Perfil = require(script.Parent.PerfilPersonagem)
+local Aparencia = require(game:GetService("ReplicatedStorage"):WaitForChild("Aparencia"))
 
 local Racas = {}
 local v, rgb = Vector3.new, Color3.fromRGB
 local GRUPO = "Raça da Vigília"
+local RUBOR_DO_ELFO = 0.35 -- quanto o lado de dentro da orelha puxa para o avermelhado
 
 -- "sorte" vai de 0 a menos de 1 e vem do servidor. Gasta um giro e troca a raça.
 function Racas.girar(p: Perfil.Dados, sorte: number): string?
@@ -130,7 +132,7 @@ local VISUAL: { [string]: (Oficina) -> () } = {
 			fio(o.grupo, o.cabeca, "Orelha", { caminho = { v(l * 0.46, -0.02, 0.02), v(l * 0.66, 0.12, 0.12), v(l * 1.0, 0.42, 0.3) },
 				raios = { 0.13, 0.12, 0.012 }, passos = 12, chato = 0.42, frente = v(l * 0.5, 0.1, -1), cor = o.pele })
 			fio(o.grupo, o.cabeca, "Dentro da orelha", { caminho = { v(l * 0.52, 0, -0.03), v(l * 0.66, 0.11, 0.06), v(l * 0.88, 0.31, 0.2) },
-				raios = { 0.06, 0.06, 0.01 }, passos = 8, chato = 0.35, frente = v(l * 0.5, 0.1, -1), cor = o.pele:Lerp(rgb(150, 70, 56), 0.35) })
+				raios = { 0.06, 0.06, 0.01 }, passos = 8, chato = 0.35, frente = v(l * 0.5, 0.1, -1), cor = o.pele:Lerp(Aparencia.RUBOR, RUBOR_DO_ELFO) })
 			oval(o.grupo, o.cabeca, "Brinco", v(0.07, 0.12, 0.07), CFrame.new(v(l * 0.56, -0.16, 0) * o.cabeca.Size), rgb(222, 178, 86), Enum.Material.Metal)
 		end
 	end,
@@ -176,35 +178,28 @@ local VISUAL: { [string]: (Oficina) -> () } = {
 	end,
 }
 
-local CORPO = { "HeadColor3", "TorsoColor3", "LeftArmColor3", "RightArmColor3", "LeftLegColor3", "RightLegColor3" }
-
+-- A cor da pele é de Aparencia.vestir, que vem antes.
 -- Pode ser chamada de novo a qualquer momento: tira a raça anterior antes de vestir a nova.
 function Racas.vestir(personagem: Model, id: string?)
 	local anterior = personagem:FindFirstChild(GRUPO)
 	if anterior then anterior:Destroy() end
 	local corpo = personagem:FindFirstChildOfClass("BodyColors")
 	local r = C.raca(id)
-	if corpo then
-		for _, parte in CORPO do
-			local original = corpo:GetAttribute(parte)
-			if r and r.pele then
-				if original == nil then corpo:SetAttribute(parte, (corpo :: any)[parte]) end
-				(corpo :: any)[parte] = r.pele
-			elseif typeof(original) == "Color3" then
-				(corpo :: any)[parte] = original
-				corpo:SetAttribute(parte, nil)
-			end
-		end
-	end
 	local cabeca = personagem:FindFirstChild("Head")
 	local tronco = personagem:FindFirstChild("LowerTorso") or personagem:FindFirstChild("Torso")
 	if not r or not cabeca or not cabeca:IsA("BasePart") then return end
 	local grupo = Instance.new("Model")
 	grupo.Name = GRUPO
+	local pele = r.pele or (if corpo then corpo.HeadColor3 else cabeca.Color)
 	VISUAL[r.id]({
-		grupo = grupo, cabeca = cabeca, tronco = if tronco and tronco:IsA("BasePart") then tronco else nil,
-		pele = r.pele or (if corpo then corpo.HeadColor3 else cabeca.Color),
+		grupo = grupo, cabeca = cabeca, tronco = if tronco and tronco:IsA("BasePart") then tronco else nil, pele = pele,
 	})
+	-- A tela de aparência repinta estas peças quando o tom muda.
+	for _, p in grupo:GetChildren() do
+		if not p:IsA("BasePart") then continue end
+		if p.Color == pele then p:SetAttribute("TomDePele", 0)
+		elseif r.id == "elfo" and p.Name == "Dentro da orelha" then p:SetAttribute("TomDePele", RUBOR_DO_ELFO) end
+	end
 	grupo.Parent = personagem
 end
 

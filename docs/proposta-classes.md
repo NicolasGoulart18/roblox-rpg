@@ -1,11 +1,11 @@
 # Proposta: classes, raças e personalização
 
-Proposta da Sabrina, 31/12/2026. **As raças foram feitas por sorteio, a pedido do proprietário. Classes e personalização livre ainda não começaram.** Nomes e números são ponto de partida para o proprietário mudar.
+Proposta da Sabrina, 31/12/2026. **As raças foram feitas por sorteio, a pedido do proprietário. A aparência livre também foi feita. Classes ainda não começaram.** Nomes e números são ponto de partida para o proprietário mudar.
 
 ## O que o jogador faz ao entrar
 
-1. **Aparência:** monta o personagem e o vê em 3D.
-2. **Raça:** usa os 5 giros grátis. Hoje a tela abre logo depois da escolha da arma.
+1. **Aparência (feita):** monta o personagem e o vê em 3D. Hoje a tela abre logo depois da escolha da arma.
+2. **Raça:** usa os 5 giros grátis. Hoje a tela abre logo depois da aparência.
 3. **Classe:** as cartas de arma de hoje passam a ser cartas de classe. Quem quer ser arqueiro começa como arqueiro.
 
 Aparência e classe são escolha livre nesta proposta. Na mesma tela medieval das cartas, sem história nem texto longo.
@@ -42,10 +42,10 @@ O proprietário trocou a escolha livre por giros com raridades. Cada jogador tem
 
 Nenhum bônus mexe em velocidade nem em chance de crítico, que já chegam ao limite com pontos e árvore.
 
-## Personalização
+## Personalização (feita)
 
 - **Pedidos do proprietário:** cabelo e cor das roupas.
-- **Proposta:** 8 cabelos, 8 cores de cabelo, 8 tons de pele, 4 rostos, barba opcional e 8 cores de roupa.
+- **Feito:** 8 cabelos, 8 cores de cabelo, 8 tons de pele, 4 rostos, barba opcional e 8 cores de roupa.
 - Boneco comum do Roblox, com peças próprias ou com licença e crédito. A armadura equipada aparece por cima.
 - Dá para mudar a aparência de graça no espelho da estalagem.
 
@@ -59,7 +59,7 @@ Nenhum bônus mexe em velocidade nem em chance de crítico, que já chegam ao li
 
 Cada leva tem imagem cedo, testes, Revisor e aprovação antes da próxima.
 
-1. Raças por giros (feitas) e aparência.
+1. Raças por giros e aparência (feitas).
 2. Guerreiro e arqueiro, com os golpes especiais e o santuário.
 3. Interface no celular, como já combinado, agora com o botão do golpe especial.
 4. Mago, junto da etapa de combate e animações.
@@ -75,6 +75,6 @@ Cada leva tem imagem cedo, testes, Revisor e aprovação antes da próxima.
 ## Decisões do proprietário
 
 1. Começar com guerreiro e arqueiro e deixar o mago para a segunda leva?
-2. As classes de combate serão escolha livre ou também por giros?
+2. ~~Classes por escolha ou por giros?~~ Decidido: escolha livre.
 3. Trocar de classe por 200 moedas?
 4. Aprovar os números acima como ponto de partida?

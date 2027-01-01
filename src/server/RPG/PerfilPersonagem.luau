@@ -24,6 +24,7 @@ export type Dados = {
 	raca: string?, -- nada até o primeiro giro
 	giros: number,
 	redefinicoes: number, -- quantas vezes ainda pode refazer a árvore
+	aparencia: { [string]: string }, -- uma opção de cada lista de Catalogo.aparencia
 }
 
 function PerfilPersonagem.novo(): Dados
@@ -41,6 +42,7 @@ function PerfilPersonagem.novo(): Dados
 		semSaque = 0,
 		giros = Catalogo.giros,
 		redefinicoes = Catalogo.redefinicoes,
+		aparencia = Catalogo.aparenciaInicial(),
 	}
 end
 

@@ -811,7 +811,7 @@ local function abrirTela()
 	local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	local camera = workspace.CurrentCamera
 	if not personagem or not humanoide or humanoide.Health <= 0 or not camera
-		or playerGui:GetAttribute("EvolucaoAberta") or playerGui:GetAttribute("ConversaAberta") or not playerGui:GetAttribute("EscolhaConcluida") then
+		or playerGui:GetAttribute("EvolucaoAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AparenciaAberta") or not playerGui:GetAttribute("EscolhaConcluida") then
 		playerGui:SetAttribute(ABERTO, false)
 		return
 	end
