@@ -11,9 +11,10 @@
 - Revisão somente leitura: sem erro grave. Corrigidos a espera pela junta `Raiz`, a conferência dos ossos pelo nome, um aviso no console se faltar algo por 10 s e a opacidade do lobo que volta à memória no meio do surgimento.
 - O servidor não mudou, então os testes de `tests/` não foram repetidos. Não há teste automático para `Bichos.luau`.
 - Mapa salvo em `game/Ilhas.rbxlx` e comparado com o anterior: entraram os 21 ossos, saiu o módulo `LoboMalha` e o terreno é idêntico. O Studio também regravou dados auxiliares das roupas em camadas dos moradores.
-- Não testados: tontura do lobo depois da troca, Play com o arquivo local aberto, aplicativo do Roblox, celular, rede lenta e dois jogadores.
-- Experiência privada atualizada com essa versão em 01/01/2027, 1h25, com autorização do proprietário. Conferido depois: continua privada e nada à venda. Ninguém entrou ainda pelo aplicativo.
-- Próximo passo: o proprietário testa no celular e dá o aceite do salvamento e do lobo. Depois, plano curto da etapa de conteúdo.
+- Não testados: tontura do lobo depois da troca, Play com o arquivo local aberto, rede lenta e dois jogadores.
+- Experiência privada atualizada com essa versão em 01/01/2027, 1h25, com autorização do proprietário. Conferido depois: continua privada e nada à venda.
+- **Salvamento e lobo aprovados pelo proprietário em 01/01/2027**, depois do convite para testar no celular: "tudo certo, aprovo". Ele não detalhou aparelho nem passos, e a Sabrina não acompanhou o teste.
+- Próximo passo: o proprietário decidir a [proposta da etapa de conteúdo](proposta-conteudo.md). Nada dela pode começar antes do aval.
 
 ## Teste real do salvamento (01/01/2027, Sabrina)
 
