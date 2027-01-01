@@ -1190154,6 +1190154,7 @@ local Chefe = require(script.Parent:WaitForChild("PosturaChefe"))
 local Bichos = require(script.Parent:WaitForChild("Bichos"))
 local MiraDoArco = require(script.Parent:WaitForChild("MiraDoArco"))
 local Chuva = require(script.Parent:WaitForChild("ChuvaDeFlechas"))
+local Toque = require(script.Parent:WaitForChild("BotoesDeToque"))
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local moldeFlecha = ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model
 
@@ -1190278,7 +1190279,10 @@ local function mostrarEspera(botao: TextButton)
 	local cortina = Instance.new("Frame")
 	cortina.Name, cortina.BorderSizePixel, cortina.ZIndex = "Espera", 0, 4
 	cortina.BackgroundColor3, cortina.BackgroundTransparency = Color3.fromRGB(14, 8, 6), 0.25
-	cortina.Visible, cortina.Parent = false, botao
+	cortina.Size, cortina.Visible, cortina.Parent = UDim2.fromScale(1, 1), false, botao
+	local raio, corte = Instance.new("UICorner"), Instance.new("UIGradient")
+	raio.CornerRadius, raio.Parent = UDim.new(0, 4), cortina
+	corte.Rotation, corte.Parent = 90, cortina
 	local conta = rotulo("Conta", botao, UDim2.fromScale(1, 1), UDim2.new(), 30)
 	conta.ZIndex, conta.TextStrokeTransparency, conta.Visible = 5, 0.2, false
 	local vez = 0
@@ -1190288,18 +1190292,25 @@ local function mostrarEspera(botao: TextButton)
 		local classe = minhaClasse()
 		if not classe or esperaDoEspecial() <= 0 then
 			cortina.Visible, conta.Visible = false, false
+			Toque.esconderDesenho(botao, false)
 			return
 		end
 		cortina.Visible, conta.Visible = true, true
+		Toque.esconderDesenho(botao, true)
 		while vez == minha do
 			local falta = esperaDoEspecial()
 			if falta <= 0 then break end
-			cortina.Size = UDim2.fromScale(1, math.clamp(falta / classe.golpe.espera, 0, 1))
+			local parte = math.clamp(falta / classe.golpe.espera, 0.002, 0.997)
+			corte.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(parte, 0),
+				NumberSequenceKeypoint.new(parte + 0.002, 1), NumberSequenceKeypoint.new(1, 1),
+			})
 			conta.Text = tostring(math.ceil(falta))
 			task.wait(0.05)
 		end
 		if vez ~= minha then return end
 		cortina.Visible, conta.Visible = false, false
+		Toque.esconderDesenho(botao, false)
 		local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
 		if acoes.Visible and raiz and raiz:IsA("BasePart") then
 			Pecas.faiscar(botao, UDim2.fromScale(0.5, 0.5), Color3.fromRGB(255, 196, 92), 7, 54)
@@ -1190326,15 +1190337,16 @@ for indice, acao in {
 	local tecla = acao[2] :: Enum.KeyCode
 	local botao = if nome == "Especial" then Pecas.botaoVinho(acoes, nome, "") else Pecas.botaoMadeira(acoes, nome, "")
 	botoes[indice] = botao
-	botao.Position = UDim2.fromScale((indice - 1) / 6, 0)
-	botao.Size = UDim2.new(1 / 6, -3, 1, 0)
-	botao.TextSize, botao.LineHeight = 20, 0.86
+	botao.LineHeight = 0.86
+	local curva = Instance.new("UICorner")
+	curva.CornerRadius, curva.Parent = UDim.new(0, 4), botao:FindFirstChild("Friso")
 	local function rotuloAcao()
 		local toque = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		local titulo = if nome == "Atacar" and jogador:GetAttribute("Arma") == "Arco" then "Atirar" else nome
 		local classe = minhaClasse()
 		if nome == "Especial" and classe then titulo = classe.golpe.curto end
-		botao.Text = if toque then titulo else Pecas.comTecla(titulo, tecla.Name, 12, true)
+		botao.Text = if toque then "" else Pecas.comTecla(titulo, tecla.Name, 12, true)
+		Toque.rotular(botao, titulo, if nome == "Especial" and classe then classe.id elseif titulo == "Atirar" then "Arco" else nome)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotuloAcao)
 	jogador:GetAttributeChangedSignal("Arma"):Connect(rotuloAcao)
@@ -1190381,17 +1190393,22 @@ for indice, acao in {
 		end)
 		clique.Parent = contexto
 	end
-	botao.Activated:Connect(pedir)
+	Toque.afundar(botao, pedir)
+	botao.Activated:Connect(function(toque)
+		if not toque or toque.UserInputType ~= Enum.UserInputType.Touch then pedir() end
+	end)
 	entrada.Parent = contexto
 end
 contexto.Parent = script
 
 local function posicionar()
-	local largura = gui.AbsoluteSize.X
-	acoes.Size = UDim2.fromOffset(math.min(420,math.max(254,largura-24)),44)
-	for _, botao in botoes do botao.TextSize = if largura < 440 then 17 else 20 end
-	acoes.Position = UDim2.new(1,-12,1,if largura < 560 then -158 else -92)
+	local toque = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	if toque then Toque.arrumar(gui, acoes, botoes) else Toque.desarrumar(acoes, botoes, gui.AbsoluteSize.X) end
+	-- O aviso sobe um pouco, para não ficar atrás dos botões redondos.
+	aviso.Position = UDim2.fromScale(0.5, if toque then 0.56 else 0.65)
 end
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(posicionar)
+Toque.acompanhar(posicionar)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(posicionar)
 posicionar()
 
@@ -1191373,7 +1191390,10 @@ local function arrumar()
 
 	local topoMissao = topoBotao + alturaBotao + (if compacto then 6 else 9)
 	local cabeca, linhas = if compacto then 20 else 28, if compacto then 32 else 42
-	por(missao, x, topoMissao, largura, 10 + cabeca + linhas + (if compacto then 8 else 14))
+	-- Celular deitado: a missão vai para o canto direito e deixa o direcional livre.
+	local aoLado = compacto and tam.X >= 560
+	if aoLado then topoMissao = 4 end
+	por(missao, if aoLado then tam.X - largura - 8 else x, topoMissao, largura, 10 + cabeca + linhas + (if compacto then 8 else 14))
 	local dentro = largura - 10 - 24
 	por(titulo, 12, if compacto then 2 else 5, dentro, cabeca)
 	por(objetivo, 12, cabeca + (if compacto then 4 else 8), dentro, linhas)
@@ -1191383,13 +1191403,15 @@ local function arrumar()
 		m.Size = if compacto then px(9, 9) else px(11, 11)
 	end
 
-	conversar.Size = if compacto then px(190, 44) else px(236, 48)
+	local vaoLivre = if aoLado then math.clamp(tam.X - 259 - 150, 140, 190) else 190
+	conversar.Size = if compacto then px(vaoLivre, 44) else px(236, 48)
 	conversar.TextSize = if compacto then 22 else 26
-	-- No celular em pé, fica acima dos botões de luta.
-	conversar.Position = if tam.X < 560 then UDim2.new(0.5, 0, 1, -236) elseif tam.Y < 480 then UDim2.new(0.5, 0, 1, -34) else UDim2.fromScale(0.5, 0.76)
+	-- No celular em pé, fica acima dos botões de luta. Deitado, entre o direcional e eles.
+	conversar.Position = if tam.X < 560 then UDim2.new(0.5, 0, 1, -262) elseif tam.Y < 480 then UDim2.new(0, math.min(tam.X / 2 + 55, tam.X - 259) - vaoLivre / 2, 1, -30) else UDim2.fromScale(0.5, if UserInputService.PreferredInput == Enum.PreferredInput.Touch then 0.6 else 0.76)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrumar)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotular)
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(arrumar)
 
 -- O convite aparece perto do vigia ou da carga.
 ProximityPromptService.PromptShown:Connect(function(prompt)
@@ -1191709,7 +1191731,7 @@ for n, a in Catalogo.atributos do
 	somar.Activated:Connect(function()
 		if somar.Interactable then pedido:FireServer("Atributo", a[1]) end
 	end)
-	linhas[n] = { base = linha, efeito = efeito, valor = valor, somar = somar, selo = selo }
+	linhas[n] = { base = linha, nome = nome, efeito = efeito, valor = valor, somar = somar, selo = selo }
 end
 
 -- ÁRVORE
@@ -1192074,6 +1192096,19 @@ local function ajustar()
 		linha.base.Position, linha.base.Size = px(3 + coluna * (w + 14), 3 + fila * passo),
 			-- O último, sozinho na fila, ocupa a largura toda.
 			px(if n == #linhas and coluna == 0 then corpo.X - 14 else w, passo - 10)
+		-- Em pé, o número sobe para a linha do nome e o texto usa a largura toda.
+		local aperta = w < 380
+		local x = if aperta then 62 else 84
+		local medida = if aperta then 42 else 54
+		linha.selo.Position, linha.selo.Size = dim(0, if aperta then 32 else 42, 0.5, 0), px(medida, medida)
+		linha.nome.TextSize, linha.efeito.TextSize = if aperta then 26 else 34, if aperta then 15 else 17
+		linha.nome.Position, linha.nome.Size = if aperta then dim(0, x, 0, 34) else dim(0, x, 0.5, 2), dim(1, if aperta then -170 else -220, 0, if aperta then 30 else 36)
+		linha.efeito.Position = if aperta then dim(0, x, 0, 36) else dim(0, x, 0.5, 6)
+		linha.efeito.Size = if aperta then dim(1, -x - 74, 1, -38) else dim(1, -220, 0.5, -8)
+		linha.valor.TextSize = if aperta then 30 else 42
+		linha.valor.Position = if aperta then dim(1, -72, 0, 20) else dim(1, -76, 0.5, 0)
+		linha.valor.Size = if aperta then px(36, 30) else px(56, 50)
+		linha.somar.Position = dim(1, if aperta then -8 else -14, 0.5, 0)
 	end
 	pagina.CanvasSize = px(0, filas * passo)
 
@@ -1193584,6 +1193619,8 @@ local function letreiro(nome: string, conteudo: string, fonte: Enum.Font, y: num
 	return t
 end
 local titulo = letreiro("Titulo", "Escolha sua classe", Enum.Font.GrenzeGotisch, 0.075, 0.115, 84)
+-- Em pé, o texto da carta fica miúdo. A escolhida ganha a descrição em letra grande.
+local descricao = letreiro("Descricao", "", Enum.Font.Garamond, 0.79, 0.085, 26)
 local nota = letreiro("Nota", "Dá para trocar depois, no santuário", Enum.Font.Garamond, 0.93, 0.062, 30)
 
 local confirmar = Instance.new("TextButton")
@@ -1193621,6 +1193658,8 @@ local function selecionar(carta: Carta)
 	som("Papel")
 	nota.Visible = false
 	confirmar.Text = carta.dados.botao
+	descricao.Text = carta.dados.frase
+	mostrarTexto(descricao, true, 0.2)
 	confirmar.Visible = true
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then GuiService.SelectedObject = confirmar end
 end
@@ -1193779,6 +1193818,7 @@ local function atualizar(dt: number)
 		carta.botao.Size = UDim2.fromOffset(b.X - a.X, b.Y - a.Y)
 	end
 	local largura = math.min(330, vista.X * 0.8)
+	descricao.Visible = vista.Y > vista.X
 	local alto = math.clamp(vista.Y * 0.085, 38, 58)
 	confirmar.Size, confirmar.TextSize = UDim2.fromOffset(largura, alto), alto * 0.66
 end
@@ -1193833,6 +1193873,7 @@ confirmar.Activated:Connect(function()
 	fase = "Final"
 	confirmar.Visible = false
 	mostrarTexto(titulo, false, 0.4)
+	mostrarTexto(descricao, false, 0.3)
 	som("Aco")
 	for _, outra in cartas do
 		if outra ~= carta then
@@ -1194279,7 +1194320,7 @@ local function arrumar()
 	-- Equipamento
 	local colunas = if emPe then 1 elseif deitado then 3 else 2
 	local filas = #ESPACOS / colunas
-	local lado = math.floor(if emPe then math.clamp((A * 0.5 - 70) / 6, 38, 58) elseif deitado then 44 else math.clamp(A * 0.113, 54, 88))
+	local lado = math.floor(if emPe then math.clamp((A * 0.5 - 70) / 6, 38, 58) elseif deitado then (if A < 300 then 38 else 44) else math.clamp(A * 0.113, 54, 88))
 	local vao = if compacto then 5 else 8
 	local rotulo = if compacto then 0 else 20
 	local larguraEquipe = colunas * lado + (colunas - 1) * vao + borda * 2 + 16
@@ -1194288,11 +1194329,11 @@ local function arrumar()
 
 	-- Atributos
 	local linha = math.floor(if deitado then math.clamp((A - alturaEquipe - 94) / 6, 13, 18) elseif emPe then 19 else math.clamp(A * 0.034, 20, 27))
-	local alturaNivel = if deitado then 28 elseif emPe then 40 else 48
+	local alturaNivel = if deitado then (if A < 300 then 23 else 28) elseif emPe then 40 else 48
 	local alturaStatus = alturaNivel + #STATUS * linha + cimo + borda + 14
-	local folga = if deitado then 6 else 20
+	local folga = if deitado then 4 else 20
 	local sobra = larguraEquipe - 16 - colunas * lado - (colunas - 1) * vao
-	local topo = if emPe then 50 else math.max(margem, (A - alturaEquipe - alturaStatus - folga) / 2 + (if compacto then 0 else 5))
+	local topo = if emPe then 50 else math.max(4, (A - alturaEquipe - alturaStatus - folga) / 2 + (if compacto then 0 else 5))
 	por(caixaEquipe, margem, topo, larguraEquipe, alturaEquipe)
 	for n, c in espacos do
 		local coluna, fila = (n - 1) % colunas, (n - 1) // colunas
@@ -1196683,9 +1196724,9 @@ tela.ResetOnSpawn = false
 tela.DisplayOrder = 8
 tela.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 tela.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-tela.Enabled = false
 local caixa, folha = Pecas.painel(tela, "Recado")
 caixa.AnchorPoint, caixa.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 14)
+caixa.Visible = false -- a tela segue ligada, para a medida acompanhar o giro do aparelho
 local escala = Instance.new("UIScale")
 escala.Parent = caixa
 local titulo = escrever(folha, "Titulo", "", Enum.Font.GrenzeGotisch, cores.vinho)
@@ -1196705,6 +1196746,9 @@ local function recado(cabeca: string, corpo: string)
 	local espaco, barras = tela.AbsoluteSize.X, if compacto then 250 else 340
 	if espaco < 10 or (espaco - largura) / 2 >= barras then
 		caixa.Position = UDim2.new(0.5, 0, 0, 14)
+	elseif tela.AbsoluteSize.Y < 480 then
+		-- Celular deitado: cobre a missão por um instante, longe dos botões de luta.
+		caixa.Position = px(espaco - largura / 2 - 8, 4)
 	elseif espaco - barras >= largura + 12 then
 		caixa.Position = px((espaco + barras) / 2, 14)
 	else
@@ -1196715,10 +1196759,10 @@ local function recado(cabeca: string, corpo: string)
 	texto.Position, texto.Size = px(14, if compacto then 34 else 48), UDim2.new(1, -28, 1, if compacto then -38 else -54)
 	titulo.Text, texto.Text = cabeca, corpo
 	escala.Scale = 0.6
-	tela.Enabled = true
+	caixa.Visible = true
 	TweenService:Create(escala, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	task.delay(3.4, function()
-		if vez == minha then tela.Enabled = false end
+		if vez == minha then caixa.Visible = false end
 	end)
 end
 
@@ -1198034,10 +1198078,11 @@ local px = UDim2.fromOffset
 local cores, escrever = Pecas.cores, Pecas.escrever
 
 local tela = Instance.new("ScreenGui")
-tela.Name, tela.ResetOnSpawn, tela.DisplayOrder, tela.Enabled = "ArmaAchada", false, 8, false
+tela.Name, tela.ResetOnSpawn, tela.DisplayOrder = "ArmaAchada", false, 8
 tela.ScreenInsets, tela.ZIndexBehavior = Enum.ScreenInsets.CoreUISafeInsets, Enum.ZIndexBehavior.Sibling
 local caixa, folha = Pecas.painel(tela, "Achado")
 caixa.AnchorPoint, caixa.Size = Vector2.new(1, 0.5), px(300, 104)
+caixa.Visible = false -- a tela segue ligada, para a medida acompanhar o giro do aparelho
 local escala = Instance.new("UIScale")
 escala.Parent = caixa
 local foto = Pecas.quadro(folha, "Foto", cores.couro)
@@ -1198069,19 +1198114,21 @@ local function avisar(id: string)
 	local compacto = tela.AbsoluteSize.X < 620 or tela.AbsoluteSize.Y < 480
 	local cheia = if compacto then 0.78 else 1
 	escala.Scale = cheia
-	caixa.Position = UDim2.new(1, 330, 0.42, 0)
-	tela.Enabled = true
-	TweenService:Create(caixa, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(1, -14, 0.42, 0) }):Play()
+	-- Deitado, usa o canto da missão, acima dos botões de luta.
+	local altura = if tela.AbsoluteSize.Y < 480 then UDim.new(0, 46) else UDim.new(0.42, 0)
+	caixa.Position = UDim2.new(UDim.new(1, 330), altura)
+	caixa.Visible = true
+	TweenService:Create(caixa, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(UDim.new(1, -14), altura) }):Play()
 	local inicio = os.clock()
 	while vez == minha and os.clock() - inicio < 4 do
 		if girar then girar((os.clock() - inicio) * 110 % 360) end
 		RunService.PreRender:Wait()
 	end
 	if vez ~= minha then return end
-	local saida = TweenService:Create(caixa, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(1, 330, 0.42, 0) })
+	local saida = TweenService:Create(caixa, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(UDim.new(1, 330), altura) })
 	saida:Play()
 	saida.Completed:Wait()
-	if vez == minha then tela.Enabled = false end
+	if vez == minha then caixa.Visible = false end
 end
 
 saque.OnClientEvent:Connect(function(id: string, onde: Vector3)
@@ -1200017,6 +1200064,10 @@ local GLIFOS: { [string]: string } = {
 	["heart-bottle"] = "00000000000000F00007F000078000001600011F000300800F00C00F00401E0040180E401CDEE00DFEE00DFEE00EFDE0067DF0079BF007E7F007F7F003FFE003FFC001FC0000E000",
 	["lightning-storm"] = "0000000000000000000400000608007E0C00FF070041C3FE00FFFE001F0001F20001FE0003FC0007F80007F00001FE0001FE0003F80007E00007C0000F00001C0000100000000000",
 	["wave-crest"] = "00000000400001F98013FE0003FFEC07FFE0087FFC007FDE0077FE1857FE1057BE60538E0093CE01BBC401325C02365C07265E1B245E704442C0CCC20188C60310C60631840C6104",
+	-- Desenhos próprios, no mesmo formato.
+	["arco"] = "000000000030000620000C2000382000702000702000E02008E02019C02039C02E7FFFFC7FFFFC39C02E19C02008E02000E020007020007020003820000C20000620000030000000",
+	["volta"] = "01800003800007BC000FFF801FFFC00FC3E00780F003807801803800803800001C38001C38001C38001C1C00381C00381E00780F00F007C3E003FFC001FF80003C00000000000000",
+	["chuva"] = "0000780000781E00781E00301E00300C00300C00300C00300C00300C3DFE0C3CFC7FBC783F18301E18000C180000180000180000180000FF00007E00003C00001800000000000000",
 }
 local Glifos = {}
 
@@ -1201080,6 +1201131,181 @@ return Janela
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">0489de19365d67550b48869900009f51</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBXBD5A8D4A1B6141B9B9446BC13AAFBDD6">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- Botões de luta no celular: redondos, em volta do pulo, ao alcance do polegar direito.
+-- No teclado e no controle, a faixa comum continua valendo.
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Glifos = require(script.Parent:WaitForChild("GlifosDaArvore"))
+local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+local px = UDim2.fromOffset
+local Toque = {}
+
+-- Centro a partir do pulo e diâmetro. Medidas para o pulo de 70 pixels do celular.
+type Lugar = { x: number, y: number, lado: number }
+local DEITADO: { [string]: Lugar } = {
+	Atacar = { x = -90, y = 4, lado = 76 },
+	Esquivar = { x = 4, y = -76, lado = 58 },
+	Pesado = { x = -74, y = -74, lado = 58 },
+	Defender = { x = -162, y = 8, lado = 58 },
+	Especial = { x = -147, y = -63, lado = 62 },
+	Rolar = { x = -222, y = -30, lado = 58 },
+}
+-- Em pé falta largura: o rolamento sobe e deixa o direcional livre.
+local EM_PE: { [string]: Lugar } = table.clone(DEITADO)
+EM_PE.Rolar = { x = 4, y = -142, lado = 58 }
+
+local GLIFO: { [string]: string } = {
+	Defender = "checked-shield", Esquivar = "wingfoot", Atacar = "broadsword", Pesado = "sword-wound", Rolar = "volta",
+	guerreiro = "crossed-swords", arqueiro = "chuva", Arco = "arco",
+}
+
+local function pulo(): GuiObject?
+	local toque = playerGui:FindFirstChild("TouchGui")
+	local botao = toque and toque:FindFirstChild("JumpButton", true)
+	return if botao and botao:IsA("GuiObject") and botao.AbsoluteSize.X > 10 then botao else nil
+end
+
+-- Mostra o ícone e o nome curto no lugar do texto comum.
+function Toque.rotular(botao: TextButton, titulo: string, chave: string)
+	local rosto = botao:FindFirstChild("Rosto")
+	if not rosto then
+		local novo = Pecas.quadro(botao, "Rosto", Pecas.cores.creme)
+		novo.BackgroundTransparency, novo.Size, novo.ZIndex = 1, UDim2.fromScale(1, 1), 2
+		local legenda = Pecas.escrever(novo, "Legenda", "", Enum.Font.GrenzeGotisch, Pecas.cores.creme)
+		legenda.TextXAlignment, legenda.ZIndex = Enum.TextXAlignment.Center, 3
+		legenda.AnchorPoint, legenda.Position, legenda.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.75), UDim2.fromScale(1.1, 0.3)
+		legenda.TextStrokeColor3, legenda.TextStrokeTransparency = Color3.fromRGB(24, 12, 8), 0.3
+		rosto = novo
+	end
+	local f = rosto :: Frame
+	local desenho = GLIFO[chave]
+	if f:GetAttribute("Desenho") ~= desenho then
+		f:SetAttribute("Desenho", desenho)
+		local velho = f:FindFirstChild("Selo")
+		if velho then velho:Destroy() end
+		if desenho then
+			local selo = Glifos.desenhar(f, desenho, Pecas.cores.creme, 0.42)
+			selo.Position, selo.Visible = UDim2.fromScale(0.5, 0.38), f:GetAttribute("Esperando") ~= true
+		end
+	end
+	(f :: any).Legenda.Text = titulo
+end
+
+-- Durante a espera, o desenho sai e dá lugar aos segundos.
+function Toque.esconderDesenho(botao: TextButton, sim: boolean)
+	local rosto = botao:FindFirstChild("Rosto")
+	if rosto then rosto:SetAttribute("Esperando", sim) end
+	local selo = rosto and rosto:FindFirstChild("Selo")
+	if selo and selo:IsA("GuiObject") then selo.Visible = not sim end
+end
+
+local function redondo(botao: TextButton, sim: boolean)
+	for _, d in botao:GetDescendants() do
+		if d:IsA("UICorner") then d.CornerRadius = if sim then UDim.new(0.5, 0) else UDim.new(0, 4) end
+	end
+end
+
+-- Afunda enquanto o dedo está em cima.
+function Toque.afundar(botao: TextButton, aoTocar: () -> ())
+	local escala = Instance.new("UIScale")
+	escala.Parent = botao
+	local function ir(valor: number)
+		TweenService:Create(escala, TweenInfo.new(0.09, Enum.EasingStyle.Quad), { Scale = valor }):Play()
+	end
+	-- Vale ao encostar, sem esperar o dedo sair: na luta, a demora se sente.
+	botao.InputBegan:Connect(function(entrada)
+		if entrada.UserInputType ~= Enum.UserInputType.Touch or entrada.UserInputState ~= Enum.UserInputState.Begin then return end
+		ir(0.88)
+		aoTocar()
+	end)
+	botao.InputEnded:Connect(function(entrada)
+		if entrada.UserInputType == Enum.UserInputType.Touch then ir(1) end
+	end)
+	-- Se uma tela abre com o dedo no botão, ele volta ao tamanho normal.
+	local faixa = botao.Parent
+	if faixa and faixa:IsA("GuiObject") then
+		faixa:GetPropertyChangedSignal("Visible"):Connect(function() ir(1) end)
+	end
+end
+
+function Toque.arrumar(gui: ScreenGui, acoes: Frame, botoes: { TextButton })
+	local tam = gui.AbsoluteSize
+	local referencia = pulo()
+	local centro, escala = tam - Vector2.new(60, 55), 1
+	if referencia then
+		centro = referencia.AbsolutePosition + referencia.AbsoluteSize / 2 - gui.AbsolutePosition
+		-- O pulo do tablet tem 120 pixels. Os outros crescem menos do que ele.
+		escala = 1 + (referencia.AbsoluteSize.X / 70 - 1) * 0.6
+	end
+	acoes.AnchorPoint, acoes.Position, acoes.Size = Vector2.zero, px(0, 0), UDim2.fromScale(1, 1)
+	local lugares = if tam.X < 560 then EM_PE else DEITADO
+	for _, botao in botoes do
+		local l = lugares[botao.Name]
+		local lado = l.lado * escala
+		botao.AnchorPoint, botao.Size = Vector2.new(0.5, 0.5), px(lado, lado)
+		botao.Position = px(math.min(centro.X + l.x * escala, tam.X - lado / 2 - 2), centro.Y + l.y * escala)
+		redondo(botao, true)
+		local rosto = botao:FindFirstChild("Rosto") :: any
+		if rosto then
+			rosto.Visible = true
+			rosto.Legenda.TextSize = math.round(lado * 0.27)
+		end
+	end
+end
+
+-- Volta à faixa de madeira do computador e do controle.
+function Toque.desarrumar(acoes: Frame, botoes: { TextButton }, largura: number)
+	acoes.AnchorPoint = Vector2.new(1, 1)
+	acoes.Size = px(math.min(420, math.max(254, largura - 24)), 44)
+	acoes.Position = UDim2.new(1, -12, 1, if largura < 560 then -158 else -92)
+	for n, botao in botoes do
+		botao.AnchorPoint = Vector2.zero
+		botao.Position, botao.Size = UDim2.fromScale((n - 1) / #botoes, 0), UDim2.new(1 / #botoes, -3, 1, 0)
+		botao.TextSize = if largura < 440 then 17 else 20
+		redondo(botao, false)
+		local rosto = botao:FindFirstChild("Rosto")
+		if rosto then (rosto :: Frame).Visible = false end
+	end
+end
+
+-- O pulo do Roblox nasce depois e muda de tamanho com a tela.
+function Toque.acompanhar(mudou: () -> ())
+	local function ligar(item: Instance)
+		if item.Name == "JumpButton" and item:IsA("GuiObject") then
+			item:GetPropertyChangedSignal("AbsolutePosition"):Connect(mudou)
+			item:GetPropertyChangedSignal("AbsoluteSize"):Connect(mudou)
+			mudou()
+		end
+	end
+	local function vigiar(toque: Instance)
+		if toque.Name ~= "TouchGui" then return end
+		toque.DescendantAdded:Connect(ligar)
+		for _, d in toque:GetDescendants() do ligar(d) end
+	end
+	playerGui.ChildAdded:Connect(vigiar)
+	for _, c in playerGui:GetChildren() do vigiar(c) end
+end
+
+return Toque
+]]></ProtectedString>
+					<string name="ScriptGuid">{F5673165-232E-4EE0-BE01-FA2C5210E400}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">BotoesDeToque</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">0489de19365d67550b4886990000f101</UniqueId>
 				</Properties>
 			</Item>
 		</Item>

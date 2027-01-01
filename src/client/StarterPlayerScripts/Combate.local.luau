@@ -16,6 +16,7 @@ local Chefe = require(script.Parent:WaitForChild("PosturaChefe"))
 local Bichos = require(script.Parent:WaitForChild("Bichos"))
 local MiraDoArco = require(script.Parent:WaitForChild("MiraDoArco"))
 local Chuva = require(script.Parent:WaitForChild("ChuvaDeFlechas"))
+local Toque = require(script.Parent:WaitForChild("BotoesDeToque"))
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local moldeFlecha = ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model
 
@@ -140,7 +141,10 @@ local function mostrarEspera(botao: TextButton)
 	local cortina = Instance.new("Frame")
 	cortina.Name, cortina.BorderSizePixel, cortina.ZIndex = "Espera", 0, 4
 	cortina.BackgroundColor3, cortina.BackgroundTransparency = Color3.fromRGB(14, 8, 6), 0.25
-	cortina.Visible, cortina.Parent = false, botao
+	cortina.Size, cortina.Visible, cortina.Parent = UDim2.fromScale(1, 1), false, botao
+	local raio, corte = Instance.new("UICorner"), Instance.new("UIGradient")
+	raio.CornerRadius, raio.Parent = UDim.new(0, 4), cortina
+	corte.Rotation, corte.Parent = 90, cortina
 	local conta = rotulo("Conta", botao, UDim2.fromScale(1, 1), UDim2.new(), 30)
 	conta.ZIndex, conta.TextStrokeTransparency, conta.Visible = 5, 0.2, false
 	local vez = 0
@@ -150,18 +154,25 @@ local function mostrarEspera(botao: TextButton)
 		local classe = minhaClasse()
 		if not classe or esperaDoEspecial() <= 0 then
 			cortina.Visible, conta.Visible = false, false
+			Toque.esconderDesenho(botao, false)
 			return
 		end
 		cortina.Visible, conta.Visible = true, true
+		Toque.esconderDesenho(botao, true)
 		while vez == minha do
 			local falta = esperaDoEspecial()
 			if falta <= 0 then break end
-			cortina.Size = UDim2.fromScale(1, math.clamp(falta / classe.golpe.espera, 0, 1))
+			local parte = math.clamp(falta / classe.golpe.espera, 0.002, 0.997)
+			corte.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(parte, 0),
+				NumberSequenceKeypoint.new(parte + 0.002, 1), NumberSequenceKeypoint.new(1, 1),
+			})
 			conta.Text = tostring(math.ceil(falta))
 			task.wait(0.05)
 		end
 		if vez ~= minha then return end
 		cortina.Visible, conta.Visible = false, false
+		Toque.esconderDesenho(botao, false)
 		local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
 		if acoes.Visible and raiz and raiz:IsA("BasePart") then
 			Pecas.faiscar(botao, UDim2.fromScale(0.5, 0.5), Color3.fromRGB(255, 196, 92), 7, 54)
@@ -188,15 +199,16 @@ for indice, acao in {
 	local tecla = acao[2] :: Enum.KeyCode
 	local botao = if nome == "Especial" then Pecas.botaoVinho(acoes, nome, "") else Pecas.botaoMadeira(acoes, nome, "")
 	botoes[indice] = botao
-	botao.Position = UDim2.fromScale((indice - 1) / 6, 0)
-	botao.Size = UDim2.new(1 / 6, -3, 1, 0)
-	botao.TextSize, botao.LineHeight = 20, 0.86
+	botao.LineHeight = 0.86
+	local curva = Instance.new("UICorner")
+	curva.CornerRadius, curva.Parent = UDim.new(0, 4), botao:FindFirstChild("Friso")
 	local function rotuloAcao()
 		local toque = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		local titulo = if nome == "Atacar" and jogador:GetAttribute("Arma") == "Arco" then "Atirar" else nome
 		local classe = minhaClasse()
 		if nome == "Especial" and classe then titulo = classe.golpe.curto end
-		botao.Text = if toque then titulo else Pecas.comTecla(titulo, tecla.Name, 12, true)
+		botao.Text = if toque then "" else Pecas.comTecla(titulo, tecla.Name, 12, true)
+		Toque.rotular(botao, titulo, if nome == "Especial" and classe then classe.id elseif titulo == "Atirar" then "Arco" else nome)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotuloAcao)
 	jogador:GetAttributeChangedSignal("Arma"):Connect(rotuloAcao)
@@ -243,17 +255,22 @@ for indice, acao in {
 		end)
 		clique.Parent = contexto
 	end
-	botao.Activated:Connect(pedir)
+	Toque.afundar(botao, pedir)
+	botao.Activated:Connect(function(toque)
+		if not toque or toque.UserInputType ~= Enum.UserInputType.Touch then pedir() end
+	end)
 	entrada.Parent = contexto
 end
 contexto.Parent = script
 
 local function posicionar()
-	local largura = gui.AbsoluteSize.X
-	acoes.Size = UDim2.fromOffset(math.min(420,math.max(254,largura-24)),44)
-	for _, botao in botoes do botao.TextSize = if largura < 440 then 17 else 20 end
-	acoes.Position = UDim2.new(1,-12,1,if largura < 560 then -158 else -92)
+	local toque = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	if toque then Toque.arrumar(gui, acoes, botoes) else Toque.desarrumar(acoes, botoes, gui.AbsoluteSize.X) end
+	-- O aviso sobe um pouco, para não ficar atrás dos botões redondos.
+	aviso.Position = UDim2.fromScale(0.5, if toque then 0.56 else 0.65)
 end
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(posicionar)
+Toque.acompanhar(posicionar)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(posicionar)
 posicionar()
 

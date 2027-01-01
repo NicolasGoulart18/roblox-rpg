@@ -61,7 +61,7 @@ Cada leva tem imagem cedo, testes, Revisor e aprovação antes da próxima.
 
 1. Raças por giros e aparência (feitas).
 2. Guerreiro e arqueiro, com os golpes especiais e o santuário (feitos).
-3. Interface no celular, como já combinado, agora com o botão do golpe especial.
+3. Interface no celular, com o botão do golpe especial (feita).
 4. Mago, junto da etapa de combate e animações.
 5. Salvamento.
 
@@ -76,5 +76,5 @@ Cada leva tem imagem cedo, testes, Revisor e aprovação antes da próxima.
 
 1. ~~Começar com guerreiro e arqueiro e deixar o mago para a segunda leva?~~ Autorizado em 31/12/2026.
 2. ~~Classes por escolha ou por giros?~~ Decidido: escolha livre.
-3. Trocar de classe por 200 moedas? Feito assim, informado antes sem objeção. Falta confirmar.
+3. ~~Trocar de classe por 200 moedas?~~ Aprovado em 31/12/2026.
 4. Aprovar os números acima como ponto de partida?

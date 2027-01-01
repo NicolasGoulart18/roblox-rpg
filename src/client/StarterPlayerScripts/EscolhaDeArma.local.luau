@@ -248,6 +248,8 @@ local function letreiro(nome: string, conteudo: string, fonte: Enum.Font, y: num
 	return t
 end
 local titulo = letreiro("Titulo", "Escolha sua classe", Enum.Font.GrenzeGotisch, 0.075, 0.115, 84)
+-- Em pé, o texto da carta fica miúdo. A escolhida ganha a descrição em letra grande.
+local descricao = letreiro("Descricao", "", Enum.Font.Garamond, 0.79, 0.085, 26)
 local nota = letreiro("Nota", "Dá para trocar depois, no santuário", Enum.Font.Garamond, 0.93, 0.062, 30)
 
 local confirmar = Instance.new("TextButton")
@@ -285,6 +287,8 @@ local function selecionar(carta: Carta)
 	som("Papel")
 	nota.Visible = false
 	confirmar.Text = carta.dados.botao
+	descricao.Text = carta.dados.frase
+	mostrarTexto(descricao, true, 0.2)
 	confirmar.Visible = true
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then GuiService.SelectedObject = confirmar end
 end
@@ -443,6 +447,7 @@ local function atualizar(dt: number)
 		carta.botao.Size = UDim2.fromOffset(b.X - a.X, b.Y - a.Y)
 	end
 	local largura = math.min(330, vista.X * 0.8)
+	descricao.Visible = vista.Y > vista.X
 	local alto = math.clamp(vista.Y * 0.085, 38, 58)
 	confirmar.Size, confirmar.TextSize = UDim2.fromOffset(largura, alto), alto * 0.66
 end
@@ -497,6 +502,7 @@ confirmar.Activated:Connect(function()
 	fase = "Final"
 	confirmar.Visible = false
 	mostrarTexto(titulo, false, 0.4)
+	mostrarTexto(descricao, false, 0.3)
 	som("Aco")
 	for _, outra in cartas do
 		if outra ~= carta then

@@ -31,9 +31,9 @@ tela.ResetOnSpawn = false
 tela.DisplayOrder = 8
 tela.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 tela.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-tela.Enabled = false
 local caixa, folha = Pecas.painel(tela, "Recado")
 caixa.AnchorPoint, caixa.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 14)
+caixa.Visible = false -- a tela segue ligada, para a medida acompanhar o giro do aparelho
 local escala = Instance.new("UIScale")
 escala.Parent = caixa
 local titulo = escrever(folha, "Titulo", "", Enum.Font.GrenzeGotisch, cores.vinho)
@@ -53,6 +53,9 @@ local function recado(cabeca: string, corpo: string)
 	local espaco, barras = tela.AbsoluteSize.X, if compacto then 250 else 340
 	if espaco < 10 or (espaco - largura) / 2 >= barras then
 		caixa.Position = UDim2.new(0.5, 0, 0, 14)
+	elseif tela.AbsoluteSize.Y < 480 then
+		-- Celular deitado: cobre a missão por um instante, longe dos botões de luta.
+		caixa.Position = px(espaco - largura / 2 - 8, 4)
 	elseif espaco - barras >= largura + 12 then
 		caixa.Position = px((espaco + barras) / 2, 14)
 	else
@@ -63,10 +66,10 @@ local function recado(cabeca: string, corpo: string)
 	texto.Position, texto.Size = px(14, if compacto then 34 else 48), UDim2.new(1, -28, 1, if compacto then -38 else -54)
 	titulo.Text, texto.Text = cabeca, corpo
 	escala.Scale = 0.6
-	tela.Enabled = true
+	caixa.Visible = true
 	TweenService:Create(escala, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	task.delay(3.4, function()
-		if vez == minha then tela.Enabled = false end
+		if vez == minha then caixa.Visible = false end
 	end)
 end
 

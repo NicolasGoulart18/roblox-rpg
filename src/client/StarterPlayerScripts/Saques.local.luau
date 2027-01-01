@@ -21,10 +21,11 @@ local px = UDim2.fromOffset
 local cores, escrever = Pecas.cores, Pecas.escrever
 
 local tela = Instance.new("ScreenGui")
-tela.Name, tela.ResetOnSpawn, tela.DisplayOrder, tela.Enabled = "ArmaAchada", false, 8, false
+tela.Name, tela.ResetOnSpawn, tela.DisplayOrder = "ArmaAchada", false, 8
 tela.ScreenInsets, tela.ZIndexBehavior = Enum.ScreenInsets.CoreUISafeInsets, Enum.ZIndexBehavior.Sibling
 local caixa, folha = Pecas.painel(tela, "Achado")
 caixa.AnchorPoint, caixa.Size = Vector2.new(1, 0.5), px(300, 104)
+caixa.Visible = false -- a tela segue ligada, para a medida acompanhar o giro do aparelho
 local escala = Instance.new("UIScale")
 escala.Parent = caixa
 local foto = Pecas.quadro(folha, "Foto", cores.couro)
@@ -56,19 +57,21 @@ local function avisar(id: string)
 	local compacto = tela.AbsoluteSize.X < 620 or tela.AbsoluteSize.Y < 480
 	local cheia = if compacto then 0.78 else 1
 	escala.Scale = cheia
-	caixa.Position = UDim2.new(1, 330, 0.42, 0)
-	tela.Enabled = true
-	TweenService:Create(caixa, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(1, -14, 0.42, 0) }):Play()
+	-- Deitado, usa o canto da missão, acima dos botões de luta.
+	local altura = if tela.AbsoluteSize.Y < 480 then UDim.new(0, 46) else UDim.new(0.42, 0)
+	caixa.Position = UDim2.new(UDim.new(1, 330), altura)
+	caixa.Visible = true
+	TweenService:Create(caixa, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(UDim.new(1, -14), altura) }):Play()
 	local inicio = os.clock()
 	while vez == minha and os.clock() - inicio < 4 do
 		if girar then girar((os.clock() - inicio) * 110 % 360) end
 		RunService.PreRender:Wait()
 	end
 	if vez ~= minha then return end
-	local saida = TweenService:Create(caixa, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(1, 330, 0.42, 0) })
+	local saida = TweenService:Create(caixa, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(UDim.new(1, 330), altura) })
 	saida:Play()
 	saida.Completed:Wait()
-	if vez == minha then tela.Enabled = false end
+	if vez == minha then caixa.Visible = false end
 end
 
 saque.OnClientEvent:Connect(function(id: string, onde: Vector3)

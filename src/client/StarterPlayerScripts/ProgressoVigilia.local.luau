@@ -153,7 +153,10 @@ local function arrumar()
 
 	local topoMissao = topoBotao + alturaBotao + (if compacto then 6 else 9)
 	local cabeca, linhas = if compacto then 20 else 28, if compacto then 32 else 42
-	por(missao, x, topoMissao, largura, 10 + cabeca + linhas + (if compacto then 8 else 14))
+	-- Celular deitado: a missão vai para o canto direito e deixa o direcional livre.
+	local aoLado = compacto and tam.X >= 560
+	if aoLado then topoMissao = 4 end
+	por(missao, if aoLado then tam.X - largura - 8 else x, topoMissao, largura, 10 + cabeca + linhas + (if compacto then 8 else 14))
 	local dentro = largura - 10 - 24
 	por(titulo, 12, if compacto then 2 else 5, dentro, cabeca)
 	por(objetivo, 12, cabeca + (if compacto then 4 else 8), dentro, linhas)
@@ -163,13 +166,15 @@ local function arrumar()
 		m.Size = if compacto then px(9, 9) else px(11, 11)
 	end
 
-	conversar.Size = if compacto then px(190, 44) else px(236, 48)
+	local vaoLivre = if aoLado then math.clamp(tam.X - 259 - 150, 140, 190) else 190
+	conversar.Size = if compacto then px(vaoLivre, 44) else px(236, 48)
 	conversar.TextSize = if compacto then 22 else 26
-	-- No celular em pé, fica acima dos botões de luta.
-	conversar.Position = if tam.X < 560 then UDim2.new(0.5, 0, 1, -236) elseif tam.Y < 480 then UDim2.new(0.5, 0, 1, -34) else UDim2.fromScale(0.5, 0.76)
+	-- No celular em pé, fica acima dos botões de luta. Deitado, entre o direcional e eles.
+	conversar.Position = if tam.X < 560 then UDim2.new(0.5, 0, 1, -262) elseif tam.Y < 480 then UDim2.new(0, math.min(tam.X / 2 + 55, tam.X - 259) - vaoLivre / 2, 1, -30) else UDim2.fromScale(0.5, if UserInputService.PreferredInput == Enum.PreferredInput.Touch then 0.6 else 0.76)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrumar)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotular)
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(arrumar)
 
 -- O convite aparece perto do vigia ou da carga.
 ProximityPromptService.PromptShown:Connect(function(prompt)

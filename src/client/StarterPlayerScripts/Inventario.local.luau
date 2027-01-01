@@ -252,7 +252,7 @@ local function arrumar()
 	-- Equipamento
 	local colunas = if emPe then 1 elseif deitado then 3 else 2
 	local filas = #ESPACOS / colunas
-	local lado = math.floor(if emPe then math.clamp((A * 0.5 - 70) / 6, 38, 58) elseif deitado then 44 else math.clamp(A * 0.113, 54, 88))
+	local lado = math.floor(if emPe then math.clamp((A * 0.5 - 70) / 6, 38, 58) elseif deitado then (if A < 300 then 38 else 44) else math.clamp(A * 0.113, 54, 88))
 	local vao = if compacto then 5 else 8
 	local rotulo = if compacto then 0 else 20
 	local larguraEquipe = colunas * lado + (colunas - 1) * vao + borda * 2 + 16
@@ -261,11 +261,11 @@ local function arrumar()
 
 	-- Atributos
 	local linha = math.floor(if deitado then math.clamp((A - alturaEquipe - 94) / 6, 13, 18) elseif emPe then 19 else math.clamp(A * 0.034, 20, 27))
-	local alturaNivel = if deitado then 28 elseif emPe then 40 else 48
+	local alturaNivel = if deitado then (if A < 300 then 23 else 28) elseif emPe then 40 else 48
 	local alturaStatus = alturaNivel + #STATUS * linha + cimo + borda + 14
-	local folga = if deitado then 6 else 20
+	local folga = if deitado then 4 else 20
 	local sobra = larguraEquipe - 16 - colunas * lado - (colunas - 1) * vao
-	local topo = if emPe then 50 else math.max(margem, (A - alturaEquipe - alturaStatus - folga) / 2 + (if compacto then 0 else 5))
+	local topo = if emPe then 50 else math.max(4, (A - alturaEquipe - alturaStatus - folga) / 2 + (if compacto then 0 else 5))
 	por(caixaEquipe, margem, topo, larguraEquipe, alturaEquipe)
 	for n, c in espacos do
 		local coluna, fila = (n - 1) % colunas, (n - 1) // colunas

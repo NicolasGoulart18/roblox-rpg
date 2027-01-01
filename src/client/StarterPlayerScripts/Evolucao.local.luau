@@ -150,7 +150,7 @@ for n, a in Catalogo.atributos do
 	somar.Activated:Connect(function()
 		if somar.Interactable then pedido:FireServer("Atributo", a[1]) end
 	end)
-	linhas[n] = { base = linha, efeito = efeito, valor = valor, somar = somar, selo = selo }
+	linhas[n] = { base = linha, nome = nome, efeito = efeito, valor = valor, somar = somar, selo = selo }
 end
 
 -- ÁRVORE
@@ -515,6 +515,19 @@ local function ajustar()
 		linha.base.Position, linha.base.Size = px(3 + coluna * (w + 14), 3 + fila * passo),
 			-- O último, sozinho na fila, ocupa a largura toda.
 			px(if n == #linhas and coluna == 0 then corpo.X - 14 else w, passo - 10)
+		-- Em pé, o número sobe para a linha do nome e o texto usa a largura toda.
+		local aperta = w < 380
+		local x = if aperta then 62 else 84
+		local medida = if aperta then 42 else 54
+		linha.selo.Position, linha.selo.Size = dim(0, if aperta then 32 else 42, 0.5, 0), px(medida, medida)
+		linha.nome.TextSize, linha.efeito.TextSize = if aperta then 26 else 34, if aperta then 15 else 17
+		linha.nome.Position, linha.nome.Size = if aperta then dim(0, x, 0, 34) else dim(0, x, 0.5, 2), dim(1, if aperta then -170 else -220, 0, if aperta then 30 else 36)
+		linha.efeito.Position = if aperta then dim(0, x, 0, 36) else dim(0, x, 0.5, 6)
+		linha.efeito.Size = if aperta then dim(1, -x - 74, 1, -38) else dim(1, -220, 0.5, -8)
+		linha.valor.TextSize = if aperta then 30 else 42
+		linha.valor.Position = if aperta then dim(1, -72, 0, 20) else dim(1, -76, 0.5, 0)
+		linha.valor.Size = if aperta then px(36, 30) else px(56, 50)
+		linha.somar.Position = dim(1, if aperta then -8 else -14, 0.5, 0)
 	end
 	pagina.CanvasSize = px(0, filas * passo)
 

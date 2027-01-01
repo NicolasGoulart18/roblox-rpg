@@ -2,9 +2,21 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Interface no celular (31/12/2026, Sabrina)
+
+- Autorizada pelo proprietário em 31/12/2026. Aguarda a aprovação visual dele.
+- Botões de luta no toque: redondos, com ícone e nome, em volta do pulo. Atacar tem 76 pixels e os outros, de 58 a 62. Respondem ao encostar, sem esperar o dedo sair. Crescem no tablet. Teclado e controle continuam com a faixa de madeira. Fica em `BotoesDeToque.luau`; arco, chuva e volta são ícones próprios em `GlifosDaArvore.luau`.
+- Celular deitado: a missão foi para o canto direito e deixou o direcional livre. Recados e arma achada usam esse mesmo canto por alguns segundos. O convite de conversa fica entre o direcional e os botões.
+- Aba Atributos em pé: nome e número na mesma linha e efeito por extenso, sem cortes. Inventário deitado: o Crítico não some mais embaixo. Cartas de classe em pé: a escolhida mostra a descrição em letra grande.
+- Corrigido: os recados usavam a medida antiga quando o aparelho girava com eles escondidos, e apareciam sobre os botões.
+- Conferido no simulador: Android de 359 pixels em pé e deitado, iPhone 17 Pro deitado e iPad em pé e deitado. No Android, cada um dos seis botões mandou um pedido por toque. No computador, a faixa e o clique seguem iguais. Console sem erros do jogo. Só telas mudaram: nada no servidor nem no mapa.
+- Revisor (subagente, só leitura): sem defeito grave. Corrigidos: ícone que voltava por cima da contagem ao trocar de classe, convite sobre Defender em celular deitado muito estreito e risco de botão encolhido quando uma tela abre com o dedo nele.
+- Não testados: celular, tablet e controle de verdade, dois dedos ao mesmo tempo (andar e atacar) e conforto do polegar.
+- Próximo passo: depois da aprovação, combate e animações, junto com o mago.
+
 ## Classes guerreiro e arqueiro (31/12/2026, Sabrina)
 
-- Autorizadas pelo proprietário em 31/12/2026. Aguardam a aprovação visual dele.
+- Autorizadas e aprovadas pelo proprietário em 31/12/2026, com a troca por 200 moedas.
 - As cartas de entrada agora são de classe. Guerreiro: espada e escudo, +10 de vida, Investida. Arqueiro: arco, +5% de dano com arco, Chuva de flechas. Números e textos em `Catalogo.classes`.
 - Golpe especial: sexto botão, tecla V ou Y no controle, 20 de fôlego, com a contagem da espera no próprio botão. Morrer ou trocar de classe não zera a espera. Só sai com a arma da classe; o guerreiro pode usar qualquer arma de perto.
 - Investida (12 s): avança até 11 studs, parando em parede, água ou degrau, causa 2,4 vezes o dano da arma a quem estiver na frente e derruba por 1,9 s. O chefe leva o dano, mas não cai. Ninguém é empurrado para fora do próprio território.
@@ -14,7 +26,6 @@
 - Conferido em Play no computador: cartas, as duas classes, vida 110 do guerreiro, dano dos dois golpes, queda e empurrão do bandido, investida em lobo, slime e chefe, XP de um slime vencido pela chuva, chuva lançada de fora, troca paga, falta de moedas, pedidos falsos e repetidos cobrando uma vez só, espera mantida ao morrer e console sem erros. No simulador, Android de 359 pixels: botões em pé e janela em pé e deitado.
 - Revisor (subagente, só leitura): cinco achados corrigidos. Espera reduzida com ondas ainda ferindo, guerreiro sem escudo ao trocar já com arma de perto, aliado na frente desviando a chuva, empurrão para fora do território e troca contada como luta. Onze testes automáticos passaram, com o novo `tests/classes.luau`.
 - Não testados: celular e controle de verdade, dois jogadores (inclusive aliado na linha da chuva), internet lenta, investida contra dono de casa e na borda do território, e sons ouvidos por uma pessoa. Sem salvamento, a classe se perde ao sair.
-- Próximo passo: depois da aprovação, interface no celular.
 
 ## Aparência livre (31/12/2026, Sabrina)
 
