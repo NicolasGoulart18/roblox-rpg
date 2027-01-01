@@ -1105972,6 +1105972,414 @@ YTI4ZGFmOTMw]]></BinaryString>
 						</Properties>
 					</Item>
 				</Item>
+				<Item class="Part" referent="RBX0D38E2F621A64D0F897D38B3980153E5">
+					<Properties>
+						<token name="shape">1</token>
+						<token name="formFactorRaw">1</token>
+						<bool name="Anchored">true</bool>
+						<bool name="AudioCanCollide">true</bool>
+						<float name="BackParamA">-0.5</float>
+						<float name="BackParamB">0.5</float>
+						<token name="BackSurface">0</token>
+						<token name="BackSurfaceInput">0</token>
+						<float name="BottomParamA">-0.5</float>
+						<float name="BottomParamB">0.5</float>
+						<token name="BottomSurface">4</token>
+						<token name="BottomSurfaceInput">0</token>
+						<CoordinateFrame name="CFrame">
+							<X>232</X>
+							<Y>37.890625</Y>
+							<Z>-76</Z>
+							<R00>-1</R00>
+							<R01>0</R01>
+							<R02>-0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>-0</R12>
+							<R20>0</R20>
+							<R21>-0</R21>
+							<R22>-1</R22>
+						</CoordinateFrame>
+						<bool name="CanCollide">false</bool>
+						<bool name="CanQuery">false</bool>
+						<bool name="CanTouch">false</bool>
+						<bool name="CastShadow">false</bool>
+						<string name="CollisionGroup">Default</string>
+						<int name="CollisionGroupId">0</int>
+						<Color3uint8 name="Color3uint8">4288914085</Color3uint8>
+						<PhysicalProperties name="CustomPhysicalProperties">
+							<CustomPhysics>false</CustomPhysics>
+						</PhysicalProperties>
+						<bool name="EnableFluidForces">true</bool>
+						<float name="FrontParamA">-0.5</float>
+						<float name="FrontParamB">0.5</float>
+						<token name="FrontSurface">0</token>
+						<token name="FrontSurfaceInput">0</token>
+						<float name="LeftParamA">-0.5</float>
+						<float name="LeftParamB">0.5</float>
+						<token name="LeftSurface">0</token>
+						<token name="LeftSurfaceInput">0</token>
+						<bool name="Locked">true</bool>
+						<bool name="Massless">false</bool>
+						<token name="Material">256</token>
+						<string name="MaterialVariantSerialized"></string>
+						<CoordinateFrame name="PivotOffset">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<float name="Reflectance">0</float>
+						<float name="RightParamA">-0.5</float>
+						<float name="RightParamB">0.5</float>
+						<token name="RightSurface">0</token>
+						<token name="RightSurfaceInput">0</token>
+						<int name="RootPriority">0</int>
+						<Vector3 name="RotVelocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<float name="TopParamA">-0.5</float>
+						<float name="TopParamB">0.5</float>
+						<token name="TopSurface">3</token>
+						<token name="TopSurfaceInput">0</token>
+						<float name="Transparency">1</float>
+						<Vector3 name="Velocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<Vector3 name="size">
+							<X>1</X>
+							<Y>1</Y>
+							<Z>1</Z>
+						</Vector3>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">Centro do posto</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">19a890e43cc05c470b49a14f0000188f</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="Part" referent="RBX4EC57520492145DF874749A8263F1E9B">
+					<Properties>
+						<token name="shape">1</token>
+						<token name="formFactorRaw">1</token>
+						<bool name="Anchored">true</bool>
+						<bool name="AudioCanCollide">true</bool>
+						<float name="BackParamA">-0.5</float>
+						<float name="BackParamB">0.5</float>
+						<token name="BackSurface">0</token>
+						<token name="BackSurfaceInput">0</token>
+						<float name="BottomParamA">-0.5</float>
+						<float name="BottomParamB">0.5</float>
+						<token name="BottomSurface">4</token>
+						<token name="BottomSurfaceInput">0</token>
+						<CoordinateFrame name="CFrame">
+							<X>226.5</X>
+							<Y>37.9106445</Y>
+							<Z>-68</Z>
+							<R00>-0.981615424</R00>
+							<R01>0</R01>
+							<R02>-0.190869659</R02>
+							<R10>0</R10>
+							<R11>1.00000012</R11>
+							<R12>-0</R12>
+							<R20>0.190869659</R20>
+							<R21>-0</R21>
+							<R22>-0.981615424</R22>
+						</CoordinateFrame>
+						<bool name="CanCollide">false</bool>
+						<bool name="CanQuery">false</bool>
+						<bool name="CanTouch">false</bool>
+						<bool name="CastShadow">false</bool>
+						<string name="CollisionGroup">Default</string>
+						<int name="CollisionGroupId">0</int>
+						<Color3uint8 name="Color3uint8">4288914085</Color3uint8>
+						<PhysicalProperties name="CustomPhysicalProperties">
+							<CustomPhysics>false</CustomPhysics>
+						</PhysicalProperties>
+						<bool name="EnableFluidForces">true</bool>
+						<float name="FrontParamA">-0.5</float>
+						<float name="FrontParamB">0.5</float>
+						<token name="FrontSurface">0</token>
+						<token name="FrontSurfaceInput">0</token>
+						<float name="LeftParamA">-0.5</float>
+						<float name="LeftParamB">0.5</float>
+						<token name="LeftSurface">0</token>
+						<token name="LeftSurfaceInput">0</token>
+						<bool name="Locked">true</bool>
+						<bool name="Massless">false</bool>
+						<token name="Material">256</token>
+						<string name="MaterialVariantSerialized"></string>
+						<CoordinateFrame name="PivotOffset">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<float name="Reflectance">0</float>
+						<float name="RightParamA">-0.5</float>
+						<float name="RightParamB">0.5</float>
+						<token name="RightSurface">0</token>
+						<token name="RightSurfaceInput">0</token>
+						<int name="RootPriority">0</int>
+						<Vector3 name="RotVelocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<float name="TopParamA">-0.5</float>
+						<float name="TopParamB">0.5</float>
+						<token name="TopSurface">3</token>
+						<token name="TopSurfaceInput">0</token>
+						<float name="Transparency">1</float>
+						<Vector3 name="Velocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<Vector3 name="size">
+							<X>1</X>
+							<Y>1</Y>
+							<Z>1</Z>
+						</Vector3>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">Ponto do guarda</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">19a890e43cc05c470b49a14f00001890</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="Part" referent="RBX83499B3148BB4E52A122BB68E6FA2D88">
+					<Properties>
+						<token name="shape">1</token>
+						<token name="formFactorRaw">1</token>
+						<bool name="Anchored">true</bool>
+						<bool name="AudioCanCollide">true</bool>
+						<float name="BackParamA">-0.5</float>
+						<float name="BackParamB">0.5</float>
+						<token name="BackSurface">0</token>
+						<token name="BackSurfaceInput">0</token>
+						<float name="BottomParamA">-0.5</float>
+						<float name="BottomParamB">0.5</float>
+						<token name="BottomSurface">4</token>
+						<token name="BottomSurfaceInput">0</token>
+						<CoordinateFrame name="CFrame">
+							<X>238</X>
+							<Y>38.0029297</Y>
+							<Z>-69</Z>
+							<R00>-0.967074633</R00>
+							<R01>0</R01>
+							<R02>0.254493296</R02>
+							<R10>0</R10>
+							<R11>1.00000012</R11>
+							<R12>-0</R12>
+							<R20>-0.254493326</R20>
+							<R21>0</R21>
+							<R22>-0.967074513</R22>
+						</CoordinateFrame>
+						<bool name="CanCollide">false</bool>
+						<bool name="CanQuery">false</bool>
+						<bool name="CanTouch">false</bool>
+						<bool name="CastShadow">false</bool>
+						<string name="CollisionGroup">Default</string>
+						<int name="CollisionGroupId">0</int>
+						<Color3uint8 name="Color3uint8">4288914085</Color3uint8>
+						<PhysicalProperties name="CustomPhysicalProperties">
+							<CustomPhysics>false</CustomPhysics>
+						</PhysicalProperties>
+						<bool name="EnableFluidForces">true</bool>
+						<float name="FrontParamA">-0.5</float>
+						<float name="FrontParamB">0.5</float>
+						<token name="FrontSurface">0</token>
+						<token name="FrontSurfaceInput">0</token>
+						<float name="LeftParamA">-0.5</float>
+						<float name="LeftParamB">0.5</float>
+						<token name="LeftSurface">0</token>
+						<token name="LeftSurfaceInput">0</token>
+						<bool name="Locked">true</bool>
+						<bool name="Massless">false</bool>
+						<token name="Material">256</token>
+						<string name="MaterialVariantSerialized"></string>
+						<CoordinateFrame name="PivotOffset">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<float name="Reflectance">0</float>
+						<float name="RightParamA">-0.5</float>
+						<float name="RightParamB">0.5</float>
+						<token name="RightSurface">0</token>
+						<token name="RightSurfaceInput">0</token>
+						<int name="RootPriority">0</int>
+						<Vector3 name="RotVelocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<float name="TopParamA">-0.5</float>
+						<float name="TopParamB">0.5</float>
+						<token name="TopSurface">3</token>
+						<token name="TopSurfaceInput">0</token>
+						<float name="Transparency">1</float>
+						<Vector3 name="Velocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<Vector3 name="size">
+							<X>1</X>
+							<Y>1</Y>
+							<Z>1</Z>
+						</Vector3>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">Ponto do guarda</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">19a890e43cc05c470b49a14f00001891</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="Part" referent="RBXA4A46584E2A9451090456BC2844CE49B">
+					<Properties>
+						<token name="shape">1</token>
+						<token name="formFactorRaw">1</token>
+						<bool name="Anchored">true</bool>
+						<bool name="AudioCanCollide">true</bool>
+						<float name="BackParamA">-0.5</float>
+						<float name="BackParamB">0.5</float>
+						<token name="BackSurface">0</token>
+						<token name="BackSurfaceInput">0</token>
+						<float name="BottomParamA">-0.5</float>
+						<float name="BottomParamB">0.5</float>
+						<token name="BottomSurface">4</token>
+						<token name="BottomSurfaceInput">0</token>
+						<CoordinateFrame name="CFrame">
+							<X>241</X>
+							<Y>38</Y>
+							<Z>-76.5</Z>
+							<R00>-0.950605512</R00>
+							<R01>0</R01>
+							<R02>0.310401767</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>-0</R12>
+							<R20>-0.310401797</R20>
+							<R21>0</R21>
+							<R22>-0.950605392</R22>
+						</CoordinateFrame>
+						<bool name="CanCollide">false</bool>
+						<bool name="CanQuery">false</bool>
+						<bool name="CanTouch">false</bool>
+						<bool name="CastShadow">false</bool>
+						<string name="CollisionGroup">Default</string>
+						<int name="CollisionGroupId">0</int>
+						<Color3uint8 name="Color3uint8">4288914085</Color3uint8>
+						<PhysicalProperties name="CustomPhysicalProperties">
+							<CustomPhysics>false</CustomPhysics>
+						</PhysicalProperties>
+						<bool name="EnableFluidForces">true</bool>
+						<float name="FrontParamA">-0.5</float>
+						<float name="FrontParamB">0.5</float>
+						<token name="FrontSurface">0</token>
+						<token name="FrontSurfaceInput">0</token>
+						<float name="LeftParamA">-0.5</float>
+						<float name="LeftParamB">0.5</float>
+						<token name="LeftSurface">0</token>
+						<token name="LeftSurfaceInput">0</token>
+						<bool name="Locked">true</bool>
+						<bool name="Massless">false</bool>
+						<token name="Material">256</token>
+						<string name="MaterialVariantSerialized"></string>
+						<CoordinateFrame name="PivotOffset">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<float name="Reflectance">0</float>
+						<float name="RightParamA">-0.5</float>
+						<float name="RightParamB">0.5</float>
+						<token name="RightSurface">0</token>
+						<token name="RightSurfaceInput">0</token>
+						<int name="RootPriority">0</int>
+						<Vector3 name="RotVelocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<float name="TopParamA">-0.5</float>
+						<float name="TopParamB">0.5</float>
+						<token name="TopSurface">3</token>
+						<token name="TopSurfaceInput">0</token>
+						<float name="Transparency">1</float>
+						<Vector3 name="Velocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<Vector3 name="size">
+							<X>1</X>
+							<Y>1</Y>
+							<Z>1</Z>
+						</Vector3>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">Ponto do arqueiro</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">19a890e43cc05c470b49a14f00001892</UniqueId>
+					</Properties>
+				</Item>
 			</Item>
 		</Item>
 		<Item class="Folder" referent="RBXA6991D2F874241A5B5910BCFA13B5011">
@@ -1208638,7 +1209046,7 @@ pasta.Name = "Efeitos de combate"
 pasta.Parent = workspace
 
 export type Dados = { alvo: Model?, autor: Model?, dano: number, forte: boolean, critico: boolean }
-export type Setor = { alcance: number, angulo: number, forte: boolean, cor: Color3? }
+export type Setor = { alcance: number, angulo: number, forte: boolean, cor: Color3?, largura: number? }
 
 local aco = Color3.fromRGB(255, 240, 208)
 local ambar = Color3.fromRGB(255, 178, 74)
@@ -1208849,7 +1209257,7 @@ function Efeitos.gosma(posicao: Vector3, quantos: number, forca: number)
 end
 
 -- Marca no chão. O preenchimento chega à borda no instante do contato.
-type Marca = { base: Part, inicio: number, contato: number, setor: Setor, centro: Vector3, bordas: { Vector3 }, pontas: { Attachment }, feixes: { Beam } }
+type Marca = { base: Part, inicio: number, contato: number, setor: Setor, centro: Vector3, bordas: { Vector3 }, inicios: { Vector3 }, pontas: { Attachment }, feixes: { Beam } }
 local marcas: { [Model]: Marca } = {}
 
 function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: number, setor: Setor)
@@ -1208892,7 +1209300,7 @@ function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: 
 		return f, dois
 	end
 	local marca: Marca = {
-		base = base, inicio = inicio, contato = contato, setor = setor, centro = centro, bordas = {}, pontas = {}, feixes = {},
+		base = base, inicio = inicio, contato = contato, setor = setor, centro = centro, bordas = {}, inicios = {}, pontas = {}, feixes = {},
 	}
 	local meia = math.rad(setor.angulo)
 	local volta = setor.angulo >= 180
@@ -1208900,7 +1209308,27 @@ function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: 
 	local passo = meia * 2 / fatias
 	local largura = 2 * setor.alcance * math.tan(passo / 2)
 	local anterior: Vector3? = nil
-	for i = 0, fatias do
+	-- A flecha marca uma faixa reta, da mesma largura que o servidor testa, em trechos que seguem o chão.
+	local faixa = setor.largura
+	if faixa then
+		local TRECHOS = 6
+		local lado = frente:Cross(Vector3.yAxis) * faixa
+		local function em(n: number, desvio: Vector3): Vector3
+			return noChao(origem.Position + frente * setor.alcance * n / TRECHOS + desvio)
+		end
+		for n = 1, TRECHOS do
+			local a, b = em(n - 1, Vector3.zero), em(n, Vector3.zero)
+			feixe(a, b, faixa * 2, faixa * 2, 0.2)
+			feixe(em(n - 1, lado), em(n, lado), 0.15, 0.15, 0.9)
+			feixe(em(n - 1, -lado), em(n, -lado), 0.15, 0.15, 0.9)
+			local cheio, ponta = feixe(a, a + (b - a) * 0.02, faixa * 2, faixa * 2, 0.5)
+			table.insert(marca.bordas, b)
+			table.insert(marca.inicios, a)
+			table.insert(marca.pontas, ponta)
+			table.insert(marca.feixes, cheio)
+		end
+	end
+	for i = 0, if faixa then -1 else fatias do
 		local lado = noChao(centro + CFrame.Angles(0, -meia + passo * i, 0) * frente * setor.alcance)
 		if anterior then
 			feixe(anterior, lado, 0.15, 0.15, 0.9)
@@ -1209100,8 +1209528,13 @@ RunService.PreRender:Connect(function()
 		local fase = math.clamp(t, 0.02, 1)
 		local largura = 2 * marca.setor.alcance * math.tan(math.rad(marca.setor.angulo) / #marca.bordas) * fase
 		for i, ponta in marca.pontas do
-			ponta.WorldPosition = marca.centro:Lerp(marca.bordas[i], fase)
-			marca.feixes[i].Width1 = largura
+			if marca.setor.largura then
+				-- Cada trecho enche depois do anterior, na direção do tiro.
+				ponta.WorldPosition = marca.inicios[i]:Lerp(marca.bordas[i], math.clamp(fase * #marca.pontas - i + 1, 0.01, 1))
+			else
+				ponta.WorldPosition = marca.centro:Lerp(marca.bordas[i], fase)
+				marca.feixes[i].Width1 = largura
+			end
 			if t >= 1 then marca.feixes[i].Color = ColorSequence.new(aco) end
 		end
 	end
@@ -1218984,6 +1219417,8 @@ local C = {
 	inimigos = {
 		bandido = { nome = "Bandido", nivel = 1, vida = 30, forca = 1, xp = 45, retorno = 9 },
 		guarda = { nome = "Guarda", nivel = 5, vida = 70, forca = 1.6, xp = 70, retorno = 25 },
+		-- Atira de longe e recua de quem chega perto.
+		arqueiro = { nome = "Arqueiro bandido", nivel = 6, vida = 48, forca = 1.5, xp = 75, retorno = 50 },
 		chefe = { nome = "Chefe dos bandidos", nivel = 10, vida = 260, forca = 1.9, xp = 200, retorno = 60, participacao = 0.1 },
 		-- Bichos da mata. Dão pouco XP desde o começo, não contam para a missão e não largam moedas nem armas.
 		-- "passeio" é o passo sem alvo e "corrida", o passo atrás do jogador.
@@ -1219018,7 +1219453,7 @@ local C = {
 	-- Armas que caem na luta. A cada "garantia" vitórias sem arma, a próxima vem certa.
 	-- "preferida" é a chance de vir do tipo que o jogador está usando.
 	saques = {
-		chance = { bandido = 0.2, guarda = 0.4 }, garantia = 8, preferida = 0.65,
+		chance = { bandido = 0.2, guarda = 0.4, arqueiro = 0.4 }, garantia = 8, preferida = 0.65,
 		ordem = { "Espada", "Arco", "Cajado" },
 		itens = { Espada = "sabre_bandido", Arco = "arco_caca", Cajado = "cajado_andarilho" },
 	},
@@ -1222134,6 +1222569,8 @@ type Ataque = {
 	forte: boolean, area: boolean,
 	distancia: number?, -- até onde o golpe pode começar, quando é mais longe que o comum
 	salto: number?, -- quanto o corpo avança no fim do aviso
+	largura: number?, -- só da flecha: meia largura da linha de tiro
+	trava: number?, -- só da flecha: quando a mira para de seguir o jogador e a linha aparece
 }
 local ATAQUES: { [string]: Ataque } = {
 	Rapido = { nome = "Emboscada", aviso = 0.72, recuperacao = 0.42, alcance = 6.4, angulo = 52, dano = 14, pausa = 1, forte = false, area = false },
@@ -1222144,6 +1222581,8 @@ local ATAQUES: { [string]: Ataque } = {
 	Volta = { nome = "Volta", aviso = 0.75, recuperacao = 0.6, alcance = 7.6, angulo = 60, dano = 14, pausa = 1.1, forte = false, area = false },
 	Rachar = { nome = "Rachar", aviso = 1.15, recuperacao = 1.1, alcance = 9.5, angulo = 32, dano = 28, pausa = 1.6, forte = true, area = false },
 	Soco = { nome = "Soco", aviso = 1.7, recuperacao = 1.9, alcance = 15, angulo = 180, dano = 38, pausa = 2.3, forte = true, area = true, distancia = 11 },
+	-- Só do arqueiro. Ele acompanha o jogador até "trava" e atira em linha reta.
+	Flechada = { nome = "Disparo", aviso = 1.15, recuperacao = 0.5, alcance = 30, angulo = 3, dano = 12, pausa = 1.5, forte = false, area = false, distancia = 26, largura = 1.5, trava = 0.6 },
 	-- Bichos da mata. Os nomes são os das animações em Bichos.luau, no cliente.
 	Mordida = { nome = "Mordida", aviso = 0.6, recuperacao = 0.42, alcance = 6.2, angulo = 46, dano = 9, pausa = 1, forte = false, area = false },
 	Bote = { nome = "Bote", aviso = 0.95, recuperacao = 0.6, alcance = 9.5, angulo = 24, dano = 15, pausa = 1.7, forte = false, area = false, distancia = 8.5, salto = 6 },
@@ -1222154,6 +1222593,7 @@ local ATAQUES: { [string]: Ataque } = {
 local SEQUENCIAS: { [string]: { Ataque } } = {
 	bandido = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 	guarda = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
+	arqueiro = { ATAQUES.Flechada },
 	chefe = { ATAQUES.Varrer, ATAQUES.Volta, ATAQUES.Rachar, ATAQUES.Varrer, ATAQUES.Volta, ATAQUES.Soco },
 	lobo = { ATAQUES.Mordida, ATAQUES.Mordida, ATAQUES.Bote },
 	slime = { ATAQUES.Pulo, ATAQUES.Pulo, ATAQUES.Esborracho },
@@ -1222164,6 +1222604,10 @@ local TEMPO_DO_SALTO = 0.28
 local RAIO_DOS_BICHOS, ALTURA_DOS_BICHOS = 22, 16
 local ALTURA_COMUM = 7
 local RAIO_DA_ARENA = 36
+-- No posto do leste os três lutam juntos, mas só dois golpeiam ao mesmo tempo.
+local RAIO_DO_POSTO, VAGAS_DO_GRUPO = 24, 2
+local RETORNO_DO_GRUPO = 50 -- segundos; dá tempo de vencer os três antes de o primeiro voltar
+local RECUO_DO_ARQUEIRO = 9 -- mais perto que isto, ele se afasta entre os tiros
 -- Quem sai deste raio em volta da casa fugiu da briga.
 local RAIO_DA_CASA = 26
 local PRAZO_DA_BRIGA = 75 -- segundos; depois disso o ladrão perde
@@ -1222207,6 +1222651,7 @@ type Inimigo = {
 	saltoAte: number,
 	passeio: Vector3?, -- para onde o bicho caminha sem alvo
 	passeioApos: number,
+	mirando: boolean?, -- o arqueiro ainda acompanha o alvo com o arco puxado
 }
 
 type Briga = { ladrao: Player, personagem: Model, andar: Caminho.Andar, ate: number, aoFim: ("venceu" | "perdeu") -> () }
@@ -1222221,6 +1222666,7 @@ type Zona = {
 	inimigo: Inimigo?,
 	novoApos: number,
 	briga: Briga?, -- só nas casas: quem o dono flagrou
+	grupo: boolean?, -- divide as vagas de ataque com os vizinhos do mesmo lugar
 }
 
 local function bonus(jogador: Player, nome: string): number
@@ -1222259,7 +1222705,13 @@ end
 
 local function noSetor(origem: CFrame, alvo: Vector3, ataque: Ataque): boolean
 	local deslocamento = horizontal(alvo - origem.Position)
-	if deslocamento.Magnitude > ataque.alcance or math.abs(alvo.Y - origem.Position.Y) > 5 then return false end
+	-- A flecha sobe e desce com a mira; a lâmina, não.
+	if deslocamento.Magnitude > ataque.alcance or math.abs(alvo.Y - origem.Position.Y) > (if ataque.largura then 9 else 5) then return false end
+	if ataque.largura then
+		local frente = horizontal(origem.LookVector).Unit
+		local avanco = deslocamento:Dot(frente)
+		return avanco > 0 and (deslocamento - frente * avanco).Magnitude <= ataque.largura
+	end
 	return ataque.area or deslocamento.Magnitude < 1
 		or horizontal(origem.LookVector).Unit:Dot(deslocamento.Unit) >= math.cos(math.rad(ataque.angulo))
 end
@@ -1222353,6 +1222805,18 @@ function Combate.iniciar(
 			end
 		end
 	end
+	-- Posto do leste: dois guardas e um arqueiro dividem o mesmo território.
+	local posto = ilha and ilha:FindFirstChild("Posto do leste")
+	local meioDoPosto = posto and posto:FindFirstChild("Centro do posto")
+	if posto and posto:IsA("Model") and meioDoPosto and meioDoPosto:IsA("BasePart") then
+		for _, ponto in posto:GetChildren() do
+			local tipo = if ponto.Name == "Ponto do guarda" then "guarda" elseif ponto.Name == "Ponto do arqueiro" then "arqueiro" else nil
+			if tipo and ponto:IsA("BasePart") then
+				abrirZona(tipo, posto, meioDoPosto.CFrame, RAIO_DO_POSTO, ponto.CFrame)
+				zonas[#zonas].grupo = true
+			end
+		end
+	end
 	-- A luta do chefe vale na arena inteira. Ele espera diante do trono.
 	local arena = ilha and ilha:FindFirstChild("Arena do chefe")
 	local meio = arena and arena:FindFirstChild("Centro da arena")
@@ -1222436,7 +1222900,7 @@ function Combate.iniciar(
 
 	local function cancelarGolpe(atual: Inimigo)
 		atual.golpe += 1
-		atual.atacando = false
+		atual.atacando, atual.mirando = false, false
 		atual.aviso.Enabled = false
 		atual.contorno.Enabled = false
 		controle:FireAllClients("Cancelar", atual.modelo)
@@ -1222524,7 +1222988,8 @@ function Combate.iniciar(
 		local ehChefe = zona.tipo == "chefe" and chefe ~= nil
 		local molde = if ehChefe then chefe :: Model else modelos[((table.find(zonas, zona) or 1) - 1) % #modelos + 1]
 		local novo = molde:Clone()
-		novo.Name = if ehChefe then "Chefe" else "Bandido"
+		local ehArqueiro = zona.tipo == "arqueiro"
+		novo.Name = if ehChefe then "Chefe" elseif ehArqueiro then "Arqueiro" else "Bandido"
 		local raiz = novo:FindFirstChild("HumanoidRootPart") :: BasePart
 		local humanoide = novo:FindFirstChildOfClass("Humanoid") :: Humanoid
 		local aviso = novo:FindFirstChild("Aviso de golpe", true) :: BillboardGui
@@ -1222536,7 +1223001,7 @@ function Combate.iniciar(
 		novo:SetAttribute("Nivel", ficha.nivel)
 		humanoide.WalkSpeed = if ehChefe then 13 else 9
 		prepararMorte(novo, humanoide)
-		Trajes.equipar(novo, if ehChefe then "Machado" else "Espada", false)
+		Trajes.equipar(novo, if ehChefe then "Machado" elseif ehArqueiro then "Arco" else "Espada", false)
 		-- Depois de armar, para a arma crescer junto com o corpo.
 		local escala = molde:GetAttribute("Escala")
 		if typeof(escala) == "number" then novo:ScaleTo(escala) end
@@ -1223087,7 +1223552,7 @@ function Combate.iniciar(
 	local function concluirGolpe(zona: Zona, atual: Inimigo, ataque: Ataque, agora: number)
 		atual.aviso.Enabled = false
 		atual.contorno.Enabled = false
-		atual.atacando = false
+		atual.atacando, atual.mirando = false, false
 		atual.proximoGolpe = agora + ataque.pausa
 		if zona.tipo == "chefe" then atual.presoAte = agora + math.min(ataque.recuperacao, ataque.pausa) end
 	end
@@ -1223111,6 +1223576,11 @@ function Combate.iniciar(
 		local outros: { Instance } = {}
 		if ataque.area then
 			for _, outro in lutadores do table.insert(outros, outro.personagem) end
+		elseif ataque.largura then
+			-- Os companheiros abrem caminho para a flecha.
+			for _, outra in zonas do
+				if outra.inimigo then table.insert(outros, outra.inimigo.modelo) end
+			end
 		end
 		local atingido = noSetor(origem, raiz.Position, ataque) and emVista(atual.raiz, raiz, outros)
 		if agora < estado.esquivaAte + (if atingido then 0 else 0.3) then
@@ -1223132,7 +1223602,8 @@ function Combate.iniciar(
 			estado.proximaAcao = agora + 0.09
 			alvo:SetAttribute("OcupadoAte", workspace:GetServerTimeNow() + 0.09)
 			animar(estado.personagem, "Aparo", 0.075, 0.29, nil)
-			atordoar(atual, 1.2)
+			-- Flecha rebatida não deixa tonto quem atirou de longe.
+			if not ataque.largura then atordoar(atual, 1.2) end
 			impacto("Aparo", 0)
 			controle:FireClient(alvo, "Aparo perfeito • ataque agora")
 			return
@@ -1223166,6 +1223637,80 @@ function Combate.iniciar(
 		end
 	end
 
+	-- A flecha sai na linha marcada e para no primeiro jogador ou no cenário.
+	local function dispararFlecha(zona: Zona, atual: Inimigo, ataque: Ataque, origem: CFrame, alturaDoAlvo: number)
+		local vitima: Player?, personagem: Model?, onde: Vector3?, perto = nil, nil, nil, math.huge
+		for jogador, estado in lutadores do
+			local _, raiz = vivo(jogador.Character)
+			if raiz and jogador.Character == estado.personagem and noSetor(origem, raiz.Position, ataque) then
+				local distancia = horizontal(raiz.Position - origem.Position).Magnitude
+				if distancia < perto then vitima, personagem, onde, perto = jogador, estado.personagem, raiz.Position, distancia end
+			end
+		end
+		local corpos: { Instance } = {}
+		for _, estado in lutadores do table.insert(corpos, estado.personagem) end
+		for _, outra in zonas do
+			if outra.inimigo then table.insert(corpos, outra.inimigo.modelo) end
+		end
+		local saida = origem.Position + Vector3.new(0, 0.7, 0)
+		local reto = origem.Position + horizontal(origem.LookVector).Unit * ataque.alcance
+		local destino = onde or Vector3.new(reto.X, alturaDoAlvo - 1, reto.Z)
+		local batida = workspace:Raycast(saida, destino - saida, parametros(corpos))
+		if batida then destino, vitima = batida.Position, nil end
+		local tempo = (destino - saida).Magnitude / VELOCIDADE_DA_FLECHA
+		controle:FireAllClients("Flecha", atual.modelo, destino, { tempo = tempo, cravar = batida ~= nil and batida.Material ~= Enum.Material.Water })
+		if not vitima then return end
+		local quem: Player = vitima
+		-- Quem sai da linha durante o voo ainda escapa.
+		task.delay(tempo, function()
+			if zona.inimigo == atual and atual.humanoide.Health > 0 and atual.modelo.Parent then
+				resolverGolpe(zona, atual, ataque, origem, quem, personagem, os.clock())
+			end
+		end)
+	end
+
+	-- Entre os tiros, o arqueiro abre distância sem sair do posto nem dar as costas para uma parede.
+	local function recuar(zona: Zona, atual: Inimigo, separacao: Vector3, corpoDoAlvo: Model)
+		local fuga = if separacao.Magnitude > 0.05 then separacao.Unit else -horizontal(atual.raiz.CFrame.LookVector).Unit
+		local corpos: { Instance } = { corpoDoAlvo }
+		for _, outra in zonas do
+			if outra.inimigo then table.insert(corpos, outra.inimigo.modelo) end
+		end
+		local filtro = parametros(corpos)
+		for _, angulo in { 0, 45, -45, 90, -90 } do
+			local passo = CFrame.Angles(0, math.rad(angulo), 0) * fuga * 6
+			local destino = atual.raiz.Position + passo
+			if emCombate(zona, destino, zona.raio - 2) and not workspace:Raycast(atual.raiz.Position - Vector3.new(0, 1, 0), passo, filtro) then
+				local chao = workspace:Raycast(destino, Vector3.new(0, -7, 0), filtro)
+				if chao and chao.Material ~= Enum.Material.Water then
+					atual.humanoide:MoveTo(chao.Position)
+					return
+				end
+			end
+		end
+		atual.humanoide:MoveTo(atual.raiz.Position)
+	end
+
+	-- No grupo, quem chega quando as vagas estão cheias espera a vez.
+	local function temVaga(zona: Zona): boolean
+		if not zona.grupo then return true end
+		local ocupadas = 0
+		for _, outra in zonas do
+			if outra ~= zona and outra.localidade == zona.localidade and outra.inimigo and outra.inimigo.atacando then ocupadas += 1 end
+		end
+		return ocupadas < VAGAS_DO_GRUPO
+	end
+
+	-- No grupo, um companheiro na frente não tapa a visão.
+	local function companheirosDe(zona: Zona): { Instance }?
+		if not zona.grupo then return nil end
+		local lista: { Instance } = {}
+		for _, outra in zonas do
+			if outra.inimigo and outra.localidade == zona.localidade then table.insert(lista, outra.inimigo.modelo) end
+		end
+		return lista
+	end
+
 	local function atualizarInimigo(zona: Zona, atual: Inimigo, agora: number)
 		local briga = zona.briga
 		if briga then
@@ -1223183,19 +1223728,20 @@ function Combate.iniciar(
 			controle:FireAllClients("Impacto", "Derrota", atual.raiz.Position, { alvo = atual.modelo, dano = 0, forte = true, critico = false })
 			game:GetService("Debris"):AddItem(atual.modelo, if zona.tipo == "chefe" then 3.5 else 1.5)
 			zona.inimigo = nil
-			zona.novoApos = agora + Catalogo.inimigos[zona.tipo].retorno
+			zona.novoApos = agora + (if zona.grupo then RETORNO_DO_GRUPO else Catalogo.inimigos[zona.tipo].retorno)
 			return
 		end
 
 		local alvo: Player? = nil
 		local raizAlvo: BasePart? = nil
 		local maisPerto = math.huge
+		local companheiros = companheirosDe(zona)
 		for jogador in lutadores do
 			local _, raiz = vivo(jogador.Character)
 			if raiz and (not briga or briga.ladrao == jogador) and emCombate(zona, raiz.Position, zona.raio) then
 				local distancia = (raiz.Position - atual.raiz.Position).Magnitude
 				-- Dentro de casa, o dono sabe para onde o ladrão foi.
-				if distancia < maisPerto and (briga or emVista(atual.raiz, raiz)) then
+				if distancia < maisPerto and (briga or emVista(atual.raiz, raiz, companheiros)) then
 					alvo, raizAlvo, maisPerto = jogador, raiz, distancia
 				end
 			end
@@ -1223207,8 +1223753,8 @@ function Combate.iniciar(
 			atual.modelo:SetAttribute("Alerta", caca)
 		end
 		if not alvo or not raizAlvo or not caca then
-			if zona.tipo == "chefe" and (atual.atacando or agora < atual.presoAte) then
-				-- Termina o golpe no lugar antes de voltar ao trono.
+			if (zona.tipo == "chefe" and (atual.atacando or agora < atual.presoAte)) or (zona.tipo == "arqueiro" and atual.atacando) then
+				-- Termina o golpe no lugar antes de voltar ao trono ou ao posto.
 				atual.humanoide:MoveTo(atual.raiz.Position)
 			elseif bicho and emCombate(zona, atual.raiz.Position, zona.raio) then
 				if not atual.atacando then passear(zona, atual, agora) end
@@ -1223250,13 +1223796,15 @@ function Combate.iniciar(
 			atual.humanoide:MoveTo(atual.raiz.Position)
 			return
 		end
-		local pronto = agora >= atual.proximoGolpe
+		local pronto = agora >= atual.proximoGolpe and temVaga(zona)
 		local ordem = SEQUENCIAS[zona.tipo]
 		local ataque = ordem[atual.sequencia % #ordem + 1]
 		local distanciaDeAtaque = if pronto then ataque.distancia or DISTANCIA_DE_ATAQUE else DISTANCIA_DE_ATAQUE
-		if briga and not atual.atacando and (separacao.Magnitude > distanciaDeAtaque or not emVista(atual.raiz, raizAlvo)) then
+		if ataque.largura and not atual.atacando and not pronto and separacao.Magnitude < RECUO_DO_ARQUEIRO then
+			recuar(zona, atual, separacao, raizAlvo.Parent :: Model)
+		elseif briga and not atual.atacando and (separacao.Magnitude > distanciaDeAtaque or not emVista(atual.raiz, raizAlvo)) then
 			briga.andar(raizAlvo.Position, agora, true)
-		elseif not atual.atacando and (separacao.Magnitude > distanciaDeAtaque
+		elseif not atual.atacando and not (ataque.largura and separacao.Magnitude <= (ataque.distancia or 0)) and (separacao.Magnitude > distanciaDeAtaque
 			or (separacao.Magnitude < DISTANCIA_MINIMA and not pronto)) then
 			local direcao = if separacao.Magnitude > 0.05 then separacao.Unit else -horizontal(raizAlvo.CFrame.LookVector).Unit
 			local destino = raizAlvo.Position + direcao * DISTANCIA_DE_COMBATE
@@ -1223271,7 +1223819,7 @@ function Combate.iniciar(
 		else
 			if agora >= atual.saltoAte then atual.humanoide:MoveTo(atual.raiz.Position) end
 			local direcao = horizontal(raizAlvo.Position - atual.raiz.Position)
-			if not atual.atacando and not pronto and direcao.Magnitude > 0.1 then
+			if (atual.mirando or (not atual.atacando and not pronto)) and direcao.Magnitude > 0.1 then
 				atual.raiz.CFrame = atual.raiz.CFrame:Lerp(CFrame.lookAlong(atual.raiz.Position, direcao), 0.5)
 			elseif not atual.atacando and pronto then
 				if direcao.Magnitude > 0.1 then
@@ -1223285,6 +1223833,29 @@ function Combate.iniciar(
 				local golpe = atual.golpe
 				local origem = atual.raiz.CFrame
 				atual.golpeForte = ataque.forte
+				local trava = ataque.trava
+				if trava then
+					atual.mirando = true
+					animar(atual.modelo, ataque.nome, ataque.aviso, ataque.aviso + ataque.recuperacao, nil)
+					task.delay(trava, function()
+						if zona.inimigo ~= atual or atual.golpe ~= golpe or atual.humanoide.Health <= 0 or not atual.modelo.Parent then return end
+						atual.mirando = false
+						local _, corpo = vivo(personagemAlvo)
+						-- Quem se escondeu a tempo não é seguido através da parede.
+						if corpo and not emVista(atual.raiz, corpo, companheirosDe(zona)) then corpo = nil end
+						local rumoDoTiro = if corpo then horizontal(corpo.Position - atual.raiz.Position) else Vector3.zero
+						if rumoDoTiro.Magnitude > 0.1 then atual.raiz.CFrame = CFrame.lookAlong(atual.raiz.Position, rumoDoTiro) end
+						local linha, altura = atual.raiz.CFrame, if corpo then corpo.Position.Y else atual.raiz.Position.Y
+						controle:FireAllClients("Marca", atual.modelo, linha, workspace:GetServerTimeNow(), ataque.aviso - trava,
+							{ alcance = ataque.alcance, angulo = ataque.angulo, forte = false, largura = ataque.largura })
+						task.delay(ataque.aviso - trava, function()
+							if zona.inimigo ~= atual or atual.golpe ~= golpe or atual.humanoide.Health <= 0 or not atual.modelo.Parent then return end
+							concluirGolpe(zona, atual, ataque, os.clock())
+							dispararFlecha(zona, atual, ataque, linha, altura)
+						end)
+					end)
+					return
+				end
 				if ataque.salto then
 					-- Avança no fim do aviso e para antes de atravessar o jogador.
 					local avanco = math.min(ataque.salto, direcao.Magnitude - 2.6)

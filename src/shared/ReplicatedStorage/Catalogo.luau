@@ -6,6 +6,8 @@ local C = {
 	inimigos = {
 		bandido = { nome = "Bandido", nivel = 1, vida = 30, forca = 1, xp = 45, retorno = 9 },
 		guarda = { nome = "Guarda", nivel = 5, vida = 70, forca = 1.6, xp = 70, retorno = 25 },
+		-- Atira de longe e recua de quem chega perto.
+		arqueiro = { nome = "Arqueiro bandido", nivel = 6, vida = 48, forca = 1.5, xp = 75, retorno = 50 },
 		chefe = { nome = "Chefe dos bandidos", nivel = 10, vida = 260, forca = 1.9, xp = 200, retorno = 60, participacao = 0.1 },
 		-- Bichos da mata. Dão pouco XP desde o começo, não contam para a missão e não largam moedas nem armas.
 		-- "passeio" é o passo sem alvo e "corrida", o passo atrás do jogador.
@@ -40,7 +42,7 @@ local C = {
 	-- Armas que caem na luta. A cada "garantia" vitórias sem arma, a próxima vem certa.
 	-- "preferida" é a chance de vir do tipo que o jogador está usando.
 	saques = {
-		chance = { bandido = 0.2, guarda = 0.4 }, garantia = 8, preferida = 0.65,
+		chance = { bandido = 0.2, guarda = 0.4, arqueiro = 0.4 }, garantia = 8, preferida = 0.65,
 		ordem = { "Espada", "Arco", "Cajado" },
 		itens = { Espada = "sabre_bandido", Arco = "arco_caca", Cajado = "cajado_andarilho" },
 	},

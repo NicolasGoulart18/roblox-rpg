@@ -16,7 +16,7 @@ pasta.Name = "Efeitos de combate"
 pasta.Parent = workspace
 
 export type Dados = { alvo: Model?, autor: Model?, dano: number, forte: boolean, critico: boolean }
-export type Setor = { alcance: number, angulo: number, forte: boolean, cor: Color3? }
+export type Setor = { alcance: number, angulo: number, forte: boolean, cor: Color3?, largura: number? }
 
 local aco = Color3.fromRGB(255, 240, 208)
 local ambar = Color3.fromRGB(255, 178, 74)
@@ -227,7 +227,7 @@ function Efeitos.gosma(posicao: Vector3, quantos: number, forca: number)
 end
 
 -- Marca no chão. O preenchimento chega à borda no instante do contato.
-type Marca = { base: Part, inicio: number, contato: number, setor: Setor, centro: Vector3, bordas: { Vector3 }, pontas: { Attachment }, feixes: { Beam } }
+type Marca = { base: Part, inicio: number, contato: number, setor: Setor, centro: Vector3, bordas: { Vector3 }, inicios: { Vector3 }, pontas: { Attachment }, feixes: { Beam } }
 local marcas: { [Model]: Marca } = {}
 
 function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: number, setor: Setor)
@@ -270,7 +270,7 @@ function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: 
 		return f, dois
 	end
 	local marca: Marca = {
-		base = base, inicio = inicio, contato = contato, setor = setor, centro = centro, bordas = {}, pontas = {}, feixes = {},
+		base = base, inicio = inicio, contato = contato, setor = setor, centro = centro, bordas = {}, inicios = {}, pontas = {}, feixes = {},
 	}
 	local meia = math.rad(setor.angulo)
 	local volta = setor.angulo >= 180
@@ -278,7 +278,27 @@ function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: 
 	local passo = meia * 2 / fatias
 	local largura = 2 * setor.alcance * math.tan(passo / 2)
 	local anterior: Vector3? = nil
-	for i = 0, fatias do
+	-- A flecha marca uma faixa reta, da mesma largura que o servidor testa, em trechos que seguem o chão.
+	local faixa = setor.largura
+	if faixa then
+		local TRECHOS = 6
+		local lado = frente:Cross(Vector3.yAxis) * faixa
+		local function em(n: number, desvio: Vector3): Vector3
+			return noChao(origem.Position + frente * setor.alcance * n / TRECHOS + desvio)
+		end
+		for n = 1, TRECHOS do
+			local a, b = em(n - 1, Vector3.zero), em(n, Vector3.zero)
+			feixe(a, b, faixa * 2, faixa * 2, 0.2)
+			feixe(em(n - 1, lado), em(n, lado), 0.15, 0.15, 0.9)
+			feixe(em(n - 1, -lado), em(n, -lado), 0.15, 0.15, 0.9)
+			local cheio, ponta = feixe(a, a + (b - a) * 0.02, faixa * 2, faixa * 2, 0.5)
+			table.insert(marca.bordas, b)
+			table.insert(marca.inicios, a)
+			table.insert(marca.pontas, ponta)
+			table.insert(marca.feixes, cheio)
+		end
+	end
+	for i = 0, if faixa then -1 else fatias do
 		local lado = noChao(centro + CFrame.Angles(0, -meia + passo * i, 0) * frente * setor.alcance)
 		if anterior then
 			feixe(anterior, lado, 0.15, 0.15, 0.9)
@@ -478,8 +498,13 @@ RunService.PreRender:Connect(function()
 		local fase = math.clamp(t, 0.02, 1)
 		local largura = 2 * marca.setor.alcance * math.tan(math.rad(marca.setor.angulo) / #marca.bordas) * fase
 		for i, ponta in marca.pontas do
-			ponta.WorldPosition = marca.centro:Lerp(marca.bordas[i], fase)
-			marca.feixes[i].Width1 = largura
+			if marca.setor.largura then
+				-- Cada trecho enche depois do anterior, na direção do tiro.
+				ponta.WorldPosition = marca.inicios[i]:Lerp(marca.bordas[i], math.clamp(fase * #marca.pontas - i + 1, 0.01, 1))
+			else
+				ponta.WorldPosition = marca.centro:Lerp(marca.bordas[i], fase)
+				marca.feixes[i].Width1 = largura
+			end
 			if t >= 1 then marca.feixes[i].Color = ColorSequence.new(aco) end
 		end
 	end

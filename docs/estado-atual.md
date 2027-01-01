@@ -5,20 +5,30 @@
 ## Agora (01/01/2027)
 
 - **Pronto e aprovado:** mapa, três missões, chefe, baús, forja, árvore, raças, aparência, três classes, HUD, bússola e salvamento. Situação por etapa no [plano](PLANO-ALPHA-EXECUCAO.md).
-- **Próximo passo:** o proprietário ver o [posto do leste](#posto-do-leste-01012027-sabrina) e decidir a [proposta de conteúdo](proposta-conteudo.md), refeita em quatro levas depois da [análise geral](analise-projeto.md). Nada dela pode começar antes do aval.
+- **Próximo passo:** o proprietário jogar a luta do [posto do leste](#posto-do-leste-01012027-sabrina) e decidir a [proposta de conteúdo](proposta-conteudo.md), refeita em quatro levas depois da [análise geral](analise-projeto.md). Nada dela pode começar antes do aval.
 - **Decisões paradas do proprietário:** integrar ou não a `master`, parada em `c6664a8`; nome do jogo; venda de giros, hoje proibida a menores de 18 no Brasil; Força sem teto, que derruba o chefe em um golpe muito acima do nível 20; arqueiro que circula o chefe quase sem risco.
 - **Nunca testado:** dois jogadores nas classes, chefe, baús, furto e salvamento; internet lenta; sessão inteira cronometrada.
 - Entregas anteriores ao HUD e ao salvamento ficam no [histórico](historico.md).
 
 ## Posto do leste (01/01/2027, Sabrina)
 
-- Pedido do proprietário em 01/01/2027: voltar a mexer no mapa. **À espera da aprovação visual dele.**
+- Pedido do proprietário em 01/01/2027: voltar a mexer no mapa. **Cenário aprovado por ele no mesmo dia**, com pedido de pôr a luta.
 - Só cenário, em `Ponta da Vigília/Posto do leste`, na bifurcação da trilha do farol: torre com escada, paliçada com um trecho torto e outro derrubado, duas tendas, fogueira, estandartes, dois alvos de arco com flechas e carroça saqueada na beira da trilha. A clareira foi aplainada sem mudar a trilha.
-- Reaproveita as malhas do acampamento. Os alvos são peças próprias, montadas no Studio. Nenhum asset novo, nenhum script mudou.
-- Adianta o lugar previsto na Leva 3 da [proposta](proposta-conteudo.md). **Inimigos, arqueiro, missão e prêmio não foram feitos** e seguem à espera do aval. O baú do posto é enfeite.
+- Reaproveita as malhas do acampamento. Os alvos são peças próprias, montadas no Studio. Nenhum asset novo.
+- Adianta o lugar previsto na Leva 3 da [proposta](proposta-conteudo.md). A quarta missão e o baú de prata não foram feitos e seguem à espera do aval. O baú do posto é enfeite.
 - Conferido em Play: caminhada da trilha até a entrada, tendas e baú, saída e volta pela brecha, subida à torre, cerca bloqueando, 60 quadros por segundo no computador e console sem erros. Peças ancoradas e travadas.
 - Depois do Play: 24 das 280 faias da ilha, em encostas, desceram de 0,8 a 4,5 studs, porque as raízes de um lado ficavam no ar.
-- Não testados: celular e dois jogadores. Os testes de `tests/` não foram repetidos, porque nenhum código mudou. A experiência privada publicada não recebeu esta versão.
+- Não testados: celular e dois jogadores. A experiência privada publicada não recebeu esta versão.
+
+### Luta do posto
+
+- Dois guardas iguais aos do acampamento e um **arqueiro bandido** (nível 6, 48 de vida, 18 por flecha, 75 XP, 40% de chance de arma). Os números são proposta da Sabrina. Todos dividem um território de 24 studs, no máximo dois atacam juntos e cada um volta 50 s depois de cair.
+- O arqueiro acompanha o jogador por 0,6 s e trava a mira. Uma faixa no chão mostra a linha por 0,55 s antes do tiro. Cenário barra a flecha. Entre os tiros, ele recua de quem chega a menos de 9 studs. Defesa e esquiva valem; aparo rebate, mas não deixa tonto.
+- Como nos outros guardas, só dão XP depois da primeira missão. Os guardas daqui também contam para "A carga roubada". O arqueiro não conta.
+- Código em `Combate.luau` (servidor), `Catalogo.luau` e `EfeitosCombate.luau` (faixa). Pontos no mapa: `Centro do posto`, `Ponto do guarda` e `Ponto do arqueiro`.
+- Passou em Play: jogador parado é acertado; andando de lado, 1 de 6 flechas acertou; nunca mais de dois ataques juntos; sem dano pela cerca; volta e cura quando o jogador sai; XP certo do guarda e do arqueiro; console sem erros do jogo. Doze testes automáticos passaram antes dos últimos ajustes de combate, que eles não cobrem.
+- Revisor (subagente, só leitura): sem falha grave. Corrigidos: guarda na frente cegava o arqueiro, que se curava; ele andava no meio do tiro; faixa mais estreita que o acerto; jogador um pouco acima não era atingido.
+- Não testados: dificuldade com uma pessoa jogando, dois jogadores, celular e as classes de longe contra o arqueiro.
 
 ## Lobo com ossos no lugar publicado (01/01/2027, Sabrina)
 
