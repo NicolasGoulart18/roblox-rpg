@@ -58,7 +58,7 @@ Feita em 01/01/2027 pela Sabrina, a pedido do proprietário, com quatro subagent
 
 ## Cuidados antes de abrir ou vender
 
-- **Giros de raça por Robux.** No Brasil, item sorteado pago é proibido para menores de 18 anos ([Roblox](https://en.help.roblox.com/hc/en-us/articles/48706630819476-Brazil-Digital-ECA-Updates), [Lei 15.211/2025](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15211.htm)). Vale também para moeda comprada com Robux. Recomendação: giros ganhos jogando. Não é parecer jurídico.
+- **Giros de raça por Robux.** No Brasil, item sorteado pago é proibido para menores de 18 anos ([Roblox](https://en.help.roblox.com/hc/en-us/articles/48706630819476-Brazil-Digital-ECA-Updates), [resumo jurídico da Lei 15.211/2025, art. 20](https://www.machadomeyer.com.br/pt/inteligencia-juridica/publicacoes-ij/direito-digital/estatuto-digital-da-crianca-e-do-adolescente-lei-n-15-211-2025-entra-em-vigor-em-17-de-marco-de-2026)). Vale também para moeda comprada com Robux. Recomendação: giros ganhos jogando. Não é parecer jurídico.
 - **Público com menos de 16 anos.** O jogo começa só para maiores de 16 com idade verificada. Para os menores, precisa de conta verificada, taxa devolvível ou assinatura e [avaliação com 100 jogadores](https://create.roblox.com/docs/production/publishing/kids-and-select).
 - **Crianças jogam.** Evitar sequência que zera, última chance falsa e prêmio por ficar conectado. Festa na tela deve celebrar uma conquista de verdade.
 
