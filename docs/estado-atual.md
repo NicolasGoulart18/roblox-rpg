@@ -6,7 +6,8 @@
 
 - **Pronto e aprovado:** mapa, três missões, chefe, baús, forja, árvore, raças, aparência, três classes, HUD, bússola e salvamento. Situação por etapa no [plano](PLANO-ALPHA-EXECUCAO.md).
 - **Próximo passo:** o proprietário jogar a luta do [posto do leste](#posto-do-leste-01012027-sabrina) e decidir a [proposta de conteúdo](proposta-conteudo.md), refeita em quatro levas depois da [análise geral](analise-projeto.md). Nada dela pode começar antes do aval.
-- **Decisões paradas do proprietário:** integrar ou não a `master`, parada em `c6664a8`; nome do jogo; venda de giros, hoje proibida a menores de 18 no Brasil; Força sem teto, que derruba o chefe em um golpe muito acima do nível 20; arqueiro que circula o chefe quase sem risco.
+- **Master:** em 01/01/2027 o proprietário mandou juntar todo o trabalho da etapa na `master`, sem resumir commits. O trabalho segue neste branch. Ele ainda vai jogar a luta do posto; erros serão corrigidos depois.
+- **Decisões paradas do proprietário:** nome do jogo; venda de giros, hoje proibida a menores de 18 no Brasil; Força sem teto, que derruba o chefe em um golpe muito acima do nível 20; arqueiro que circula o chefe quase sem risco.
 - **Nunca testado:** dois jogadores nas classes, chefe, baús, furto e salvamento; internet lenta; sessão inteira cronometrada.
 - Entregas anteriores ao HUD e ao salvamento ficam no [histórico](historico.md).
 
