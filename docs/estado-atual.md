@@ -12,8 +12,8 @@
 - O servidor não mudou, então os testes de `tests/` não foram repetidos. Não há teste automático para `Bichos.luau`.
 - Mapa salvo em `game/Ilhas.rbxlx` e comparado com o anterior: entraram os 21 ossos, saiu o módulo `LoboMalha` e o terreno é idêntico. O Studio também regravou dados auxiliares das roupas em camadas dos moradores.
 - Não testados: tontura do lobo depois da troca, Play com o arquivo local aberto, aplicativo do Roblox, celular, rede lenta e dois jogadores.
-- **A experiência privada ainda está na versão antiga**, com o lobo sem ossos. Atualizar exige publicar de novo, com autorização do proprietário.
-- Próximo passo: autorização para atualizar a experiência privada e aceite do salvamento. Depois, plano curto da etapa de conteúdo.
+- Experiência privada atualizada com essa versão em 01/01/2027, 1h25, com autorização do proprietário. Conferido depois: continua privada e nada à venda. Ninguém entrou ainda pelo aplicativo.
+- Próximo passo: o proprietário testa no celular e dá o aceite do salvamento e do lobo. Depois, plano curto da etapa de conteúdo.
 
 ## Teste real do salvamento (01/01/2027, Sabrina)
 
