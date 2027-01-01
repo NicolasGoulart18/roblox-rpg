@@ -2,6 +2,19 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Lobo com ossos no lugar publicado (01/01/2027, Sabrina)
+
+- Pedido do proprietário: corrigir o lobo, que ficava sem esqueleto na experiência publicada.
+- A malha com 21 ossos foi guardada na conta dele (77978784067278) e já vem no molde `Bicho lobo`. O cliente só anima, sem EditableMesh. Aparência, vida, dano e XP não mudaram.
+- `LoboMalha.luau` saiu do jogo e virou `tools/lobo.luau`. Como usar: [Lobo com ossos](blender-studio.md#lobo-com-ossos).
+- **Passou, em Play no lugar publicado:** seis lobos com ossos, corrida, mordida, bote, queda, sumiço, 12 de XP e volta após 60 s com o jogador longe. Corpo retirado e devolvido no cliente, também no meio do surgimento. Slime luta e cai como antes. 60 quadros por segundo no computador do proprietário e console limpo.
+- Revisão somente leitura: sem erro grave. Corrigidos a espera pela junta `Raiz`, a conferência dos ossos pelo nome, um aviso no console se faltar algo por 10 s e a opacidade do lobo que volta à memória no meio do surgimento.
+- O servidor não mudou, então os testes de `tests/` não foram repetidos. Não há teste automático para `Bichos.luau`.
+- Mapa salvo em `game/Ilhas.rbxlx` e comparado com o anterior: entraram os 21 ossos, saiu o módulo `LoboMalha` e o terreno é idêntico. O Studio também regravou dados auxiliares das roupas em camadas dos moradores.
+- Não testados: tontura do lobo depois da troca, Play com o arquivo local aberto, aplicativo do Roblox, celular, rede lenta e dois jogadores.
+- **A experiência privada ainda está na versão antiga**, com o lobo sem ossos. Atualizar exige publicar de novo, com autorização do proprietário.
+- Próximo passo: autorização para atualizar a experiência privada e aceite do salvamento. Depois, plano curto da etapa de conteúdo.
+
 ## Teste real do salvamento (01/01/2027, Sabrina)
 
 - Autorizado pelo proprietário em 01/01/2027: mapa publicado como experiência **privada** na conta dele e acesso do Studio às APIs ligado. Nada à venda, ninguém convidado. Criação em equipe e compartilhamento de dados para IA ficaram desligados.
@@ -13,12 +26,11 @@
   - Fechamento do servidor: três fechamentos conferidos, um deles logo depois de um golpe especial. A última mudança entrou, e a espera do especial continuou de onde estava.
   - Console sem erro de salvamento. Nenhum código mudou, então não houve revisão nem repetição dos testes automáticos.
 - Um dos testes parou sozinho 12 s depois de começar, sem comando da Sabrina e sem travar o Studio. Causa não confirmada. O progresso foi gravado.
-- **Achado, lobo sem ossos:** experiência publicada bloqueia o EditableMesh, e os seis lobos ficaram com a peça inteira, sem esqueleto. Era o aviso já anotado na entrega do lobo. Proposta: montar a malha com ossos uma vez no Studio, guardar como asset na conta do proprietário e tirar a montagem do cliente. A outra saída é ligar "Permitir APIs de Mesh/Imagem" na experiência. Espera a decisão dele.
+- **Achado, lobo sem ossos:** experiência publicada bloqueia o EditableMesh, e os seis lobos ficaram com a peça inteira, sem esqueleto. Corrigido na entrega acima.
 - **Achado, chão que some:** apareceu logo depois de entrar, com a câmera levada de repente a cerca de 440 studs do personagem. Em menos de 10 s o chão estava desenhado, e a colisão do terreno estava lá. Indica demora do Roblox para desenhar o terreno, não falha do mapa. A cortina de 1,2 s cobre a entrada normal.
 - Não testados: entrada pelo aplicativo do Roblox (loja `Perfis`), celular de verdade, dois jogadores, trava disputada por dois servidores reais, queda do DataStore e furto com saída no meio.
 - O perfil de teste do proprietário ficou guardado em `PerfisDeTeste`: o Play no lugar publicado entra como mago anão de nível 3. Com o arquivo local aberto, cada Play continua começando do zero.
-- O mapa não mudou, e `game/Ilhas.rbxlx` segue o do commit `ab92939`. Cuidados com o lugar publicado no [guia do mapa](../game/README.md#lugar-publicado-para-teste).
-- Próximo passo: decisão sobre o lobo e aceite do salvamento. Depois, plano curto da etapa de conteúdo.
+- O mapa não mudou nesta entrega. Cuidados com o lugar publicado no [guia do mapa](../game/README.md#lugar-publicado-para-teste).
 
 ## Salvamento do progresso (31/12/2026, Sabrina)
 
@@ -192,7 +204,7 @@
 - Feito no mapa: pasta `Ambientação` (mata, lampiões, cercas, cemitério antigo, névoa baixa), luz mais baixa (ClockTime 16,85) e árvores, moitas e pedras assentadas no terreno. Nove volumes cinza guardados em `ServerStorage/Volumes antigos da ambientação`.
 - Feito no código: `lobo` e `slime` em `Catalogo.inimigos` (12 e 6 de XP, proposta da Sabrina), 5 slimes e 6 lobos em `Bichos da mata`, moldes `Bicho lobo` e `Bicho slime`, animação em `Bichos.luau`, XP sem contar para a missão. `Ambiente.local.luau` toca os sons do lugar.
 - O proprietário jogou: combate e slime aprovados na conversa; lobo reprovado (quadrado, sem animação de ataque, som ruim). Pediu também mira no arco e corrida mais rápida com trava.
-- Lobo refeito: malha nova numa peça só, com 21 ossos. `LoboMalha.luau` põe os ossos ao entrar no jogo (EditableMesh, no cliente) e `Bichos.luau` anima: patas que procuram o chão, galope com a coluna, mordida com recuo, avanço e sacudida, bote com salto, tonto e queda. Se o aparelho não permitir, a peça inteira avança, salta e tomba, sem ossos. **Antes de publicar:** guardar a malha com ossos como asset (o Studio pede `asset:write`, só disponível com o lugar publicado) ou ligar o uso de malhas editáveis na experiência, e testar.
+- Lobo refeito: malha nova numa peça só, com 21 ossos. Os ossos vêm prontos no molde desde 01/01/2027, e `Bichos.luau` anima: patas que procuram o chão, galope com a coluna, mordida com recuo, avanço e sacudida, bote com salto, tonto e queda.
 - Mira do arco (`MiraDoArco.luau`): segue o mouse; no toque e no controle fica perto do meio da tela. Creme sem alvo, âmbar fora de alcance ou do território, vermelha quando a flecha vale. O cliente só manda o ponto; `Combate.luau` escolhe o alvo na linha, confere alcance, território, visão e frente.
 - Corrida: base 20 e teto 24 em `Catalogo.corrida`, para a soma de tudo. Agilidade dá 0,25 por ponto, até 8 pontos; a habilidade Marcha dá 2. Lobo corre a 18 e slime a 10. Números propostos pela Sabrina.
 - Clima na tela (`Clima.local.luau`): ventania com folhas e rajadas; chuva com respingos, névoa e clarão distante. Para sob teto e na cena do inventário. Muda aos poucos, em 7 segundos. Não mexe em Ambient, Exposure nem ClockTime.

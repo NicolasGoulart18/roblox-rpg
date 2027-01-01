@@ -284,3 +284,15 @@ Gerar com `tools/cajado.py` e saída em `.evidencias-alpha05.tmp/Cajado`. Reapro
 | Cajado_Cabo | 1.040 | 94040610528559 |
 | Cajado_Ferragem | 1.612 | 96230463414846 |
 | Cajado_Cristal | 152 | 134989195534547 |
+
+## Lobo com ossos
+
+`tools/lobo.luau` dá 21 ossos à malha do lobo (original 71889892617290) e guarda o resultado na conta (77978784067278). Roda no Studio, em Edit, e não faz parte do jogo. Só é preciso de novo se a malha ou os ossos mudarem.
+
+1. Abrir o lugar publicado. O MCP precisa da permissão `asset:write`.
+2. Criar um ModuleScript temporário com o conteúdo do arquivo e carregar com `require`.
+3. `publicar(corpo, nome)` recebe um MeshPart com a malha **original**, no tamanho original, e devolve o corpo novo. Cada chamada cria uma malha na conta.
+4. `trocar(molde, corpoNovo, -0.203)` substitui o `Corpo` de `ServerStorage."Modelos da Vigília"."Bicho lobo"`.
+5. Apagar o ModuleScript temporário, testar em Play e salvar o mapa.
+
+`Bichos.luau` espera os 21 ossos com os mesmos nomes. Se a lista mudar, ajustar `OSSOS` e a animação.

@@ -67,5 +67,5 @@ Faroleiro: as mesmas peças do Estalajadeiro, recoloridas. Capa, lanterna e faro
 
 ## Ambientação, bichos da mata e sons do lugar
 
-- Lobo e slime: malhas geradas para este projeto com a ferramenta de geração do Roblox Studio (modelos 138205849982815 e 76491499987988). O lobo foi alongado e ganhou ossos próprios. A textura do slime foi descartada; cor, olhos e núcleo são próprios.
+- Lobo e slime: malhas geradas para este projeto com a ferramenta de geração do Roblox Studio (modelos 138205849982815 e 76491499987988). O lobo foi alongado e ganhou 21 ossos próprios; essa versão é a malha 77978784067278, na conta do proprietário. A textura do slime foi descartada; cor, olhos e núcleo são próprios.
 - Sons de Pro Sound Effects pela Creator Store: vento 9112781689, água 9120549639, corujas 9117181540 e 9117181886, madeira 9120830213, lobos ao longe 9120052385, rosnado 9120790837, mordida 9120791326 e ganido 9120791340 (Wolf Snarl), chuva 9120018695, rajadas 9120697823, 9120698415 e 9120698168 (Whoosh By Howling Wind), slime 9113660936 (Cactus Crunches 5).

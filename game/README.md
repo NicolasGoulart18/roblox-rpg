@@ -12,7 +12,7 @@ Há uma experiência privada na conta do proprietário, só para testar o que de
 
 - **Arquivo local aberto** (GameId 0): cada Play começa do zero, com a loja de memória. É o modo do trabalho diário.
 - **Lugar publicado aberto:** o Play guarda o progresso em `PerfisDeTeste`. Fora do Studio, o jogo usa `Perfis`.
-- Depois de publicar, o Studio deixa de mostrar o caminho do arquivo no título, e Ctrl+S ou o `save_place` do MCP podem gravar na nuvem. Para atualizar o mapa do projeto, use **Arquivo → Salvar em arquivo** e confira no Git se o arquivo mudou.
+- Depois de publicar, o Studio deixa de mostrar o caminho do arquivo no título, e Ctrl+S ou o `save_place` do MCP podem gravar na nuvem. Para atualizar o mapa do projeto, use **Arquivo → Salvar em arquivo** e confira no Git se o arquivo mudou. Testado em 01/01/2027: grava direto em `game/Ilhas.rbxlx`, sem perguntar o caminho, e não atualiza a experiência publicada.
 - Na experiência já publicada, **Arquivo → Publicar** pode abrir a tela de lançamento ao público. Não avance nela sem autorização explícita.
 - **Permitir acesso do Studio aos serviços API** está ligado em **Configurações de experiência → Segurança**. Desligue antes de abrir o jogo a outras pessoas.
 

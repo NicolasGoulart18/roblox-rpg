@@ -1,10 +1,9 @@
 --!strict
 -- Corpo e movimento dos bichos da mata. O servidor decide golpe, dano e lugar; aqui só se desenha.
--- O lobo usa a pele com ossos de LoboMalha. O slime é uma peça só, que estica e espalha.
+-- O lobo tem uma malha com ossos, feita em tools/lobo.luau. O slime é uma peça só, que estica e espalha.
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
-local LoboMalha = require(script.Parent:WaitForChild("LoboMalha"))
 
 local Bichos = {}
 local LONGE = 170
@@ -12,7 +11,7 @@ local SALTO = 0.28 -- o mesmo tempo de avanço usado no servidor
 
 type Acao = { nome: string, inicio: number, contato: number, duracao: number, marcada: boolean? }
 type Peca = { parte: BasePart, opaca: number }
-type Pele = { motor: Motor6D, ossos: { [string]: Bone }, repouso: { [string]: Vector3 } }
+type Pele = { ossos: { [string]: Bone }, repouso: { [string]: Vector3 } }
 type Bicho = {
 	raiz: BasePart, tipo: string, motores: { [string]: Motor6D }, pecas: { Peca }, tamanho: Vector3,
 	fase: number, ritmo: number, alerta: number, semente: number, desde: number, noChao: boolean,
@@ -25,27 +24,24 @@ local function suave(u: number): number
 	return u * u * (3 - 2 * u)
 end
 
--- Troca a peça rígida do molde pela pele com ossos, só na tela deste jogador.
-local function vestirLobo(modelo: Model, corpo: MeshPart)
-	local pronta = LoboMalha.montar(corpo)
-	local bicho = vivos[modelo]
-	if not pronta or not bicho or not modelo:IsDescendantOf(workspace) then return end
-	local parte = pronta.parte:Clone()
-	local altura = modelo:GetAttribute("AlturaDaPele")
-	local folga = CFrame.new(0, if typeof(altura) == "number" then altura else 0, 0)
-	parte.CFrame = bicho.raiz.CFrame * folga
-	local motor = Instance.new("Motor6D")
-	motor.Name, motor.Part0, motor.Part1, motor.C0 = "Raiz da pele", bicho.raiz, parte, folga
-	motor.Parent = parte
-	local ossos: { [string]: Bone } = {}
-	for _, d in parte:GetDescendants() do
-		if d:IsA("Bone") then ossos[d.Name] = d end
+local OSSOS = { "Quadril", "Peito", "Pescoco", "Cabeca", "Mandibula", "Rabo1", "Rabo2" }
+for _, lado in { "E", "D" } do
+	for _, nome in { "Ombro", "Cotovelo", "Pulso", "Coxa", "Joelho", "Jarrete", "Pe" } do table.insert(OSSOS, nome .. lado) end
+end
+-- Ossos do lobo e onde cada um descansa em relação ao centro do corpo. Nada enquanto faltar algum.
+local function lerOssos(corpo: BasePart): Pele?
+	local ossos: { [string]: Bone }, repouso: { [string]: Vector3 } = {}, {}
+	-- O pai vem sempre antes do filho nesta lista.
+	for _, d in corpo:GetDescendants() do
+		if not d:IsA("Bone") then continue end
+		local pai = d.Parent :: Instance
+		ossos[d.Name] = d
+		repouso[d.Name] = d.Position + (repouso[pai.Name] or Vector3.zero)
 	end
-	parte.Transparency = corpo.Transparency
-	parte.Parent = modelo
-	corpo.Transparency = 1
-	bicho.pecas = { { parte = parte, opaca = 0 } }
-	bicho.pele = { motor = motor, ossos = ossos, repouso = pronta.repouso }
+	for _, nome in OSSOS do
+		if not ossos[nome] then return nil end
+	end
+	return { ossos = ossos, repouso = repouso }
 end
 
 local function registrar(instancia: Instance)
@@ -53,11 +49,18 @@ local function registrar(instancia: Instance)
 	local tipo = instancia:GetAttribute("Bicho")
 	if typeof(tipo) ~= "string" then return end
 	-- Em aparelho lento as peças podem chegar bem depois do modelo.
-	local raiz, corpo = instancia:FindFirstChild("HumanoidRootPart"), instancia:FindFirstChild("Corpo")
-	while not raiz or not corpo do
+	local raiz, corpo, pele
+	local voltas = 0
+	while true do
+		raiz, corpo = instancia:FindFirstChild("HumanoidRootPart"), instancia:FindFirstChild("Corpo")
+		if raiz and corpo and corpo:IsA("BasePart") and instancia:FindFirstChild("Raiz", true) then
+			pele = if tipo == "lobo" then lerOssos(corpo) else nil
+			if pele or tipo ~= "lobo" then break end
+		end
+		voltas += 1
+		if voltas == 40 and corpo then warn(instancia.Name .. " sem junta ou sem ossos: não vai se mexer.") end
 		task.wait(0.25)
 		if not instancia:IsDescendantOf(workspace) then return end
-		raiz, corpo = instancia:FindFirstChild("HumanoidRootPart"), instancia:FindFirstChild("Corpo")
 	end
 	if vivos[instancia] then return end
 	if not raiz or not raiz:IsA("BasePart") or not corpo or not corpo:IsA("BasePart") then return end
@@ -69,12 +72,13 @@ local function registrar(instancia: Instance)
 			table.insert(pecas, { parte = d, opaca = d.Transparency })
 		end
 	end
+	-- Quem volta à memória no meio do surgimento chega translúcido. O lobo é sempre opaco.
+	if tipo == "lobo" then pecas = { { parte = corpo, opaca = 0 } } end
 	local semente = math.random() * 100
 	vivos[instancia] = {
 		raiz = raiz, tipo = tipo, motores = motores, pecas = pecas, tamanho = corpo.Size, fase = semente, ritmo = 0,
-		alerta = 0, semente = semente, desde = os.clock(), noChao = true, rosnouEm = 0,
+		alerta = 0, semente = semente, desde = os.clock(), noChao = true, rosnouEm = 0, pele = pele,
 	}
-	if tipo == "lobo" and corpo:IsA("MeshPart") then task.spawn(vestirLobo, instancia, corpo) end
 	vivos[instancia].sinal = instancia:GetAttributeChangedSignal("Alerta"):Connect(function()
 		local bicho = vivos[instancia]
 		-- Rosna ao notar alguém, sem repetir a cada passo na borda da mata.
@@ -136,42 +140,9 @@ local function tombo(cf: CFrame): number
 	return math.atan2(cima.Z, cima.Y)
 end
 
--- Reserva para quando o aparelho não monta os ossos: a peça inteira avança, salta e tomba.
-local function loboSemOssos(bicho: Bicho, agora: number)
-	local motor, acao = bicho.motores.Raiz, bicho.acao
-	if not motor then return end
-	local anda = math.clamp(bicho.ritmo / 6, 0, 1)
-	local y, z = math.abs(math.sin(agora * 11 + bicho.semente)) * 0.3 * anda, 0
-	local inclina, tomba = math.sin(agora * 11 + bicho.semente) * 0.08 * anda, 0
-	if acao then
-		local t, c = agora - acao.inicio, acao.contato
-		local volta = 1 - suave((t - c - 0.1) / math.max(0.1, acao.duracao - c - 0.1))
-		if acao.nome == "Mordida" then
-			local recua = suave(t / (c * 0.6)) * volta
-			local ataca = suave((t - c * 0.68) / (c * 0.32)) * volta
-			z, inclina = 0.8 * recua - 2.5 * ataca, 0.14 * recua - 0.3 * ataca
-			aoContato(acao, t, function() Efeitos.som("Mordida", bicho.raiz.Position) end)
-		elseif acao.nome == "Bote" then
-			local voo = math.clamp((t - c + SALTO) / (SALTO + 0.1), 0, 1)
-			local arco = math.sin(voo * math.pi)
-			y, inclina = 1.8 * arco - 0.3 * suave(t / 0.4) * (1 - voo), arco * (0.5 - voo)
-			aoContato(acao, t, function() Efeitos.som("Mordida", bicho.raiz.Position, 0.92) end)
-		elseif acao.nome == "Tonto" then
-			tomba = math.sin(t * 6) * 0.15
-		elseif acao.nome == "Queda" then
-			tomba, y = 1.45 * suave(t / 0.5), -1.1 * suave(t / 0.5)
-		end
-	end
-	if bicho.recuo then z += 0.4 end
-	motor.Transform = CFrame.new(0, y, z) * CFrame.Angles(inclina, 0, tomba)
-end
-
 local function lobo(bicho: Bicho, dt: number, agora: number)
-	local pele = bicho.pele
-	if not pele then
-		loboSemOssos(bicho, agora)
-		return
-	end
+	local pele, motor = bicho.pele, bicho.motores.Raiz
+	if not pele or not motor then return end
 	local ossos, rep = pele.ossos, pele.repouso
 	local ritmo, alerta = bicho.ritmo, bicho.alerta
 	local anda = math.clamp(ritmo / 2.5, 0, 1)
@@ -321,7 +292,7 @@ local function lobo(bicho: Bicho, dt: number, agora: number)
 	end
 
 	local raiz = CFrame.new(x, y, z) * CFrame.Angles(inclina, vira, tomba)
-	pele.motor.Transform = raiz
+	motor.Transform = raiz
 	local function girar(nome: string, valor: CFrame) ossos[nome].Transform = valor end
 	local giroQuadril = CFrame.Angles(quadril, 0, 0)
 	local giroPeito = CFrame.Angles(peito, peitoVira, 0)
@@ -474,11 +445,11 @@ RunService.PreSimulation:Connect(function(dt: number)
 			if bicho.sinal then bicho.sinal:Disconnect() end
 			continue
 		end
-		-- A raiz saiu da memória por estar longe. Registra de novo quando ela voltar.
-		if not bicho.raiz:IsDescendantOf(modelo) then
+		-- O corpo saiu da memória por estar longe. Registra de novo quando ele voltar.
+		local eixo = bicho.motores.Raiz
+		if not bicho.raiz:IsDescendantOf(modelo) or (eixo and not eixo:IsDescendantOf(modelo)) then
 			vivos[modelo] = nil
 			if bicho.sinal then bicho.sinal:Disconnect() end
-			if bicho.pele then bicho.pele.motor.Parent:Destroy() end
 			task.spawn(registrar, modelo)
 			continue
 		end

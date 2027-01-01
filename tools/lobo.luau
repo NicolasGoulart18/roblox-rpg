@@ -1,6 +1,6 @@
 --!strict
--- Dá esqueleto à malha do lobo ao entrar no jogo. A malha original vem numa peça só, sem ossos.
--- Quando a experiência estiver publicada, o resultado pode ser guardado como malha pronta e este passo sai.
+-- Ferramenta do Studio, fora do jogo. Dá esqueleto à malha do lobo, guarda na conta e troca o corpo do molde.
+-- Cada uso cria uma malha nova na conta. Como rodar: docs/blender-studio.md, seção "Lobo com ossos".
 local AssetService = game:GetService("AssetService")
 
 local LoboMalha = {}
@@ -119,69 +119,68 @@ local function limpar(malha: EditableMesh)
 	malha:RemoveUnused()
 end
 
-export type Pele = { parte: MeshPart, repouso: { [string]: Vector3 } }
-local pronta: Pele? = nil
-local tentou, falhou = false, false
+-- Devolve o corpo pronto: malha guardada na conta, com um Bone para cada osso.
+function LoboMalha.publicar(original: MeshPart, nome: string): MeshPart
+	local malha = AssetService:CreateEditableMeshAsync(original.MeshContent, { FixedSize = false })
+	assert(#malha:GetBones() == 0, "Use a malha original, sem ossos.")
+	limpar(malha)
+	local vertices = malha:GetVertices()
+	local menor, maior = Vector3.one * 1e9, Vector3.one * -1e9
+	for _, v in vertices do
+		local p = malha:GetPosition(v)
+		menor, maior = menor:Min(p), maior:Max(p)
+	end
+	local centro = (menor + maior) / 2
+	local function mudar(p: Vector3): Vector3 return (p - centro) * LoboMalha.escala end
+	local ids: { [string]: number }, repouso: { [string]: Vector3 } = {}, {}
+	for _, osso in OSSOS do
+		local onde = mudar(osso[3] + V(MEIO, 0, 0))
+		local dados: { [string]: any } = { Name = osso[1], CFrame = CFrame.new(onde), Virtual = false }
+		if osso[2] then dados.ParentId = ids[osso[2]] end
+		ids[osso[1]] = (malha :: any):AddBone(dados)
+		repouso[osso[1]] = onde
+	end
+	for i, v in vertices do
+		local p = malha:GetPosition(v)
+		local ossos, forcas = pesos(p - V(MEIO, 0, 0), ids);
+		(malha :: any):SetVertexBones(v, ossos);
+		(malha :: any):SetVertexBoneWeights(v, forcas)
+		malha:SetPosition(v, mudar(p))
+		if i % 700 == 0 then task.wait() end
+	end
+	local guardada = (AssetService :: any):CreatePlatformContentAsync(malha, Enum.AssetType.Mesh, {
+		Name = nome, Description = "Lobo do RPG, com ossos",
+	})
+	malha:Destroy()
+	local parte = AssetService:CreateMeshPartAsync(guardada, {
+		CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Precise,
+	})
+	for _, osso in OSSOS do
+		local b = Instance.new("Bone")
+		b.Name = osso[1]
+		b.CFrame = CFrame.new(repouso[osso[1]] - (if osso[2] then repouso[osso[2]] else Vector3.zero))
+		b.Parent = if osso[2] then parte:FindFirstChild(osso[2], true) else parte
+	end
+	return parte
+end
 
--- Demora uma fração de segundo na primeira vez e devolve nil se o aparelho não permitir.
-function LoboMalha.montar(original: MeshPart): Pele?
-	if tentou then
-		while not pronta and not falhou do
-			task.wait(0.2)
-			if original.Parent == nil then return nil end
-		end
-		return pronta
+-- Troca o corpo rígido do molde pelo corpo com ossos, no mesmo lugar e com as mesmas propriedades.
+function LoboMalha.trocar(molde: Model, parte: MeshPart, altura: number)
+	local antigo = molde:FindFirstChild("Corpo") :: MeshPart
+	local motor = molde:FindFirstChild("Raiz", true) :: Motor6D
+	assert(antigo and motor and motor.Part1 == antigo, "Molde diferente do esperado.")
+	parte.TextureContent = antigo.TextureContent
+	for _, nome in { "Name", "Color", "Material", "Reflectance", "DoubleSided", "CastShadow", "Massless", "Locked",
+		"CanCollide", "CanTouch", "CanQuery", "Anchored", "CollisionGroup" } do
+		(parte :: any)[nome] = (antigo :: any)[nome]
 	end
-	tentou = true
-	local ok, erro = pcall(function()
-		local malha = AssetService:CreateEditableMeshAsync(original.MeshContent, { FixedSize = false })
-		limpar(malha)
-		task.wait()
-		local vertices = malha:GetVertices()
-		local menor, maior = Vector3.one * 1e9, Vector3.one * -1e9
-		for _, v in vertices do
-			local p = malha:GetPosition(v)
-			menor, maior = menor:Min(p), maior:Max(p)
-		end
-		local centro = (menor + maior) / 2
-		local function mudar(p: Vector3): Vector3 return (p - centro) * LoboMalha.escala end
-		local ids: { [string]: number }, repouso: { [string]: Vector3 } = {}, {}
-		for _, osso in OSSOS do
-			local onde = mudar(osso[3] + V(MEIO, 0, 0))
-			local dados: { [string]: any } = { Name = osso[1], CFrame = CFrame.new(onde), Virtual = false }
-			if osso[2] then dados.ParentId = ids[osso[2]] end
-			ids[osso[1]] = (malha :: any):AddBone(dados)
-			repouso[osso[1]] = onde
-		end
-		for i, v in vertices do
-			local p = malha:GetPosition(v)
-			local ossos, forcas = pesos(p - V(MEIO, 0, 0), ids);
-			(malha :: any):SetVertexBones(v, ossos);
-			(malha :: any):SetVertexBoneWeights(v, forcas)
-			malha:SetPosition(v, mudar(p))
-			if i % 700 == 0 then task.wait() end
-		end
-		local parte = AssetService:CreateMeshPartAsync(Content.fromObject(malha), {
-			CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Precise,
-		})
-		parte.Name = "Pele"
-		parte.TextureContent = original.TextureContent
-		parte.CanCollide, parte.CanTouch, parte.CanQuery, parte.Massless = false, false, false, true
-		local feitos: { [string]: Bone } = {}
-		for _, osso in OSSOS do
-			local b = Instance.new("Bone")
-			b.Name = osso[1]
-			b.CFrame = CFrame.new(repouso[osso[1]] - (if osso[2] then repouso[osso[2]] else Vector3.zero))
-			b.Parent = if osso[2] then feitos[osso[2]] else parte
-			feitos[osso[1]] = b
-		end
-		pronta = { parte = parte, repouso = repouso }
-	end)
-	if not ok then
-		warn("Lobo sem esqueleto neste aparelho: " .. tostring(erro))
-		falhou = true -- não insiste a cada lobo que nasce
-	end
-	return pronta
+	local raiz = motor.Part0 :: BasePart
+	motor.C0, motor.C1 = CFrame.new(0, altura, 0), CFrame.identity
+	parte.CFrame = raiz.CFrame * motor.C0
+	parte.Parent = molde
+	motor.Part1 = parte
+	if motor.Parent == antigo then motor.Parent = parte end
+	antigo:Destroy()
 end
 
 return LoboMalha
