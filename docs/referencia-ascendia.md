@@ -19,7 +19,7 @@ As colunas "nosso" são **propostas**. Nenhuma autoriza implementação antes do
 
 O que evitar: nos vídeos, copas cobrem a câmera por completo em alguns momentos, o capim alto esconde parte da marca no chão e o clarão da derrota encobre o personagem. Na nossa mata, manter corredores de combate limpos, capim baixo nas arenas e copas que não bloqueiem a câmera.
 
-Os scripts do projeto ainda não têm som, partículas ou AnimationTracks. As poses são calculadas no cliente. Som próprio ou autorizado entra junto com os efeitos.
+Desde 31/12/2026 o combate tem som, partículas e rastros. As poses de luta seguem calculadas no cliente, sem AnimationTracks.
 
 ## Interface
 

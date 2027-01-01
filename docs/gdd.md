@@ -30,7 +30,7 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Equipamentos:** armas e armaduras com raridades, obtidas em baús de bronze, prata e ouro. Quanto melhor o baú, melhores as peças possíveis.
 - **Árvore de habilidades:** pedido do proprietário em 31/12/2026, antes das classes: horizontal, com vários nós e ligações entre todos os caminhos. São 39 nós em três ramos (Guerreiro, Guardião e Explorador). Um nó abre quando qualquer vizinho já foi aprendido, e há pontes entre os ramos. Nomes, efeitos, valores e custos em `Catalogo.luau` são proposta da Sabrina.
 - **Redefinir a árvore:** cada jogador tem uma redefinição grátis. As próximas serão vendidas por Robux.
-- **Giros:** só para raças. A classe de combate é escolhida pelo jogador, confirmado pelo proprietário em 31/12/2026. Vender giros exige jogo publicado, salvamento, chances visíveis e checagem de restrição por jogador ([regras](https://create.roblox.com/docs/production/monetization/paid-random-items)).
+- **Giros:** só para raças. A classe de combate é escolhida pelo jogador, confirmado pelo proprietário em 31/12/2026. Vender giros exige jogo publicado, salvamento, chances visíveis e checagem de restrição por jogador ([regras](https://create.roblox.com/docs/production/monetization/paid-random-items)). **Atenção, 01/01/2027:** no Brasil, item sorteado pago é proibido a menores de 18 anos. A venda fica em aberto até o proprietário decidir; ver [análise](analise-projeto.md).
 - **Missões com personagem:** o proprietário pediu depois um pequeno enredo por missão, com alguém que a entrega. O vigia do cais é um idoso de barba branca, com cajado e lanterna. Os personagens usam o boneco comum do Roblox com roupas melhores, sem corpos modelados. O jogador segue livre, sem história geral.
 - **Bandidos** é o nome dos inimigos da ilha, no lugar de saqueadores. Os textos já mudaram. Os nomes internos dos locais do mapa continuam.
 - **Níveis dos inimigos:** bandidos 1, guardas do acampamento 5 e chefe 10. O vigia só libera a segunda missão no nível 5 e o chefe no nível 10. Lutar antes disso é permitido, contra um inimigo mais forte. O nível 20 fica para um chefe futuro.
@@ -42,7 +42,7 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Status das armas:** espada inicial com 5 de dano e arco inicial com 6. As próximas evoluem por raridade e nível. Os multiplicadores no Catálogo são proposta da Sabrina.
 - **Chefe dos bandidos:** ataque especial de soco no chão em área maior e com mais dano. Sorteio de item por vitória: 50% comum, 10% raro e 2% épico. Regras aprovadas pelo proprietário em 31/12/2026: item garantido na primeira vitória, épico garantido na 60ª vitória sem épico, repetido vira moedas, e XP e baú só para quem tirar pelo menos 10% da vida do chefe.
 - **Sacar e guardar armas** na cintura e nas costas: ideia do proprietário, pausada por ele.
-- **Ordem combinada:** cartas, vigia com missão e interface, inventário. Depois bosque e chefe.
+- **Ordem combinada:** cartas, vigia com missão e interface, inventário, bosque e chefe. Cumprida em 31/12/2026.
 - **Nome do jogo:** a definir pelo proprietário. O nome antigo foi descartado por ele em 31/12/2026.
 
 ## Direção aprovada em 30/12/2026
@@ -52,7 +52,7 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Layout:** três regiões principais — porto e vila (núcleo seguro), bosque costeiro (exploração) e território dos bandidos (combate). Farol como marco integrado e pequenas ruínas como pontos de interesse. Graybox revisado aprovado: aproximadamente 956 × 920 studs e 635.888 studs² de terra seca estimada, com circuito principal de 131,7 s no teste registrado. O tamanho das demais ilhas, distância marítima e velocidade de navios ainda não estão definidos.
 - **Santuário da Vigília:** reservar espaço agora para um futuro local de escolha de classe. Não implementar seu sistema no lote de mapa. Aparência e funcionamento final sujeitos a aprovação.
 - **Personagem:** após a conclusão e aprovação do mapa, planejar personalização de personagem (cabelo e cor das roupas como requisitos; outras opções a definir) e escolha de classe. Guerreiro, arqueiro, mago, bruxa, assassino e ninja são candidatos citados pelo proprietário, não seis classes já autorizadas para a Alpha. Cada classe pode ter estilo, equipamento e habilidades distintos, sujeitos ao design e balanceamento. Preservar atributos, habilidades e inventário existentes e projetar dados extensíveis antes da persistência.
-- **Prioridade:** primeiro concluir estrutura e arte da ilha; depois aprovar escopo de classes/personalização e a ordem de animações, combate e interface medieval responsiva. Não implementar simultaneamente novos sistemas durante o mapa. Navegação funcional, outras ilhas acessíveis e grandes eventos marítimos permanecem objetivos posteriores à Alpha, salvo autorização explícita.
+- **Prioridade (cumprida em 31/12/2026):** primeiro concluir estrutura e arte da ilha; depois aprovar escopo de classes/personalização e a ordem de animações, combate e interface medieval responsiva. Não implementar simultaneamente novos sistemas durante o mapa. Navegação funcional, outras ilhas acessíveis e grandes eventos marítimos permanecem objetivos posteriores à Alpha, salvo autorização explícita.
 
 ## Referências complementares e direção de qualidade — 30/12/2026
 
@@ -70,7 +70,7 @@ A análise das capturas e dos dois vídeos enviados pelo proprietário identific
 
 **Experiência futura:** após o mapa, definir o fluxo original de entrada (menu cinematográfico em cenário próprio, carregamento, seleção/slots se aprovados, personalização com prévia 3D e iniciação no Santuário), HUD responsivo, inventário e apresentação das habilidades. Cabelo e cor das roupas permanecem requisitos; outras opções e número de slots são propostas. Guerreiro, arqueiro, mago, bruxa, assassino e ninja são candidatos, não compromisso de seis classes na Alpha. Armaduras 3D e opção leve de apresentação são propostas. Desenvolver animações próprias ou licenciadas por arma/classe, com antecipação, impacto, recuperação, transições, guarda, esquiva e reação dos inimigos; sincronizar VFX, som original/autorizado e recargas com a ação, sem poluição visual. Projetar identidade visual marítima medieval própria (bronze, ferro, madeira escura, verde profundo como sugestões), com acessibilidade e desempenho em PC e mobile.
 
-**Ordem operacional:** terminar o mapa 05 por regiões e gates; depois 05-C (design e dados extensíveis de personagem/classes, inclusive fluxo de entrada e dependências); então revisar a sequência existente 06–10 de interface, animações, inimigos/feedback, persistência e conteúdo com o proprietário. Não implementar menu, classes, combate novo ou persistência durante o mapa. A quantidade de classes, regras, escopo da Alpha e reordenação final ainda exigem aprovação. A direção de qualidade não é aceite das construções atuais nem autorização de publicação.
+**Ordem operacional (histórico; a situação atual está no [plano](PLANO-ALPHA-EXECUCAO.md)):** terminar o mapa 05 por regiões e gates; depois 05-C (design e dados extensíveis de personagem/classes, inclusive fluxo de entrada e dependências); então revisar a sequência existente 06–10 de interface, animações, inimigos/feedback, persistência e conteúdo com o proprietário. Não implementar menu, classes, combate novo ou persistência durante o mapa. A quantidade de classes, regras, escopo da Alpha e reordenação final ainda exigem aprovação. A direção de qualidade não é aceite das construções atuais nem autorização de publicação.
 
 ## Implementação atual
 
@@ -79,12 +79,12 @@ Atualização V0.2 autorizada pelo proprietário. Os sete atributos são Vitalid
 ### Base da V0.1
 
 - A Ponta da Vigília contém porto, farol, praia, duas rotas para o cais e uma missão do vigia. A missão pede três bandidos e concede 200 XP, 30 moedas e um par de botas na primeira conclusão. A mochila permite equipar e retirar as botas, que acrescentam 4 de Defesa.
-- Ataque, guarda, esquiva, fôlego, participação, recompensa e equipamento são validados no servidor. A interface atual mostra objetivo, nível, XP e moedas e oferece mochila e controles de combate. Ainda falta a interface principal completa requerida.
+- Ataque, guarda, esquiva, fôlego, participação, recompensa e equipamento são validados no servidor. O HUD de 31/12/2026 mostra nível com anel de XP, vida, fôlego, moedas, diamantes, missão, bússola e botões de luta. Ainda faltam o retrato do personagem e o menu de entrada.
 - O salvamento do perfil existe desde 31/12/2026 e foi testado em experiência privada e aprovado em 01/01/2027. As regras de técnicas e travessias existem em módulos e testes, mas as escolas e as travessias entre ilhas não estão integradas ao ciclo jogável. A memória registra testes em PC e Galaxy A06 emulado. O multiplayer segue pendente, e o celular físico só teve o teste do próprio proprietário. Consulte [estado atual](estado-atual.md) para evidências e limitações.
 
 ## Propostas, sujeitas a aprovação
 
-O material anterior propõe escolas de combate, atributos específicos, fórmulas e valores de XP, forja, tabelas de baús, ilhas e chefes nomeados e uma chalupa. São opções para análise e testes, sem definição final. Detalhes anteriores estão em [jogo.md](jogo.md).
+Forja, baús, atributos e fórmulas da proposta inicial já existem no jogo. Continuam como opções, sem definição: novas ilhas, chefes nomeados e a chalupa. Detalhes anteriores, com a história já descartada, estão em [jogo.md](jogo.md).
 
 ## Decisões pendentes
 
@@ -104,4 +104,4 @@ O material anterior propõe escolas de combate, atributos específicos, fórmula
 5. **Economia e equipamento.** Definir fontes e usos de moedas e diamantes, ampliar inventário e equipamentos e testar recompensas e baús após aprovação de suas regras.
 6. **Mundo expansível.** Definir dificuldade de inimigos e chefes, ampliar missões e ilhas e prototipar navegação e eventos marítimos. Testar desempenho e experiência em PC e celular a cada expansão.
 
-O roadmap geral acima registra a visão aprovada originalmente. Para a sequência operacional atual, prevalece o [plano Alpha](PLANO-ALPHA-EXECUCAO.md): concluir o mapa (04–05) e só depois aprovar o design de classes/personalização (05-C), preservando a fundação existente. As regras de classes, suas dependências e eventual reordenação de UI, animações, combate e salvamento devem ser definidas após o mapa; não são autorização de implementação. Cada etapa deve ter critérios de aceite e testes de experiência.
+O roadmap geral acima registra a visão aprovada originalmente. Para a sequência operacional atual, prevalece o [plano Alpha](PLANO-ALPHA-EXECUCAO.md). Mapa, classes, interface e salvamento estão prontos; a próxima etapa é a 10, conteúdo. Cada etapa deve ter critérios de aceite e testes de experiência.

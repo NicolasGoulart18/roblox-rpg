@@ -22,7 +22,7 @@ O mapa guarda a cena e uma cópia executável dos scripts. Os arquivos de `src` 
 
 ## Primeiro teste jogável
 
-1. Nasça, chegue ao posto de ronda e fale com o vigia usando **E** ou o botão de conversa. Leia as duas falas e aceite. Com "Agora não" (**Q**), a missão deve continuar disponível.
+1. Escolha classe, aparência e raça. Chegue ao posto de ronda e fale com o vigia usando **E** ou o botão de conversa. Leia as duas falas e aceite. Com "Agora não" (**Q**), a missão deve continuar disponível.
 2. Siga as pedras a oeste. Clique na bússola ou aperte **G** para ver o caminho no chão. Ataque com **R**, defenda com **F** e esquive com **Q**, ou use os botões. Os bandidos avisam antes de golpear. Cada vitória pinta um losango e dá 20 XP e 5 moedas. Após a terceira, o objetivo deve pedir o retorno.
 3. Volte ao vigia, receba a recompensa e converse de novo. O total deve permanecer em 200 XP e 30 moedas, no nível 3, com um único par de botas no inventário.
 4. Abra o inventário com **B** ou pelo botão. Equipe e retire as botas. A Defesa deve passar de 0 a 4 e voltar a 0. A aparência acompanha a troca.
@@ -41,16 +41,16 @@ Os 13 modelos do Quaternius ficam em `ServerStorage/Kit` do [acervo](#acervo). A
 
 ## Script Sync na Alpha
 
-O [checkpoint da etapa 02](../docs/estado-atual.md) registra o teste dos três vínculos no mapa principal. A edição do disco funcionou com os vínculos abertos. Fechar e reabrir o mapa desfaz os vínculos, como visto em 31/12/2026. Refaça os três em **Sincronização de script → Sincronizar com…**, escolhendo `src/server` para `RPG`, `src/shared` para `ReplicatedStorage` e `src/client` para `StarterPlayerScripts`.
+O [registro da etapa 02](../docs/historico.md) registra o teste dos três vínculos no mapa principal. A edição do disco funcionou com os vínculos abertos. Fechar e reabrir o mapa desfaz os vínculos, como visto em 31/12/2026. Refaça os três em **Sincronização de script → Sincronizar com…**, escolhendo `src/server` para `RPG`, `src/shared` para `ReplicatedStorage` e `src/client` para `StarterPlayerScripts`.
 
-| Serviço ou pasta do Studio | Diretório criado pelo Studio | Instâncias atuais |
+| Serviço ou pasta do Studio | Diretório criado pelo Studio | Instâncias em 01/01/2027 |
 | --- | --- | --- |
-| `ReplicatedStorage` | `src/shared/ReplicatedStorage` | Catalogo |
-| `ServerScriptService.RPG` | `src/server/RPG` | Combate, Equipamentos, Evolucao, MissaoVigilia, PerfilPersonagem, ProgressoVigilia, Racas, Trajes, Travessias e Vigilia |
-| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | CameraDaVigilia, Combate, Conversa, EfeitosCombate, EscolhaDeArma, Evolucao, GlifosDaArvore, Inventario, LumeDaVigilia, PecasDaVigilia, PosturaCombate, ProgressoVigilia, SalaDaVigilia e TelaDaRaca |
+| `ReplicatedStorage` | `src/shared/ReplicatedStorage` | 2 módulos |
+| `ServerScriptService.RPG` | `src/server/RPG` | 18 fontes; a que inicia tudo é `Vigilia.legacy.luau` |
+| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | 39 fontes |
 
 Preservar os `require` e os remotes em seus caminhos atuais. Os LocalScripts requerem extensão `.local.luau` no Script Sync. Vigilia é um Script com RunContext Legacy e requer `Vigilia.legacy.luau`. Módulos usam `.luau`, como `Aparencia`, `Boneco`, `EfeitosCombate`, `PecasDaVigilia`, `PosturaCombate` e `SalaDaVigilia`. `Tecnicas.luau` não está no mapa e deve ficar fora dos diretórios sincronizados, junto da cobertura de testes existente.
 
-Para configurar, usar **Sincronização de script → Sincronizar com…** no Explorer do Studio. O reteste usou diretório limpo sem ponto inicial, caminho com barras invertidas no seletor e fonte em UTF-8 sem BOM. O Studio criou uma subpasta com o nome da instância sob o diretório selecionado. Conferir o caminho criado antes de editar no disco, verificar a fonte pelo MCP, salvar e reabrir. Se houver conflito, revisar a lista de adições, alterações e remoções antes de confirmar qualquer lado. Na migração, exigir uma cópia recuperável e conferir todas as 15 instâncias antes e depois de vincular as três áreas reais.
+Para configurar, usar **Sincronização de script → Sincronizar com…** no Explorer do Studio. O reteste usou diretório limpo sem ponto inicial, caminho com barras invertidas no seletor e fonte em UTF-8 sem BOM. O Studio criou uma subpasta com o nome da instância sob o diretório selecionado. Conferir o caminho criado antes de editar no disco, verificar a fonte pelo MCP, salvar e reabrir. Se houver conflito, revisar a lista de adições, alterações e remoções antes de confirmar qualquer lado. Na migração, exigir uma cópia recuperável e conferir todas as instâncias antes e depois de vincular as três áreas reais.
 
 O [Creator Hub](https://create.roblox.com/docs/scripting/sync) documenta as extensões e a resolução de divergências. Se a atualização do disco continuar falhando no Studio local, a alternativa documentada é avaliar [Rojo](https://create.roblox.com/docs/projects/file-based-workflows) em tarefa separada, com instalação autorizada.

@@ -4,7 +4,7 @@ O [GDD](docs/gdd.md) reúne a visão de produto e prevalece sobre os detalhes hi
 
 RPG de ação e fantasia medieval para Roblox, em desenvolvimento. Nome a definir.
 
-A pessoa entra, luta, abre baús, melhora o equipamento e evolui o personagem no próprio ritmo. Não há história a seguir. Classe e raça serão escolhas do jogador, e a raça dará bônus de atributos. Esses sistemas e os baús ainda não foram implementados.
+A pessoa entra, luta, abre baús, melhora o equipamento e evolui o personagem no próprio ritmo. Não há história a seguir. O jogador escolhe entre guerreiro, arqueiro e mago, e a raça é sorteada, com bônus. Baús, forja, árvore de habilidades, chefe e salvamento já funcionam, em teste privado.
 
 ## Desenvolvimento
 

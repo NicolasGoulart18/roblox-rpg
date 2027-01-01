@@ -1,48 +1,65 @@
 # Proposta da etapa de conteúdo
 
-Proposta da Sabrina, de 01/01/2027. **Espera a aprovação do proprietário. Nada aqui foi construído.** Atende ao Gate A da etapa 10 do [plano](PLANO-ALPHA-EXECUCAO.md).
+Proposta da Sabrina, de 01/01/2027, refeita depois da [análise geral](analise-projeto.md). **Espera a aprovação do proprietário. Nada aqui foi construído.** Substitui a primeira versão, que começava pelo grupo de bandidos.
 
-## O que falta hoje
+## A ideia
 
-- Há três missões prontas, e a Alpha pede quatro.
-- Cada nível custa 100 de XP. Quem entrega a carga chega ao nível 8, e a missão do chefe só abre no 10. Entre as duas só resta repetir guardas.
-- Os inimigos lutam sempre sozinhos. A bola de fogo e a chuva de flechas quase nunca pegam mais de um.
+Primeiro fazer cada vitória valer mais. Depois dar sempre um próximo objetivo. Só então pôr mais gente e lugar no mapa. São quatro levas, e cada uma tem teste, revisão e aceite próprios. Todos os números são proposta.
 
-## Sessão completa
+## Leva 1 · Cada vitória conta
 
-Minutos estimados. O XP das linhas prontas vem de `Catalogo.luau`. Supõe só o XP mínimo de cada passo.
+Pequena, sem mexer no mapa. Atinge todo jogador nos primeiros dez minutos.
 
-| Minutos | Lugar | O que faz | O que aprende | O que ganha | Nível ao fim |
-| --- | --- | --- | --- | --- | --- |
-| 0 a 2 | Cais | Escolhe classe, aparência e raça e fala com o vigia | Andar e conversar | Arma inicial | 1 |
-| 2 a 5 | Costa | Vence três bandidos e volta | Atacar, defender e esquivar | 200 XP, 30 moedas e botas | 3 |
-| 5 a 9 | Costa, mata e vila | Luta até o nível 5, usa pontos e visita a vila | Evoluir e equipar | 200 XP e chance de arma | 5 |
-| 9 a 13 | Acampamento | Vence dois guardas e traz a carga | Golpe especial e guarda quebrada | 300 XP, 40 moedas e colete | 8 |
-| 13 a 17 | Mata do oeste, perto do santuário | **Novo:** enfrenta um grupo de três | Lutar contra vários e acertar em área | 300 XP, 40 moedas e uma arma | 11 |
-| 17 a 21 | Arena | Vence o chefe e abre o baú | Ler golpes fortes | 500 XP, 100 moedas e o baú do chefe | 16 |
+- **Missão cumprida com festa:** faixa na tela, XP e moedas voando até o contador e o item com botão Equipar.
+- **Chefe vencido com festa grande:** luz, som próprio e "Baú ganho!".
+- **Números que sobem:** XP em número ao lado do nível ("60 de 100") e moedas contando.
+- **Moedas em toda vitória:** de 1 a 3 por bandido e mais por guarda, sempre, mesmo fora da missão.
+- **Sorte à vista:** "arma certa em 3 vitórias" e "épico certo em 41 baús".
+- **Machado do chefe** vira a melhor arma de perto do jogo.
+- **Golpe crítico, riposta e sequência de acertos** com som, cor e contador próprios.
+- **Baú escondido anunciado:** "Um baú de ouro surgiu na mata", com um facho de luz.
+- **Consertos:** nomes dos botões na hora da luta, caminho da bússola ligado na primeira missão e diamantes escondidos até terem uso.
+- **Contadores salvos** de inimigos, peixes, baús e dias jogados, para as levas seguintes.
 
-## O que seria construído
+## Leva 2 · Sempre falta pouco
 
-### Entrega 1: o grupo
+O motivo para voltar amanhã.
 
-- Um posto pequeno dos bandidos na mata do oeste, com barraca, fogueira e estandarte. O lugar exato sai com imagem para aprovação.
-- Dois guardas de nível 5, os que já existem, e um **arqueiro bandido** de nível 6, novo: 45 de vida e 60 XP. O plano já previa um arqueiro inimigo na etapa 08.
-- O arqueiro fica longe, mostra a linha do tiro no chão por cerca de 1 segundo e recua quando alguém chega perto. Dá para defender ou esquivar.
-- Os três se revezam: no máximo dois atacam ao mesmo tempo, e nunca dois golpes fortes juntos.
-- O grupo volta inteiro depois de 60 segundos, sem ninguém por perto.
+- **Pedidos do vigia:** três por dia, curtos, pagando moedas e baú. Faltar não faz perder nada.
+- **Álbum da ilha:** armas, peixes, bichos e segredos em silhueta, que se completam e pagam prêmio. Giros de raça entram aqui, ganhos jogando.
+- **Chefe que volta mais forte:** níveis 10, 15, 20 e assim por diante, com baú melhor.
+- **Curva nova de níveis:** cada nível pede um pouco mais, e inimigo muito fraco paga menos. Quem já joga pode perder níveis, então convém fazer antes de convidar gente.
 
-### Entrega 2: a missão
+## Leva 3 · O mundo se mexe
 
-- O vigia entrega a missão "O posto na mata" (nome provisório) depois da carga. A bússola leva até lá.
-- Prêmio: 100 XP na entrega e um baú de prata no posto, com 40 moedas e uma arma comum garantida do tipo que o jogador usa. Com três iguais, o ferreiro faz uma rara.
-- O chefe continua abrindo no nível 10. Quem já joga não perde nada.
+- **Posto dos bandidos no lado leste**, a parte mais vazia da ilha, numa clareira da trilha do farol. Dois guardas e um **arqueiro bandido** novo, lutando juntos, no máximo dois atacando ao mesmo tempo. Uma imagem do lugar sai antes da luta.
+- **Quarta missão**, entre a carga e o chefe, com 100 XP, baú de prata e uma arma do tipo que o jogador usa. Cobre o salto do nível 8 ao 10.
+- **Inimigo raro:** chance pequena de um bandido ou lobo nascer maior, brilhando e com prêmio melhor.
+- **Acontecimento na ilha** a cada 20 minutos, mais ou menos, com aviso para todos, como um lobo enorme na mata.
 
-### Entrega 3: a sessão inteira
+## Leva 4 · Mostrar para os outros
 
-- Jogar do cais ao chefe sem ajuda de script, cronometrar e ajustar a dificuldade.
+- **Festa pública:** quem sobe de nível ou ganha um épico brilha para todos em volta, com aviso no servidor.
+- **Loja do ferreiro** com as armas prontas que ninguém consegue obter. Preços já aprovados, início ainda não.
+- **Habilidades que mudam o jeito de jogar**, para a árvore ter escolhas de verdade.
+- **Placar entre amigos** e teste com dois jogadores.
 
-Cada entrega tem testes, revisão e aceite próprios. Dano, XP, moedas e sorteio ficam no servidor. Os números são proposta.
+Depois disso, com gente jogando e números reais, decidir entre segunda ilha, montarias e novos chefes.
+
+## Sessão completa com as levas 1 a 3
+
+Minutos estimados. Supõe a curva atual de 100 XP por nível, que a leva 2 deve mudar.
+
+| Minutos | Lugar | O que faz | O que ganha | Nível ao fim |
+| --- | --- | --- | --- | --- |
+| 0 a 2 | Cais | Cria o personagem e fala com o vigia | Arma inicial | 1 |
+| 2 a 5 | Costa | Vence três bandidos e volta | 200 XP, 30 moedas e botas | 3 |
+| 5 a 9 | Costa, mata e vila | Luta até o nível 5 e usa os pontos | 200 XP e chance de arma | 5 |
+| 9 a 13 | Acampamento | Vence dois guardas e traz a carga | 300 XP, 40 moedas e colete | 8 |
+| 13 a 17 | Lado leste | **Novo:** enfrenta o grupo de três | 300 XP, baú de prata e arma | 11 |
+| 17 a 21 | Arena | Vence o chefe e abre o baú | 500 XP, 100 moedas e o baú | 16 |
+| Depois | Ilha toda | Pedidos do dia, álbum, chefe mais forte e acontecimentos | Baús, giros e coleção | Sem fim |
 
 ## Fica de fora
 
-Lojas, montarias, chefes e classes novas, outras ilhas e vendas por Robux.
+Outras ilhas, montarias, classes novas e qualquer venda por Robux. Dano, XP, moedas e sorteio continuam decididos no servidor.

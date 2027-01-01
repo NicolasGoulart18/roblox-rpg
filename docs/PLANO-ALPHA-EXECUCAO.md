@@ -6,7 +6,21 @@ Repositório: https://github.com/NicolasGoulart18/roblox-rpg
 
 Este é o plano operacional único. A visão de longo prazo permanece no GDD. O dono aprovou a direção geral do Claude; os pontos de aceite abaixo continuam exigindo teste e aprovação. Verifique a situação local antes de executar: o GitHub não comprova que o arquivo aberto no Studio contém as últimas mudanças.
 
-**Revisão de direção — 30/12/2026:** etapa 04 aprovada e integrada; etapa 05 em execução. A referência complementar Ascendia Online e a revisão de arquitetura estão no [GDD](gdd.md). Não confundir aceite do graybox ou de lotes anteriores com aceite do novo padrão artístico.
+**Situação em 01/01/2027.** Vale mais que os textos antigos de cada etapa, guardados como histórico. Detalhes no [checkpoint](estado-atual.md).
+
+| Etapa | Situação |
+| --- | --- |
+| 00 a 04 | Prontas. Na 02, o vínculo dos scripts precisa ser refeito a cada vez que o mapa é reaberto |
+| 05 Arte da ilha | Pronta e aprovada em 31/12/2026 |
+| 05-C Classes e personalização | Pronta: três classes, oito raças por giro e aparência livre |
+| 06 Interface | Pronta e aprovada. Não há menu de entrada |
+| 07 Animações | Feita de outro jeito: os golpes são poses calculadas em código, e o resultado foi aprovado |
+| 08 Inimigos e feedback | Falta o arqueiro inimigo |
+| 09 Salvamento | Pronto e aprovado, com módulo próprio (`Salvamento.luau`) no lugar do ProfileStore. Falta testar com dois servidores reais |
+| 10 Conteúdo | Três de quatro missões, baús e chefe prontos. [Proposta](proposta-conteudo.md) à espera do proprietário |
+| 11 Teste com convidados | Não começou |
+
+Todo o trabalho desde a etapa 05 está em `etapa/05-porto-vila`. A `master` segue em `c6664a8`, de 30/12/2026, à espera da decisão do proprietário sobre integrar.
 
 ## 1. Objetivo e escopo
 
@@ -16,9 +30,9 @@ Preservar o progresso da V0.3: sete atributos existentes, habilidades (12 na V0.
 
 Até a Alpha, salvo revisão explícita de escopo pelo proprietário, não implementar segunda ilha acessível, navegação funcional, Leviatã, monetização, novas habilidades, novos atributos ou economia adicional de diamantes. Ilhas distantes podem ser cenográficas. Ocultar diamantes do HUD e simplificar a interface é mudança de apresentação da Alpha, não exclusão do dado ou abandono do GDD. Registrar exceção de escopo no GDD antes de alterar a interface; manter a visão futura. Não reduzir os sete atributos sem decisão específica do dono.
 
-**Prioridade atual:** concluir 05 (arte e validação da ilha), preservando a estrutura aprovada na etapa 04. Em 31/12/2026 o proprietário autorizou a árvore de habilidades nova, horizontal e com mais nós, junto da tela Evoluir, e depois os giros de raça com mudança no avatar e uma redefinição grátis da árvore. Na mesma data autorizou a aparência livre (cabelo, rosto, barba, pele e cor da roupa), com espelho na estalagem, e em seguida as classes guerreiro e arqueiro, cada uma com um golpe especial e troca no santuário, depois a interface no celular e, por fim, o mago junto da melhoria das animações de combate. Ainda em 31/12/2026 pediu a bússola de missão e o redesenho do HUD e autorizou o salvamento do progresso. Fora isso, não implementar outras classes, novas habilidades ou reformulação de combate neste lote. Após o aceite do mapa, definir e aprovar o escopo de classes e personalização (05-C) antes de novos sistemas. Preservar a ronda e a arquitetura existente.
+**Prioridade atual:** etapa 10, conteúdo, depois da aprovação da proposta. Tudo o que o proprietário autorizou em 31/12/2026 dentro da etapa 05 está pronto: árvore de 39 habilidades, giros de raça, aparência livre, três classes, interface no celular, HUD, bússola e salvamento. Outras classes, lojas, ilhas e vendas continuam sem autorização. Preservar a ronda e a arquitetura existente.
 
-**Ordem aprovada pelo proprietário em 31/12/2026, dentro da etapa 05:** (1) níveis dos inimigos, com bandidos 1, guardas 5 e chefe 10, e mais XP na primeira missão; (2) acampamento e segunda missão; (3) arena, chefe, baú e raridades; (4) acabamento do restante do mapa; (5) tela Evoluir no estilo medieval. Cada missão sai com o visual do seu lugar. Classes, raças e personalização continuam para depois do mapa.
+**Ordem aprovada em 31/12/2026, cumprida:** níveis dos inimigos, segunda missão, chefe com baú e raridades, acabamento do mapa e tela Evoluir. Continua valendo a regra de que cada missão sai com o visual do seu lugar.
 
 ## 2. Regras de execução e contexto
 
@@ -103,7 +117,7 @@ Subetapas/branches 05-porto-vila, 05-bosque e 05-acampamento. Farol, pequenas ru
 - Usar MeshParts de qualidade e SurfaceAppearance/PBR quando adequado. Pesquisar assets (Creator Store, Poly Haven, Sketchfab, Quaternius ou outros) e verificar origem, licença, atribuição, permissões, escala, geometria, texturas, colisões, peso e scripts suspeitos antes de importar. Não inventar IDs nem alegar importação de candidatos. Guardar referências privadas localmente; não enviar imagens de terceiros ao Git sem autorização de redistribuição.
 - Colisão simples nos sólidos, decoração não colidível quando adequado, estruturas ancoradas e fundações apoiadas. Névoa leve, luz filtrada pelas copas e fontes quentes nas zonas seguras. Reutilizar malhas e medir custo em dispositivos de referência.
 - Para cada área, apresentar comparações reais por ângulos equivalentes, percurso e FPS observado com equipamento/condições de teste anotados. Marcar teste físico como pendente se não realizado.
-#### 05-porto-vila — revisão de qualidade antes da expansão (próximo lote)
+#### 05-porto-vila — revisão de qualidade antes da expansão (histórico, concluído)
 
 - Conferir branch, HEAD, alterações locais e Studio em Edit; reconciliar a revisão documental com o trabalho local sem sobrescrever câmera, mapa ou fontes. Usar o checkpoint 7c93c11 como referência recuperável, não como obrigação de reset.
 - Registrar vistas reais próximas ao personagem da Casa da Ronda, Armazém da Maré, Forja da Enseada, Cais das Lanternas e mata; diagnosticar silhueta, escala, materiais, repetição, fundações, interiores, integração com a encosta e trilhas. Identificar o que preservar.
@@ -114,8 +128,8 @@ Subetapas/branches 05-porto-vila, 05-bosque e 05-acampamento. Farol, pequenas ru
 
 **Aceite por área:** aprovação visual do dono, circulação livre, sem flutuação, sem perda de missão/combate e desempenho registrado. Só seguir após aprovação do padrão artístico inicial. O mapa completo deve ser aprovado antes de discutir classes e novos sistemas.
 
-### 05-C — Próxima decisão após o mapa: classes e personalização
-Etapa de design planejada, ainda sem autorização de implementação. [Proposta curta](proposta-classes.md) escrita em 31/12/2026, aguardando decisão do proprietário. Após o aceite integral da etapa 05, apresentar plano curto para estrutura extensível do personagem, fluxo de personalização (cabelo, cores das roupas e outras opções), seleção de classe e seleção de raça com bônus de atributos. Sem história, conforme o GDD de 31/12/2026. Candidatos: guerreiro, arqueiro, mago, bruxa, assassino e ninja; quantidade inicial, regras, ordem, habilidades, balanceamento e inclusão na Alpha dependem de aceite específico. Não pressupor que as três ramificações atuais sejam classes. Preservar sete atributos, 12 habilidades, inventário e progressão. Estudar também a referência Ascendia para onboarding (menu cinematográfico original, carregamento, slots sujeitos a aprovação, prévia 3D, escolha de equipamentos, tutorial contextual), interface, animações e VFX; não copiar layout ou regras. Avaliar armadura 3D e modos visuais leves como proposta. Definir critérios de aceitação e dados extensíveis antes de persistência. Avaliar se classes e suas dependências exigem reordenar 06–10; implementação ou revisão de escopo da Alpha só após autorização explícita.
+### 05-C — Classes e personalização (histórico, concluído)
+Autorizada, feita e aprovada em 31/12/2026. Ver [proposta](proposta-classes.md) e checkpoint. O texto abaixo é o planejamento original. Após o aceite integral da etapa 05, apresentar plano curto para estrutura extensível do personagem, fluxo de personalização (cabelo, cores das roupas e outras opções), seleção de classe e seleção de raça com bônus de atributos. Sem história, conforme o GDD de 31/12/2026. Candidatos: guerreiro, arqueiro, mago, bruxa, assassino e ninja; quantidade inicial, regras, ordem, habilidades, balanceamento e inclusão na Alpha dependem de aceite específico. Não pressupor que as três ramificações atuais sejam classes. Preservar sete atributos, 12 habilidades, inventário e progressão. Estudar também a referência Ascendia para onboarding (menu cinematográfico original, carregamento, slots sujeitos a aprovação, prévia 3D, escolha de equipamentos, tutorial contextual), interface, animações e VFX; não copiar layout ou regras. Avaliar armadura 3D e modos visuais leves como proposta. Definir critérios de aceitação e dados extensíveis antes de persistência. Avaliar se classes e suas dependências exigem reordenar 06–10; implementação ou revisão de escopo da Alpha só após autorização explícita.
 
 ### 06 — Interface responsiva
 Modelo: Sol Medium. Branch etapa/06-ui.

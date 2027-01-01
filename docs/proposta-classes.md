@@ -61,8 +61,8 @@ Cada leva tem imagem cedo, testes, Revisor e aprovação antes da próxima.
 1. Raças por giros e aparência (feitas).
 2. Guerreiro e arqueiro, com os golpes especiais e o santuário (feitos).
 3. Interface no celular, com o botão do golpe especial (feita).
-4. Mago, junto da etapa de combate e animações (feito, aguarda aprovação).
-5. Salvamento.
+4. Mago, junto da etapa de combate e animações (feito e aprovado).
+5. Salvamento (feito e aprovado em 01/01/2027).
 
 ## Pronto quando
 
