@@ -2,9 +2,25 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Mago e animações de combate (31/12/2026, Sabrina)
+
+- Autorizado pelo proprietário em 31/12/2026. Aguarda a aprovação visual dele.
+- Terceira classe. Cajado, +2 de fôlego por segundo e Bola de fogo: 2,6 vezes o dano da arma a todos em 7,5 studs de onde cai, 20 de fôlego, espera de 12 s. De fora do território do inimigo vale a mesma regra da chuva de flechas: avisa, não fere e a espera cai para 3 s.
+- Cajado: 7 de dano base, 0,95 golpe por segundo, 25 studs de alcance e 13 de fôlego. Ocupa as duas mãos, atira pela mira e não apara nem dá riposta, como o arco. Os bônus de arco da árvore e do elfo não valem para ele. `Catalogo.deLonge` junta os dois tipos.
+- Cinco cajados: aprendiz (inicial), andarilho (bandidos e baús), do saque (baús), reforçado e do mestre (forja). Uma malha só, com cor de madeira e cristal própria. O cristal dá a cor ao feitiço.
+- Saque: fora do tipo em uso, as outras duas armas saem por igual. As chances de cair arma não mudaram.
+- Entrada com três cartas: lado a lado na tela deitada, duas em cima e uma embaixo no celular em pé. O terceiro pedestal do santuário tem o cajado e a troca por 200 moedas.
+- Golpes de perto: o corpo recua na preparação, avança com um passo de verdade e sente o tranco do contato. O rastro virou um arco fino no fio da lâmina. Tempo, alcance e dano não mudaram. Vale para jogador e bandidos; o chefe tem animação própria.
+- Arquivos: `Magia.luau` (novo), `PosturaCombate.luau`, `Combate.luau`, `Combate.local.luau` e `tools/cajado.py`.
+- Conferido em Play no computador: três cartas, dano dos três golpes do mago (7, 10,5 e 18,2), guarda com as duas mãos, troca paga no santuário já com o melhor cajado, flecha e chuva do arqueiro com o dano de antes, golpes de espada quadro a quadro e console sem erros do jogo. No simulador, Android de 359 pixels: cartas em pé e deitado e botões deitado. Onze testes automáticos passaram, com casos novos de cajado.
+- **Limite do mapa atual:** cada inimigo fica no próprio território, e nenhum território se cruza com outro. Por isso a bola de fogo e a chuva quase nunca pegam mais de um. Em teste, com três bandidos no mesmo lugar, a explosão feriu os três uma vez cada. Grupos de inimigos são proposta para a etapa de conteúdo.
+- Revisor (subagente, só leitura): sem falha de segurança nem dano duplicado. Corrigidos: textos da árvore que não citavam o cajado, carta do arqueiro, aviso do santuário e mira que soltava antes do feitiço forte.
+- Não testados: celular e controle de verdade, dois jogadores, internet lenta, mago contra o chefe, bola lançada de fora do território e sons ouvidos por uma pessoa. Sem salvamento, a classe se perde ao sair.
+- Próximo passo: depois da aprovação, o salvamento.
+
 ## Interface no celular (31/12/2026, Sabrina)
 
-- Autorizada pelo proprietário em 31/12/2026. Aguarda a aprovação visual dele.
+- Autorizada e aprovada pelo proprietário em 31/12/2026.
 - Botões de luta no toque: redondos, com ícone e nome, em volta do pulo. Atacar tem 76 pixels e os outros, de 58 a 62. Respondem ao encostar, sem esperar o dedo sair. Crescem no tablet. Teclado e controle continuam com a faixa de madeira. Fica em `BotoesDeToque.luau`; arco, chuva e volta são ícones próprios em `GlifosDaArvore.luau`.
 - Celular deitado: a missão foi para o canto direito e deixou o direcional livre. Recados e arma achada usam esse mesmo canto por alguns segundos. O convite de conversa fica entre o direcional e os botões.
 - Aba Atributos em pé: nome e número na mesma linha e efeito por extenso, sem cortes. Inventário deitado: o Crítico não some mais embaixo. Cartas de classe em pé: a escolhida mostra a descrição em letra grande.
@@ -12,7 +28,6 @@
 - Conferido no simulador: Android de 359 pixels em pé e deitado, iPhone 17 Pro deitado e iPad em pé e deitado. No Android, cada um dos seis botões mandou um pedido por toque. No computador, a faixa e o clique seguem iguais. Console sem erros do jogo. Só telas mudaram: nada no servidor nem no mapa.
 - Revisor (subagente, só leitura): sem defeito grave. Corrigidos: ícone que voltava por cima da contagem ao trocar de classe, convite sobre Defender em celular deitado muito estreito e risco de botão encolhido quando uma tela abre com o dedo nele.
 - Não testados: celular, tablet e controle de verdade, dois dedos ao mesmo tempo (andar e atacar) e conforto do polegar.
-- Próximo passo: depois da aprovação, combate e animações, junto com o mago.
 
 ## Classes guerreiro e arqueiro (31/12/2026, Sabrina)
 
@@ -21,7 +36,7 @@
 - Golpe especial: sexto botão, tecla V ou Y no controle, 20 de fôlego, com a contagem da espera no próprio botão. Morrer ou trocar de classe não zera a espera. Só sai com a arma da classe; o guerreiro pode usar qualquer arma de perto.
 - Investida (12 s): avança até 11 studs, parando em parede, água ou degrau, causa 2,4 vezes o dano da arma a quem estiver na frente e derruba por 1,9 s. O chefe leva o dano, mas não cai. Ninguém é empurrado para fora do próprio território.
 - Chuva de flechas (14 s): círculo de 8 studs no ponto mirado, cinco ondas de 0,6 vez o dano. De fora do território do inimigo, avisa, não fere e a espera cai para 3 s.
-- Troca no santuário: espada e arco expostos em dois pedestais, 200 moedas, com janela de confirmação. Nível, pontos, árvore e itens ficam. Quem não tem a arma ou o escudo da classe recebe os iniciais. O terceiro pedestal espera o mago.
+- Troca no santuário: espada e arco expostos em dois pedestais, 200 moedas, com janela de confirmação. Nível, pontos, árvore e itens ficam. Quem não tem a arma ou o escudo da classe recebe os iniciais. O terceiro pedestal recebeu o mago depois.
 - `Combate.luau`: o acerto do golpe comum virou a função `ferir`, usada também pelos especiais. Novos módulos de tela: `ChuvaDeFlechas.luau` e `JanelaDeClasse.luau`. A tela Evoluir mostra a classe ao lado do nível quando há espaço.
 - Conferido em Play no computador: cartas, as duas classes, vida 110 do guerreiro, dano dos dois golpes, queda e empurrão do bandido, investida em lobo, slime e chefe, XP de um slime vencido pela chuva, chuva lançada de fora, troca paga, falta de moedas, pedidos falsos e repetidos cobrando uma vez só, espera mantida ao morrer e console sem erros. No simulador, Android de 359 pixels: botões em pé e janela em pé e deitado.
 - Revisor (subagente, só leitura): cinco achados corrigidos. Espera reduzida com ondas ainda ferindo, guerreiro sem escudo ao trocar já com arma de perto, aliado na frente desviando a chuva, empurrão para fora do território e troca contada como luta. Onze testes automáticos passaram, com o novo `tests/classes.luau`.

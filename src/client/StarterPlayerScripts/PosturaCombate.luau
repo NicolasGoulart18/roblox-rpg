@@ -59,6 +59,11 @@ local function arcoSolto(levantar: number, abrir: number): CFrame
 	return giro(0, 0, abrir) * giro(-90 + levantar, 0, 0)
 end
 
+-- Deixa a haste do cajado numa direção do corpo, seja qual for a posição do braço.
+function Postura.firmar(d: Pose, tronco: CFrame, haste: CFrame)
+	d.Arma = (tronco.Rotation * d.RightShoulder * d.RightElbow):Inverse() * haste
+end
+
 -- REPOUSO de cada arma, parado ou em corrida.
 function Postura.repouso(tipo: string, escudo: boolean, andando: boolean, inimigo: boolean, agora: number): Pose
 	local ar = math.sin(agora * 1.8)
@@ -72,6 +77,12 @@ function Postura.repouso(tipo: string, escudo: boolean, andando: boolean, inimig
 		d.LeftShoulder, d.LeftElbow = giro((if andando then 6 else 14) + ar, 0, -12), giro(42, 0, 0)
 		d.RightShoulder, d.RightElbow = giro(4, 0, 8), giro(24, 0, 0)
 		d.Arma = arcoSolto(-4, 14)
+		return d
+	end
+	if tipo == "Cajado" then
+		-- Em pé, ao lado do corpo. Correndo, o cristal vai à frente.
+		d.RightShoulder, d.RightElbow = giro(18 + ar, 0, 15), giro(if andando then 58 else 70, 0, 0)
+		Postura.firmar(d, d.Waist, if andando then giro(-26, 0, -6) else giro(-4, 0, -5))
 		return d
 	end
 	if tipo == "Machado" then
@@ -241,6 +252,54 @@ function Postura.atirar(t: number, contato: number, m: Medidas, correndo: boolea
 	local no = if t < contato then Postura.corda(t, contato) else NO_PUXADO
 	local mao = EMPUNHADURA + MIRA_DO_ARCO * Vector3.new(0, NO_ALTURA, no) + Vector3.new(0.95, 0.1, 0.15) * solto
 	d.RightShoulder, d.RightElbow = braco(1, tronco, mao, Vector3.new(0.25, 1, 0), m)
+	return d
+end
+
+-- CAJADO. Cada magia prepara com o corpo torcido para trás e lança com o passo à frente.
+type Conjuro = { tronco: CFrame, direita: CFrame, cotovelo: number, esquerda: CFrame, cotoveloE: number, haste: CFrame }
+-- Os braços são dados nos eixos do corpo e a torção do tronco é descontada.
+local LANCAR: Conjuro = {
+	tronco = giro(-12, 34, 0), direita = giro(92, 0, 4), cotovelo = 8, esquerda = giro(-26, 0, -34), cotoveloE = 34, haste = giro(-66, 0, 0),
+}
+local PREPARAR: { [string]: Conjuro } = {
+	-- Recolhe o cajado junto ao ombro, com a mão livre apontando.
+	Feitico = { tronco = giro(7, -38, 0), direita = giro(34, 0, 34), cotovelo = 96, esquerda = giro(82, 0, -6), cotoveloE = 16, haste = giro(26, 0, -14) },
+	-- Leva o cajado para trás e para baixo, para varrer de baixo para cima.
+	FeiticoForte = { tronco = giro(10, -58, -6), direita = giro(-34, 0, 40), cotovelo = 42, esquerda = giro(96, 0, 10), cotoveloE = 30, haste = giro(62, 0, -34) },
+	-- Ergue o cajado acima da cabeça, onde a bola de fogo cresce.
+	BolaDeFogo = { tronco = giro(15, -16, 0), direita = giro(158, 0, 12), cotovelo = 26, esquerda = giro(150, 0, -22), cotoveloE = 30, haste = giro(10, 0, 0) },
+}
+function Postura.conjurar(nome: string, t: number, contato: number, correndo: boolean): Pose
+	local a, b = PREPARAR[nome], LANCAR
+	-- Prepara, segura um instante e solta de uma vez.
+	local arma = suave(t / (contato * 0.55))
+	local solta = math.clamp((t - contato + 0.14) / 0.14, 0, 1) ^ 1.7
+	local s = math.max(0, t - contato)
+	-- O coice levanta o cajado e o corpo cede, depois assenta.
+	local coice = math.exp(-s * 7) * math.sin(math.min(s * 16, math.pi)) * (if nome == "Feitico" then 8 else 17)
+	-- Enquanto a energia cresce, o corpo treme de leve.
+	local tremor = if nome == "Feitico" or t > contato then 0 else math.sin(t * 46) * 1.1 * arma
+	local tronco = a.tronco:Lerp(b.tronco, solta) * giro(coice * 0.5 + tremor, 0, 0)
+	local quadril = if correndo then CFrame.identity else CFrame.identity:Lerp(tronco, 0.34)
+	local d: Pose = { Root = quadril, Waist = quadril:Inverse() * tronco }
+	d.Neck = CFrame.identity:Lerp(tronco:Inverse(), 0.88)
+	d.RightShoulder = tronco:Inverse() * a.direita:Lerp(b.direita, solta)
+	d.LeftShoulder = tronco:Inverse() * a.esquerda:Lerp(b.esquerda, solta)
+	d.RightElbow = giro(a.cotovelo + (b.cotovelo - a.cotovelo) * solta, 0, 0)
+	d.LeftElbow = giro(a.cotoveloE + (b.cotoveloE - a.cotoveloE) * solta, 0, 0)
+	Postura.firmar(d, tronco, giro(coice, 0, 0) * a.haste:Lerp(b.haste, solta))
+	return d
+end
+
+-- Defesa com o cajado atravessado à frente do peito, seguro pelas duas mãos.
+function Postura.guardarCajado(m: Medidas): Pose
+	local tronco = giro(-6, 0, 0)
+	local haste = giro(-8, 0, 56)
+	local mao = Vector3.new(0.5, 0.15, -1.25)
+	local d: Pose = { Root = CFrame.identity, Waist = tronco, Neck = giro(4, 0, 0) }
+	d.RightShoulder, d.RightElbow = braco(1, tronco, mao, Vector3.new(1, -0.4, 0), m)
+	d.LeftShoulder, d.LeftElbow = braco(-1, tronco, mao + haste.UpVector * 1.35, Vector3.new(1, 0.4, 0), m)
+	Postura.firmar(d, tronco, haste)
 	return d
 end
 

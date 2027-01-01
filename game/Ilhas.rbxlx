@@ -982542,6 +982542,140 @@ YTI4ZGFmOTMw]]></BinaryString>
 							</Properties>
 						</Item>
 					</Item>
+					<Item class="Part" referent="RBX7551E5FD28CD41CBA5CC4819C1BD3431">
+						<Properties>
+							<token name="shape">1</token>
+							<token name="formFactorRaw">1</token>
+							<bool name="Anchored">true</bool>
+							<bool name="AudioCanCollide">true</bool>
+							<float name="BackParamA">-0.5</float>
+							<float name="BackParamB">0.5</float>
+							<token name="BackSurface">0</token>
+							<token name="BackSurfaceInput">0</token>
+							<float name="BottomParamA">-0.5</float>
+							<float name="BottomParamB">0.5</float>
+							<token name="BottomSurface">0</token>
+							<token name="BottomSurfaceInput">0</token>
+							<CoordinateFrame name="CFrame">
+								<X>-322.799988</X>
+								<Y>65.3450012</Y>
+								<Z>-155</Z>
+								<R00>-0.715813577</R00>
+								<R01>0</R01>
+								<R02>-0.698291421</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>0.698291421</R20>
+								<R21>0</R21>
+								<R22>-0.715813577</R22>
+							</CoordinateFrame>
+							<bool name="CanCollide">false</bool>
+							<bool name="CanQuery">false</bool>
+							<bool name="CanTouch">true</bool>
+							<bool name="CastShadow">false</bool>
+							<string name="CollisionGroup">Default</string>
+							<int name="CollisionGroupId">0</int>
+							<Color3uint8 name="Color3uint8">4288914085</Color3uint8>
+							<PhysicalProperties name="CustomPhysicalProperties">
+								<CustomPhysics>false</CustomPhysics>
+							</PhysicalProperties>
+							<bool name="EnableFluidForces">true</bool>
+							<float name="FrontParamA">-0.5</float>
+							<float name="FrontParamB">0.5</float>
+							<token name="FrontSurface">0</token>
+							<token name="FrontSurfaceInput">0</token>
+							<float name="LeftParamA">-0.5</float>
+							<float name="LeftParamB">0.5</float>
+							<token name="LeftSurface">0</token>
+							<token name="LeftSurfaceInput">0</token>
+							<bool name="Locked">true</bool>
+							<bool name="Massless">false</bool>
+							<token name="Material">896</token>
+							<string name="MaterialVariantSerialized"></string>
+							<CoordinateFrame name="PivotOffset">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+								<R00>1</R00>
+								<R01>0</R01>
+								<R02>0</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>0</R20>
+								<R21>0</R21>
+								<R22>1</R22>
+							</CoordinateFrame>
+							<float name="Reflectance">0</float>
+							<float name="RightParamA">-0.5</float>
+							<float name="RightParamB">0.5</float>
+							<token name="RightSurface">0</token>
+							<token name="RightSurfaceInput">0</token>
+							<int name="RootPriority">0</int>
+							<Vector3 name="RotVelocity">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<float name="TopParamA">-0.5</float>
+							<float name="TopParamB">0.5</float>
+							<token name="TopSurface">0</token>
+							<token name="TopSurfaceInput">0</token>
+							<float name="Transparency">1</float>
+							<Vector3 name="Velocity">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<Vector3 name="size">
+								<X>1</X>
+								<Y>1</Y>
+								<Z>1</Z>
+							</Vector3>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">585a9523a76f32ba0b47ef9800040fed</UniqueId>
+							<string name="Name">Classe mago</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">0489de19365d67550b48869900013a0b</UniqueId>
+						</Properties>
+						<Item class="ProximityPrompt" referent="RBX4D20D995996B48159B705D5D55540F23">
+							<Properties>
+								<string name="ActionText">Seguir como mago</string>
+								<bool name="AutoLocalize">true</bool>
+								<bool name="ClickablePrompt">true</bool>
+								<string name="CollisionGroup">Default</string>
+								<bool name="Enabled">true</bool>
+								<token name="Exclusivity">0</token>
+								<token name="GamepadKeyCode">1000</token>
+								<float name="HoldDuration">0</float>
+								<token name="KeyboardKeyCode">101</token>
+								<float name="MaxActivationDistance">7</float>
+								<float name="MaxIndicatorDistance">0</float>
+								<string name="ObjectText">Santu&#195;&#161;rio</string>
+								<bool name="RequiresLineOfSight">false</bool>
+								<Ref name="RootLocalizationTable">null</Ref>
+								<token name="Style">1</token>
+								<Vector2 name="UIOffset">
+									<X>0</X>
+									<Y>0</Y>
+								</Vector2>
+								<BinaryString name="AttributesSerialize">AgAAAAYAAABDbGFzc2UCBAAAAG1hZ28DAAAAVXNvAgYAAABDbGFzc2U=</BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">585a9523a76f32ba0b47ef98000190b2</UniqueId>
+								<string name="Name">Classe</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">7ajRME3ny3i3xK9OyRqfEQ==</SharedString>
+								<UniqueId name="UniqueId">0489de19365d67550b48869900013a0c</UniqueId>
+							</Properties>
+						</Item>
+					</Item>
 				</Item>
 				<Item class="Model" referent="RBX6D38CF741CAB438F8002EBB8A46D8C69">
 					<Properties>
@@ -987409,6 +987543,640 @@ u7MAAAAAAACAvw==]]></BinaryString>
 									<UniqueId name="UniqueId">0489de19365d67550b48869900009f87</UniqueId>
 								</Properties>
 							</Item>
+						</Item>
+					</Item>
+					<Item class="Model" referent="RBX08AC91AACA224A5D8D4E047C5FB31614">
+						<Properties>
+							<Content name="ExplorerIconContent">
+								<null></null>
+							</Content>
+							<token name="LevelOfDetail">0</token>
+							<CoordinateFrame name="ModelMeshCFrame">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+								<R00>1</R00>
+								<R01>0</R01>
+								<R02>0</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>0</R20>
+								<R21>0</R21>
+								<R22>1</R22>
+							</CoordinateFrame>
+							<SharedString name="ModelMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<Vector3 name="ModelMeshSize">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<token name="ModelStreamingMode">0</token>
+							<bool name="NeedsPivotMigration">false</bool>
+							<Ref name="PrimaryPart">null</Ref>
+							<float name="ScaleFactor">1</float>
+							<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<SharedString name="SlimNormalizationData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">0489de19365d67550b48869900013a02</UniqueId>
+							<string name="Name">Cajado</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">0489de19365d67550b48869900013a05</UniqueId>
+						</Properties>
+						<Item class="MeshPart" referent="RBX539E312902604B778BE9690318B2F7A6">
+							<Properties>
+								<bool name="DoubleSided">false</bool>
+								<bool name="HasJointOffset">false</bool>
+								<bool name="HasSkinnedMesh">false</bool>
+								<Vector3 name="InitialSize">
+									<X>0.158791885</X>
+									<Y>0.347199976</Y>
+									<Z>0.152626038</Z>
+								</Vector3>
+								<Vector3 name="JointOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Content name="MeshContent">
+									<uri>rbxassetid://134989195534547</uri>
+								</Content>
+								<BinaryString name="PhysicsData"></BinaryString>
+								<token name="RenderFidelity">0</token>
+								<Content name="TextureContent">
+									<null></null>
+								</Content>
+								<int name="VertexCount">0</int>
+								<SharedString name="AeroMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<token name="FluidFidelityInternal">0</token>
+								<bool name="InertiaMigrated">false</bool>
+								<SharedString name="PhysicalConfigData">06n4BYmBt+9OAr+seMIEow==</SharedString>
+								<Vector3 name="UnscaledCofm">
+									<X>0.00940030068</X>
+									<Y>-0.0161132123</Y>
+									<Z>-0.000257120497</Z>
+								</Vector3>
+								<Vector3 name="UnscaledVolInertiaDiags">
+									<X>1.31169627e-05</X>
+									<Y>4.17124011e-06</Y>
+									<Z>1.3119482e-05</Z>
+								</Vector3>
+								<Vector3 name="UnscaledVolInertiaOffDiags">
+									<X>3.02556147e-10</X>
+									<Y>9.12295413e-14</Y>
+									<Z>1.52809709e-11</Z>
+								</Vector3>
+								<float name="UnscaledVolume">0.00247838371</float>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">0</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>-323.287506</X>
+									<Y>69.8292847</Y>
+									<Z>-154.996323</Z>
+									<R00>-0.760334373</R00>
+									<R01>0.0933573395</R01>
+									<R02>-0.642787635</R02>
+									<R10>0.0658005551</R10>
+									<R11>0.995596647</R11>
+									<R12>0.0667651743</R12>
+									<R20>0.646190226</R20>
+									<R21>0.00846807659</R21>
+									<R22>-0.763129354</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">true</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4283864831</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">true</bool>
+								<bool name="Massless">true</bool>
+								<token name="Material">1568</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">0</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">0</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>0.567113876</X>
+									<Y>1.23999989</Y>
+									<Z>0.545093</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">0489de19365d67550b488699000139f7</UniqueId>
+								<string name="Name">Cristal</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">0489de19365d67550b48869900013a06</UniqueId>
+							</Properties>
+							<Item class="PointLight" referent="RBX6CFB48310F3E4409BFE7189F1CA14A3E">
+								<Properties>
+									<float name="Range">12</float>
+									<float name="Brightness">1.60000002</float>
+									<Color3 name="Color">
+										<R>0.337254912</R>
+										<G>0.588235319</G>
+										<B>1</B>
+									</Color3>
+									<bool name="Enabled">true</bool>
+									<bool name="Shadows">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">0489de19365d67550b48869900013a01</UniqueId>
+									<string name="Name">PointLight</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">0489de19365d67550b48869900013a07</UniqueId>
+								</Properties>
+							</Item>
+						</Item>
+						<Item class="MeshPart" referent="RBX9F895078B4C74FB7860FAE2DF56E99E0">
+							<Properties>
+								<bool name="DoubleSided">false</bool>
+								<bool name="HasJointOffset">false</bool>
+								<bool name="HasSkinnedMesh">false</bool>
+								<Vector3 name="InitialSize">
+									<X>0.283017337</X>
+									<Y>1.76270747</Y>
+									<Z>0.278425753</Z>
+								</Vector3>
+								<Vector3 name="JointOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Content name="MeshContent">
+									<uri>rbxassetid://100113368246547</uri>
+								</Content>
+								<BinaryString name="PhysicsData"></BinaryString>
+								<token name="RenderFidelity">0</token>
+								<Content name="TextureContent">
+									<null></null>
+								</Content>
+								<int name="VertexCount">0</int>
+								<SharedString name="AeroMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<token name="FluidFidelityInternal">0</token>
+								<bool name="InertiaMigrated">false</bool>
+								<SharedString name="PhysicalConfigData">3Yr5cR4bsGGT8/Ff1uejSg==</SharedString>
+								<Vector3 name="UnscaledCofm">
+									<X>-0.0106021632</X>
+									<Y>0.164383277</Y>
+									<Z>0.0110835424</Z>
+								</Vector3>
+								<Vector3 name="UnscaledVolInertiaDiags">
+									<X>0.00146856811</X>
+									<Y>3.09512434e-05</Y>
+									<Z>0.0014687113</Z>
+								</Vector3>
+								<Vector3 name="UnscaledVolInertiaOffDiags">
+									<X>1.00182581e-06</X>
+									<Y>1.28198835e-07</Y>
+									<Z>-3.23357222e-06</Z>
+								</Vector3>
+								<float name="UnscaledVolume">0.00744110113</float>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">0</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>-323.53537</X>
+									<Y>67.4799042</Y>
+									<Z>-154.939484</Z>
+									<R00>-0.760334373</R00>
+									<R01>0.0933573395</R01>
+									<R02>-0.642787635</R02>
+									<R10>0.0658005551</R10>
+									<R11>0.995596647</R11>
+									<R12>0.0667651743</R12>
+									<R20>0.646190226</R20>
+									<R21>0.00846807659</R21>
+									<R22>-0.763129354</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">true</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4285024302</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">true</bool>
+								<bool name="Massless">true</bool>
+								<token name="Material">512</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">0</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">0</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>1.01077616</X>
+									<Y>6.29538393</Y>
+									<Z>0.994377673</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">0489de19365d67550b488699000139fb</UniqueId>
+								<string name="Name">Haste</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">0489de19365d67550b48869900013a08</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="MeshPart" referent="RBX7B2F9A672553475AB650C67928F0DC1F">
+							<Properties>
+								<bool name="DoubleSided">false</bool>
+								<bool name="HasJointOffset">false</bool>
+								<bool name="HasSkinnedMesh">false</bool>
+								<Vector3 name="InitialSize">
+									<X>0.12524578</X>
+									<Y>1.31459999</Y>
+									<Z>0.125875667</Z>
+								</Vector3>
+								<Vector3 name="JointOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Content name="MeshContent">
+									<uri>rbxassetid://96230463414846</uri>
+								</Content>
+								<BinaryString name="PhysicsData"></BinaryString>
+								<token name="RenderFidelity">0</token>
+								<Content name="TextureContent">
+									<null></null>
+								</Content>
+								<int name="VertexCount">0</int>
+								<SharedString name="AeroMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<token name="FluidFidelityInternal">0</token>
+								<bool name="InertiaMigrated">false</bool>
+								<SharedString name="PhysicalConfigData">cnBo/SCpQNEdNHSbmPVeqg==</SharedString>
+								<Vector3 name="UnscaledCofm">
+									<X>0.00071386731</X>
+									<Y>-0.0102781206</Y>
+									<Z>-0.00778841507</Z>
+								</Vector3>
+								<Vector3 name="UnscaledVolInertiaDiags">
+									<X>0.000370886177</X>
+									<Y>1.47990249e-06</Y>
+									<Z>0.000370886148</Z>
+								</Vector3>
+								<Vector3 name="UnscaledVolInertiaOffDiags">
+									<X>4.99962701e-12</X>
+									<Y>9.38951472e-10</Y>
+									<Z>-1.48500018e-10</Z>
+								</Vector3>
+								<float name="UnscaledVolume">0.00137748779</float>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">0</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>-323.641418</X>
+									<Y>66.4953918</Y>
+									<Z>-155.025131</Z>
+									<R00>-0.760334373</R00>
+									<R01>0.0933573395</R01>
+									<R02>-0.642787635</R02>
+									<R10>0.0658005551</R10>
+									<R11>0.995596647</R11>
+									<R12>0.0667651743</R12>
+									<R20>0.646190226</R20>
+									<R21>0.00846807659</R21>
+									<R22>-0.763129354</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">true</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4284242526</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">true</bool>
+								<bool name="Massless">true</bool>
+								<token name="Material">1088</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">0</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">0</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>0.447306365</X>
+									<Y>4.69500017</Y>
+									<Z>0.449555963</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">0489de19365d67550b488699000139f9</UniqueId>
+								<string name="Name">Ferragem</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">0489de19365d67550b48869900013a09</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="MeshPart" referent="RBXE22F6589217F4132A42C67943027EB9F">
+							<Properties>
+								<bool name="DoubleSided">false</bool>
+								<bool name="HasJointOffset">false</bool>
+								<bool name="HasSkinnedMesh">false</bool>
+								<Vector3 name="InitialSize">
+									<X>0.1020936</X>
+									<Y>0.347200006</Y>
+									<Z>0.0864666104</Z>
+								</Vector3>
+								<Vector3 name="JointOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Content name="MeshContent">
+									<uri>rbxassetid://94040610528559</uri>
+								</Content>
+								<BinaryString name="PhysicsData"></BinaryString>
+								<token name="RenderFidelity">0</token>
+								<Content name="TextureContent">
+									<null></null>
+								</Content>
+								<int name="VertexCount">0</int>
+								<SharedString name="AeroMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<token name="FluidFidelityInternal">0</token>
+								<bool name="InertiaMigrated">false</bool>
+								<SharedString name="PhysicalConfigData">2FU+un39YJ9FtdVOqV+NcA==</SharedString>
+								<Vector3 name="UnscaledCofm">
+									<X>8.6928483e-19</X>
+									<Y>-1.04253646e-11</Y>
+									<Z>4.16307233e-19</Z>
+								</Vector3>
+								<Vector3 name="UnscaledVolInertiaDiags">
+									<X>1.90908413e-05</X>
+									<Y>1.8178348e-06</Y>
+									<Z>1.9362953e-05</Z>
+								</Vector3>
+								<Vector3 name="UnscaledVolInertiaOffDiags">
+									<X>6.82699728e-23</X>
+									<Y>3.66438718e-14</Y>
+									<Z>8.69091089e-23</Z>
+								</Vector3>
+								<float name="UnscaledVolume">0.00196449412</float>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">0</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>-323.600006</X>
+									<Y>66.7649994</Y>
+									<Z>-155</Z>
+									<R00>-0.760334373</R00>
+									<R01>0.0933573395</R01>
+									<R02>-0.642787635</R02>
+									<R10>0.0658005551</R10>
+									<R11>0.995596647</R11>
+									<R12>0.0667651743</R12>
+									<R20>0.646190226</R20>
+									<R21>0.00846807659</R21>
+									<R22>-0.763129354</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">true</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4282789410</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">true</bool>
+								<bool name="Massless">true</bool>
+								<token name="Material">2309</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">0</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">0</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>0.36462</X>
+									<Y>1.24000001</Y>
+									<Z>0.30880931</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">0489de19365d67550b488699000139f5</UniqueId>
+								<string name="Name">Cabo</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">0489de19365d67550b48869900013a0a</UniqueId>
+							</Properties>
 						</Item>
 					</Item>
 				</Item>
@@ -1190153,6 +1190921,7 @@ local Postura = require(script.Parent:WaitForChild("PosturaCombate"))
 local Chefe = require(script.Parent:WaitForChild("PosturaChefe"))
 local Bichos = require(script.Parent:WaitForChild("Bichos"))
 local MiraDoArco = require(script.Parent:WaitForChild("MiraDoArco"))
+local Magia = require(script.Parent:WaitForChild("Magia"))
 local Chuva = require(script.Parent:WaitForChild("ChuvaDeFlechas"))
 local Toque = require(script.Parent:WaitForChild("BotoesDeToque"))
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
@@ -1190219,16 +1190988,21 @@ local function frenteDaLuta(raiz: BasePart, alcance: number): (Vector3, BasePart
 	return if rumo.Magnitude > 0.05 then rumo.Unit else raiz.CFrame.LookVector, alvo
 end
 
-local function mirar(pesado: boolean, chuva: boolean?)
+local function atiraDeLonge(): boolean
+	return Catalogo.deLonge(jogador:GetAttribute("Arma"))
+end
+
+local function mirar(pesado: boolean, especial: boolean?)
 	local personagem = jogador.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	-- Com a arma guardada, o pedido só a puxa.
 	if personagem and personagem:GetAttribute("ModoArma") then return end
 	local ocupado = jogador:GetAttribute("OcupadoAte")
 	if not raiz or not raiz:IsA("BasePart") or (typeof(ocupado) == "number" and workspace:GetServerTimeNow() < ocupado) then return end
-	if jogador:GetAttribute("Arma") == "Arco" then
-		-- O arqueiro vira para onde a mira aponta e a acompanha até soltar a corda.
-		local tempo = if chuva then 0.72 elseif pesado then 0.86 else 0.53
+	if atiraDeLonge() then
+		-- Arqueiro e mago viram para onde a mira aponta e a acompanham até soltar o golpe.
+		local arco = jogador:GetAttribute("Arma") == "Arco"
+		local tempo = if especial then (if arco then 0.72 else 0.84) elseif pesado then (if arco then 0.86 else 1) else 0.57
 		mira = { frente = MiraDoArco.ponto() - raiz.Position, ate = os.clock() + tempo, avancar = false, apontar = true }
 		MiraDoArco.puxar(tempo)
 		return
@@ -1190264,8 +1191038,8 @@ local function especial()
 		Efeitos.som("Bloqueio", raiz.Position, 1.4, 0.4)
 		return
 	end
-	if classe.id == "arqueiro" then
-		if jogador:GetAttribute("Arma") == "Arco" then mirar(false, true) end
+	if classe.id ~= "guerreiro" then
+		if atiraDeLonge() then mirar(false, true) end
 		controle:FireServer("Especial", MiraDoArco.ponto())
 		return
 	end
@@ -1190342,11 +1191116,11 @@ for indice, acao in {
 	curva.CornerRadius, curva.Parent = UDim.new(0, 4), botao:FindFirstChild("Friso")
 	local function rotuloAcao()
 		local toque = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-		local titulo = if nome == "Atacar" and jogador:GetAttribute("Arma") == "Arco" then "Atirar" else nome
+		local titulo = if nome == "Atacar" and jogador:GetAttribute("Arma") == "Arco" then "Atirar" elseif nome == "Atacar" and jogador:GetAttribute("Arma") == "Cajado" then "Magia" else nome
 		local classe = minhaClasse()
 		if nome == "Especial" and classe then titulo = classe.golpe.curto end
 		botao.Text = if toque then "" else Pecas.comTecla(titulo, tecla.Name, 12, true)
-		Toque.rotular(botao, titulo, if nome == "Especial" and classe then classe.id elseif titulo == "Atirar" then "Arco" else nome)
+		Toque.rotular(botao, titulo, if nome == "Especial" and classe then classe.id elseif titulo == "Atirar" then "Arco" elseif titulo == "Magia" then "Cajado" else nome)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotuloAcao)
 	jogador:GetAttributeChangedSignal("Arma"):Connect(rotuloAcao)
@@ -1190373,7 +1191147,7 @@ for indice, acao in {
 				return
 			end
 			if nome == "Atacar" or nome == "Pesado" then mirar(nome == "Pesado") end
-			controle:FireServer(nome, if jogador:GetAttribute("Arma") == "Arco" then MiraDoArco.ponto() else nil)
+			controle:FireServer(nome, if atiraDeLonge() then MiraDoArco.ponto() else nil)
 		end
 	end
 	entrada.Pressed:Connect(pedir)
@@ -1190468,6 +1191242,7 @@ local levantar = pose(giro(18,-25,-16),giro(158,0,27),giro(122,0,-16),giro(-25,0
 local estocada = pose(CFrame.new(0,-0.22,-0.5)*giro(-10,24,0),giro(91,0,-11),giro(-32,0,-28),giro(-106,0,12),30,-24,6,72)
 local puxar = pose(giro(0,0,0),giro(0,0,0),giro(0,0,0),giro(0,0,0),-13,15,0,0)
 local soltar = pose(giro(0,0,0),giro(0,0,0),giro(0,0,0),giro(0,0,0),-11,12,0,0)
+local conjuro = pose(giro(0,0,0),giro(0,0,0),giro(0,0,0),giro(0,0,0),24,-22,0,0)
 local tonto = pose(CFrame.new(0,-0.2,0.1)*giro(17,14,9), giro(-9,0,30), giro(24,0,-36), giro(-54,0,24), 14,-20, 34,46)
 local esmagar = pose(CFrame.new(0,-0.75,-0.5)*giro(-46,6,0), giro(52,0,-10), giro(46,0,8), giro(-46,0,6), 52,-30, 10,14)
 -- A mão direita vai por cima do ombro e a esquerda leva o escudo para trás.
@@ -1190494,8 +1191269,11 @@ local cortes: { [string]: { Pose } } = {
 	Varrer = {}, Volta = {}, Rachar = {}, Soco = {},
 	Investida = { investir, trombar, trombar },
 	Riposta = { guarda, estocada, baixo },
+	Feitico = { puxar, conjuro, conjuro }, FeiticoForte = { puxar, conjuro, conjuro }, BolaDeFogo = { puxar, conjuro, conjuro }, -- idem, de Postura.conjurar
 	Disparo = { puxar, puxar, soltar }, -- tronco e braços vêm de Postura.atirar
 }
+
+local MAGIAS = { Feitico = true, FeiticoForte = true, BolaDeFogo = true }
 
 -- Quaternius, Universal Animation Library Standard (CC0), UAL1_Standard.glb.
 -- https://quaternius.com/packs/universalanimationlibrary.html
@@ -1190644,6 +1191422,24 @@ local function articular(p: Pose, rig: Rig, solto: boolean): Pose
 	return d
 end
 
+-- Quanto o corpo se joga em cada golpe. Recua na preparação, avança com o passo e assenta.
+local PESO = { Talho = 0.3, ["Revés"] = 0.3, Riposta = 0.45, Emboscada = 0.45, Martelo = 0.5, Pesado = 0.65, Esmagar = 0.65 }
+local function pesar(p: Pose, acao: Canal, t: number)
+	local k = PESO[acao.nome]
+	if not k then return end
+	local s = t - acao.contato
+	local arma = suave(t / (acao.contato * 0.6))
+	local solta = math.clamp(s / 0.13 + 1, 0, 1) ^ 1.6
+	local assenta = suave((s - 0.08) / 0.28)
+	local z = k * (0.55 * arma * (1 - solta) - solta * (1 - assenta))
+	local y = -k * 0.3 * (0.6 * arma * (1 - solta) + solta * (1 - assenta))
+	-- Tranco do contato: o tronco passa do ponto e volta.
+	local tranco = if s > 0 then -11 * k * math.exp(-10 * s) * math.sin(20 * s) else 0
+	p.Root = CFrame.new(0, y, z) * p.Root * giro(tranco, 0, 0)
+	-- O pé da frente sai do chão enquanto a lâmina desce e pisa no contato.
+	p.Passo = CFrame.new(0, 0.9 * k * math.sin(math.pi * solta), z)
+end
+
 -- Mantém os pés no chão: a passada define onde cada pé apoia e o joelho dobra o necessário.
 local function apoiar(d: Pose, original: Pose, rig: Rig)
 	local perna = rig.perna
@@ -1190651,8 +1191447,11 @@ local function apoiar(d: Pose, original: Pose, rig: Rig)
 	local inclinacao = anguloX(original.Root.Rotation)
 	local limite = math.rad(40)
 	local passos, maior = {}, 0
+	local passo = if original.Passo then original.Passo.Position else Vector3.zero
 	for _, lado in { "Right", "Left" } do
 		local s = perna * 0.95 * math.sin(math.clamp(inclinacao + anguloX(original[lado .. "Hip"]), -limite, limite))
+		-- O corpo se desloca sobre os pés, que ficam onde estavam.
+		s = math.clamp(s + passo.Z, -perna * 0.68, perna * 0.68)
 		passos[lado] = s
 		maior = math.max(maior, math.abs(s))
 	end
@@ -1190661,8 +1191460,9 @@ local function apoiar(d: Pose, original: Pose, rig: Rig)
 	d.Root = d.Root.Rotation + Vector3.new(0, altura - util, original.Root.Z)
 	local base = anguloX(d.Root.Rotation)
 	for lado, s in passos do
-		local direcao = math.atan2(s, altura)
-		local meio = math.acos(math.clamp(math.sqrt(s * s + altura * altura) / perna, 0, 1))
+		local ate = altura - (if lado == "Right" then passo.Y else 0)
+		local direcao = math.atan2(s, ate)
+		local meio = math.acos(math.clamp(math.sqrt(s * s + ate * ate) / perna, 0, 1))
 		d[lado .. "Hip"] = CFrame.Angles(direcao + meio - base, 0, math.rad(if lado == "Right" then 6 else -6))
 		d[lado .. "Knee"] = CFrame.Angles(-2 * meio, 0, 0)
 		d[lado .. "Ankle"] = CFrame.Angles(meio - direcao, 0, 0)
@@ -1190725,16 +1191525,24 @@ local function lerRig(modelo: Model): Rig
 	local ponta = arma and arma:FindFirstChild("Ponta", true)
 	local rastro: Trail? = nil
 	if base and base:IsA("Attachment") and ponta and ponta:IsA("Attachment") then
+		-- Só o terço de fora da lâmina deixa rastro: lê-se como fio, não como vidraça.
+		local meio = base.Parent:FindFirstChild("Meio do fio") :: Attachment?
+		if not meio then
+			local novo = Instance.new("Attachment")
+			novo.Name, novo.Position = "Meio do fio", base.Position:Lerp(ponta.Position, 0.62)
+			novo.Parent = base.Parent
+			meio = novo
+		end
 		local fita = Instance.new("Trail")
 		fita.Enabled = false
-		fita.Attachment0 = base
+		fita.Attachment0 = meio
 		fita.Attachment1 = ponta
 		fita.Lifetime = 0.17
 		fita.MinLength = 0.02
 		fita.LightEmission = 0.55
 		fita.LightInfluence = 0.2
-		fita.Transparency = NumberSequence.new(0.5, 1)
-		fita.WidthScale = NumberSequence.new(1, 0.55)
+		fita.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.35, 0.55), NumberSequenceKeypoint.new(1, 1) })
+		fita.WidthScale = NumberSequence.new(1, 0.1)
 		fita.Color = if modelo:HasTag("InimigoVigilia")
 			then ColorSequence.new(Color3.fromRGB(255,142,74), Color3.fromRGB(190,52,30))
 			else ColorSequence.new(Color3.fromRGB(255,250,236), Color3.fromRGB(150,205,224))
@@ -1190774,6 +1191582,9 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 	if raiz and raiz:IsA("BasePart") then
 		if nome == "Disparo" then
 			Efeitos.som("Corda", raiz.Position, if contato > 0.6 then 0.8 else 1.15)
+		elseif MAGIAS[nome] then
+			Magia.carregar(modelo, nome, inicio + contato, function() return rig.acao == canal end)
+			if nome ~= "Feitico" then Efeitos.poeira(raiz.Position, 5, 0.8) end
 		elseif cortes[nome] then
 			local pesado = nome == "Pesado" or nome == "Martelo" or nome == "Esmagar" or nome == "Soco" or nome == "Rachar"
 			task.delay(math.max(0, inicio + contato - 0.13 - workspace:GetServerTimeNow()), function()
@@ -1191070,6 +1191881,7 @@ run.PreSimulation:Connect(function(dt: number)
 			end
 			bruta[chave] = d
 		end
+		if acao and rig.perna and not correndo and not chefe then pesar(bruta, acao, t) end
 		local ativa = articular(bruta, rig, correndo and rig.perna ~= nil)
 		local repouso: Pose
 		if chefe then
@@ -1191098,13 +1191910,18 @@ run.PreSimulation:Connect(function(dt: number)
 					ativa.Waist = quadril:Inverse() * giro(34, 0, 0) * quadril * ativa.Waist
 				end
 			end
+			if acao and MAGIAS[acao.nome] then
+				for chave, valor in Postura.conjurar(acao.nome, t, acao.contato, correndo) do ativa[chave] = valor end
+			elseif acao and acao.nome == "Guarda" and tipo == "Cajado" and medidas then
+				for chave, valor in Postura.guardarCajado(medidas) do ativa[chave] = valor end
+			end
 			if acao and acao.nome == "Guarda" and comEscudo and medidas then
 				ativa.LeftShoulder, ativa.LeftElbow = Postura.guardarEscudo()
 			end
 			apoiar(ativa, bruta, rig)
 			if bruta.Salto and ativa.Root then ativa.Root += bruta.Salto.Position end
 		end
-		if tipo == "Arco" then
+		if Catalogo.deLonge(tipo) then
 			ativa.Arma = ativa.Arma or repouso.Arma
 		else
 			ativa.Arma = ativa.Arma or Postura.daLamina(ativa.Punho or CFrame.identity)
@@ -1191161,7 +1191978,12 @@ poseLocal.Parent = controle.Parent
 local revisao = 0
 controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: any, inicio: number, contato: number, duracao: number, dados: any?)
 	if mensagem == "Flecha" then
-		voar(tipo, posicao, inicio)
+		local dados = inicio :: any
+		if tipo and dados.magia then Magia.lancar(tipo, posicao, dados) else voar(tipo, posicao, inicio) end
+		return
+	end
+	if mensagem == "BolaDeFogo" then
+		if tipo and tipo:IsDescendantOf(workspace) then Magia.bola(tipo, posicao, inicio :: any) end
 		return
 	end
 	if mensagem == "Chuva" then
@@ -1192462,6 +1193284,11 @@ local sons: { [string]: { any } } = {
 	Tchim = { "rbxassetid://1839997929", 0.9, 1.5, 0.08, 2.6 },
 	Sininhos = { "rbxassetid://1839901334", 0.3, 1.25, 0, 3 },
 	Raio = { "rbxassetid://9116276051", 0.55, 1.15, 0, 1.1 },
+	Energia = { "rbxassetid://1839901334", 0.16, 1.9, 0, 1.2 },
+	Feitico = { "rbxassetid://9113160396", 0.9, 0.85, 0, 0.6 },
+	Estalo = { "rbxassetid://9116276051", 0.35, 2.1, 0, 0.7 },
+	Chama = { "rbxassetid://9114428748", 0.9, 1.5, 0.6, 2.6 },
+	Explosao = { "rbxassetid://9114428748", 1.3, 0.8, 1.6, 4 },
 	Recompensa = { "rbxasset://sounds/electronicpingshort.wav", 0.35, 1.25, 0, 0.6 },
 }
 local moldes: { [string]: AudioPlayer } = {}
@@ -1193127,6 +1193954,11 @@ local function arcoSolto(levantar: number, abrir: number): CFrame
 	return giro(0, 0, abrir) * giro(-90 + levantar, 0, 0)
 end
 
+-- Deixa a haste do cajado numa direção do corpo, seja qual for a posição do braço.
+function Postura.firmar(d: Pose, tronco: CFrame, haste: CFrame)
+	d.Arma = (tronco.Rotation * d.RightShoulder * d.RightElbow):Inverse() * haste
+end
+
 -- REPOUSO de cada arma, parado ou em corrida.
 function Postura.repouso(tipo: string, escudo: boolean, andando: boolean, inimigo: boolean, agora: number): Pose
 	local ar = math.sin(agora * 1.8)
@@ -1193140,6 +1193972,12 @@ function Postura.repouso(tipo: string, escudo: boolean, andando: boolean, inimig
 		d.LeftShoulder, d.LeftElbow = giro((if andando then 6 else 14) + ar, 0, -12), giro(42, 0, 0)
 		d.RightShoulder, d.RightElbow = giro(4, 0, 8), giro(24, 0, 0)
 		d.Arma = arcoSolto(-4, 14)
+		return d
+	end
+	if tipo == "Cajado" then
+		-- Em pé, ao lado do corpo. Correndo, o cristal vai à frente.
+		d.RightShoulder, d.RightElbow = giro(18 + ar, 0, 15), giro(if andando then 58 else 70, 0, 0)
+		Postura.firmar(d, d.Waist, if andando then giro(-26, 0, -6) else giro(-4, 0, -5))
 		return d
 	end
 	if tipo == "Machado" then
@@ -1193312,6 +1194150,54 @@ function Postura.atirar(t: number, contato: number, m: Medidas, correndo: boolea
 	return d
 end
 
+-- CAJADO. Cada magia prepara com o corpo torcido para trás e lança com o passo à frente.
+type Conjuro = { tronco: CFrame, direita: CFrame, cotovelo: number, esquerda: CFrame, cotoveloE: number, haste: CFrame }
+-- Os braços são dados nos eixos do corpo e a torção do tronco é descontada.
+local LANCAR: Conjuro = {
+	tronco = giro(-12, 34, 0), direita = giro(92, 0, 4), cotovelo = 8, esquerda = giro(-26, 0, -34), cotoveloE = 34, haste = giro(-66, 0, 0),
+}
+local PREPARAR: { [string]: Conjuro } = {
+	-- Recolhe o cajado junto ao ombro, com a mão livre apontando.
+	Feitico = { tronco = giro(7, -38, 0), direita = giro(34, 0, 34), cotovelo = 96, esquerda = giro(82, 0, -6), cotoveloE = 16, haste = giro(26, 0, -14) },
+	-- Leva o cajado para trás e para baixo, para varrer de baixo para cima.
+	FeiticoForte = { tronco = giro(10, -58, -6), direita = giro(-34, 0, 40), cotovelo = 42, esquerda = giro(96, 0, 10), cotoveloE = 30, haste = giro(62, 0, -34) },
+	-- Ergue o cajado acima da cabeça, onde a bola de fogo cresce.
+	BolaDeFogo = { tronco = giro(15, -16, 0), direita = giro(158, 0, 12), cotovelo = 26, esquerda = giro(150, 0, -22), cotoveloE = 30, haste = giro(10, 0, 0) },
+}
+function Postura.conjurar(nome: string, t: number, contato: number, correndo: boolean): Pose
+	local a, b = PREPARAR[nome], LANCAR
+	-- Prepara, segura um instante e solta de uma vez.
+	local arma = suave(t / (contato * 0.55))
+	local solta = math.clamp((t - contato + 0.14) / 0.14, 0, 1) ^ 1.7
+	local s = math.max(0, t - contato)
+	-- O coice levanta o cajado e o corpo cede, depois assenta.
+	local coice = math.exp(-s * 7) * math.sin(math.min(s * 16, math.pi)) * (if nome == "Feitico" then 8 else 17)
+	-- Enquanto a energia cresce, o corpo treme de leve.
+	local tremor = if nome == "Feitico" or t > contato then 0 else math.sin(t * 46) * 1.1 * arma
+	local tronco = a.tronco:Lerp(b.tronco, solta) * giro(coice * 0.5 + tremor, 0, 0)
+	local quadril = if correndo then CFrame.identity else CFrame.identity:Lerp(tronco, 0.34)
+	local d: Pose = { Root = quadril, Waist = quadril:Inverse() * tronco }
+	d.Neck = CFrame.identity:Lerp(tronco:Inverse(), 0.88)
+	d.RightShoulder = tronco:Inverse() * a.direita:Lerp(b.direita, solta)
+	d.LeftShoulder = tronco:Inverse() * a.esquerda:Lerp(b.esquerda, solta)
+	d.RightElbow = giro(a.cotovelo + (b.cotovelo - a.cotovelo) * solta, 0, 0)
+	d.LeftElbow = giro(a.cotoveloE + (b.cotoveloE - a.cotoveloE) * solta, 0, 0)
+	Postura.firmar(d, tronco, giro(coice, 0, 0) * a.haste:Lerp(b.haste, solta))
+	return d
+end
+
+-- Defesa com o cajado atravessado à frente do peito, seguro pelas duas mãos.
+function Postura.guardarCajado(m: Medidas): Pose
+	local tronco = giro(-6, 0, 0)
+	local haste = giro(-8, 0, 56)
+	local mao = Vector3.new(0.5, 0.15, -1.25)
+	local d: Pose = { Root = CFrame.identity, Waist = tronco, Neck = giro(4, 0, 0) }
+	d.RightShoulder, d.RightElbow = braco(1, tronco, mao, Vector3.new(1, -0.4, 0), m)
+	d.LeftShoulder, d.LeftElbow = braco(-1, tronco, mao + haste.UpVector * 1.35, Vector3.new(1, 0.4, 0), m)
+	Postura.firmar(d, tronco, haste)
+	return d
+end
+
 -- Flexão dos braços do arco para a corda manter o comprimento.
 function Postura.flexao(no: number): number
 	local comprimento = 2.95 - NO_ALTURA
@@ -1193370,7 +1194256,7 @@ return Postura
 			<Item class="LocalScript" referent="RBX8C3F68486DB54CD58AF62D42A6A75A8A">
 				<Properties>
 					<ProtectedString name="Source"><![CDATA[--!strict
--- Primeira entrada: duas cartas em 3D, uma por classe. Só apresentação e pedido.
+-- Primeira entrada: três cartas em 3D, uma por classe. Só apresentação e pedido.
 -- O servidor aceita uma única escolha e entrega a arma da classe.
 local ContentProvider = game:GetService("ContentProvider")
 local Lighting = game:GetService("Lighting")
@@ -1193435,8 +1194321,12 @@ local OPCOES = {
 		fundo = rgb(92, 26, 28), lacre = rgb(150, 28, 26), dano = 2, alcance = 1, defesa = 3,
 	},
 	{
-		id = "Arco", classe = "arqueiro", nome = "Arqueiro", frase = "Arco. +5% de dano de longe.\nEspecial: Chuva de flechas", botao = "Ser arqueiro",
+		id = "Arco", classe = "arqueiro", nome = "Arqueiro", frase = "Arco. +5% de dano com arco.\nEspecial: Chuva de flechas", botao = "Ser arqueiro",
 		fundo = rgb(26, 62, 44), lacre = rgb(34, 98, 62), dano = 2, alcance = 4, defesa = 1,
+	},
+	{
+		id = "Cajado", classe = "mago", nome = "Mago", frase = "Cajado. +2 de fôlego por segundo.\nEspecial: Bola de fogo", botao = "Ser mago",
+		fundo = rgb(34, 36, 82), lacre = rgb(62, 66, 156), dano = 3, alcance = 3, defesa = 1,
 	},
 }
 
@@ -1193450,7 +1194340,7 @@ Sala.montar(cena)
 -- CARTAS
 type Carta = {
 	dados: typeof(OPCOES[1]), modelo: Model, base: Part, arma: Model, centro: Vector3,
-	x: number, atraso: number, angulo: number, avanco: number, sobe: number, brilho: SpotLight,
+	x: number, y: number, foco: Part, brasas: { Part }, atraso: number, angulo: number, avanco: number, sobe: number, brilho: SpotLight,
 	botao: TextButton, virou: boolean, partes: { { parte: BasePart, pose: CFrame, tamanho: Vector3, cor: Color3 } }, queima: number?, pose: CFrame, sombra: number,
 }
 
@@ -1193543,21 +1194433,30 @@ local function criarCarta(dados: typeof(OPCOES[1]), indice: number): Carta
 	end
 
 	local pecas = Catalogo.iniciais[dados.id]
-	local arma, centro = mostrador(pecas.arma, if dados.id == "Espada" then 0.56 else 0.47)
+	local arma, centro = mostrador(pecas.arma, if dados.id == "Espada" then 0.56 elseif dados.id == "Cajado" then 0.42 else 0.47)
 	arma.Parent = cena
 	-- Luz própria: acende na carta em destaque e baixa na outra.
-	local x = if indice == 1 then -2.75 else 2.75
-	local foco = peca(cena, "Foco da carta", v(0.2, 0.2, 0.2), CFrame.lookAt(v(x, 1.5, 9), v(x, 0, 0)), rgb(255, 255, 255), Enum.Material.SmoothPlastic)
+	local foco = peca(cena, "Foco da carta", v(0.2, 0.2, 0.2), cf(), rgb(255, 255, 255), Enum.Material.SmoothPlastic)
 	foco.Transparency = 1
 	local brilho = Instance.new("SpotLight")
 	brilho.Face, brilho.Angle, brilho.Range = Enum.NormalId.Front, 52, 16
 	brilho.Color, brilho.Brightness, brilho.Parent = rgb(255, 232, 200), 0, foco
 
-	-- Peça de trás do nicho: escudo com a espada, flecha com o arco
+	-- Peça de trás do nicho: escudo com a espada, círculo de runas com o cajado, flechas com o arco
 	if dados.id == "Espada" then
 		local escudo, meio = mostrador(pecas.escudo, 0.62)
 		escudo:PivotTo(ORIGEM * cf(0, 1.2, 0.32) * giro(0, 180, 0) * cf(-meio))
 		escudo.Parent = modelo
+	elseif dados.id == "Cajado" then
+		local meio = cf(0, 1.2, 0.16)
+		for n = 0, 35 do
+			local volta = meio * giro(0, 0, n * 10)
+			peca(modelo, "Runa", v(0.245, 0.05, 0.04), volta * cf(0, 1.3, 0), ouro, metal)
+			peca(modelo, "Runa", v(0.19, 0.035, 0.04), volta * cf(0, 1.04, 0), ouro, metal)
+			if n % 3 == 0 then peca(modelo, "Runa", v(0.11, 0.11, 0.04), volta * cf(0, 1.17, 0) * giro(0, 0, 45), rgb(126, 156, 255), Enum.Material.Neon) end
+			-- Dois triângulos cruzados dentro do anel.
+			if n % 6 == 0 then peca(modelo, "Runa", v(1.78, 0.035, 0.04), volta * cf(0, 0.51, 0), ouro, metal) end
+		end
 	else
 		for _, lado in { -1, 1 } do
 			local flecha = (ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model):Clone()
@@ -1193597,12 +1194496,26 @@ local function criarCarta(dados: typeof(OPCOES[1]), indice: number): Carta
 	botao.SelectionImageObject = vazio
 	botao.Parent = tela
 	return {
-		dados = dados, modelo = modelo, base = base, arma = arma, centro = centro, x = x,
-		atraso = (indice - 1) * 0.3, angulo = 180, avanco = 0, sobe = 0, brilho = brilho, botao = botao, virou = false, partes = partes, pose = ORIGEM, sombra = 0,
+		dados = dados, modelo = modelo, base = base, arma = arma, centro = centro, x = 0, y = 0, foco = foco, brasas = {},
+		atraso = (indice - 1) * 0.22, angulo = 180, avanco = 0, sobe = 0, brilho = brilho, botao = botao, virou = false, partes = partes, pose = ORIGEM, sombra = 0,
 	}
 end
 
-local cartas = { criarCarta(OPCOES[1], 1), criarCarta(OPCOES[2], 2) }
+local cartas = {}
+for n, opcao in OPCOES do cartas[n] = criarCarta(opcao, n) end
+-- Deitado, as três lado a lado. Em pé, duas em cima e uma embaixo, para não ficarem miúdas.
+local LADO_A_LADO = { v(-4.85, 0, 0), v(0, 0, 0), v(4.85, 0, 0) }
+local EM_PE = { v(-2.45, 4.35, 0), v(2.45, 4.35, 0), v(0, -2.5, 0) }
+local emPe: boolean? = nil
+local function dispor(agora: boolean)
+	if agora == emPe then return end
+	emPe = agora
+	for n, carta in cartas do
+		local p = (if agora then EM_PE else LADO_A_LADO)[n]
+		carta.x, carta.y = p.X, p.Y
+		carta.foco.CFrame = ORIGEM * CFrame.lookAt(v(p.X, p.Y + 1.5, 9), p)
+	end
+end
 
 -- TEXTOS DA TELA
 local function letreiro(nome: string, conteudo: string, fonte: Enum.Font, y: number, altura: number, maximo: number): TextLabel
@@ -1193680,7 +1194593,6 @@ for _, carta in cartas do
 end
 
 -- Fogo que sobe pela carta recusada. As peças abaixo da linha somem.
-local brasas: { Part } = {}
 local function queimar(carta: Carta, u: number)
 	local linha = -ALTURA / 2 - 0.5 + (ALTURA + 1) * u
 	-- Encolher o pergaminho desloca o pivô do modelo. A pose guardada segura a carta no lugar.
@@ -1193706,8 +1194618,8 @@ local function queimar(carta: Carta, u: number)
 			item.parte.Transparency = 1
 		end
 	end
-	for n, brasa in brasas do
-		local x = (n - (#brasas + 1) / 2) * (LARGURA + 0.3) / #brasas
+	for n, brasa in carta.brasas do
+		local x = (n - (#carta.brasas + 1) / 2) * (LARGURA + 0.3) / #carta.brasas
 		local onda = math.noise(n * 0.7, u * 9) * 0.35
 		brasa.CFrame = centro * cf(x, math.clamp(linha + onda, -ALTURA / 2, ALTURA / 2), 0.08)
 		brasa.Transparency = if u > 0.94 or u < 0.05 then 1 else 0
@@ -1193744,10 +1194656,10 @@ local function acender(carta: Carta)
 			cinza.SpreadAngle, cinza.LightEmission = Vector2.new(40, 40), 1
 			cinza.Parent = brasa
 		end
-		table.insert(brasas, brasa)
+		table.insert(carta.brasas, brasa)
 	end
 	local luz = Instance.new("PointLight")
-	luz.Color, luz.Brightness, luz.Range, luz.Parent = rgb(255, 130, 50), 3, 9, brasas[8]
+	luz.Color, luz.Brightness, luz.Range, luz.Parent = rgb(255, 130, 50), 3, 9, carta.brasas[8]
 end
 
 local function atualizar(dt: number)
@@ -1193755,8 +1194667,9 @@ local function atualizar(dt: number)
 	if not camera then return end
 	local vista = camera.ViewportSize
 	local aspecto = vista.X / math.max(1, vista.Y)
-	-- A câmera recua até caberem a altura das cartas com os textos e a largura das duas.
-	local altura = math.max(9.5, 12.4 / aspecto)
+	dispor(aspecto < 1)
+	-- A câmera recua até caberem a altura das cartas com os textos e a largura delas.
+	local altura = if aspecto < 1 then math.max(21.5, 10.6 / aspecto) else math.max(9.5, 15.6 / aspecto)
 	local distancia = altura / 2 / math.tan(math.rad(CAMPO / 2))
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = CAMPO
@@ -1193798,7 +1194711,7 @@ local function atualizar(dt: number)
 			inclina = giro(0, px * 14, 0)
 		end
 		local balanco = math.sin(agora * 1.3 + carta.x) * 0.05
-		local pose = ORIGEM * cf(carta.x, -11 * (1 - chegada) + carta.sobe + balanco, carta.avanco + math.sin(virada * math.pi) * 1.6)
+		local pose = ORIGEM * cf(carta.x, carta.y - (if emPe then 20 else 11) * (1 - chegada) + carta.sobe + balanco, carta.avanco + math.sin(virada * math.pi) * 1.6)
 			* giro(0, 180 * (1 - virada) - carta.x * 1.6 * virada, 0) * inclina
 		local queima = carta.queima
 		if not queima then carta.pose = pose end
@@ -1193808,12 +1194721,12 @@ local function atualizar(dt: number)
 			carta.modelo:PivotTo(pose)
 		end
 		carta.arma:PivotTo(carta.pose * cf(0, 1.2, 0.95)
-			* (if carta.dados.id == "Espada" then giro(0, 0, -14) else CFrame.identity)
+			* (if carta.dados.id == "Espada" then giro(0, 0, -14) elseif carta.dados.id == "Cajado" then giro(0, 0, -20) else CFrame.identity)
 			* CFrame.Angles(0, agora * 0.9 + carta.x, 0) * cf(-carta.centro))
 
 		-- O botão invisível acompanha a carta na tela, para mouse, toque e controle.
-		local a = camera:WorldToViewportPoint((ORIGEM * cf(carta.x - LARGURA / 2, ALTURA / 2, 0)).Position)
-		local b = camera:WorldToViewportPoint((ORIGEM * cf(carta.x + LARGURA / 2, -ALTURA / 2, 0)).Position)
+		local a = camera:WorldToViewportPoint((ORIGEM * cf(carta.x - LARGURA / 2, carta.y + ALTURA / 2, 0)).Position)
+		local b = camera:WorldToViewportPoint((ORIGEM * cf(carta.x + LARGURA / 2, carta.y - ALTURA / 2, 0)).Position)
 		carta.botao.Position = UDim2.fromOffset(a.X, a.Y)
 		carta.botao.Size = UDim2.fromOffset(b.X - a.X, b.Y - a.Y)
 	end
@@ -1194471,7 +1195384,7 @@ local function numero(nome: string): number
 	return if typeof(valor) == "number" then valor else 0
 end
 
-local OFICIOS: { [string]: string } = { Espada = "Caminho da espada", Arco = "Caminho do arco", Machado = "Caminho do machado" }
+local OFICIOS: { [string]: string } = { Espada = "Caminho da espada", Arco = "Caminho do arco", Machado = "Caminho do machado", Cajado = "Caminho da magia" }
 local function noEspaco(espaco: string): string?
 	if espaco == "arma" then return jogador:GetAttribute("ArmaItem") :: string? end
 	if espaco == "escudo" then return jogador:GetAttribute("EscudoItem") :: string? end
@@ -1194550,11 +1195463,11 @@ local function mostrarFicha()
 		linha(1, "Defesa", "+" .. item.defesa .. comparar(item.defesa, atual))
 	end
 	local arma = noEspaco("arma")
-	local comArco = arma ~= nil and Catalogo.itens[arma].tipo == "Arco"
+	local deLonge = arma ~= nil and Catalogo.deLonge(Catalogo.itens[arma].tipo)
 	local preso = false
-	if item.espaco == "escudo" and comArco then
-		aviso.Text, preso = "O arco ocupa as duas mãos", true
-	elseif item.tipo == "Arco" and not emUso and noEspaco("escudo") then
+	if item.espaco == "escudo" and deLonge then
+		aviso.Text, preso = (if Catalogo.itens[arma :: string].tipo == "Arco" then "O arco" else "O cajado") .. " ocupa as duas mãos", true
+	elseif Catalogo.deLonge(item.tipo) and not emUso and noEspaco("escudo") then
 		aviso.Text = "Vai guardar o escudo"
 	end
 	if emUso and item.espaco == "arma" then preso = true end
@@ -1196815,7 +1197728,7 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	Fonte = function(s) return "Já abençoado", "A bênção da fonte ainda dura " .. quanto(s) .. "." end,
 	Pescar = function(s) return "O cardume se foi", "Os peixes voltam em " .. quanto(s) .. "." end,
 	VaraOcupada = function() return "Vara ocupada", "Alguém já está pescando aqui. Tente outra." end,
-	MesmaClasse = function() return "Este já é o seu caminho", "Escolha o outro pedestal para mudar de classe." end,
+	MesmaClasse = function() return "Este já é o seu caminho", "Escolha outro pedestal para mudar de classe." end,
 	SemMoedas = function() return "Faltam moedas", "A troca de classe custa " .. Catalogo.trocaDeClasse .. " moedas." end,
 	Bau = function(s) return "Baú vazio", "Volte em " .. quanto(s) .. "." end,
 }
@@ -1196902,7 +1197815,7 @@ end
 function ACOES.ClasseTrocada(ponto, _, dados)
 	local classe = Catalogo.classe(dados.classe)
 	local onde = meuCorpo() or ponto.Position
-	local tom = if dados.classe == "arqueiro" then VERDE else OURO
+	local tom = if dados.classe == "arqueiro" then VERDE elseif dados.classe == "mago" then AZUL else OURO
 	Brilhos.clarao(tom, 0.45, 0.5)
 	Brilhos.coluna(onde - Vector3.new(0, 2.8, 0), tom, 20, 3, 2.2)
 	Brilhos.espirais(onde - Vector3.new(0, 2.6, 0), tom, 3, 2.2, 5, 1.8)
@@ -1199364,7 +1200277,7 @@ return LoboMalha
 				<Properties>
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[--!strict
--- Mira do arco. Segue o mouse; no toque e no controle fica no meio da tela.
+-- Mira do arco e do cajado. Segue o mouse; no toque e no controle fica no meio da tela.
 -- Só aponta: o servidor recebe o ponto como direção e decide alcance e acerto.
 local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
@@ -1199402,7 +1200315,7 @@ local function comArco(): (Model?, BasePart?)
 	local personagem = jogador.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
-	if not permitida or jogador:GetAttribute("Arma") ~= "Arco" or not personagem or personagem:GetAttribute("ModoArma")
+	if not permitida or not Catalogo.deLonge(jogador:GetAttribute("Arma")) or not personagem or personagem:GetAttribute("ModoArma")
 		or not raiz or not raiz:IsA("BasePart") or not humanoide or humanoide.Health <= 0 then return nil, nil end
 	return personagem, raiz
 end
@@ -1200065,6 +1200978,8 @@ local GLIFOS: { [string]: string } = {
 	["lightning-storm"] = "0000000000000000000400000608007E0C00FF070041C3FE00FFFE001F0001F20001FE0003FC0007F80007F00001FE0001FE0003F80007E00007C0000F00001C0000100000000000",
 	["wave-crest"] = "00000000400001F98013FE0003FFEC07FFE0087FFC007FDE0077FE1857FE1057BE60538E0093CE01BBC401325C02365C07265E1B245E704442C0CCC20188C60310C60631840C6104",
 	-- Desenhos próprios, no mesmo formato.
+	["chama"] = "000000001000001800001C00001E00011F00019F80019FC001DFE001FFF009FDF80DFCF80FF87C0FF87C0FF13C0FE33C0FC33C07873C078E7C038C7803C4F801E0F00073C0001F00",
+	["cajado"] = "00000001000023880067CC0047C400638C003118001830000FE00003E000007000003800001C00000E000007000003800001C00000E000007000003800001C00000E000006000000",
 	["arco"] = "000000000030000620000C2000382000702000702000E02008E02019C02039C02E7FFFFC7FFFFC39C02E19C02008E02000E020007020007020003820000C20000620000030000000",
 	["volta"] = "01800003800007BC000FFF801FFFC00FC3E00780F003807801803800803800001C38001C38001C38001C1C00381C00381E00780F00F007C3E003FFC001FF80003C00000000000000",
 	["chuva"] = "0000780000781E00781E00301E00300C00300C00300C00300C00300C3DFE0C3CFC7FBC783F18301E18000C180000180000180000180000FF00007E00003C00001800000000000000",
@@ -1201164,7 +1202079,7 @@ EM_PE.Rolar = { x = 4, y = -142, lado = 58 }
 
 local GLIFO: { [string]: string } = {
 	Defender = "checked-shield", Esquivar = "wingfoot", Atacar = "broadsword", Pesado = "sword-wound", Rolar = "volta",
-	guerreiro = "crossed-swords", arqueiro = "chuva", Arco = "arco",
+	guerreiro = "crossed-swords", arqueiro = "chuva", mago = "chama", Arco = "arco", Cajado = "cajado",
 }
 
 local function pulo(): GuiObject?
@@ -1201306,6 +1202221,278 @@ return Toque
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">0489de19365d67550b4886990000f101</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX9D40A53BE62D4271B92C61E3860A22E4">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- Magias do cajado na tela: energia no cristal, feitiço em voo, bola de fogo e explosão.
+-- O servidor já decidiu destino, tempo e dano. Aqui é só apresentação.
+local Debris = game:GetService("Debris")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
+local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
+
+local Magia = {}
+local BRILHO = "rbxasset://textures/glow.png"
+local FAISCA = "rbxasset://textures/particles/sparkles_main.dds"
+local CHAMA = "rbxasset://textures/particles/fire_main.dds"
+local FUMACA = "rbxasset://textures/particles/smoke_main.dds"
+local LONGE = 220
+local FOGO: Brilhos.Tom = { claro = Color3.fromRGB(255, 214, 120), cor = Color3.fromRGB(255, 112, 26), fundo = Color3.fromRGB(176, 30, 8) }
+
+local pasta = Instance.new("Folder")
+pasta.Name = "Magias"
+pasta.Parent = workspace
+
+local function perto(posicao: Vector3): boolean
+	local camera = workspace.CurrentCamera
+	return camera ~= nil and (camera.CFrame.Position - posicao).Magnitude < LONGE
+end
+
+-- A magia tem a cor do cristal do cajado.
+local function tomDe(personagem: Model): Brilhos.Tom
+	local arma = personagem:FindFirstChild("Espada de guarda")
+	local cristal = arma and arma:FindFirstChild("Cristal")
+	local cor = if cristal and cristal:IsA("BasePart") then cristal.Color else Color3.fromRGB(86, 150, 255)
+	return { claro = cor:Lerp(Color3.new(1, 1, 1), 0.75), cor = cor, fundo = cor:Lerp(Color3.new(), 0.45) }
+end
+
+local function cristalDe(personagem: Model): Attachment?
+	local arma = personagem:FindFirstChild("Espada de guarda")
+	local cabo = arma and arma:IsA("Model") and arma.PrimaryPart
+	local ponta = cabo and cabo:FindFirstChild("Cristal")
+	return if ponta and ponta:IsA("Attachment") then ponta else nil
+end
+
+local function saidaDe(personagem: Model): Vector3?
+	local ponta = cristalDe(personagem)
+	if ponta then return ponta.WorldPosition end
+	local raiz = personagem:FindFirstChild("HumanoidRootPart")
+	return if raiz and raiz:IsA("BasePart") then raiz.Position + raiz.CFrame.LookVector * 2 + Vector3.new(0, 1, 0) else nil
+end
+
+local function emissor(pai: Instance, textura: string, cor: ColorSequence, taxa: number): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Texture, e.Color, e.Rate, e.LightEmission, e.LightInfluence = textura, cor, taxa, 1, 0
+	e.Parent = pai
+	return e
+end
+local function degrade(tom: Brilhos.Tom): ColorSequence
+	return ColorSequence.new({
+		ColorSequenceKeypoint.new(0, tom.claro), ColorSequenceKeypoint.new(0.4, tom.cor), ColorSequenceKeypoint.new(1, tom.fundo),
+	})
+end
+
+-- Núcleo claro com halo, luz e, no fogo, chamas que ficam para trás.
+local function criar(tom: Brilhos.Tom, raio: number, fogo: boolean): Part
+	local p = Instance.new("Part")
+	p.Name, p.Shape, p.Material, p.Color = "Magia", Enum.PartType.Ball, Enum.Material.Neon, if fogo then Color3.fromRGB(255, 168, 62) else tom.claro:Lerp(tom.cor, 0.25)
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+	p.Size = Vector3.one * raio * 2
+	local halo = emissor(p, BRILHO, ColorSequence.new(tom.cor), 34)
+	halo.Name, halo.LockedToPart = "Halo", true
+	halo.Lifetime, halo.Speed = NumberRange.new(0.12), NumberRange.new(0)
+	halo.Size, halo.Transparency = NumberSequence.new(raio * 6.5), NumberSequence.new(if fogo then 0.72 else 0.5)
+	local faiscas = emissor(p, FAISCA, degrade(tom), if fogo then 46 else 30)
+	faiscas.Name = "Faiscas"
+	faiscas.Lifetime, faiscas.Speed = NumberRange.new(0.25, 0.55), NumberRange.new(0.5, 3)
+	faiscas.SpreadAngle, faiscas.Size = Vector2.new(180, 180), NumberSequence.new(raio * 1.1, 0)
+	if fogo then
+		-- O miolo é menor que a bola: quem dá o volume são as labaredas em volta.
+		local casca = emissor(p, CHAMA, degrade(tom), 60)
+		casca.Name, casca.LightEmission, casca.LockedToPart, casca.ZOffset = "Casca", 0.85, true, raio
+		casca.Lifetime, casca.Speed, casca.RotSpeed = NumberRange.new(0.18, 0.3), NumberRange.new(0), NumberRange.new(-320, 320)
+		casca.Rotation = NumberRange.new(0, 360)
+		casca.Size, casca.Transparency = NumberSequence.new(raio * 2.4, raio * 3.4), NumberSequence.new(0.35, 1)
+		local chamas = emissor(p, CHAMA, degrade(tom), 70)
+		chamas.Name, chamas.LightEmission = "Chamas", 0.8
+		chamas.Lifetime, chamas.Speed, chamas.RotSpeed = NumberRange.new(0.22, 0.42), NumberRange.new(0.5, 2.5), NumberRange.new(-160, 160)
+		chamas.Rotation, chamas.SpreadAngle = NumberRange.new(0, 360), Vector2.new(180, 180)
+		chamas.Size, chamas.Transparency = NumberSequence.new(raio * 3.6, raio * 0.8), NumberSequence.new(0.15, 1)
+	end
+	local luz = Instance.new("PointLight")
+	luz.Color, luz.Range, luz.Brightness, luz.Parent = tom.cor, if fogo then 22 else 12, if fogo then 1.2 else 2.2, p
+	return p
+end
+
+-- Solta a cauda: some com o núcleo e deixa as últimas partículas morrerem.
+local function apagar(p: Part)
+	p.Transparency = 1
+	for _, d in p:GetDescendants() do
+		if d:IsA("ParticleEmitter") or d:IsA("Light") then (d :: any).Enabled = false end
+	end
+	Debris:AddItem(p, 1)
+end
+
+-- Energia que cresce no cristal até o instante do lançamento. "vale" diz se o golpe continua.
+function Magia.carregar(personagem: Model, nome: string, fim: number, vale: () -> boolean)
+	local ponta = cristalDe(personagem)
+	if not ponta or not perto(ponta.WorldPosition) then return end
+	local fogo = nome == "BolaDeFogo"
+	local tom = if fogo then FOGO else tomDe(personagem)
+	local raio = if fogo then 1.15 elseif nome == "FeiticoForte" then 0.55 else 0.34
+	local p = criar(tom, 0.1, fogo)
+	local halo, chamas, casca = p:FindFirstChild("Halo") :: ParticleEmitter, p:FindFirstChild("Chamas") :: ParticleEmitter?, p:FindFirstChild("Casca") :: ParticleEmitter?
+	-- Fagulhas puxadas para dentro.
+	local puxa = emissor(p, FAISCA, degrade(tom), if nome == "Feitico" then 40 else 90)
+	local volta = raio * 2.6 + 0.8
+	puxa.Shape, puxa.ShapeInOut, puxa.ShapeStyle = Enum.ParticleEmitterShape.Sphere, Enum.ParticleEmitterShapeInOut.Inward, Enum.ParticleEmitterShapeStyle.Surface
+	puxa.LockedToPart = true
+	puxa.Lifetime, puxa.Speed, puxa.Size = NumberRange.new(0.22), NumberRange.new(volta / 0.3), NumberSequence.new(0.12, 0.34)
+	local inicio = workspace:GetServerTimeNow()
+	p.Parent = pasta
+	Efeitos.som(if fogo then "Chama" else "Energia", ponta.WorldPosition, if fogo then 1.15 else 1, if fogo then 0.55 else 0.8)
+	local ligacao: RBXScriptConnection
+	ligacao = RunService.PreRender:Connect(function()
+		local agora = workspace:GetServerTimeNow()
+		if agora >= fim or not vale() or not ponta:IsDescendantOf(workspace) then
+			ligacao:Disconnect()
+			p:Destroy()
+			return
+		end
+		local u = math.clamp((agora - inicio) / math.max(0.05, fim - inicio), 0, 1)
+		local r = raio * (0.15 + 0.85 * u * u) * (1 + 0.06 * math.sin(agora * 40))
+		p.Size = Vector3.one * r * (if fogo then 1.3 else 2)
+		-- A bola de fogo cresce acima do cristal, sem engolir o cajado.
+		p.Position = ponta.WorldPosition + (if fogo then Vector3.new(0, r * 1.1, 0) else Vector3.zero)
+		halo.Size = NumberSequence.new(r * 6.5)
+		if chamas then chamas.Size = NumberSequence.new(r * 3.6, r * 0.8) end
+		if casca then casca.Size, casca.ZOffset = NumberSequence.new(r * 2.4, r * 3.4), r end
+	end)
+end
+
+local function cauda(p: Part, tom: Brilhos.Tom, largura: number, vida: number)
+	for _, eixo in { Vector3.xAxis, Vector3.yAxis } do
+		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+		a.Position, b.Position = eixo * largura, eixo * -largura
+		a.Parent, b.Parent = p, p
+		local fita = Instance.new("Trail")
+		fita.Attachment0, fita.Attachment1, fita.Lifetime, fita.MinLength = a, b, vida, 0.05
+		fita.LightEmission, fita.LightInfluence = 1, 0
+		fita.Color = ColorSequence.new(tom.claro:Lerp(tom.cor, 0.4), tom.fundo)
+		fita.Transparency, fita.WidthScale = NumberSequence.new(0.25, 1), NumberSequence.new(1, 0.1)
+		fita.Parent = p
+	end
+end
+
+local function percorrer(p: Part, de: Vector3, ate: Vector3, tempo: number, arco: number, chegar: () -> ())
+	local inicio = os.clock()
+	local ligacao: RBXScriptConnection
+	local function em(u: number): Vector3
+		return de:Lerp(ate, u) + Vector3.new(0, arco * 4 * u * (1 - u), 0)
+	end
+	p.CFrame = CFrame.lookAt(de, em(0.03))
+	p.Parent = pasta
+	ligacao = RunService.PreRender:Connect(function()
+		local u = math.min(1, (os.clock() - inicio) / tempo)
+		p.CFrame = CFrame.lookAt(em(u), em(u + 0.03))
+		if u < 1 then return end
+		ligacao:Disconnect()
+		chegar()
+	end)
+end
+
+type Voo = { tempo: number, cravar: boolean?, alvo: Model?, forte: boolean? }
+function Magia.lancar(personagem: Model, destino: Vector3, dados: Voo)
+	local saida = saidaDe(personagem)
+	if not saida or not perto(saida) or (destino - saida).Magnitude < 0.3 then return end
+	local tom, forte = tomDe(personagem), dados.forte == true
+	local p = criar(tom, if forte then 0.5 else 0.3, false)
+	cauda(p, tom, if forte then 0.55 else 0.32, 0.22)
+	Brilhos.aneis(saida, tom, if forte then 3.4 else 2, 1)
+	Efeitos.som("Feitico", saida, if forte then 0.8 else 1.1)
+	percorrer(p, saida, destino, math.max(0.05, dados.tempo), 0, function()
+		apagar(p)
+		-- No fim do alcance a magia só se desfaz.
+		if not dados.alvo and not dados.cravar then return end
+		Brilhos.centelhas(destino, tom, if forte then 26 else 14, if forte then 0.75 else 0.5)
+		Brilhos.halo(destino, tom, if forte then 5 else 3, 0.28)
+		Brilhos.lampada(destino, tom.cor, if forte then 16 else 10, 2.4, 0.3)
+		Efeitos.som("Estalo", destino, if forte then 0.8 else 1.1)
+	end)
+end
+
+-- Chamas, fumaça e mancha no chão onde a bola caiu.
+local function explodir(centro: Vector3, raio: number)
+	local meio = centro + Vector3.new(0, 1.2, 0)
+	local base = Instance.new("Part")
+	base.Anchored, base.CanCollide, base.CanTouch, base.CanQuery, base.Transparency = true, false, false, false, 1
+	base.Size, base.Position, base.Parent = Vector3.new(raio * 0.9, 0.4, raio * 0.9), meio, pasta
+	Debris:AddItem(base, 5)
+	local cores = degrade(FOGO)
+	local estouro = emissor(base, CHAMA, cores, 0)
+	estouro.LightEmission, estouro.Brightness = 0.85, 1.6
+	estouro.Lifetime, estouro.Speed, estouro.Drag = NumberRange.new(0.35, 0.75), NumberRange.new(raio * 1.6, raio * 3.4), 4.5
+	estouro.SpreadAngle, estouro.Rotation, estouro.RotSpeed = Vector2.new(180, 180), NumberRange.new(0, 360), NumberRange.new(-120, 120)
+	estouro.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2), NumberSequenceKeypoint.new(0.3, 6.5), NumberSequenceKeypoint.new(1, 1.6) })
+	estouro.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.6, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	estouro:Emit(46)
+	local fumaca = emissor(base, FUMACA, ColorSequence.new(Color3.fromRGB(64, 52, 46)), 0)
+	fumaca.LightEmission, fumaca.LightInfluence = 0, 1
+	fumaca.Lifetime, fumaca.Speed, fumaca.Drag = NumberRange.new(0.9, 1.8), NumberRange.new(5, 12), 2.5
+	fumaca.SpreadAngle, fumaca.Rotation, fumaca.Acceleration = Vector2.new(80, 80), NumberRange.new(0, 360), Vector3.new(0, 4, 0)
+	fumaca.Size, fumaca.Transparency = NumberSequence.new(2.4, 6.5), NumberSequence.new(0.55, 1)
+	fumaca:Emit(16)
+	-- Restos de fogo que queimam um pouco. São só enfeite: o dano já foi dado.
+	local resto = emissor(base, CHAMA, cores, 26)
+	resto.Lifetime, resto.Speed, resto.Rotation = NumberRange.new(0.4, 0.8), NumberRange.new(1, 3), NumberRange.new(0, 360)
+	resto.Size, resto.Transparency = NumberSequence.new(1.5, 0.2), NumberSequence.new(0.35, 1)
+	task.delay(1.1, function() resto.Enabled = false end)
+	local mancha = Instance.new("Part")
+	mancha.Shape, mancha.Material, mancha.Color = Enum.PartType.Cylinder, Enum.Material.Slate, Color3.fromRGB(26, 20, 17)
+	mancha.Anchored, mancha.CanCollide, mancha.CanTouch, mancha.CanQuery, mancha.CastShadow = true, false, false, false, false
+	-- Deitada na inclinação do terreno.
+	local chao = workspace:Raycast(centro + Vector3.new(0, 1.5, 0), Vector3.new(0, -5, 0))
+	local normal = if chao then chao.Normal else Vector3.yAxis
+	local lado = normal:Cross(if math.abs(normal.Z) > 0.9 then Vector3.xAxis else Vector3.zAxis).Unit
+	mancha.Size, mancha.Transparency = Vector3.new(0.06, raio * 0.6, raio * 0.6), 0.5
+	mancha.CFrame = CFrame.fromMatrix((if chao then chao.Position else centro) + normal * 0.04, normal, lado)
+	mancha.Parent = pasta
+	TweenService:Create(mancha, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.8), { Transparency = 1 }):Play()
+	Debris:AddItem(mancha, 3.2)
+	Brilhos.aneis(centro + Vector3.new(0, 0.3, 0), FOGO, raio * 2, 2)
+	Brilhos.centelhas(meio, FOGO, 60, 1.15)
+	Brilhos.halo(meio, FOGO, raio * 1.9, 0.35)
+	Brilhos.lampada(meio, FOGO.cor, 30, 2.6, 0.7)
+	Efeitos.poeira(meio, 12, 1.8)
+	Efeitos.som("Explosao", meio, 1)
+	Efeitos.som("Quebra", meio, 0.6, 0.8)
+	Efeitos.som("AcertoForte", meio, 0.55, 0.9)
+	local camera = workspace.CurrentCamera
+	local longe = if camera then (camera.CFrame.Position - centro).Magnitude else 999
+	if longe < 70 then Efeitos.tremer(0.75 * (1 - longe / 90)) end
+end
+
+function Magia.bola(personagem: Model, centro: Vector3, dados: { tempo: number, raio: number })
+	local saida = saidaDe(personagem)
+	if not saida or not perto(centro) then return end
+	saida += Vector3.new(0, 0.6, 0)
+	local p = criar(FOGO, 1.15, true)
+	p.Size = Vector3.one * 1.5
+	cauda(p, FOGO, 1, 0.3)
+	Efeitos.som("Chama", saida, 0.9)
+	Efeitos.tremer(0.16)
+	percorrer(p, saida, centro + Vector3.new(0, 0.6, 0), dados.tempo, math.min(3.5, (centro - saida).Magnitude * 0.09), function()
+		apagar(p)
+		explodir(centro, dados.raio)
+	end)
+end
+
+return Magia
+]]></ProtectedString>
+					<string name="ScriptGuid">{14ECE4B6-B5B3-4EDA-8E92-4962C2BCB8E7}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Magia</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">0489de19365d67550b48869900013a03</UniqueId>
 				</Properties>
 			</Item>
 		</Item>
@@ -1201956,7 +1203143,7 @@ local C = {
 			moedas = { 15, 30 }, garantia = 60,
 			sorteio = {
 				{ raridade = "Épico", chance = 0.02, repetido = 200, itens = { "machado_chefe" } },
-				{ raridade = "Raro", chance = 0.1, repetido = 60, itens = { "espada_saque", "arco_saque" } },
+				{ raridade = "Raro", chance = 0.1, repetido = 60, itens = { "espada_saque", "arco_saque", "cajado_saque" } },
 				{ raridade = "Comum", chance = 0.5, repetido = 20, itens = { "elmo_remendado", "calcas_couro" } },
 			},
 		},
@@ -1201965,9 +1203152,9 @@ local C = {
 		escondidos = {
 			primeiro = 20, espera = 300, maximo = 3,
 			tipos = {
-				{ nome = "Bronze", chance = 0.8, moedas = { 10, 25 }, item = 0.06, raridade = "Comum", itens = { "sabre_bandido", "arco_caca" } },
-				{ nome = "Prata", chance = 0.17, moedas = { 25, 45 }, item = 0.25, raridade = "Comum", itens = { "sabre_bandido", "arco_caca" } },
-				{ nome = "Ouro", chance = 0.03, moedas = { 60, 100 }, item = 1, raridade = "Raro", itens = { "espada_saque", "arco_saque" } },
+				{ nome = "Bronze", chance = 0.8, moedas = { 10, 25 }, item = 0.06, raridade = "Comum", itens = { "sabre_bandido", "arco_caca", "cajado_andarilho" } },
+				{ nome = "Prata", chance = 0.17, moedas = { 25, 45 }, item = 0.25, raridade = "Comum", itens = { "sabre_bandido", "arco_caca", "cajado_andarilho" } },
+				{ nome = "Ouro", chance = 0.03, moedas = { 60, 100 }, item = 1, raridade = "Raro", itens = { "espada_saque", "arco_saque", "cajado_saque" } },
 			},
 		},
 	},
@@ -1201975,7 +1203162,8 @@ local C = {
 	-- "preferida" é a chance de vir do tipo que o jogador está usando.
 	saques = {
 		chance = { bandido = 0.2, guarda = 0.4 }, garantia = 8, preferida = 0.65,
-		itens = { Espada = "sabre_bandido", Arco = "arco_caca" },
+		ordem = { "Espada", "Arco", "Cajado" },
+		itens = { Espada = "sabre_bandido", Arco = "arco_caca", Cajado = "cajado_andarilho" },
 	},
 	-- O ferreiro junta três armas do mesmo tipo e raridade em uma da raridade seguinte.
 	-- "duracao" é o tempo da cena, em segundos: ele atende uma pessoa por vez.
@@ -1201985,6 +1203173,7 @@ local C = {
 		resultados = {
 			Espada = { Raro = "espada_dobrada", ["Épico"] = "lamina_mestre" },
 			Arco = { Raro = "arco_reforcado", ["Épico"] = "arco_mestre" },
+			Cajado = { Raro = "cajado_reforcado", ["Épico"] = "cajado_mestre" },
 		},
 	},
 	-- Quanto o jogador recebe por uma arma repetida.
@@ -1202036,9 +1203225,11 @@ local C = {
 	habilidades = {},
 	-- Status de partida de cada tipo de arma: raridade Inicial, nível 1.
 	-- Velocidade em golpes por segundo. Fôlego gasto por golpe comum.
+	-- "longe" marca as que atiram: pedem mira e ocupam as duas mãos.
 	armas = {
 		Espada = { dano = 5, velocidade = 1.7, alcance = 5.55, folego = 12 },
-		Arco = { dano = 6, velocidade = 1.1, alcance = 28, folego = 12 },
+		Arco = { dano = 6, velocidade = 1.1, alcance = 28, folego = 12, longe = true },
+		Cajado = { dano = 7, velocidade = 0.95, alcance = 25, folego = 13, longe = true },
 		Machado = { dano = 8, velocidade = 1.1, alcance = 5.55, folego = 16 },
 	},
 	-- Quanto a raridade multiplica os status de partida.
@@ -1202077,11 +1203268,18 @@ local C = {
 		arco_reforcado = { nome = "Arco reforçado", espaco = "arma", tipo = "Arco", raridade = "Raro", nivel = 5, texto = "Mais firme a cada emenda.", ordem = 20 },
 		lamina_mestre = { nome = "Lâmina do mestre", espaco = "arma", tipo = "Espada", raridade = "Épico", nivel = 8, texto = "O melhor trabalho do ferreiro.", ordem = 21 },
 		arco_mestre = { nome = "Arco do mestre", espaco = "arma", tipo = "Arco", raridade = "Épico", nivel = 8, texto = "Canta quando a corda solta.", ordem = 22 },
+		-- Do mago. Um inicial, um que cai dos bandidos, um de baú e dois da forja.
+		cajado_aprendiz = { nome = "Cajado de aprendiz", espaco = "arma", tipo = "Cajado", raridade = "Inicial", nivel = 1, texto = "Um galho, um cristal e boa vontade.", ordem = 23 },
+		cajado_andarilho = { nome = "Cajado de andarilho", espaco = "arma", tipo = "Cajado", raridade = "Comum", nivel = 2, texto = "Também serve de bengala.", ordem = 24 },
+		cajado_saque = { nome = "Cajado do saque", espaco = "arma", tipo = "Cajado", raridade = "Raro", nivel = 5, texto = "O cristal ainda zumbe.", ordem = 25 },
+		cajado_reforcado = { nome = "Cajado reforçado", espaco = "arma", tipo = "Cajado", raridade = "Raro", nivel = 5, texto = "Aço no galho, luz no cristal.", ordem = 26 },
+		cajado_mestre = { nome = "Cajado do mestre", espaco = "arma", tipo = "Cajado", raridade = "Épico", nivel = 8, texto = "O ar treme em volta dele.", ordem = 27 },
 	},
 	-- O que cada carta entrega na primeira entrada.
 	iniciais = {
 		Espada = { arma = "espada_enferrujada", escudo = "escudo_velho" },
 		Arco = { arma = "arco_madeira" },
+		Cajado = { arma = "cajado_aprendiz" },
 	},
 }
 
@@ -1202102,6 +1203300,12 @@ function C.status(id)
 	return if item and item.espaco == "arma" then C.calcular(item.tipo, item.raridade, item.nivel) else nil
 end
 
+-- Arco e cajado: atiram pela mira e não combinam com escudo.
+function C.deLonge(tipo)
+	local arma = C.armas[tipo or ""]
+	return arma ~= nil and arma.longe == true
+end
+
 -- Número com vírgula, como o jogador lê.
 function C.numero(valor)
 	return (string.gsub(tostring(math.round(valor * 10) / 10), "%.", ","))
@@ -1202119,7 +1203323,7 @@ C.efeitos = {
 	RegenExtra = { nome = "Fôlego por segundo", base = 16 },
 	EsquivaExtra = { nome = "Proteção na esquiva", sinal = "+", sufixo = " s" },
 	BloqueioExtra = { nome = "Dano barrado na guarda", sinal = "+" },
-	PesadoExtra = { nome = "Golpe pesado e tiro forte", sinal = "+", sufixo = "%" },
+	PesadoExtra = { nome = "Dano do botão Pesado", sinal = "+", sufixo = "%" },
 	RipostaExtra = { nome = "Dano da riposta", sinal = "+", sufixo = "%" },
 	CriticoForca = { nome = "Força do crítico", base = 50, sinal = "+", sufixo = "%" },
 	ArcoExtra = { nome = "Dano com arco", sinal = "+", sufixo = "%" },
@@ -1202153,17 +1203357,17 @@ local function ligar(a, ...)
 end
 
 no(1, "g1", 1, 1, "Fio afiado", "+8% de dano em cada golpe.", "DanoExtra", 8, "broadsword")
-no(1, "g5", 2, 0, "Mão pesada", "+15% de dano no golpe pesado e no tiro forte.", "PesadoExtra", 15, "Dano")
+no(1, "g5", 2, 0, "Mão pesada", "+15% de dano nos golpes do botão Pesado.", "PesadoExtra", 15, "Dano")
 no(1, "g3", 2, 2, "Ritmo", "+3 de fôlego por segundo.", "RegenExtra", 3, "sword-wound")
 no(1, "g6", 3, 1, "Golpe firme", "+8% de dano em cada golpe.", "DanoExtra", 8, "Espada")
 no(1, "g2", 4, 0, "Precisão", "+4% de chance de crítico.", "CriticoExtra", 4, "archery-target")
-no(1, "g7", 4, 2, "Contra-ataque", "+20% de dano na riposta, o golpe logo depois da defesa. Não vale com arco.", "RipostaExtra", 20, "crossed-swords")
+no(1, "g7", 4, 2, "Contra-ataque", "+20% de dano na riposta, o golpe logo depois da defesa. Não vale com arco nem cajado.", "RipostaExtra", 20, "crossed-swords")
 no(1, "g8", 5, 1, "Sangue quente", "O golpe que derruba um inimigo devolve 6 de vida.", "CuraVitoria", 6, "Vida")
 no(1, "g9", 6, 0, "Olho clínico", "+4% de chance de crítico.", "CriticoExtra", 4, "Crítico")
 no(1, "g10", 6, 2, "Fôlego de guerra", "+15 de fôlego máximo.", "FolegoExtra", 15, "Fôlego", 2)
 no(1, "g11", 7, 1, "Ponto fraco", "O golpe crítico soma mais 25% de dano.", "CriticoForca", 25, "sword-wound", 2)
-no(1, "g12", 8, 0, "Peso do aço", "+25% de dano no golpe pesado e no tiro forte.", "PesadoExtra", 25, "Dano", 2)
-no(1, "g13", 8, 2, "Troco dobrado", "+30% de dano na riposta. Não vale com arco.", "RipostaExtra", 30, "crossed-swords", 2)
+no(1, "g12", 8, 0, "Peso do aço", "+25% de dano nos golpes do botão Pesado.", "PesadoExtra", 25, "Dano", 2)
+no(1, "g13", 8, 2, "Troco dobrado", "+30% de dano na riposta. Não vale com arco nem cajado.", "RipostaExtra", 30, "crossed-swords", 2)
 no(1, "g4", 9, 1, "Aço real", "+25% de dano em cada golpe.", "DanoExtra", 25, "crown", 3)
 
 no(2, "d1", 1, 4, "Couraça", "Reduz em 2 o dano recebido.", "Armadura", 2, "checked-shield")
@@ -1202173,7 +1203377,7 @@ no(2, "d6", 3, 4, "Casca grossa", "+15 de vida máxima.", "Vida", 15, "Vida")
 no(2, "d3", 4, 3, "Aparo", "Reduz em 2 o dano na guarda.", "BloqueioExtra", 2, "crossed-swords")
 no(2, "d7", 4, 5, "Respiração calma", "+3 de fôlego por segundo.", "RegenExtra", 3, "Fôlego")
 no(2, "d8", 5, 4, "Juramento", "O golpe que derruba um inimigo devolve 8 de vida.", "CuraVitoria", 8, "gem-pendant")
-no(2, "d9", 6, 3, "Aparo limpo", "O aparo perfeito devolve 10 a mais de fôlego. Não vale com arco.", "AparoFolego", 10, "Escudo")
+no(2, "d9", 6, 3, "Aparo limpo", "O aparo perfeito devolve 10 a mais de fôlego. Não vale com arco nem cajado.", "AparoFolego", 10, "Escudo")
 no(2, "d10", 6, 5, "Fôlego de pedra", "+15 de fôlego máximo.", "FolegoExtra", 15, "Fôlego", 2)
 no(2, "d11", 7, 4, "Coração de carvalho", "+25 de vida máxima.", "Vida", 25, "heart-bottle", 2)
 no(2, "d12", 8, 3, "Muralha", "Reduz em mais 2 o dano na guarda.", "BloqueioExtra", 2, "castle", 2)
@@ -1202247,6 +1203451,7 @@ C.classes = {
 		id = "guerreiro", nome = "Guerreiro", arma = "Espada", bonus = { Vida = 10 }, vantagem = "+10 de vida máxima",
 		golpe = {
 			nome = "Investida", curto = "Investida", texto = "Avança com o escudo e derruba quem estiver na frente.",
+			falta = "A investida pede uma arma de perto",
 			espera = 12, folego = 20, forca = 2.4, avanco = { 11, 7, 4 }, raio = 7.5, queda = 1.9,
 		},
 	},
@@ -1202254,7 +1203459,16 @@ C.classes = {
 		id = "arqueiro", nome = "Arqueiro", arma = "Arco", bonus = { ArcoExtra = 5 }, vantagem = "+5% de dano com arco",
 		golpe = {
 			nome = "Chuva de flechas", curto = "Chuva", texto = "Cobre uma área de flechas por quase dois segundos.",
+			falta = "A chuva de flechas pede um arco",
 			espera = 14, folego = 20, forca = 0.6, raio = 8, demora = 0.8, ondas = 5, intervalo = 0.35,
+		},
+	},
+	{
+		id = "mago", nome = "Mago", arma = "Cajado", bonus = { RegenExtra = 2 }, vantagem = "+2 de fôlego por segundo",
+		golpe = {
+			nome = "Bola de fogo", curto = "Fogo", texto = "Explode e fere todos em volta de onde cai.",
+			falta = "A bola de fogo pede um cajado",
+			espera = 12, folego = 20, forca = 2.6, raio = 7.5,
 		},
 	},
 }
@@ -1202266,7 +1203480,8 @@ end
 -- O guerreiro luta com qualquer arma de perto.
 function C.serveNaClasse(id, tipo)
 	if id == "arqueiro" then return tipo == "Arco" end
-	return id == "guerreiro" and tipo ~= nil and tipo ~= "Arco"
+	if id == "mago" then return tipo == "Cajado" end
+	return id == "guerreiro" and tipo ~= nil and not C.deLonge(tipo)
 end
 
 -- Aparência: só visual, de graça e sem limite de trocas. "avatar" mantém o que a pessoa já usa no Roblox.
@@ -1205023,6 +1206238,7 @@ local RAIO_DO_ENCONTRO = 14
 local DISTANCIA_ESQUIVA = 5.4
 local DISTANCIA_ROLAMENTO = 8.2
 local VELOCIDADE_DA_FLECHA = 105
+local VELOCIDADE_DA_MAGIA, VELOCIDADE_DA_BOLA = 78, 52
 -- Folga entre a linha da mira e o meio do corpo do inimigo.
 local FOLGA_DA_MIRA, FOLGA_DO_CHEFE = 1.7, 2.4
 local DISTANCIA_DE_COMBATE = 4.1
@@ -1205044,8 +1206260,12 @@ local PESADO = { nome = "Pesado", contato = 0.56, duracao = 1.07, forca = 2 }
 local RIPOSTA = { nome = "Riposta", contato = 0.16, duracao = 0.51, forca = 1.6 }
 local TIRO = { nome = "Disparo", contato = 0.42, duracao = 0.79, forca = 1 }
 local TIRO_FORTE = { nome = "Disparo", contato = 0.75, duracao = 1.22, forca = 1.5 }
+-- Magias do cajado.
+local FEITICO = { nome = "Feitico", contato = 0.38, duracao = 0.84, forca = 1 }
+local FEITICO_FORTE = { nome = "FeiticoForte", contato = 0.72, duracao = 1.26, forca = 1.5 }
 -- Golpes especiais das classes. Dano, área e espera ficam em Catalogo.classes.
 local INVESTIDA = { nome = "Investida", contato = 0.42, duracao = 0.95 }
+local BOLA = { nome = "BolaDeFogo", contato = 0.72, duracao = 1.25 }
 local CHUVA = { nome = "Chuva", contato = 0.62, duracao = 1.1 }
 -- Tempo médio de um golpe comum no ritmo de referência.
 local MEDIA_COMBO = (COMBO[1].duracao + COMBO[2].duracao + COMBO[3].duracao) / #COMBO
@@ -1205334,7 +1206554,7 @@ function Combate.iniciar(
 		return zona, alvo
 	end
 
-	-- De onde sai a flecha e para onde vai. Consome a mira pedida pelo cliente.
+	-- De onde sai a flecha ou a magia e para onde vai. Consome a mira pedida pelo cliente.
 	local function linhaDeTiro(estado: Lutador, corpo: BasePart): (Vector3, Vector3)
 		local saida, olhar = corpo.Position + Vector3.new(0, 0.7, 0), corpo.CFrame.LookVector
 		local direcao = (olhar - Vector3.new(0, 0.08, 0)).Unit
@@ -1205622,7 +1206842,7 @@ function Combate.iniciar(
 		-- A bênção da fonte do santuário soma enquanto durar.
 		local bencao = if workspace:GetServerTimeNow() < bonus(jogador, "AbencoadoAte") then Catalogo.lugares.fonte.dano else 0
 		local extra = bonus(jogador, "DanoExtra") + bencao
-		if golpe == PESADO or golpe == TIRO_FORTE then extra += bonus(jogador, "PesadoExtra") end
+		if golpe == PESADO or golpe == TIRO_FORTE or golpe == FEITICO_FORTE then extra += bonus(jogador, "PesadoExtra") end
 		if golpe == RIPOSTA then extra += bonus(jogador, "RipostaExtra") end
 		if arco then extra += bonus(jogador, "ArcoExtra") end
 		local dano = status.dano * golpe.forca * (1 + extra / 100)
@@ -1205655,7 +1206875,7 @@ function Combate.iniciar(
 			}
 		end
 		local pesado = golpe == PESADO or golpe == RIPOSTA
-		local forte = pesado or golpe == TIRO_FORTE or golpe.nome == "Martelo" or golpe.nome == "Investida"
+		local forte = pesado or golpe == TIRO_FORTE or golpe == FEITICO_FORTE or golpe.nome == "Martelo" or golpe.nome == "Investida" or golpe.nome == BOLA.nome
 		if atual.humanoide.Health > 0 and not rendeu then
 			-- O golpe pesado e a riposta interrompem o ataque rápido. O forte continua.
 			if pesado and atual.atacando and not atual.golpeForte then
@@ -1205770,12 +1206990,14 @@ function Combate.iniciar(
 		local status = Catalogo.status(item)
 		if not status then return end
 		local arco = arma == "Arco"
-		local riposta = pedido == "Atacar" and agora < estado.ripostaAte and not arco
+		-- Arco e cajado atiram pela mira. Só o arco ganha os bônus de arco.
+		local longe = Catalogo.deLonge(arma)
+		local riposta = pedido == "Atacar" and agora < estado.ripostaAte and not longe
 		local classe = Catalogo.classe(jogador:GetAttribute("Classe"))
 		if pedido == "Especial" then
 			if not classe then return end
 			if not Catalogo.serveNaClasse(classe.id, arma) then
-				controle:FireClient(jogador, if classe.id == "arqueiro" then "A chuva de flechas pede um arco" else "A investida pede uma arma de perto")
+				controle:FireClient(jogador, classe.golpe.falta)
 				return
 			end
 			if agora < (especiais[jogador] or 0) then return end
@@ -1205812,7 +1207034,7 @@ function Combate.iniciar(
 
 		estado.ripostaAte = 0
 		estado.guardaAte = 0
-		if pedido ~= "Atacar" or arco or riposta then estado.combo = 0 end
+		if pedido ~= "Atacar" or longe or riposta then estado.combo = 0 end
 		if pedido == "Defender" then
 			estado.guardaAte = agora + GUARDA
 			estado.aparou = false
@@ -1205861,9 +1207083,12 @@ function Combate.iniciar(
 				end, { percurso = avanco or direcao * 0.3, frente = direcao, tempo = INVESTIDA.contato - 0.06 })
 			else
 				estado.mira = pontoValido(direcaoPedida, raiz.Position)
-				estado.proximaAcao = agora + CHUVA.duracao
-				local golpe = { nome = CHUVA.nome, forca = regra.forca }
-				animar(estado.personagem, "Disparo", CHUVA.contato, CHUVA.duracao, function()
+				-- Chuva de flechas ou bola de fogo: o centro sai da mesma mira.
+				local bola = classe.id == "mago"
+				local marcos = if bola then BOLA else CHUVA
+				estado.proximaAcao = agora + marcos.duracao
+				local golpe = { nome = marcos.nome, forca = regra.forca }
+				animar(estado.personagem, if bola then BOLA.nome else "Disparo", marcos.contato, marcos.duracao, function()
 					local corpo = lutando()
 					if not corpo then return end
 					local saida, direcao = linhaDeTiro(estado, corpo)
@@ -1205875,7 +1207100,7 @@ function Combate.iniciar(
 						if outra.inimigo then table.insert(corpos, outra.inimigo.modelo) end
 					end
 					local filtro = parametros(corpos)
-					-- Companheiro ou outro inimigo no caminho não tapa: as flechas vão por cima.
+					-- Companheiro ou outro inimigo no caminho não tapa: o golpe passa por cima.
 					if alvo and not workspace:Raycast(saida, alvo.raiz.Position - saida, filtro) then
 						centro = alvo.raiz.Position
 					else
@@ -1205899,6 +1207124,19 @@ function Combate.iniciar(
 							break
 						end
 					end
+					if bola then
+						local tempo = math.max(0.15, (centro - saida).Magnitude / VELOCIDADE_DA_BOLA)
+						controle:FireAllClients("BolaDeFogo", estado.personagem, centro, { tempo = tempo, raio = regra.raio })
+						if not valeu then return end
+						task.delay(tempo, function()
+							local agoraCorpo = lutando()
+							if not agoraCorpo then return end
+							for _, ferido in naArea(jogador, agoraCorpo.Position, centro + Vector3.new(0, 3, 0), regra.raio, 6) do
+								ferir(jogador, estado, status, golpe, false, ferido.zona, ferido.atual, centro, true)
+							end
+						end)
+						return
+					end
 					controle:FireAllClients("Chuva", estado.personagem, centro, {
 						raio = regra.raio, demora = regra.demora, ondas = regra.ondas, intervalo = regra.intervalo,
 					})
@@ -1205912,22 +1207150,24 @@ function Combate.iniciar(
 							end
 						end)
 					end
-				end, { alto = true })
+				end, { alto = not bola })
 			end
 		else
 			local golpe = PESADO
 			if arco then
 				golpe = if pedido == "Pesado" then TIRO_FORTE else TIRO
+			elseif longe then
+				golpe = if pedido == "Pesado" then FEITICO_FORTE else FEITICO
 			elseif riposta then
 				golpe = RIPOSTA
 			elseif pedido == "Atacar" then
 				estado.combo = if agora <= estado.proximaAcao + JANELA_COMBO then estado.combo % #COMBO + 1 else 1
 				golpe = COMBO[estado.combo]
 			end
-			if arco then estado.mira = pontoValido(direcaoPedida, raiz.Position) end
-			local ritmo = 1 / (status.velocidade * (if arco then TIRO.duracao else MEDIA_COMBO))
+			if longe then estado.mira = pontoValido(direcaoPedida, raiz.Position) end
+			local ritmo = 1 / (status.velocidade * (if arco then TIRO.duracao elseif longe then FEITICO.duracao else MEDIA_COMBO))
 			local alcance = status.alcance
-			local cone = if arco then 0.89 elseif golpe.nome == "Martelo" or golpe == PESADO then 0.78 else 0.41
+			local cone = if longe then 0.89 elseif golpe.nome == "Martelo" or golpe == PESADO then 0.78 else 0.41
 			estado.proximaAcao = agora + golpe.duracao * ritmo
 			local function lutando(): BasePart?
 				local _, raizContato = vivo(jogador.Character)
@@ -1205949,16 +1207189,16 @@ function Combate.iniciar(
 			animar(estado.personagem, golpe.nome, golpe.contato * ritmo, golpe.duracao * ritmo, function()
 				local raizContato = lutando()
 				if not raizContato then return end
-				if not arco then
+				if not longe then
 					if aoAlcance(raizContato) then acertar(raizContato) end
 					return
 				end
-				-- A flecha sempre sai. Só causa dano se o alvo era válido no disparo e segue vivo na chegada.
+				-- A flecha ou a magia sempre sai. Só causa dano se o alvo era válido no disparo e segue vivo na chegada.
 				local saida, direcao = linhaDeTiro(estado, raizContato)
 				zona, atual = naMira(jogador, saida, direcao, alcance)
 				local noAlvo = zona ~= nil and atual ~= nil and emCombate(zona, raizContato.Position, zona.raio)
 					and emCombate(zona, atual.raiz.Position, zona.raio + 1) and emVista(raizContato, atual.raiz)
-				local destino = saida + direcao * 90
+				local destino = saida + direcao * (if arco then 90 else alcance + 15)
 				local cravar = false
 				if noAlvo and atual then
 					destino = atual.raiz.Position + Vector3.new(0, 0.5, 0)
@@ -1205974,9 +1207214,10 @@ function Combate.iniciar(
 						end
 					end
 				end
-				local tempo = (destino - saida).Magnitude / VELOCIDADE_DA_FLECHA
+				local tempo = (destino - saida).Magnitude / (if arco then VELOCIDADE_DA_FLECHA else VELOCIDADE_DA_MAGIA)
 				controle:FireAllClients("Flecha", estado.personagem, destino, {
 					tempo = tempo, cravar = cravar, alvo = if noAlvo and atual then atual.modelo else nil,
+					magia = not arco, forte = golpe == FEITICO_FORTE,
 				})
 				if noAlvo and atual then
 					task.delay(tempo, function()
@@ -1206028,8 +1207269,8 @@ function Combate.iniciar(
 
 		local dano = math.max(1, math.round(ataque.dano * Catalogo.inimigos[zona.tipo].forca) - (if lerDefesa then lerDefesa(alvo) else 0))
 		local bloqueou = agora < estado.guardaAte and deFrente(raiz, atual.raiz.Position)
-		local arco = alvo:GetAttribute("Arma") == "Arco"
-		if bloqueou and not estado.aparou and not ataque.forte and not arco and agora - (estado.guardaAte - GUARDA) <= APARO then
+		local longe = Catalogo.deLonge(alvo:GetAttribute("Arma"))
+		if bloqueou and not estado.aparou and not ataque.forte and not longe and agora - (estado.guardaAte - GUARDA) <= APARO then
 			-- Aparo no tempo certo: sem dano, devolve o fôlego da guarda e abre a riposta.
 			-- Só o primeiro golpe de cada guarda conta como aparo. Os seguintes são bloqueio comum.
 			estado.aparou = true
@@ -1206051,7 +1207292,7 @@ function Combate.iniciar(
 			if ataque.forte then
 				estado.guardaAte = 0
 				estado.proximaAcao = agora + 0.5
-			elseif not arco then
+			elseif not longe then
 				estado.ripostaAte = math.max(estado.ripostaAte, agora + 0.8)
 				estado.proximaAcao = agora + 0.09
 			end
@@ -1206711,8 +1207952,14 @@ function Missao.sortearSaque(perfil: Perfil, inimigo: string, sortear: () -> num
 	end
 	perfil.semSaque = 0
 	local arma = perfil.equipamentos.arma and Catalogo.itens[perfil.equipamentos.arma]
-	local tipo = if arma and arma.tipo == "Arco" then "Arco" else "Espada"
-	if sortear() >= SAQUES.preferida then tipo = if tipo == "Arco" then "Espada" else "Arco" end
+	local tipo = if arma and SAQUES.itens[arma.tipo] then arma.tipo else "Espada"
+	if sortear() >= SAQUES.preferida then
+		local outros = {}
+		for _, outro in SAQUES.ordem do
+			if outro ~= tipo then table.insert(outros, outro) end
+		end
+		tipo = outros[math.min(#outros, 1 + math.floor(sortear() * #outros))]
+	end
 	local id = SAQUES.itens[tipo]
 	perfil.inventario[id] = (perfil.inventario[id] or 0) + 1
 	return id
@@ -1207110,14 +1208357,14 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		else
 			local arma = slots.arma and Catalogo.itens[slots.arma]
 			if item.espaco == "escudo" then
-				if arma and arma.tipo == "Arco" then return end
+				if arma and Catalogo.deLonge(arma.tipo) then return end
 				if acao == "Retirar" and slots.escudo ~= id then return end
 				slots.escudo = if acao == "Equipar" then id else nil
 			elseif item.espaco == "arma" then
 				-- Sempre há uma arma em uso. Para mudar, basta equipar outra.
 				if acao ~= "Equipar" then return end
-				-- O arco ocupa as duas mãos e guarda o escudo.
-				if item.tipo == "Arco" then slots.escudo = nil end
+				-- Arco e cajado ocupam as duas mãos e guardam o escudo.
+				if Catalogo.deLonge(item.tipo) then slots.escudo = nil end
 				slots.arma = id
 			else
 				return
@@ -1207492,6 +1208739,7 @@ return E
 					<ProtectedString name="Source"><![CDATA[--!strict
 -- Oficina da Vigília. Cada detalhe segue um único membro, sem unir articulações.
 local Aparencia = require(game:GetService("ReplicatedStorage"):WaitForChild("Aparencia"))
+local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 local Trajes = {}
 type Papel = "Jogador" | "Cavaleiro" | "Comerciante" | "Habitante"
 local v, cf, rgb = Vector3.new, CFrame.new, Color3.fromRGB
@@ -1207836,6 +1209084,22 @@ local acabamentos: { [string]: Acabamento } = {
 		Braco = { rgb(92,52,34), madeira }, Punho = { rgb(58,38,30), madeira },
 		Couro = { rgb(44,74,118), Enum.Material.Leather }, Ferragem = { rgb(176,188,204), metal },
 	},
+	cajado_andarilho = {
+		Haste = { rgb(122,98,70), madeira }, Cabo = { rgb(84,92,62), pano },
+		Ferragem = { rgb(104,84,62), metal }, Cristal = { rgb(104,222,176), Enum.Material.Glass },
+	},
+	cajado_saque = {
+		Haste = { rgb(62,42,34), madeira }, Cabo = { rgb(38,50,78), Enum.Material.Leather },
+		Ferragem = { rgb(150,160,172), metal }, Cristal = { rgb(255,128,64), Enum.Material.Glass },
+	},
+	cajado_reforcado = {
+		Haste = { rgb(88,52,36), madeira }, Cabo = { rgb(44,74,118), Enum.Material.Leather },
+		Ferragem = { rgb(176,188,204), metal }, Cristal = { rgb(74,206,255), Enum.Material.Glass },
+	},
+	cajado_mestre = {
+		Haste = { rgb(50,34,46), madeira }, Cabo = { rgb(112,40,120), Enum.Material.Leather },
+		Ferragem = { rgb(226,172,78), metal }, Cristal = { rgb(186,92,255), Enum.Material.Neon },
+	},
 	arco_mestre = {
 		Braco = { rgb(48,32,44), madeira }, Punho = { rgb(38,26,34), madeira },
 		Couro = { rgb(112,40,120), Enum.Material.Leather }, Ferragem = { rgb(226,172,78), metal },
@@ -1207870,6 +1209134,9 @@ local function acabar(modelo: Model, item: string?)
 	for _, parte in modelo:GetDescendants() do
 		local a = parte:IsA("MeshPart") and pecas[parte:GetAttribute("Peca") or parte.Name]
 		if a then parte.Color, parte.Material, parte.Reflectance = a[1], a[2], 0 end
+		-- A luz do cristal acompanha a cor dele.
+		local luz = a and parte.Name == "Cristal" and parte:FindFirstChildOfClass("PointLight")
+		if luz then luz.Color = a[1] end
 	end
 end
 
@@ -1207952,8 +1209219,13 @@ local function rechear(arma: Model, cabo: BasePart, tipo: string, item: string?,
 		for _, parte in (armas:FindFirstChild(molde) :: Instance):GetChildren() do
 			colocar(arma, molde, parte.Name, cabo, cf())
 		end
-		ponto("Base", cabo, laminas[molde][1])
-		ponto("Ponta", cabo, laminas[molde][2])
+		if tipo == "Cajado" then
+			-- Daqui sai a magia. Sem lâmina, não há rastro de corte.
+			ponto("Cristal", cabo, v(0,3.08,0))
+		else
+			ponto("Base", cabo, laminas[molde][1])
+			ponto("Ponta", cabo, laminas[molde][2])
+		end
 	end
 	acabar(arma, item)
 end
@@ -1207971,6 +1209243,7 @@ local function guardar(modelo: Model, tipo: string, escudo: boolean, item: strin
 	local carregando = modelo:FindFirstChild("Carga nas costas") ~= nil
 	local pose = if carregando and tipo ~= "Adaga" then cf(-1.2,-.9,-.35)*giro(128,0,0)
 		elseif tipo == "Arco" then plano*giro(0,0,32)*giro(0,90,0)
+		elseif tipo == "Cajado" then plano*cf(-.1,-.35,.05)*giro(0,0,-32)
 		elseif tipo == "Adaga" then plano*cf(.75,-1,.05)*giro(0,0,98)
 		else plano*cf(1,1,0)*giro(0,0,145)
 	local arma = Instance.new("Model")
@@ -1207979,7 +1209252,7 @@ local function guardar(modelo: Model, tipo: string, escudo: boolean, item: strin
 	cabo.Transparency = 1
 	rechear(arma,cabo,tipo,item,modelo.Name)
 	arma.Parent = guardadas
-	if escudo and tipo ~= "Arco" and not carregando then
+	if escudo and not Catalogo.deLonge(tipo) and not carregando then
 		local placa = Instance.new("Model")
 		placa.Name = "Escudo"
 		local folga = if tipo == "Machado" then .5 elseif tipo == "Adaga" then .16 else .3
@@ -1208034,7 +1209307,7 @@ end
 
 -- Sem as peças, usa o acabamento original das malhas, como no cavaleiro da vila.
 function Trajes.equipar(modelo: Model, arma: string, escudo: boolean, itemArma: string?, itemEscudo: string?): Motor6D?
-	if arma~="Espada" and arma~="Adaga" and arma~="Machado" and arma~="Arco" then return nil end
+	if arma~="Espada" and arma~="Adaga" and arma~="Machado" and arma~="Arco" and arma~="Cajado" then return nil end
 	-- ModoArma: "Costas" guarda tudo, "Nenhuma" tira de vista (dormindo) e vazio deixa na mão.
 	local modo = modelo:GetAttribute("ModoArma")
 	local guardadas = modelo:FindFirstChild("Armas guardadas")
@@ -1208051,12 +1209324,12 @@ function Trajes.equipar(modelo: Model, arma: string, escudo: boolean, itemArma: 
 	local braco = membro(modelo,"LeftLowerArm","Left Arm")
 	if anterior then
 		local junta = anterior:FindFirstChildWhichIsA("WeldConstraint",true)
-		if not escudo or arma=="Arco" or not junta or junta.Part0~=braco or anterior:GetAttribute("Item")~=itemEscudo then
+		if not escudo or Catalogo.deLonge(arma) or not junta or junta.Part0~=braco or anterior:GetAttribute("Item")~=itemEscudo then
 			anterior:Destroy()
 			anterior = nil
 		end
 	end
-	if escudo and arma~="Arco" and not anterior then escudoDaCosta(modelo,itemEscudo) end
+	if escudo and not Catalogo.deLonge(arma) and not anterior then escudoDaCosta(modelo,itemEscudo) end
 	return montar(modelo,arma,itemArma)
 end
 
@@ -1217239,6 +1218512,640 @@ return Racas
 							<int64 name="SourceAssetId">-1</int64>
 							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 							<UniqueId name="UniqueId">585a9523a76f32ba0b47ef9800015faf</UniqueId>
+						</Properties>
+					</Item>
+				</Item>
+				<Item class="Model" referent="RBXD683ABBEAD564AFD8E7618281DB70120">
+					<Properties>
+						<Content name="ExplorerIconContent">
+							<null></null>
+						</Content>
+						<token name="LevelOfDetail">0</token>
+						<CoordinateFrame name="ModelMeshCFrame">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<SharedString name="ModelMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<Vector3 name="ModelMeshSize">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<token name="ModelStreamingMode">0</token>
+						<bool name="NeedsPivotMigration">false</bool>
+						<Ref name="PrimaryPart">null</Ref>
+						<float name="ScaleFactor">1</float>
+						<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<SharedString name="SlimNormalizationData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">Cajado</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">0489de19365d67550b48869900013a02</UniqueId>
+					</Properties>
+					<Item class="MeshPart" referent="RBX8063A02D0F1342F1B0E3B9CC1E7D9BA8">
+						<Properties>
+							<bool name="DoubleSided">false</bool>
+							<bool name="HasJointOffset">false</bool>
+							<bool name="HasSkinnedMesh">false</bool>
+							<Vector3 name="InitialSize">
+								<X>0.158791885</X>
+								<Y>0.347199976</Y>
+								<Z>0.152626038</Z>
+							</Vector3>
+							<Vector3 name="JointOffset">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<Content name="MeshContent">
+								<uri>rbxassetid://134989195534547</uri>
+							</Content>
+							<BinaryString name="PhysicsData"></BinaryString>
+							<token name="RenderFidelity">0</token>
+							<Content name="TextureContent">
+								<null></null>
+							</Content>
+							<int name="VertexCount">0</int>
+							<SharedString name="AeroMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<token name="FluidFidelityInternal">0</token>
+							<bool name="InertiaMigrated">false</bool>
+							<SharedString name="PhysicalConfigData">06n4BYmBt+9OAr+seMIEow==</SharedString>
+							<Vector3 name="UnscaledCofm">
+								<X>0.00940030068</X>
+								<Y>-0.0161132123</Y>
+								<Z>-0.000257120497</Z>
+							</Vector3>
+							<Vector3 name="UnscaledVolInertiaDiags">
+								<X>1.31169627e-05</X>
+								<Y>4.17124011e-06</Y>
+								<Z>1.3119482e-05</Z>
+							</Vector3>
+							<Vector3 name="UnscaledVolInertiaOffDiags">
+								<X>3.02556147e-10</X>
+								<Y>9.12295413e-14</Y>
+								<Z>1.52809709e-11</Z>
+							</Vector3>
+							<float name="UnscaledVolume">0.00247838371</float>
+							<bool name="Anchored">false</bool>
+							<bool name="AudioCanCollide">true</bool>
+							<float name="BackParamA">-0.5</float>
+							<float name="BackParamB">0.5</float>
+							<token name="BackSurface">0</token>
+							<token name="BackSurfaceInput">0</token>
+							<float name="BottomParamA">-0.5</float>
+							<float name="BottomParamB">0.5</float>
+							<token name="BottomSurface">0</token>
+							<token name="BottomSurfaceInput">0</token>
+							<CoordinateFrame name="CFrame">
+								<X>0.0335999988</X>
+								<Y>3.07999992</Y>
+								<Z>-0.000899999985</Z>
+								<R00>-1</R00>
+								<R01>0</R01>
+								<R02>-8.74227766e-08</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>8.74227766e-08</R20>
+								<R21>0</R21>
+								<R22>-1</R22>
+							</CoordinateFrame>
+							<bool name="CanCollide">false</bool>
+							<bool name="CanQuery">false</bool>
+							<bool name="CanTouch">false</bool>
+							<bool name="CastShadow">true</bool>
+							<string name="CollisionGroup">Default</string>
+							<int name="CollisionGroupId">0</int>
+							<Color3uint8 name="Color3uint8">4283864831</Color3uint8>
+							<PhysicalProperties name="CustomPhysicalProperties">
+								<CustomPhysics>false</CustomPhysics>
+							</PhysicalProperties>
+							<bool name="EnableFluidForces">true</bool>
+							<float name="FrontParamA">-0.5</float>
+							<float name="FrontParamB">0.5</float>
+							<token name="FrontSurface">0</token>
+							<token name="FrontSurfaceInput">0</token>
+							<float name="LeftParamA">-0.5</float>
+							<float name="LeftParamB">0.5</float>
+							<token name="LeftSurface">0</token>
+							<token name="LeftSurfaceInput">0</token>
+							<bool name="Locked">false</bool>
+							<bool name="Massless">true</bool>
+							<token name="Material">1568</token>
+							<string name="MaterialVariantSerialized"></string>
+							<CoordinateFrame name="PivotOffset">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+								<R00>1</R00>
+								<R01>0</R01>
+								<R02>0</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>0</R20>
+								<R21>0</R21>
+								<R22>1</R22>
+							</CoordinateFrame>
+							<float name="Reflectance">0</float>
+							<float name="RightParamA">-0.5</float>
+							<float name="RightParamB">0.5</float>
+							<token name="RightSurface">0</token>
+							<token name="RightSurfaceInput">0</token>
+							<int name="RootPriority">0</int>
+							<Vector3 name="RotVelocity">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<float name="TopParamA">-0.5</float>
+							<float name="TopParamB">0.5</float>
+							<token name="TopSurface">0</token>
+							<token name="TopSurfaceInput">0</token>
+							<float name="Transparency">0</float>
+							<Vector3 name="Velocity">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<Vector3 name="size">
+								<X>0.567113876</X>
+								<Y>1.23999989</Y>
+								<Z>0.545093</Z>
+							</Vector3>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">0489de19365d67550b488699000139f7</UniqueId>
+							<string name="Name">Cristal</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">0489de19365d67550b488699000139fd</UniqueId>
+						</Properties>
+						<Item class="PointLight" referent="RBXF087B587852F448882C6E645B289A87B">
+							<Properties>
+								<float name="Range">7</float>
+								<float name="Brightness">1.10000002</float>
+								<Color3 name="Color">
+									<R>0.337254912</R>
+									<G>0.588235319</G>
+									<B>1</B>
+								</Color3>
+								<bool name="Enabled">true</bool>
+								<bool name="Shadows">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">PointLight</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">0489de19365d67550b48869900013a01</UniqueId>
+							</Properties>
+						</Item>
+					</Item>
+					<Item class="MeshPart" referent="RBX46341D5C96CA4ED5B321D4BD0AABCA8A">
+						<Properties>
+							<bool name="DoubleSided">false</bool>
+							<bool name="HasJointOffset">false</bool>
+							<bool name="HasSkinnedMesh">false</bool>
+							<Vector3 name="InitialSize">
+								<X>0.283017337</X>
+								<Y>1.76270747</Y>
+								<Z>0.278425753</Z>
+							</Vector3>
+							<Vector3 name="JointOffset">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<Content name="MeshContent">
+								<uri>rbxassetid://100113368246547</uri>
+							</Content>
+							<BinaryString name="PhysicsData"></BinaryString>
+							<token name="RenderFidelity">0</token>
+							<Content name="TextureContent">
+								<null></null>
+							</Content>
+							<int name="VertexCount">0</int>
+							<SharedString name="AeroMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<token name="FluidFidelityInternal">0</token>
+							<bool name="InertiaMigrated">false</bool>
+							<SharedString name="PhysicalConfigData">3Yr5cR4bsGGT8/Ff1uejSg==</SharedString>
+							<Vector3 name="UnscaledCofm">
+								<X>-0.0106021632</X>
+								<Y>0.164383277</Y>
+								<Z>0.0110835424</Z>
+							</Vector3>
+							<Vector3 name="UnscaledVolInertiaDiags">
+								<X>0.00146856811</X>
+								<Y>3.09512434e-05</Y>
+								<Z>0.0014687113</Z>
+							</Vector3>
+							<Vector3 name="UnscaledVolInertiaOffDiags">
+								<X>1.00182581e-06</X>
+								<Y>1.28198835e-07</Y>
+								<Z>-3.23357222e-06</Z>
+							</Vector3>
+							<float name="UnscaledVolume">0.00744110113</float>
+							<bool name="Anchored">false</bool>
+							<bool name="AudioCanCollide">true</bool>
+							<float name="BackParamA">-0.5</float>
+							<float name="BackParamB">0.5</float>
+							<token name="BackSurface">0</token>
+							<token name="BackSurfaceInput">0</token>
+							<float name="BottomParamA">-0.5</float>
+							<float name="BottomParamB">0.5</float>
+							<token name="BottomSurface">0</token>
+							<token name="BottomSurfaceInput">0</token>
+							<CoordinateFrame name="CFrame">
+								<X>-0.0370000005</X>
+								<Y>0.718299985</Y>
+								<Z>0.0399999991</Z>
+								<R00>-1</R00>
+								<R01>0</R01>
+								<R02>-8.74227766e-08</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>8.74227766e-08</R20>
+								<R21>0</R21>
+								<R22>-1</R22>
+							</CoordinateFrame>
+							<bool name="CanCollide">false</bool>
+							<bool name="CanQuery">false</bool>
+							<bool name="CanTouch">false</bool>
+							<bool name="CastShadow">true</bool>
+							<string name="CollisionGroup">Default</string>
+							<int name="CollisionGroupId">0</int>
+							<Color3uint8 name="Color3uint8">4285024302</Color3uint8>
+							<PhysicalProperties name="CustomPhysicalProperties">
+								<CustomPhysics>false</CustomPhysics>
+							</PhysicalProperties>
+							<bool name="EnableFluidForces">true</bool>
+							<float name="FrontParamA">-0.5</float>
+							<float name="FrontParamB">0.5</float>
+							<token name="FrontSurface">0</token>
+							<token name="FrontSurfaceInput">0</token>
+							<float name="LeftParamA">-0.5</float>
+							<float name="LeftParamB">0.5</float>
+							<token name="LeftSurface">0</token>
+							<token name="LeftSurfaceInput">0</token>
+							<bool name="Locked">false</bool>
+							<bool name="Massless">true</bool>
+							<token name="Material">512</token>
+							<string name="MaterialVariantSerialized"></string>
+							<CoordinateFrame name="PivotOffset">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+								<R00>1</R00>
+								<R01>0</R01>
+								<R02>0</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>0</R20>
+								<R21>0</R21>
+								<R22>1</R22>
+							</CoordinateFrame>
+							<float name="Reflectance">0</float>
+							<float name="RightParamA">-0.5</float>
+							<float name="RightParamB">0.5</float>
+							<token name="RightSurface">0</token>
+							<token name="RightSurfaceInput">0</token>
+							<int name="RootPriority">0</int>
+							<Vector3 name="RotVelocity">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<float name="TopParamA">-0.5</float>
+							<float name="TopParamB">0.5</float>
+							<token name="TopSurface">0</token>
+							<token name="TopSurfaceInput">0</token>
+							<float name="Transparency">0</float>
+							<Vector3 name="Velocity">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<Vector3 name="size">
+								<X>1.01077616</X>
+								<Y>6.29538393</Y>
+								<Z>0.994377673</Z>
+							</Vector3>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">0489de19365d67550b488699000139fb</UniqueId>
+							<string name="Name">Haste</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">0489de19365d67550b488699000139fe</UniqueId>
+						</Properties>
+					</Item>
+					<Item class="MeshPart" referent="RBX090BF2BE8C0E476C8AD870277C87A754">
+						<Properties>
+							<bool name="DoubleSided">false</bool>
+							<bool name="HasJointOffset">false</bool>
+							<bool name="HasSkinnedMesh">false</bool>
+							<Vector3 name="InitialSize">
+								<X>0.12524578</X>
+								<Y>1.31459999</Y>
+								<Z>0.125875667</Z>
+							</Vector3>
+							<Vector3 name="JointOffset">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<Content name="MeshContent">
+								<uri>rbxassetid://96230463414846</uri>
+							</Content>
+							<BinaryString name="PhysicsData"></BinaryString>
+							<token name="RenderFidelity">0</token>
+							<Content name="TextureContent">
+								<null></null>
+							</Content>
+							<int name="VertexCount">0</int>
+							<SharedString name="AeroMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<token name="FluidFidelityInternal">0</token>
+							<bool name="InertiaMigrated">false</bool>
+							<SharedString name="PhysicalConfigData">cnBo/SCpQNEdNHSbmPVeqg==</SharedString>
+							<Vector3 name="UnscaledCofm">
+								<X>0.00071386731</X>
+								<Y>-0.0102781206</Y>
+								<Z>-0.00778841507</Z>
+							</Vector3>
+							<Vector3 name="UnscaledVolInertiaDiags">
+								<X>0.000370886177</X>
+								<Y>1.47990249e-06</Y>
+								<Z>0.000370886148</Z>
+							</Vector3>
+							<Vector3 name="UnscaledVolInertiaOffDiags">
+								<X>4.99962701e-12</X>
+								<Y>9.38951472e-10</Y>
+								<Z>-1.48500018e-10</Z>
+							</Vector3>
+							<float name="UnscaledVolume">0.00137748779</float>
+							<bool name="Anchored">false</bool>
+							<bool name="AudioCanCollide">true</bool>
+							<float name="BackParamA">-0.5</float>
+							<float name="BackParamB">0.5</float>
+							<token name="BackSurface">0</token>
+							<token name="BackSurfaceInput">0</token>
+							<float name="BottomParamA">-0.5</float>
+							<float name="BottomParamB">0.5</float>
+							<token name="BottomSurface">0</token>
+							<token name="BottomSurfaceInput">0</token>
+							<CoordinateFrame name="CFrame">
+								<X>0.00249999994</X>
+								<Y>-0.272500008</Y>
+								<Z>-0.0277999993</Z>
+								<R00>-1</R00>
+								<R01>0</R01>
+								<R02>-8.74227766e-08</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>8.74227766e-08</R20>
+								<R21>0</R21>
+								<R22>-1</R22>
+							</CoordinateFrame>
+							<bool name="CanCollide">false</bool>
+							<bool name="CanQuery">false</bool>
+							<bool name="CanTouch">false</bool>
+							<bool name="CastShadow">true</bool>
+							<string name="CollisionGroup">Default</string>
+							<int name="CollisionGroupId">0</int>
+							<Color3uint8 name="Color3uint8">4284242526</Color3uint8>
+							<PhysicalProperties name="CustomPhysicalProperties">
+								<CustomPhysics>false</CustomPhysics>
+							</PhysicalProperties>
+							<bool name="EnableFluidForces">true</bool>
+							<float name="FrontParamA">-0.5</float>
+							<float name="FrontParamB">0.5</float>
+							<token name="FrontSurface">0</token>
+							<token name="FrontSurfaceInput">0</token>
+							<float name="LeftParamA">-0.5</float>
+							<float name="LeftParamB">0.5</float>
+							<token name="LeftSurface">0</token>
+							<token name="LeftSurfaceInput">0</token>
+							<bool name="Locked">false</bool>
+							<bool name="Massless">true</bool>
+							<token name="Material">1088</token>
+							<string name="MaterialVariantSerialized"></string>
+							<CoordinateFrame name="PivotOffset">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+								<R00>1</R00>
+								<R01>0</R01>
+								<R02>0</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>0</R20>
+								<R21>0</R21>
+								<R22>1</R22>
+							</CoordinateFrame>
+							<float name="Reflectance">0</float>
+							<float name="RightParamA">-0.5</float>
+							<float name="RightParamB">0.5</float>
+							<token name="RightSurface">0</token>
+							<token name="RightSurfaceInput">0</token>
+							<int name="RootPriority">0</int>
+							<Vector3 name="RotVelocity">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<float name="TopParamA">-0.5</float>
+							<float name="TopParamB">0.5</float>
+							<token name="TopSurface">0</token>
+							<token name="TopSurfaceInput">0</token>
+							<float name="Transparency">0</float>
+							<Vector3 name="Velocity">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<Vector3 name="size">
+								<X>0.447306365</X>
+								<Y>4.69500017</Y>
+								<Z>0.449555963</Z>
+							</Vector3>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">0489de19365d67550b488699000139f9</UniqueId>
+							<string name="Name">Ferragem</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">0489de19365d67550b488699000139ff</UniqueId>
+						</Properties>
+					</Item>
+					<Item class="MeshPart" referent="RBXB7610EFAA47740D6ACA19D7011C1010E">
+						<Properties>
+							<bool name="DoubleSided">false</bool>
+							<bool name="HasJointOffset">false</bool>
+							<bool name="HasSkinnedMesh">false</bool>
+							<Vector3 name="InitialSize">
+								<X>0.1020936</X>
+								<Y>0.347200006</Y>
+								<Z>0.0864666104</Z>
+							</Vector3>
+							<Vector3 name="JointOffset">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<Content name="MeshContent">
+								<uri>rbxassetid://94040610528559</uri>
+							</Content>
+							<BinaryString name="PhysicsData"></BinaryString>
+							<token name="RenderFidelity">0</token>
+							<Content name="TextureContent">
+								<null></null>
+							</Content>
+							<int name="VertexCount">0</int>
+							<SharedString name="AeroMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<token name="FluidFidelityInternal">0</token>
+							<bool name="InertiaMigrated">false</bool>
+							<SharedString name="PhysicalConfigData">2FU+un39YJ9FtdVOqV+NcA==</SharedString>
+							<Vector3 name="UnscaledCofm">
+								<X>8.6928483e-19</X>
+								<Y>-1.04253646e-11</Y>
+								<Z>4.16307233e-19</Z>
+							</Vector3>
+							<Vector3 name="UnscaledVolInertiaDiags">
+								<X>1.90908413e-05</X>
+								<Y>1.8178348e-06</Y>
+								<Z>1.9362953e-05</Z>
+							</Vector3>
+							<Vector3 name="UnscaledVolInertiaOffDiags">
+								<X>6.82699728e-23</X>
+								<Y>3.66438718e-14</Y>
+								<Z>8.69091089e-23</Z>
+							</Vector3>
+							<float name="UnscaledVolume">0.00196449412</float>
+							<bool name="Anchored">false</bool>
+							<bool name="AudioCanCollide">true</bool>
+							<float name="BackParamA">-0.5</float>
+							<float name="BackParamB">0.5</float>
+							<token name="BackSurface">0</token>
+							<token name="BackSurfaceInput">0</token>
+							<float name="BottomParamA">-0.5</float>
+							<float name="BottomParamB">0.5</float>
+							<token name="BottomSurface">0</token>
+							<token name="BottomSurfaceInput">0</token>
+							<CoordinateFrame name="CFrame">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+								<R00>-1</R00>
+								<R01>0</R01>
+								<R02>-8.74227766e-08</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>8.74227766e-08</R20>
+								<R21>0</R21>
+								<R22>-1</R22>
+							</CoordinateFrame>
+							<bool name="CanCollide">false</bool>
+							<bool name="CanQuery">false</bool>
+							<bool name="CanTouch">false</bool>
+							<bool name="CastShadow">true</bool>
+							<string name="CollisionGroup">Default</string>
+							<int name="CollisionGroupId">0</int>
+							<Color3uint8 name="Color3uint8">4282789410</Color3uint8>
+							<PhysicalProperties name="CustomPhysicalProperties">
+								<CustomPhysics>false</CustomPhysics>
+							</PhysicalProperties>
+							<bool name="EnableFluidForces">true</bool>
+							<float name="FrontParamA">-0.5</float>
+							<float name="FrontParamB">0.5</float>
+							<token name="FrontSurface">0</token>
+							<token name="FrontSurfaceInput">0</token>
+							<float name="LeftParamA">-0.5</float>
+							<float name="LeftParamB">0.5</float>
+							<token name="LeftSurface">0</token>
+							<token name="LeftSurfaceInput">0</token>
+							<bool name="Locked">false</bool>
+							<bool name="Massless">true</bool>
+							<token name="Material">2309</token>
+							<string name="MaterialVariantSerialized"></string>
+							<CoordinateFrame name="PivotOffset">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+								<R00>1</R00>
+								<R01>0</R01>
+								<R02>0</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>0</R20>
+								<R21>0</R21>
+								<R22>1</R22>
+							</CoordinateFrame>
+							<float name="Reflectance">0</float>
+							<float name="RightParamA">-0.5</float>
+							<float name="RightParamB">0.5</float>
+							<token name="RightSurface">0</token>
+							<token name="RightSurfaceInput">0</token>
+							<int name="RootPriority">0</int>
+							<Vector3 name="RotVelocity">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<float name="TopParamA">-0.5</float>
+							<float name="TopParamB">0.5</float>
+							<token name="TopSurface">0</token>
+							<token name="TopSurfaceInput">0</token>
+							<float name="Transparency">0</float>
+							<Vector3 name="Velocity">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<Vector3 name="size">
+								<X>0.36462</X>
+								<Y>1.24000001</Y>
+								<Z>0.30880931</Z>
+							</Vector3>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">0489de19365d67550b488699000139f5</UniqueId>
+							<string name="Name">Cabo</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">0489de19365d67550b48869900013a00</UniqueId>
 						</Properties>
 					</Item>
 				</Item>
@@ -1290764,6 +1292671,111 @@ ZPVzEy+mgiSVCfe8as70cEUg/6//c5BOOHdcugMJYv9VyFpurtT7OIu/HHsFsr6FDtn4azO7
 IP4BqZjlI6kvaP+EWh3HHANfE7E8nMhg7bjX24+mHA+IImkqXbE7Bu84TFmwln+xxni1/jt4
 jBol8InbqSbHG9GHlhTqpVX9cvjScB6Hon7x7R7uOMlp7Sw101uDMYzvtb8u5sfo9c3npniZ
 Z+jkNDXsuxbtibZL7hl5asI/k8tq/oW6iMeuJ7CTITrHbpS8FQ==</SharedString>
+		<SharedString md5="cnBo/SCpQNEdNHSbmPVeqg==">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
+eD89Ftu+zFZJeOxSgWqLTHo2vecQKu2b4PY=</SharedString>
 		<SharedString md5="dOtxbrRlty2ENCztdHjW9Q==">Q1NHUEhTCAAAAAIAKLUv/WC0I1XBAAo/9Uw1EBBsSwc7HwZUw8wmjL3zNYbIxAyPd7597zln
 h+Z8w7rtjLR/tRutOzEojDnQB97cd+/aIAHWBMEErQRsC0rTRkKH9RKeJhqttZgm+qGDhs1L
 p4l8mOs0JqI6jlDTRao7HsSDnXRRVlSthC476JGHqQtJnonkZ6t21jFpbdMueBtK2XzTAnAI
@@ -1299490,6 +1301502,51 @@ UCAAAAAeAAAAAAAAAPAPAAAAAA0AAABmb3JtRmFjdG9yUmF3EgAAAAAAAAEBUFJPUBgAAAAW
 AAAAAAAAAPAHAAAAAAUAAABzaGFwZRIAAAAAAAACAVBST1AnAAAAJQAAAAAAAADwFgAAAAAE
 AAAAc2l6ZQ59gNcKnAZuioCACnEGPoq4gH0K1wacim5QUk5UEAAAABUAAAAAAAAANQACAAEA
 kAIAAAAAAAABAEVORAAAAAAACQAAAAAAAAA8L3JvYmxveD4=</SharedString>
+		<SharedString md5="06n4BYmBt+9OAr+seMIEow==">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
+l3vO0qTCay9IUPHCP6AAJUjM</SharedString>
 		<SharedString md5="1BeLgqGvBj2fC6w8cB8PwA==">Q1NHUEhTCAAAAAIAKLUv/WAINJWYAAqDbCBHEDDJ1QHWYy11k1D1GBT1gEAL4fCtSLb0VUOh
 TLxEszl/aqOosWBmT5UvISfTkp+iNQkFSGCuzQhzGBr+SHW03UlgnjTQsgz6AfMB9wHf6p36
 QbQqu8URiwRAOaFGW+yDyvfKM8GignRKdHeRjl3hPMED+PSaa1uv9Vu2Q1XzqAs3JN1t4iHD
@@ -1299754,6 +1301811,28 @@ BmaeP7ejhtKGwJTX51l11MBZ5bu2oznSZQDN7ukDsst94WnfVCYJ/bB/9sLjXxcWPywsszRn
 E+R9v+GvbpScCroUNISxc0jfYILh/biPaPwVLN8XfG4pbzamPg/+6Wsh2JT4+kAdWe+mlQlb
 dm+UZtXYzKND+P7qy/OD7R/0eq4DWWqYnia7Ycf/Bfxrtk9saDX5n99DiV4KNq/o9oN3cn8P
 L5b+6VbMGz30X1yT5F23yTQ0kFWZTcN5AUUD</SharedString>
+		<SharedString md5="2FU+un39YJ9FtdVOqV+NcA==">Q1NHUEhTCAAAAAIAKLUv/WBIDVUkAGYsm0eQmlE6wMo3t3w7tVVHI3SDeuE5GceB+tzzHUkP
+Th4Op5Onom7nFbf7RhnJWuX00b3zsRnii62siC6AwEdtfh9+W4NUdFi2A6MAmACLAGr4KU1x
+hmGoR8grS56X8McPrROxGV49DzFWTFEy9rhoQa3ejogGJXIEjh6AvpGMUvSJKU4OL6Qo0VKW
+2O3GkTaOO6xHzTCsrzAhz8kXOS5RMe7IHZqJAIk2e4oUvb7cbIX5pGiBAHLFZIwgtrLYTBlJ
+EghUQiJzuaV1LcnlukadLvabur3tm4RQdBMVOu8w5GJOAr8dVfPJbs7YhDl5iuacAQKfAR0s
+FCtOWuUGmNNQ5PQKU48/2EJUoKjfG8AJAjAw5z/z/7OQ6M2UzU4Q4qoqFS4H93hgticnTEZE
+nN0SobhEQ3p8ABNW9lK7Tw0s2pVVh3/mn1m4MTlBbF9BmxKlwgjhQVRVp6w66qXGI2RjmlII
+4CGWAzeiKhkrQ7KBrwDJAWmgwUA7etM2Zrb4Q8/I7UgWYiFwBRUACcuq//nLkAuezay+AIoO
+/cJTg31lSEyx8DGbJKuiWhFew1RjkETy/zP/Zz46AtQfXtoZkyZaxceVgkkZCQ3hqEIF/Sa3
+GJaQ8qmQM+JZnQ0qnI8rvgqyorBQWl6cmU/1L+8uLofu7ur/sx4lsfEPlSo+s/4yJBuYV1Vx
+PIZs4o4EKD7DYBfkrBAXHAHv7u7u1l3l/8zd3d3d3d29qtrd/W79////f+3m7vP/M/8/839V
+7f7/3V3V/8z/+f///////2fm639m/l9yWZZl+f1//n/mJWKGAlgWNkGWFNoFBhdVXd0NgYao
+AcEiI00ZJcnGGNGNABkmXWkHwSQlcJQEPgejfsJPJpmb3grAgY3yxTN1HtHPZ8G79TdGtLXQ
+MqWlwunX6yc/0XcwCos+g60fLU6VE4vaW/tm56Mj2s5qMqI5f83+jdsn9GTykf+SZWaOt73o
+zHYhGHNHT8/4fLWaxH0a21KZJxuuakouuf9v5rjZd0FmZHpuqHQOSI7jbLVX9DNxAU3xAChu
+3oTb5iZ4H8a2VGbrzhLhajfHGnwSwGdtmIetsS/I7ZZh8VoZLN1uNrv4q+fon8JQY/1zNFxX
+Fe5v52PlgDYfdN+g6TP949NHEy8ZaX8Rx//Bt7MiecLhPyNOwWfC72pUF80skOODPOBd034z
+c4ydbzr969uAN3bMvxNjt73IDLs2zJElcyG6E7ydFwTN+6b5OnTO9ee2iidzl0e9qGb4KsEf
+ubtYznf782by3QybzDkX7K+1jQO1CJ5B1x8OLtBDOL34DLy2hVd2iys8aBPWZtbsHO5Ou1ke
+07Sm+aWW+izYevWf0c/r5nagOXNUi3YGrNWewaWXc21tEFM985FZrw/h1+Boepm125PGXp/v
+Hf+cQPP893osS3k+7L3rPF+X+KuZ42bx9WY+ZqbanfaRHoeG8dCvU+dwGq6TZJ9jfXn0zNo8
+T9xfXOZ723MML2qa72O8y+GyBrELrpv9n6nNSdDyELuu3+Z2G6IHdJ0A/s89+Q/drf0=</SharedString>
 		<SharedString md5="2G/bzrHHq4EAxnr1eY7ITg==">PHJvYmxveCGJ/w0KGgoAAAEAAAACAAAAAAAAAAAAAABTU1RSEQAAABwAAAAAAAAAUAAAAAAB
 BQAKAgBQAAAAAABJTlNUGwAAABkAAAAAAAAA8AoAAAAABAAAAFBhcnQAAgAAAAAAAAAAAAAC
 UFJPUBUAAAATAAAAAAAAAPAEAAAAAAgAAABBbmNob3JlZAIBAVBST1AmAAAAJAAAAAAAAADw
@@ -1300213,6 +1302292,288 @@ m9B3QBdfLbov0ZKkiq3Y0JkG8V6cbfEJklu+z7YP1Xtrwp3VRaZUd0b9/k0yOlumBcE1VI7A
 7p+xBW7O5dPoN+w+s3Kg9fvPva21iT+CqbQHd8fuoHpT+kbb21bHZXRsgZuZUjOGn/rVZwhj
 1nsmiTcVFnGuOtCeuV/7lCvYZGDNbAv1Dh0/JA1RhNyx7NjBC8RL7gPn9BIBOawqOba8WDUF
 1nehqHX5LNeZOFJwjUc8BpMr</SharedString>
+		<SharedString md5="3Yr5cR4bsGGT8/Ff1uejSg==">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</SharedString>
 		<SharedString md5="3g04UNcIbbo3t+XVH9bz3Q==">Q1NHUEhTCAAAAAIAKLUv/WCUZXXLAbrKEq0vEFhbOlb9QevfIzrPvTeUS7OEWACTZJiBKJht
 0wHB2BZhmA0yYBe+3KIn45oBdhLbCsMKtAqgHHbwBpH5Ua1OFqxJfhQWiO2EO2AbKC8Ek5/t
 wkHFa9+HZsHG0Pl6ymLLJ25Dz75JfAAxMZ6EmAJD0dfKPgKknApEgyROHkGSnFXrHQLhH7Vq

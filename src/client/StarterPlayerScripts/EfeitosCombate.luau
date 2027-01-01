@@ -46,6 +46,11 @@ local sons: { [string]: { any } } = {
 	Tchim = { "rbxassetid://1839997929", 0.9, 1.5, 0.08, 2.6 },
 	Sininhos = { "rbxassetid://1839901334", 0.3, 1.25, 0, 3 },
 	Raio = { "rbxassetid://9116276051", 0.55, 1.15, 0, 1.1 },
+	Energia = { "rbxassetid://1839901334", 0.16, 1.9, 0, 1.2 },
+	Feitico = { "rbxassetid://9113160396", 0.9, 0.85, 0, 0.6 },
+	Estalo = { "rbxassetid://9116276051", 0.35, 2.1, 0, 0.7 },
+	Chama = { "rbxassetid://9114428748", 0.9, 1.5, 0.6, 2.6 },
+	Explosao = { "rbxassetid://9114428748", 1.3, 0.8, 1.6, 4 },
 	Recompensa = { "rbxasset://sounds/electronicpingshort.wav", 0.35, 1.25, 0, 0.6 },
 }
 local moldes: { [string]: AudioPlayer } = {}

@@ -11,6 +11,7 @@ local RAIO_DO_ENCONTRO = 14
 local DISTANCIA_ESQUIVA = 5.4
 local DISTANCIA_ROLAMENTO = 8.2
 local VELOCIDADE_DA_FLECHA = 105
+local VELOCIDADE_DA_MAGIA, VELOCIDADE_DA_BOLA = 78, 52
 -- Folga entre a linha da mira e o meio do corpo do inimigo.
 local FOLGA_DA_MIRA, FOLGA_DO_CHEFE = 1.7, 2.4
 local DISTANCIA_DE_COMBATE = 4.1
@@ -32,8 +33,12 @@ local PESADO = { nome = "Pesado", contato = 0.56, duracao = 1.07, forca = 2 }
 local RIPOSTA = { nome = "Riposta", contato = 0.16, duracao = 0.51, forca = 1.6 }
 local TIRO = { nome = "Disparo", contato = 0.42, duracao = 0.79, forca = 1 }
 local TIRO_FORTE = { nome = "Disparo", contato = 0.75, duracao = 1.22, forca = 1.5 }
+-- Magias do cajado.
+local FEITICO = { nome = "Feitico", contato = 0.38, duracao = 0.84, forca = 1 }
+local FEITICO_FORTE = { nome = "FeiticoForte", contato = 0.72, duracao = 1.26, forca = 1.5 }
 -- Golpes especiais das classes. Dano, área e espera ficam em Catalogo.classes.
 local INVESTIDA = { nome = "Investida", contato = 0.42, duracao = 0.95 }
+local BOLA = { nome = "BolaDeFogo", contato = 0.72, duracao = 1.25 }
 local CHUVA = { nome = "Chuva", contato = 0.62, duracao = 1.1 }
 -- Tempo médio de um golpe comum no ritmo de referência.
 local MEDIA_COMBO = (COMBO[1].duracao + COMBO[2].duracao + COMBO[3].duracao) / #COMBO
@@ -322,7 +327,7 @@ function Combate.iniciar(
 		return zona, alvo
 	end
 
-	-- De onde sai a flecha e para onde vai. Consome a mira pedida pelo cliente.
+	-- De onde sai a flecha ou a magia e para onde vai. Consome a mira pedida pelo cliente.
 	local function linhaDeTiro(estado: Lutador, corpo: BasePart): (Vector3, Vector3)
 		local saida, olhar = corpo.Position + Vector3.new(0, 0.7, 0), corpo.CFrame.LookVector
 		local direcao = (olhar - Vector3.new(0, 0.08, 0)).Unit
@@ -610,7 +615,7 @@ function Combate.iniciar(
 		-- A bênção da fonte do santuário soma enquanto durar.
 		local bencao = if workspace:GetServerTimeNow() < bonus(jogador, "AbencoadoAte") then Catalogo.lugares.fonte.dano else 0
 		local extra = bonus(jogador, "DanoExtra") + bencao
-		if golpe == PESADO or golpe == TIRO_FORTE then extra += bonus(jogador, "PesadoExtra") end
+		if golpe == PESADO or golpe == TIRO_FORTE or golpe == FEITICO_FORTE then extra += bonus(jogador, "PesadoExtra") end
 		if golpe == RIPOSTA then extra += bonus(jogador, "RipostaExtra") end
 		if arco then extra += bonus(jogador, "ArcoExtra") end
 		local dano = status.dano * golpe.forca * (1 + extra / 100)
@@ -643,7 +648,7 @@ function Combate.iniciar(
 			}
 		end
 		local pesado = golpe == PESADO or golpe == RIPOSTA
-		local forte = pesado or golpe == TIRO_FORTE or golpe.nome == "Martelo" or golpe.nome == "Investida"
+		local forte = pesado or golpe == TIRO_FORTE or golpe == FEITICO_FORTE or golpe.nome == "Martelo" or golpe.nome == "Investida" or golpe.nome == BOLA.nome
 		if atual.humanoide.Health > 0 and not rendeu then
 			-- O golpe pesado e a riposta interrompem o ataque rápido. O forte continua.
 			if pesado and atual.atacando and not atual.golpeForte then
@@ -758,12 +763,14 @@ function Combate.iniciar(
 		local status = Catalogo.status(item)
 		if not status then return end
 		local arco = arma == "Arco"
-		local riposta = pedido == "Atacar" and agora < estado.ripostaAte and not arco
+		-- Arco e cajado atiram pela mira. Só o arco ganha os bônus de arco.
+		local longe = Catalogo.deLonge(arma)
+		local riposta = pedido == "Atacar" and agora < estado.ripostaAte and not longe
 		local classe = Catalogo.classe(jogador:GetAttribute("Classe"))
 		if pedido == "Especial" then
 			if not classe then return end
 			if not Catalogo.serveNaClasse(classe.id, arma) then
-				controle:FireClient(jogador, if classe.id == "arqueiro" then "A chuva de flechas pede um arco" else "A investida pede uma arma de perto")
+				controle:FireClient(jogador, classe.golpe.falta)
 				return
 			end
 			if agora < (especiais[jogador] or 0) then return end
@@ -800,7 +807,7 @@ function Combate.iniciar(
 
 		estado.ripostaAte = 0
 		estado.guardaAte = 0
-		if pedido ~= "Atacar" or arco or riposta then estado.combo = 0 end
+		if pedido ~= "Atacar" or longe or riposta then estado.combo = 0 end
 		if pedido == "Defender" then
 			estado.guardaAte = agora + GUARDA
 			estado.aparou = false
@@ -849,9 +856,12 @@ function Combate.iniciar(
 				end, { percurso = avanco or direcao * 0.3, frente = direcao, tempo = INVESTIDA.contato - 0.06 })
 			else
 				estado.mira = pontoValido(direcaoPedida, raiz.Position)
-				estado.proximaAcao = agora + CHUVA.duracao
-				local golpe = { nome = CHUVA.nome, forca = regra.forca }
-				animar(estado.personagem, "Disparo", CHUVA.contato, CHUVA.duracao, function()
+				-- Chuva de flechas ou bola de fogo: o centro sai da mesma mira.
+				local bola = classe.id == "mago"
+				local marcos = if bola then BOLA else CHUVA
+				estado.proximaAcao = agora + marcos.duracao
+				local golpe = { nome = marcos.nome, forca = regra.forca }
+				animar(estado.personagem, if bola then BOLA.nome else "Disparo", marcos.contato, marcos.duracao, function()
 					local corpo = lutando()
 					if not corpo then return end
 					local saida, direcao = linhaDeTiro(estado, corpo)
@@ -863,7 +873,7 @@ function Combate.iniciar(
 						if outra.inimigo then table.insert(corpos, outra.inimigo.modelo) end
 					end
 					local filtro = parametros(corpos)
-					-- Companheiro ou outro inimigo no caminho não tapa: as flechas vão por cima.
+					-- Companheiro ou outro inimigo no caminho não tapa: o golpe passa por cima.
 					if alvo and not workspace:Raycast(saida, alvo.raiz.Position - saida, filtro) then
 						centro = alvo.raiz.Position
 					else
@@ -887,6 +897,19 @@ function Combate.iniciar(
 							break
 						end
 					end
+					if bola then
+						local tempo = math.max(0.15, (centro - saida).Magnitude / VELOCIDADE_DA_BOLA)
+						controle:FireAllClients("BolaDeFogo", estado.personagem, centro, { tempo = tempo, raio = regra.raio })
+						if not valeu then return end
+						task.delay(tempo, function()
+							local agoraCorpo = lutando()
+							if not agoraCorpo then return end
+							for _, ferido in naArea(jogador, agoraCorpo.Position, centro + Vector3.new(0, 3, 0), regra.raio, 6) do
+								ferir(jogador, estado, status, golpe, false, ferido.zona, ferido.atual, centro, true)
+							end
+						end)
+						return
+					end
 					controle:FireAllClients("Chuva", estado.personagem, centro, {
 						raio = regra.raio, demora = regra.demora, ondas = regra.ondas, intervalo = regra.intervalo,
 					})
@@ -900,22 +923,24 @@ function Combate.iniciar(
 							end
 						end)
 					end
-				end, { alto = true })
+				end, { alto = not bola })
 			end
 		else
 			local golpe = PESADO
 			if arco then
 				golpe = if pedido == "Pesado" then TIRO_FORTE else TIRO
+			elseif longe then
+				golpe = if pedido == "Pesado" then FEITICO_FORTE else FEITICO
 			elseif riposta then
 				golpe = RIPOSTA
 			elseif pedido == "Atacar" then
 				estado.combo = if agora <= estado.proximaAcao + JANELA_COMBO then estado.combo % #COMBO + 1 else 1
 				golpe = COMBO[estado.combo]
 			end
-			if arco then estado.mira = pontoValido(direcaoPedida, raiz.Position) end
-			local ritmo = 1 / (status.velocidade * (if arco then TIRO.duracao else MEDIA_COMBO))
+			if longe then estado.mira = pontoValido(direcaoPedida, raiz.Position) end
+			local ritmo = 1 / (status.velocidade * (if arco then TIRO.duracao elseif longe then FEITICO.duracao else MEDIA_COMBO))
 			local alcance = status.alcance
-			local cone = if arco then 0.89 elseif golpe.nome == "Martelo" or golpe == PESADO then 0.78 else 0.41
+			local cone = if longe then 0.89 elseif golpe.nome == "Martelo" or golpe == PESADO then 0.78 else 0.41
 			estado.proximaAcao = agora + golpe.duracao * ritmo
 			local function lutando(): BasePart?
 				local _, raizContato = vivo(jogador.Character)
@@ -937,16 +962,16 @@ function Combate.iniciar(
 			animar(estado.personagem, golpe.nome, golpe.contato * ritmo, golpe.duracao * ritmo, function()
 				local raizContato = lutando()
 				if not raizContato then return end
-				if not arco then
+				if not longe then
 					if aoAlcance(raizContato) then acertar(raizContato) end
 					return
 				end
-				-- A flecha sempre sai. Só causa dano se o alvo era válido no disparo e segue vivo na chegada.
+				-- A flecha ou a magia sempre sai. Só causa dano se o alvo era válido no disparo e segue vivo na chegada.
 				local saida, direcao = linhaDeTiro(estado, raizContato)
 				zona, atual = naMira(jogador, saida, direcao, alcance)
 				local noAlvo = zona ~= nil and atual ~= nil and emCombate(zona, raizContato.Position, zona.raio)
 					and emCombate(zona, atual.raiz.Position, zona.raio + 1) and emVista(raizContato, atual.raiz)
-				local destino = saida + direcao * 90
+				local destino = saida + direcao * (if arco then 90 else alcance + 15)
 				local cravar = false
 				if noAlvo and atual then
 					destino = atual.raiz.Position + Vector3.new(0, 0.5, 0)
@@ -962,9 +987,10 @@ function Combate.iniciar(
 						end
 					end
 				end
-				local tempo = (destino - saida).Magnitude / VELOCIDADE_DA_FLECHA
+				local tempo = (destino - saida).Magnitude / (if arco then VELOCIDADE_DA_FLECHA else VELOCIDADE_DA_MAGIA)
 				controle:FireAllClients("Flecha", estado.personagem, destino, {
 					tempo = tempo, cravar = cravar, alvo = if noAlvo and atual then atual.modelo else nil,
+					magia = not arco, forte = golpe == FEITICO_FORTE,
 				})
 				if noAlvo and atual then
 					task.delay(tempo, function()
@@ -1016,8 +1042,8 @@ function Combate.iniciar(
 
 		local dano = math.max(1, math.round(ataque.dano * Catalogo.inimigos[zona.tipo].forca) - (if lerDefesa then lerDefesa(alvo) else 0))
 		local bloqueou = agora < estado.guardaAte and deFrente(raiz, atual.raiz.Position)
-		local arco = alvo:GetAttribute("Arma") == "Arco"
-		if bloqueou and not estado.aparou and not ataque.forte and not arco and agora - (estado.guardaAte - GUARDA) <= APARO then
+		local longe = Catalogo.deLonge(alvo:GetAttribute("Arma"))
+		if bloqueou and not estado.aparou and not ataque.forte and not longe and agora - (estado.guardaAte - GUARDA) <= APARO then
 			-- Aparo no tempo certo: sem dano, devolve o fôlego da guarda e abre a riposta.
 			-- Só o primeiro golpe de cada guarda conta como aparo. Os seguintes são bloqueio comum.
 			estado.aparou = true
@@ -1039,7 +1065,7 @@ function Combate.iniciar(
 			if ataque.forte then
 				estado.guardaAte = 0
 				estado.proximaAcao = agora + 0.5
-			elseif not arco then
+			elseif not longe then
 				estado.ripostaAte = math.max(estado.ripostaAte, agora + 0.8)
 				estado.proximaAcao = agora + 0.09
 			end

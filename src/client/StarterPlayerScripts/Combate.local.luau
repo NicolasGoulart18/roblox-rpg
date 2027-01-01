@@ -15,6 +15,7 @@ local Postura = require(script.Parent:WaitForChild("PosturaCombate"))
 local Chefe = require(script.Parent:WaitForChild("PosturaChefe"))
 local Bichos = require(script.Parent:WaitForChild("Bichos"))
 local MiraDoArco = require(script.Parent:WaitForChild("MiraDoArco"))
+local Magia = require(script.Parent:WaitForChild("Magia"))
 local Chuva = require(script.Parent:WaitForChild("ChuvaDeFlechas"))
 local Toque = require(script.Parent:WaitForChild("BotoesDeToque"))
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
@@ -81,16 +82,21 @@ local function frenteDaLuta(raiz: BasePart, alcance: number): (Vector3, BasePart
 	return if rumo.Magnitude > 0.05 then rumo.Unit else raiz.CFrame.LookVector, alvo
 end
 
-local function mirar(pesado: boolean, chuva: boolean?)
+local function atiraDeLonge(): boolean
+	return Catalogo.deLonge(jogador:GetAttribute("Arma"))
+end
+
+local function mirar(pesado: boolean, especial: boolean?)
 	local personagem = jogador.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	-- Com a arma guardada, o pedido só a puxa.
 	if personagem and personagem:GetAttribute("ModoArma") then return end
 	local ocupado = jogador:GetAttribute("OcupadoAte")
 	if not raiz or not raiz:IsA("BasePart") or (typeof(ocupado) == "number" and workspace:GetServerTimeNow() < ocupado) then return end
-	if jogador:GetAttribute("Arma") == "Arco" then
-		-- O arqueiro vira para onde a mira aponta e a acompanha até soltar a corda.
-		local tempo = if chuva then 0.72 elseif pesado then 0.86 else 0.53
+	if atiraDeLonge() then
+		-- Arqueiro e mago viram para onde a mira aponta e a acompanham até soltar o golpe.
+		local arco = jogador:GetAttribute("Arma") == "Arco"
+		local tempo = if especial then (if arco then 0.72 else 0.84) elseif pesado then (if arco then 0.86 else 1) else 0.57
 		mira = { frente = MiraDoArco.ponto() - raiz.Position, ate = os.clock() + tempo, avancar = false, apontar = true }
 		MiraDoArco.puxar(tempo)
 		return
@@ -126,8 +132,8 @@ local function especial()
 		Efeitos.som("Bloqueio", raiz.Position, 1.4, 0.4)
 		return
 	end
-	if classe.id == "arqueiro" then
-		if jogador:GetAttribute("Arma") == "Arco" then mirar(false, true) end
+	if classe.id ~= "guerreiro" then
+		if atiraDeLonge() then mirar(false, true) end
 		controle:FireServer("Especial", MiraDoArco.ponto())
 		return
 	end
@@ -204,11 +210,11 @@ for indice, acao in {
 	curva.CornerRadius, curva.Parent = UDim.new(0, 4), botao:FindFirstChild("Friso")
 	local function rotuloAcao()
 		local toque = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-		local titulo = if nome == "Atacar" and jogador:GetAttribute("Arma") == "Arco" then "Atirar" else nome
+		local titulo = if nome == "Atacar" and jogador:GetAttribute("Arma") == "Arco" then "Atirar" elseif nome == "Atacar" and jogador:GetAttribute("Arma") == "Cajado" then "Magia" else nome
 		local classe = minhaClasse()
 		if nome == "Especial" and classe then titulo = classe.golpe.curto end
 		botao.Text = if toque then "" else Pecas.comTecla(titulo, tecla.Name, 12, true)
-		Toque.rotular(botao, titulo, if nome == "Especial" and classe then classe.id elseif titulo == "Atirar" then "Arco" else nome)
+		Toque.rotular(botao, titulo, if nome == "Especial" and classe then classe.id elseif titulo == "Atirar" then "Arco" elseif titulo == "Magia" then "Cajado" else nome)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotuloAcao)
 	jogador:GetAttributeChangedSignal("Arma"):Connect(rotuloAcao)
@@ -235,7 +241,7 @@ for indice, acao in {
 				return
 			end
 			if nome == "Atacar" or nome == "Pesado" then mirar(nome == "Pesado") end
-			controle:FireServer(nome, if jogador:GetAttribute("Arma") == "Arco" then MiraDoArco.ponto() else nil)
+			controle:FireServer(nome, if atiraDeLonge() then MiraDoArco.ponto() else nil)
 		end
 	end
 	entrada.Pressed:Connect(pedir)
@@ -330,6 +336,7 @@ local levantar = pose(giro(18,-25,-16),giro(158,0,27),giro(122,0,-16),giro(-25,0
 local estocada = pose(CFrame.new(0,-0.22,-0.5)*giro(-10,24,0),giro(91,0,-11),giro(-32,0,-28),giro(-106,0,12),30,-24,6,72)
 local puxar = pose(giro(0,0,0),giro(0,0,0),giro(0,0,0),giro(0,0,0),-13,15,0,0)
 local soltar = pose(giro(0,0,0),giro(0,0,0),giro(0,0,0),giro(0,0,0),-11,12,0,0)
+local conjuro = pose(giro(0,0,0),giro(0,0,0),giro(0,0,0),giro(0,0,0),24,-22,0,0)
 local tonto = pose(CFrame.new(0,-0.2,0.1)*giro(17,14,9), giro(-9,0,30), giro(24,0,-36), giro(-54,0,24), 14,-20, 34,46)
 local esmagar = pose(CFrame.new(0,-0.75,-0.5)*giro(-46,6,0), giro(52,0,-10), giro(46,0,8), giro(-46,0,6), 52,-30, 10,14)
 -- A mão direita vai por cima do ombro e a esquerda leva o escudo para trás.
@@ -356,8 +363,11 @@ local cortes: { [string]: { Pose } } = {
 	Varrer = {}, Volta = {}, Rachar = {}, Soco = {},
 	Investida = { investir, trombar, trombar },
 	Riposta = { guarda, estocada, baixo },
+	Feitico = { puxar, conjuro, conjuro }, FeiticoForte = { puxar, conjuro, conjuro }, BolaDeFogo = { puxar, conjuro, conjuro }, -- idem, de Postura.conjurar
 	Disparo = { puxar, puxar, soltar }, -- tronco e braços vêm de Postura.atirar
 }
+
+local MAGIAS = { Feitico = true, FeiticoForte = true, BolaDeFogo = true }
 
 -- Quaternius, Universal Animation Library Standard (CC0), UAL1_Standard.glb.
 -- https://quaternius.com/packs/universalanimationlibrary.html
@@ -506,6 +516,24 @@ local function articular(p: Pose, rig: Rig, solto: boolean): Pose
 	return d
 end
 
+-- Quanto o corpo se joga em cada golpe. Recua na preparação, avança com o passo e assenta.
+local PESO = { Talho = 0.3, ["Revés"] = 0.3, Riposta = 0.45, Emboscada = 0.45, Martelo = 0.5, Pesado = 0.65, Esmagar = 0.65 }
+local function pesar(p: Pose, acao: Canal, t: number)
+	local k = PESO[acao.nome]
+	if not k then return end
+	local s = t - acao.contato
+	local arma = suave(t / (acao.contato * 0.6))
+	local solta = math.clamp(s / 0.13 + 1, 0, 1) ^ 1.6
+	local assenta = suave((s - 0.08) / 0.28)
+	local z = k * (0.55 * arma * (1 - solta) - solta * (1 - assenta))
+	local y = -k * 0.3 * (0.6 * arma * (1 - solta) + solta * (1 - assenta))
+	-- Tranco do contato: o tronco passa do ponto e volta.
+	local tranco = if s > 0 then -11 * k * math.exp(-10 * s) * math.sin(20 * s) else 0
+	p.Root = CFrame.new(0, y, z) * p.Root * giro(tranco, 0, 0)
+	-- O pé da frente sai do chão enquanto a lâmina desce e pisa no contato.
+	p.Passo = CFrame.new(0, 0.9 * k * math.sin(math.pi * solta), z)
+end
+
 -- Mantém os pés no chão: a passada define onde cada pé apoia e o joelho dobra o necessário.
 local function apoiar(d: Pose, original: Pose, rig: Rig)
 	local perna = rig.perna
@@ -513,8 +541,11 @@ local function apoiar(d: Pose, original: Pose, rig: Rig)
 	local inclinacao = anguloX(original.Root.Rotation)
 	local limite = math.rad(40)
 	local passos, maior = {}, 0
+	local passo = if original.Passo then original.Passo.Position else Vector3.zero
 	for _, lado in { "Right", "Left" } do
 		local s = perna * 0.95 * math.sin(math.clamp(inclinacao + anguloX(original[lado .. "Hip"]), -limite, limite))
+		-- O corpo se desloca sobre os pés, que ficam onde estavam.
+		s = math.clamp(s + passo.Z, -perna * 0.68, perna * 0.68)
 		passos[lado] = s
 		maior = math.max(maior, math.abs(s))
 	end
@@ -523,8 +554,9 @@ local function apoiar(d: Pose, original: Pose, rig: Rig)
 	d.Root = d.Root.Rotation + Vector3.new(0, altura - util, original.Root.Z)
 	local base = anguloX(d.Root.Rotation)
 	for lado, s in passos do
-		local direcao = math.atan2(s, altura)
-		local meio = math.acos(math.clamp(math.sqrt(s * s + altura * altura) / perna, 0, 1))
+		local ate = altura - (if lado == "Right" then passo.Y else 0)
+		local direcao = math.atan2(s, ate)
+		local meio = math.acos(math.clamp(math.sqrt(s * s + ate * ate) / perna, 0, 1))
 		d[lado .. "Hip"] = CFrame.Angles(direcao + meio - base, 0, math.rad(if lado == "Right" then 6 else -6))
 		d[lado .. "Knee"] = CFrame.Angles(-2 * meio, 0, 0)
 		d[lado .. "Ankle"] = CFrame.Angles(meio - direcao, 0, 0)
@@ -587,16 +619,24 @@ local function lerRig(modelo: Model): Rig
 	local ponta = arma and arma:FindFirstChild("Ponta", true)
 	local rastro: Trail? = nil
 	if base and base:IsA("Attachment") and ponta and ponta:IsA("Attachment") then
+		-- Só o terço de fora da lâmina deixa rastro: lê-se como fio, não como vidraça.
+		local meio = base.Parent:FindFirstChild("Meio do fio") :: Attachment?
+		if not meio then
+			local novo = Instance.new("Attachment")
+			novo.Name, novo.Position = "Meio do fio", base.Position:Lerp(ponta.Position, 0.62)
+			novo.Parent = base.Parent
+			meio = novo
+		end
 		local fita = Instance.new("Trail")
 		fita.Enabled = false
-		fita.Attachment0 = base
+		fita.Attachment0 = meio
 		fita.Attachment1 = ponta
 		fita.Lifetime = 0.17
 		fita.MinLength = 0.02
 		fita.LightEmission = 0.55
 		fita.LightInfluence = 0.2
-		fita.Transparency = NumberSequence.new(0.5, 1)
-		fita.WidthScale = NumberSequence.new(1, 0.55)
+		fita.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.35, 0.55), NumberSequenceKeypoint.new(1, 1) })
+		fita.WidthScale = NumberSequence.new(1, 0.1)
 		fita.Color = if modelo:HasTag("InimigoVigilia")
 			then ColorSequence.new(Color3.fromRGB(255,142,74), Color3.fromRGB(190,52,30))
 			else ColorSequence.new(Color3.fromRGB(255,250,236), Color3.fromRGB(150,205,224))
@@ -636,6 +676,9 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 	if raiz and raiz:IsA("BasePart") then
 		if nome == "Disparo" then
 			Efeitos.som("Corda", raiz.Position, if contato > 0.6 then 0.8 else 1.15)
+		elseif MAGIAS[nome] then
+			Magia.carregar(modelo, nome, inicio + contato, function() return rig.acao == canal end)
+			if nome ~= "Feitico" then Efeitos.poeira(raiz.Position, 5, 0.8) end
 		elseif cortes[nome] then
 			local pesado = nome == "Pesado" or nome == "Martelo" or nome == "Esmagar" or nome == "Soco" or nome == "Rachar"
 			task.delay(math.max(0, inicio + contato - 0.13 - workspace:GetServerTimeNow()), function()
@@ -932,6 +975,7 @@ run.PreSimulation:Connect(function(dt: number)
 			end
 			bruta[chave] = d
 		end
+		if acao and rig.perna and not correndo and not chefe then pesar(bruta, acao, t) end
 		local ativa = articular(bruta, rig, correndo and rig.perna ~= nil)
 		local repouso: Pose
 		if chefe then
@@ -960,13 +1004,18 @@ run.PreSimulation:Connect(function(dt: number)
 					ativa.Waist = quadril:Inverse() * giro(34, 0, 0) * quadril * ativa.Waist
 				end
 			end
+			if acao and MAGIAS[acao.nome] then
+				for chave, valor in Postura.conjurar(acao.nome, t, acao.contato, correndo) do ativa[chave] = valor end
+			elseif acao and acao.nome == "Guarda" and tipo == "Cajado" and medidas then
+				for chave, valor in Postura.guardarCajado(medidas) do ativa[chave] = valor end
+			end
 			if acao and acao.nome == "Guarda" and comEscudo and medidas then
 				ativa.LeftShoulder, ativa.LeftElbow = Postura.guardarEscudo()
 			end
 			apoiar(ativa, bruta, rig)
 			if bruta.Salto and ativa.Root then ativa.Root += bruta.Salto.Position end
 		end
-		if tipo == "Arco" then
+		if Catalogo.deLonge(tipo) then
 			ativa.Arma = ativa.Arma or repouso.Arma
 		else
 			ativa.Arma = ativa.Arma or Postura.daLamina(ativa.Punho or CFrame.identity)
@@ -1023,7 +1072,12 @@ poseLocal.Parent = controle.Parent
 local revisao = 0
 controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: any, inicio: number, contato: number, duracao: number, dados: any?)
 	if mensagem == "Flecha" then
-		voar(tipo, posicao, inicio)
+		local dados = inicio :: any
+		if tipo and dados.magia then Magia.lancar(tipo, posicao, dados) else voar(tipo, posicao, inicio) end
+		return
+	end
+	if mensagem == "BolaDeFogo" then
+		if tipo and tipo:IsDescendantOf(workspace) then Magia.bola(tipo, posicao, inicio :: any) end
 		return
 	end
 	if mensagem == "Chuva" then

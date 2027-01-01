@@ -1,5 +1,5 @@
 --!strict
--- Primeira entrada: duas cartas em 3D, uma por classe. Só apresentação e pedido.
+-- Primeira entrada: três cartas em 3D, uma por classe. Só apresentação e pedido.
 -- O servidor aceita uma única escolha e entrega a arma da classe.
 local ContentProvider = game:GetService("ContentProvider")
 local Lighting = game:GetService("Lighting")
@@ -64,8 +64,12 @@ local OPCOES = {
 		fundo = rgb(92, 26, 28), lacre = rgb(150, 28, 26), dano = 2, alcance = 1, defesa = 3,
 	},
 	{
-		id = "Arco", classe = "arqueiro", nome = "Arqueiro", frase = "Arco. +5% de dano de longe.\nEspecial: Chuva de flechas", botao = "Ser arqueiro",
+		id = "Arco", classe = "arqueiro", nome = "Arqueiro", frase = "Arco. +5% de dano com arco.\nEspecial: Chuva de flechas", botao = "Ser arqueiro",
 		fundo = rgb(26, 62, 44), lacre = rgb(34, 98, 62), dano = 2, alcance = 4, defesa = 1,
+	},
+	{
+		id = "Cajado", classe = "mago", nome = "Mago", frase = "Cajado. +2 de fôlego por segundo.\nEspecial: Bola de fogo", botao = "Ser mago",
+		fundo = rgb(34, 36, 82), lacre = rgb(62, 66, 156), dano = 3, alcance = 3, defesa = 1,
 	},
 }
 
@@ -79,7 +83,7 @@ Sala.montar(cena)
 -- CARTAS
 type Carta = {
 	dados: typeof(OPCOES[1]), modelo: Model, base: Part, arma: Model, centro: Vector3,
-	x: number, atraso: number, angulo: number, avanco: number, sobe: number, brilho: SpotLight,
+	x: number, y: number, foco: Part, brasas: { Part }, atraso: number, angulo: number, avanco: number, sobe: number, brilho: SpotLight,
 	botao: TextButton, virou: boolean, partes: { { parte: BasePart, pose: CFrame, tamanho: Vector3, cor: Color3 } }, queima: number?, pose: CFrame, sombra: number,
 }
 
@@ -172,21 +176,30 @@ local function criarCarta(dados: typeof(OPCOES[1]), indice: number): Carta
 	end
 
 	local pecas = Catalogo.iniciais[dados.id]
-	local arma, centro = mostrador(pecas.arma, if dados.id == "Espada" then 0.56 else 0.47)
+	local arma, centro = mostrador(pecas.arma, if dados.id == "Espada" then 0.56 elseif dados.id == "Cajado" then 0.42 else 0.47)
 	arma.Parent = cena
 	-- Luz própria: acende na carta em destaque e baixa na outra.
-	local x = if indice == 1 then -2.75 else 2.75
-	local foco = peca(cena, "Foco da carta", v(0.2, 0.2, 0.2), CFrame.lookAt(v(x, 1.5, 9), v(x, 0, 0)), rgb(255, 255, 255), Enum.Material.SmoothPlastic)
+	local foco = peca(cena, "Foco da carta", v(0.2, 0.2, 0.2), cf(), rgb(255, 255, 255), Enum.Material.SmoothPlastic)
 	foco.Transparency = 1
 	local brilho = Instance.new("SpotLight")
 	brilho.Face, brilho.Angle, brilho.Range = Enum.NormalId.Front, 52, 16
 	brilho.Color, brilho.Brightness, brilho.Parent = rgb(255, 232, 200), 0, foco
 
-	-- Peça de trás do nicho: escudo com a espada, flecha com o arco
+	-- Peça de trás do nicho: escudo com a espada, círculo de runas com o cajado, flechas com o arco
 	if dados.id == "Espada" then
 		local escudo, meio = mostrador(pecas.escudo, 0.62)
 		escudo:PivotTo(ORIGEM * cf(0, 1.2, 0.32) * giro(0, 180, 0) * cf(-meio))
 		escudo.Parent = modelo
+	elseif dados.id == "Cajado" then
+		local meio = cf(0, 1.2, 0.16)
+		for n = 0, 35 do
+			local volta = meio * giro(0, 0, n * 10)
+			peca(modelo, "Runa", v(0.245, 0.05, 0.04), volta * cf(0, 1.3, 0), ouro, metal)
+			peca(modelo, "Runa", v(0.19, 0.035, 0.04), volta * cf(0, 1.04, 0), ouro, metal)
+			if n % 3 == 0 then peca(modelo, "Runa", v(0.11, 0.11, 0.04), volta * cf(0, 1.17, 0) * giro(0, 0, 45), rgb(126, 156, 255), Enum.Material.Neon) end
+			-- Dois triângulos cruzados dentro do anel.
+			if n % 6 == 0 then peca(modelo, "Runa", v(1.78, 0.035, 0.04), volta * cf(0, 0.51, 0), ouro, metal) end
+		end
 	else
 		for _, lado in { -1, 1 } do
 			local flecha = (ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model):Clone()
@@ -226,12 +239,26 @@ local function criarCarta(dados: typeof(OPCOES[1]), indice: number): Carta
 	botao.SelectionImageObject = vazio
 	botao.Parent = tela
 	return {
-		dados = dados, modelo = modelo, base = base, arma = arma, centro = centro, x = x,
-		atraso = (indice - 1) * 0.3, angulo = 180, avanco = 0, sobe = 0, brilho = brilho, botao = botao, virou = false, partes = partes, pose = ORIGEM, sombra = 0,
+		dados = dados, modelo = modelo, base = base, arma = arma, centro = centro, x = 0, y = 0, foco = foco, brasas = {},
+		atraso = (indice - 1) * 0.22, angulo = 180, avanco = 0, sobe = 0, brilho = brilho, botao = botao, virou = false, partes = partes, pose = ORIGEM, sombra = 0,
 	}
 end
 
-local cartas = { criarCarta(OPCOES[1], 1), criarCarta(OPCOES[2], 2) }
+local cartas = {}
+for n, opcao in OPCOES do cartas[n] = criarCarta(opcao, n) end
+-- Deitado, as três lado a lado. Em pé, duas em cima e uma embaixo, para não ficarem miúdas.
+local LADO_A_LADO = { v(-4.85, 0, 0), v(0, 0, 0), v(4.85, 0, 0) }
+local EM_PE = { v(-2.45, 4.35, 0), v(2.45, 4.35, 0), v(0, -2.5, 0) }
+local emPe: boolean? = nil
+local function dispor(agora: boolean)
+	if agora == emPe then return end
+	emPe = agora
+	for n, carta in cartas do
+		local p = (if agora then EM_PE else LADO_A_LADO)[n]
+		carta.x, carta.y = p.X, p.Y
+		carta.foco.CFrame = ORIGEM * CFrame.lookAt(v(p.X, p.Y + 1.5, 9), p)
+	end
+end
 
 -- TEXTOS DA TELA
 local function letreiro(nome: string, conteudo: string, fonte: Enum.Font, y: number, altura: number, maximo: number): TextLabel
@@ -309,7 +336,6 @@ for _, carta in cartas do
 end
 
 -- Fogo que sobe pela carta recusada. As peças abaixo da linha somem.
-local brasas: { Part } = {}
 local function queimar(carta: Carta, u: number)
 	local linha = -ALTURA / 2 - 0.5 + (ALTURA + 1) * u
 	-- Encolher o pergaminho desloca o pivô do modelo. A pose guardada segura a carta no lugar.
@@ -335,8 +361,8 @@ local function queimar(carta: Carta, u: number)
 			item.parte.Transparency = 1
 		end
 	end
-	for n, brasa in brasas do
-		local x = (n - (#brasas + 1) / 2) * (LARGURA + 0.3) / #brasas
+	for n, brasa in carta.brasas do
+		local x = (n - (#carta.brasas + 1) / 2) * (LARGURA + 0.3) / #carta.brasas
 		local onda = math.noise(n * 0.7, u * 9) * 0.35
 		brasa.CFrame = centro * cf(x, math.clamp(linha + onda, -ALTURA / 2, ALTURA / 2), 0.08)
 		brasa.Transparency = if u > 0.94 or u < 0.05 then 1 else 0
@@ -373,10 +399,10 @@ local function acender(carta: Carta)
 			cinza.SpreadAngle, cinza.LightEmission = Vector2.new(40, 40), 1
 			cinza.Parent = brasa
 		end
-		table.insert(brasas, brasa)
+		table.insert(carta.brasas, brasa)
 	end
 	local luz = Instance.new("PointLight")
-	luz.Color, luz.Brightness, luz.Range, luz.Parent = rgb(255, 130, 50), 3, 9, brasas[8]
+	luz.Color, luz.Brightness, luz.Range, luz.Parent = rgb(255, 130, 50), 3, 9, carta.brasas[8]
 end
 
 local function atualizar(dt: number)
@@ -384,8 +410,9 @@ local function atualizar(dt: number)
 	if not camera then return end
 	local vista = camera.ViewportSize
 	local aspecto = vista.X / math.max(1, vista.Y)
-	-- A câmera recua até caberem a altura das cartas com os textos e a largura das duas.
-	local altura = math.max(9.5, 12.4 / aspecto)
+	dispor(aspecto < 1)
+	-- A câmera recua até caberem a altura das cartas com os textos e a largura delas.
+	local altura = if aspecto < 1 then math.max(21.5, 10.6 / aspecto) else math.max(9.5, 15.6 / aspecto)
 	local distancia = altura / 2 / math.tan(math.rad(CAMPO / 2))
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = CAMPO
@@ -427,7 +454,7 @@ local function atualizar(dt: number)
 			inclina = giro(0, px * 14, 0)
 		end
 		local balanco = math.sin(agora * 1.3 + carta.x) * 0.05
-		local pose = ORIGEM * cf(carta.x, -11 * (1 - chegada) + carta.sobe + balanco, carta.avanco + math.sin(virada * math.pi) * 1.6)
+		local pose = ORIGEM * cf(carta.x, carta.y - (if emPe then 20 else 11) * (1 - chegada) + carta.sobe + balanco, carta.avanco + math.sin(virada * math.pi) * 1.6)
 			* giro(0, 180 * (1 - virada) - carta.x * 1.6 * virada, 0) * inclina
 		local queima = carta.queima
 		if not queima then carta.pose = pose end
@@ -437,12 +464,12 @@ local function atualizar(dt: number)
 			carta.modelo:PivotTo(pose)
 		end
 		carta.arma:PivotTo(carta.pose * cf(0, 1.2, 0.95)
-			* (if carta.dados.id == "Espada" then giro(0, 0, -14) else CFrame.identity)
+			* (if carta.dados.id == "Espada" then giro(0, 0, -14) elseif carta.dados.id == "Cajado" then giro(0, 0, -20) else CFrame.identity)
 			* CFrame.Angles(0, agora * 0.9 + carta.x, 0) * cf(-carta.centro))
 
 		-- O botão invisível acompanha a carta na tela, para mouse, toque e controle.
-		local a = camera:WorldToViewportPoint((ORIGEM * cf(carta.x - LARGURA / 2, ALTURA / 2, 0)).Position)
-		local b = camera:WorldToViewportPoint((ORIGEM * cf(carta.x + LARGURA / 2, -ALTURA / 2, 0)).Position)
+		local a = camera:WorldToViewportPoint((ORIGEM * cf(carta.x - LARGURA / 2, carta.y + ALTURA / 2, 0)).Position)
+		local b = camera:WorldToViewportPoint((ORIGEM * cf(carta.x + LARGURA / 2, carta.y - ALTURA / 2, 0)).Position)
 		carta.botao.Position = UDim2.fromOffset(a.X, a.Y)
 		carta.botao.Size = UDim2.fromOffset(b.X - a.X, b.Y - a.Y)
 	end

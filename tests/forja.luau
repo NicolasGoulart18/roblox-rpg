@@ -60,6 +60,25 @@ return function(Missao, C)
 	for _ = 1, C.saques.garantia - 1 do assert(not Missao.sortearSaque(p, "bandido", function() return 0.999 end)) end
 	local sorte = { 0.999, 0 }
 	assert(Missao.sortearSaque(p, "bandido", function() return table.remove(sorte, 1) end) == "arco_caca" and p.semSaque == 0)
+	-- Três cajados viram um melhor.
+	local m = Missao.novo()
+	m.armaInicial, m.saldos.moedas, m.inventario.cajado_andarilho, m.inventario.cajado_saque = "Cajado", 150, 3, 3
+	assert(Missao.juntar(m, { "cajado_andarilho", "cajado_andarilho", "cajado_andarilho" }) == "cajado_reforcado")
+	assert(Missao.juntar(m, { "cajado_saque", "cajado_saque", "cajado_saque" }) == "cajado_mestre" and m.saldos.moedas == 0)
+
+	-- Fora do tipo em uso, as outras armas saem por igual. O machado conta como arma de perto.
+	local function saque(arma, ...)
+		local v, n = { ... }, 0
+		p.semSaque, p.equipamentos.arma = 0, arma
+		return Missao.sortearSaque(p, "bandido", function() n += 1 return v[n] end)
+	end
+	assert(saque("cajado_aprendiz", 0, 0) == "cajado_andarilho" and saque("machado_chefe", 0, 0) == "sabre_bandido")
+	assert(saque("cajado_aprendiz", 0, 0.9, 0) == "sabre_bandido" and saque("cajado_aprendiz", 0, 0.9, 0.9) == "arco_caca")
+	assert(saque("espada_enferrujada", 0, 0.9, 0.9999999) == "cajado_andarilho")
+	-- Todo tipo que a forja melhora tem a rara e a épica no catálogo.
+	for tipo, resultado in C.forja.resultados do
+		for raridade, id in resultado do assert(C.itens[id].tipo == tipo and C.itens[id].raridade == raridade, id) end
+	end
 	assert(not Missao.sortearSaque(p, "chefe", function() return 0 end))
 	return true
 end

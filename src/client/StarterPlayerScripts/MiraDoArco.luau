@@ -1,5 +1,5 @@
 --!strict
--- Mira do arco. Segue o mouse; no toque e no controle fica no meio da tela.
+-- Mira do arco e do cajado. Segue o mouse; no toque e no controle fica no meio da tela.
 -- Só aponta: o servidor recebe o ponto como direção e decide alcance e acerto.
 local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
@@ -37,7 +37,7 @@ local function comArco(): (Model?, BasePart?)
 	local personagem = jogador.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
-	if not permitida or jogador:GetAttribute("Arma") ~= "Arco" or not personagem or personagem:GetAttribute("ModoArma")
+	if not permitida or not Catalogo.deLonge(jogador:GetAttribute("Arma")) or not personagem or personagem:GetAttribute("ModoArma")
 		or not raiz or not raiz:IsA("BasePart") or not humanoide or humanoide.Health <= 0 then return nil, nil end
 	return personagem, raiz
 end

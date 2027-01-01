@@ -194,8 +194,14 @@ function Missao.sortearSaque(perfil: Perfil, inimigo: string, sortear: () -> num
 	end
 	perfil.semSaque = 0
 	local arma = perfil.equipamentos.arma and Catalogo.itens[perfil.equipamentos.arma]
-	local tipo = if arma and arma.tipo == "Arco" then "Arco" else "Espada"
-	if sortear() >= SAQUES.preferida then tipo = if tipo == "Arco" then "Espada" else "Arco" end
+	local tipo = if arma and SAQUES.itens[arma.tipo] then arma.tipo else "Espada"
+	if sortear() >= SAQUES.preferida then
+		local outros = {}
+		for _, outro in SAQUES.ordem do
+			if outro ~= tipo then table.insert(outros, outro) end
+		end
+		tipo = outros[math.min(#outros, 1 + math.floor(sortear() * #outros))]
+	end
 	local id = SAQUES.itens[tipo]
 	perfil.inventario[id] = (perfil.inventario[id] or 0) + 1
 	return id

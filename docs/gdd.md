@@ -35,8 +35,8 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Bandidos** é o nome dos inimigos da ilha, no lugar de saqueadores. Os textos já mudaram. Os nomes internos dos locais do mapa continuam.
 - **Níveis dos inimigos:** bandidos 1, guardas do acampamento 5 e chefe 10. O vigia só libera a segunda missão no nível 5 e o chefe no nível 10. Lutar antes disso é permitido, contra um inimigo mais forte. O nível 20 fica para um chefe futuro.
 - **Primeira missão:** o vigia pede para vencer três bandidos na costa. A quantidade e a recompensa são proposta da Sabrina.
-- **Armas:** três tipos: espada, arco e machado. No começo o jogador escolhe espada ou arco em cartas medievais. As outras são liberadas jogando. A adaga sai das opções.
-- **Peças iniciais:** o jogador começa com peças gastas: espada enferrujada com escudo velho, ou arco de madeira. As melhores vêm depois, com as raridades.
+- **Armas:** quatro tipos: espada, arco, cajado e machado. No começo o jogador escolhe a classe em cartas medievais: guerreiro (espada), arqueiro (arco) ou mago (cajado). As outras são liberadas jogando. A adaga sai das opções.
+- **Peças iniciais:** o jogador começa com peças gastas: espada enferrujada com escudo velho, arco de madeira ou cajado de aprendiz. As melhores vêm depois, com as raridades.
 - **Lojas:** no futuro, o jogador verá e comprará peças em lojas dentro do jogo, com as moedas das missões. O inventário mostra só o que ele possui, sem itens bloqueados.
 - **Inventário:** personagem no centro, equipamento à esquerda e itens à direita, no estilo medieval das cartas, com sala em 3D. Os números das armas aparecem só nele; as cartas da escolha usam losangos.
 - **Status das armas:** espada inicial com 5 de dano e arco inicial com 6. As próximas evoluem por raridade e nível. Os multiplicadores no Catálogo são proposta da Sabrina.

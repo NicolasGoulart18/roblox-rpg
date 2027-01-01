@@ -1,6 +1,7 @@
 --!strict
 -- Oficina da Vigília. Cada detalhe segue um único membro, sem unir articulações.
 local Aparencia = require(game:GetService("ReplicatedStorage"):WaitForChild("Aparencia"))
+local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 local Trajes = {}
 type Papel = "Jogador" | "Cavaleiro" | "Comerciante" | "Habitante"
 local v, cf, rgb = Vector3.new, CFrame.new, Color3.fromRGB
@@ -345,6 +346,22 @@ local acabamentos: { [string]: Acabamento } = {
 		Braco = { rgb(92,52,34), madeira }, Punho = { rgb(58,38,30), madeira },
 		Couro = { rgb(44,74,118), Enum.Material.Leather }, Ferragem = { rgb(176,188,204), metal },
 	},
+	cajado_andarilho = {
+		Haste = { rgb(122,98,70), madeira }, Cabo = { rgb(84,92,62), pano },
+		Ferragem = { rgb(104,84,62), metal }, Cristal = { rgb(104,222,176), Enum.Material.Glass },
+	},
+	cajado_saque = {
+		Haste = { rgb(62,42,34), madeira }, Cabo = { rgb(38,50,78), Enum.Material.Leather },
+		Ferragem = { rgb(150,160,172), metal }, Cristal = { rgb(255,128,64), Enum.Material.Glass },
+	},
+	cajado_reforcado = {
+		Haste = { rgb(88,52,36), madeira }, Cabo = { rgb(44,74,118), Enum.Material.Leather },
+		Ferragem = { rgb(176,188,204), metal }, Cristal = { rgb(74,206,255), Enum.Material.Glass },
+	},
+	cajado_mestre = {
+		Haste = { rgb(50,34,46), madeira }, Cabo = { rgb(112,40,120), Enum.Material.Leather },
+		Ferragem = { rgb(226,172,78), metal }, Cristal = { rgb(186,92,255), Enum.Material.Neon },
+	},
 	arco_mestre = {
 		Braco = { rgb(48,32,44), madeira }, Punho = { rgb(38,26,34), madeira },
 		Couro = { rgb(112,40,120), Enum.Material.Leather }, Ferragem = { rgb(226,172,78), metal },
@@ -379,6 +396,9 @@ local function acabar(modelo: Model, item: string?)
 	for _, parte in modelo:GetDescendants() do
 		local a = parte:IsA("MeshPart") and pecas[parte:GetAttribute("Peca") or parte.Name]
 		if a then parte.Color, parte.Material, parte.Reflectance = a[1], a[2], 0 end
+		-- A luz do cristal acompanha a cor dele.
+		local luz = a and parte.Name == "Cristal" and parte:FindFirstChildOfClass("PointLight")
+		if luz then luz.Color = a[1] end
 	end
 end
 
@@ -461,8 +481,13 @@ local function rechear(arma: Model, cabo: BasePart, tipo: string, item: string?,
 		for _, parte in (armas:FindFirstChild(molde) :: Instance):GetChildren() do
 			colocar(arma, molde, parte.Name, cabo, cf())
 		end
-		ponto("Base", cabo, laminas[molde][1])
-		ponto("Ponta", cabo, laminas[molde][2])
+		if tipo == "Cajado" then
+			-- Daqui sai a magia. Sem lâmina, não há rastro de corte.
+			ponto("Cristal", cabo, v(0,3.08,0))
+		else
+			ponto("Base", cabo, laminas[molde][1])
+			ponto("Ponta", cabo, laminas[molde][2])
+		end
 	end
 	acabar(arma, item)
 end
@@ -480,6 +505,7 @@ local function guardar(modelo: Model, tipo: string, escudo: boolean, item: strin
 	local carregando = modelo:FindFirstChild("Carga nas costas") ~= nil
 	local pose = if carregando and tipo ~= "Adaga" then cf(-1.2,-.9,-.35)*giro(128,0,0)
 		elseif tipo == "Arco" then plano*giro(0,0,32)*giro(0,90,0)
+		elseif tipo == "Cajado" then plano*cf(-.1,-.35,.05)*giro(0,0,-32)
 		elseif tipo == "Adaga" then plano*cf(.75,-1,.05)*giro(0,0,98)
 		else plano*cf(1,1,0)*giro(0,0,145)
 	local arma = Instance.new("Model")
@@ -488,7 +514,7 @@ local function guardar(modelo: Model, tipo: string, escudo: boolean, item: strin
 	cabo.Transparency = 1
 	rechear(arma,cabo,tipo,item,modelo.Name)
 	arma.Parent = guardadas
-	if escudo and tipo ~= "Arco" and not carregando then
+	if escudo and not Catalogo.deLonge(tipo) and not carregando then
 		local placa = Instance.new("Model")
 		placa.Name = "Escudo"
 		local folga = if tipo == "Machado" then .5 elseif tipo == "Adaga" then .16 else .3
@@ -543,7 +569,7 @@ end
 
 -- Sem as peças, usa o acabamento original das malhas, como no cavaleiro da vila.
 function Trajes.equipar(modelo: Model, arma: string, escudo: boolean, itemArma: string?, itemEscudo: string?): Motor6D?
-	if arma~="Espada" and arma~="Adaga" and arma~="Machado" and arma~="Arco" then return nil end
+	if arma~="Espada" and arma~="Adaga" and arma~="Machado" and arma~="Arco" and arma~="Cajado" then return nil end
 	-- ModoArma: "Costas" guarda tudo, "Nenhuma" tira de vista (dormindo) e vazio deixa na mão.
 	local modo = modelo:GetAttribute("ModoArma")
 	local guardadas = modelo:FindFirstChild("Armas guardadas")
@@ -560,12 +586,12 @@ function Trajes.equipar(modelo: Model, arma: string, escudo: boolean, itemArma: 
 	local braco = membro(modelo,"LeftLowerArm","Left Arm")
 	if anterior then
 		local junta = anterior:FindFirstChildWhichIsA("WeldConstraint",true)
-		if not escudo or arma=="Arco" or not junta or junta.Part0~=braco or anterior:GetAttribute("Item")~=itemEscudo then
+		if not escudo or Catalogo.deLonge(arma) or not junta or junta.Part0~=braco or anterior:GetAttribute("Item")~=itemEscudo then
 			anterior:Destroy()
 			anterior = nil
 		end
 	end
-	if escudo and arma~="Arco" and not anterior then escudoDaCosta(modelo,itemEscudo) end
+	if escudo and not Catalogo.deLonge(arma) and not anterior then escudoDaCosta(modelo,itemEscudo) end
 	return montar(modelo,arma,itemArma)
 end
 

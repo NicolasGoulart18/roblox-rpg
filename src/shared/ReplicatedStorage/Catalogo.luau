@@ -22,7 +22,7 @@ local C = {
 			moedas = { 15, 30 }, garantia = 60,
 			sorteio = {
 				{ raridade = "Épico", chance = 0.02, repetido = 200, itens = { "machado_chefe" } },
-				{ raridade = "Raro", chance = 0.1, repetido = 60, itens = { "espada_saque", "arco_saque" } },
+				{ raridade = "Raro", chance = 0.1, repetido = 60, itens = { "espada_saque", "arco_saque", "cajado_saque" } },
 				{ raridade = "Comum", chance = 0.5, repetido = 20, itens = { "elmo_remendado", "calcas_couro" } },
 			},
 		},
@@ -31,9 +31,9 @@ local C = {
 		escondidos = {
 			primeiro = 20, espera = 300, maximo = 3,
 			tipos = {
-				{ nome = "Bronze", chance = 0.8, moedas = { 10, 25 }, item = 0.06, raridade = "Comum", itens = { "sabre_bandido", "arco_caca" } },
-				{ nome = "Prata", chance = 0.17, moedas = { 25, 45 }, item = 0.25, raridade = "Comum", itens = { "sabre_bandido", "arco_caca" } },
-				{ nome = "Ouro", chance = 0.03, moedas = { 60, 100 }, item = 1, raridade = "Raro", itens = { "espada_saque", "arco_saque" } },
+				{ nome = "Bronze", chance = 0.8, moedas = { 10, 25 }, item = 0.06, raridade = "Comum", itens = { "sabre_bandido", "arco_caca", "cajado_andarilho" } },
+				{ nome = "Prata", chance = 0.17, moedas = { 25, 45 }, item = 0.25, raridade = "Comum", itens = { "sabre_bandido", "arco_caca", "cajado_andarilho" } },
+				{ nome = "Ouro", chance = 0.03, moedas = { 60, 100 }, item = 1, raridade = "Raro", itens = { "espada_saque", "arco_saque", "cajado_saque" } },
 			},
 		},
 	},
@@ -41,7 +41,8 @@ local C = {
 	-- "preferida" é a chance de vir do tipo que o jogador está usando.
 	saques = {
 		chance = { bandido = 0.2, guarda = 0.4 }, garantia = 8, preferida = 0.65,
-		itens = { Espada = "sabre_bandido", Arco = "arco_caca" },
+		ordem = { "Espada", "Arco", "Cajado" },
+		itens = { Espada = "sabre_bandido", Arco = "arco_caca", Cajado = "cajado_andarilho" },
 	},
 	-- O ferreiro junta três armas do mesmo tipo e raridade em uma da raridade seguinte.
 	-- "duracao" é o tempo da cena, em segundos: ele atende uma pessoa por vez.
@@ -51,6 +52,7 @@ local C = {
 		resultados = {
 			Espada = { Raro = "espada_dobrada", ["Épico"] = "lamina_mestre" },
 			Arco = { Raro = "arco_reforcado", ["Épico"] = "arco_mestre" },
+			Cajado = { Raro = "cajado_reforcado", ["Épico"] = "cajado_mestre" },
 		},
 	},
 	-- Quanto o jogador recebe por uma arma repetida.
@@ -102,9 +104,11 @@ local C = {
 	habilidades = {},
 	-- Status de partida de cada tipo de arma: raridade Inicial, nível 1.
 	-- Velocidade em golpes por segundo. Fôlego gasto por golpe comum.
+	-- "longe" marca as que atiram: pedem mira e ocupam as duas mãos.
 	armas = {
 		Espada = { dano = 5, velocidade = 1.7, alcance = 5.55, folego = 12 },
-		Arco = { dano = 6, velocidade = 1.1, alcance = 28, folego = 12 },
+		Arco = { dano = 6, velocidade = 1.1, alcance = 28, folego = 12, longe = true },
+		Cajado = { dano = 7, velocidade = 0.95, alcance = 25, folego = 13, longe = true },
 		Machado = { dano = 8, velocidade = 1.1, alcance = 5.55, folego = 16 },
 	},
 	-- Quanto a raridade multiplica os status de partida.
@@ -143,11 +147,18 @@ local C = {
 		arco_reforcado = { nome = "Arco reforçado", espaco = "arma", tipo = "Arco", raridade = "Raro", nivel = 5, texto = "Mais firme a cada emenda.", ordem = 20 },
 		lamina_mestre = { nome = "Lâmina do mestre", espaco = "arma", tipo = "Espada", raridade = "Épico", nivel = 8, texto = "O melhor trabalho do ferreiro.", ordem = 21 },
 		arco_mestre = { nome = "Arco do mestre", espaco = "arma", tipo = "Arco", raridade = "Épico", nivel = 8, texto = "Canta quando a corda solta.", ordem = 22 },
+		-- Do mago. Um inicial, um que cai dos bandidos, um de baú e dois da forja.
+		cajado_aprendiz = { nome = "Cajado de aprendiz", espaco = "arma", tipo = "Cajado", raridade = "Inicial", nivel = 1, texto = "Um galho, um cristal e boa vontade.", ordem = 23 },
+		cajado_andarilho = { nome = "Cajado de andarilho", espaco = "arma", tipo = "Cajado", raridade = "Comum", nivel = 2, texto = "Também serve de bengala.", ordem = 24 },
+		cajado_saque = { nome = "Cajado do saque", espaco = "arma", tipo = "Cajado", raridade = "Raro", nivel = 5, texto = "O cristal ainda zumbe.", ordem = 25 },
+		cajado_reforcado = { nome = "Cajado reforçado", espaco = "arma", tipo = "Cajado", raridade = "Raro", nivel = 5, texto = "Aço no galho, luz no cristal.", ordem = 26 },
+		cajado_mestre = { nome = "Cajado do mestre", espaco = "arma", tipo = "Cajado", raridade = "Épico", nivel = 8, texto = "O ar treme em volta dele.", ordem = 27 },
 	},
 	-- O que cada carta entrega na primeira entrada.
 	iniciais = {
 		Espada = { arma = "espada_enferrujada", escudo = "escudo_velho" },
 		Arco = { arma = "arco_madeira" },
+		Cajado = { arma = "cajado_aprendiz" },
 	},
 }
 
@@ -168,6 +179,12 @@ function C.status(id)
 	return if item and item.espaco == "arma" then C.calcular(item.tipo, item.raridade, item.nivel) else nil
 end
 
+-- Arco e cajado: atiram pela mira e não combinam com escudo.
+function C.deLonge(tipo)
+	local arma = C.armas[tipo or ""]
+	return arma ~= nil and arma.longe == true
+end
+
 -- Número com vírgula, como o jogador lê.
 function C.numero(valor)
 	return (string.gsub(tostring(math.round(valor * 10) / 10), "%.", ","))
@@ -185,7 +202,7 @@ C.efeitos = {
 	RegenExtra = { nome = "Fôlego por segundo", base = 16 },
 	EsquivaExtra = { nome = "Proteção na esquiva", sinal = "+", sufixo = " s" },
 	BloqueioExtra = { nome = "Dano barrado na guarda", sinal = "+" },
-	PesadoExtra = { nome = "Golpe pesado e tiro forte", sinal = "+", sufixo = "%" },
+	PesadoExtra = { nome = "Dano do botão Pesado", sinal = "+", sufixo = "%" },
 	RipostaExtra = { nome = "Dano da riposta", sinal = "+", sufixo = "%" },
 	CriticoForca = { nome = "Força do crítico", base = 50, sinal = "+", sufixo = "%" },
 	ArcoExtra = { nome = "Dano com arco", sinal = "+", sufixo = "%" },
@@ -219,17 +236,17 @@ local function ligar(a, ...)
 end
 
 no(1, "g1", 1, 1, "Fio afiado", "+8% de dano em cada golpe.", "DanoExtra", 8, "broadsword")
-no(1, "g5", 2, 0, "Mão pesada", "+15% de dano no golpe pesado e no tiro forte.", "PesadoExtra", 15, "Dano")
+no(1, "g5", 2, 0, "Mão pesada", "+15% de dano nos golpes do botão Pesado.", "PesadoExtra", 15, "Dano")
 no(1, "g3", 2, 2, "Ritmo", "+3 de fôlego por segundo.", "RegenExtra", 3, "sword-wound")
 no(1, "g6", 3, 1, "Golpe firme", "+8% de dano em cada golpe.", "DanoExtra", 8, "Espada")
 no(1, "g2", 4, 0, "Precisão", "+4% de chance de crítico.", "CriticoExtra", 4, "archery-target")
-no(1, "g7", 4, 2, "Contra-ataque", "+20% de dano na riposta, o golpe logo depois da defesa. Não vale com arco.", "RipostaExtra", 20, "crossed-swords")
+no(1, "g7", 4, 2, "Contra-ataque", "+20% de dano na riposta, o golpe logo depois da defesa. Não vale com arco nem cajado.", "RipostaExtra", 20, "crossed-swords")
 no(1, "g8", 5, 1, "Sangue quente", "O golpe que derruba um inimigo devolve 6 de vida.", "CuraVitoria", 6, "Vida")
 no(1, "g9", 6, 0, "Olho clínico", "+4% de chance de crítico.", "CriticoExtra", 4, "Crítico")
 no(1, "g10", 6, 2, "Fôlego de guerra", "+15 de fôlego máximo.", "FolegoExtra", 15, "Fôlego", 2)
 no(1, "g11", 7, 1, "Ponto fraco", "O golpe crítico soma mais 25% de dano.", "CriticoForca", 25, "sword-wound", 2)
-no(1, "g12", 8, 0, "Peso do aço", "+25% de dano no golpe pesado e no tiro forte.", "PesadoExtra", 25, "Dano", 2)
-no(1, "g13", 8, 2, "Troco dobrado", "+30% de dano na riposta. Não vale com arco.", "RipostaExtra", 30, "crossed-swords", 2)
+no(1, "g12", 8, 0, "Peso do aço", "+25% de dano nos golpes do botão Pesado.", "PesadoExtra", 25, "Dano", 2)
+no(1, "g13", 8, 2, "Troco dobrado", "+30% de dano na riposta. Não vale com arco nem cajado.", "RipostaExtra", 30, "crossed-swords", 2)
 no(1, "g4", 9, 1, "Aço real", "+25% de dano em cada golpe.", "DanoExtra", 25, "crown", 3)
 
 no(2, "d1", 1, 4, "Couraça", "Reduz em 2 o dano recebido.", "Armadura", 2, "checked-shield")
@@ -239,7 +256,7 @@ no(2, "d6", 3, 4, "Casca grossa", "+15 de vida máxima.", "Vida", 15, "Vida")
 no(2, "d3", 4, 3, "Aparo", "Reduz em 2 o dano na guarda.", "BloqueioExtra", 2, "crossed-swords")
 no(2, "d7", 4, 5, "Respiração calma", "+3 de fôlego por segundo.", "RegenExtra", 3, "Fôlego")
 no(2, "d8", 5, 4, "Juramento", "O golpe que derruba um inimigo devolve 8 de vida.", "CuraVitoria", 8, "gem-pendant")
-no(2, "d9", 6, 3, "Aparo limpo", "O aparo perfeito devolve 10 a mais de fôlego. Não vale com arco.", "AparoFolego", 10, "Escudo")
+no(2, "d9", 6, 3, "Aparo limpo", "O aparo perfeito devolve 10 a mais de fôlego. Não vale com arco nem cajado.", "AparoFolego", 10, "Escudo")
 no(2, "d10", 6, 5, "Fôlego de pedra", "+15 de fôlego máximo.", "FolegoExtra", 15, "Fôlego", 2)
 no(2, "d11", 7, 4, "Coração de carvalho", "+25 de vida máxima.", "Vida", 25, "heart-bottle", 2)
 no(2, "d12", 8, 3, "Muralha", "Reduz em mais 2 o dano na guarda.", "BloqueioExtra", 2, "castle", 2)
@@ -313,6 +330,7 @@ C.classes = {
 		id = "guerreiro", nome = "Guerreiro", arma = "Espada", bonus = { Vida = 10 }, vantagem = "+10 de vida máxima",
 		golpe = {
 			nome = "Investida", curto = "Investida", texto = "Avança com o escudo e derruba quem estiver na frente.",
+			falta = "A investida pede uma arma de perto",
 			espera = 12, folego = 20, forca = 2.4, avanco = { 11, 7, 4 }, raio = 7.5, queda = 1.9,
 		},
 	},
@@ -320,7 +338,16 @@ C.classes = {
 		id = "arqueiro", nome = "Arqueiro", arma = "Arco", bonus = { ArcoExtra = 5 }, vantagem = "+5% de dano com arco",
 		golpe = {
 			nome = "Chuva de flechas", curto = "Chuva", texto = "Cobre uma área de flechas por quase dois segundos.",
+			falta = "A chuva de flechas pede um arco",
 			espera = 14, folego = 20, forca = 0.6, raio = 8, demora = 0.8, ondas = 5, intervalo = 0.35,
+		},
+	},
+	{
+		id = "mago", nome = "Mago", arma = "Cajado", bonus = { RegenExtra = 2 }, vantagem = "+2 de fôlego por segundo",
+		golpe = {
+			nome = "Bola de fogo", curto = "Fogo", texto = "Explode e fere todos em volta de onde cai.",
+			falta = "A bola de fogo pede um cajado",
+			espera = 12, folego = 20, forca = 2.6, raio = 7.5,
 		},
 	},
 }
@@ -332,7 +359,8 @@ end
 -- O guerreiro luta com qualquer arma de perto.
 function C.serveNaClasse(id, tipo)
 	if id == "arqueiro" then return tipo == "Arco" end
-	return id == "guerreiro" and tipo ~= nil and tipo ~= "Arco"
+	if id == "mago" then return tipo == "Cajado" end
+	return id == "guerreiro" and tipo ~= nil and not C.deLonge(tipo)
 end
 
 -- Aparência: só visual, de graça e sem limite de trocas. "avatar" mantém o que a pessoa já usa no Roblox.

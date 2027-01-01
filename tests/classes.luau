@@ -4,14 +4,16 @@ return function(RPG)
 	local Perfil, Evolucao = require(RPG.PerfilPersonagem), require(RPG.Evolucao)
 	local PRECO = Catalogo.trocaDeClasse
 
-	assert(#Catalogo.classes == 2 and Catalogo.classe("mago") == nil and Catalogo.classe(1) == nil and Catalogo.classe(nil) == nil)
+	assert(#Catalogo.classes == 3 and Catalogo.classe("bruxa") == nil and Catalogo.classe(1) == nil and Catalogo.classe(nil) == nil)
 	assert(Catalogo.serveNaClasse("guerreiro", "Espada") and Catalogo.serveNaClasse("guerreiro", "Machado") and not Catalogo.serveNaClasse("guerreiro", "Arco"))
 	assert(Catalogo.serveNaClasse("arqueiro", "Arco") and not Catalogo.serveNaClasse("arqueiro", "Espada"))
+	assert(Catalogo.serveNaClasse("mago", "Cajado") and not Catalogo.serveNaClasse("mago", "Espada") and not Catalogo.serveNaClasse("guerreiro", "Cajado") and not Catalogo.serveNaClasse("arqueiro", "Cajado"))
+	assert(Catalogo.deLonge("Arco") and Catalogo.deLonge("Cajado") and not Catalogo.deLonge("Espada") and not Catalogo.deLonge(nil) and not Catalogo.deLonge("nada"))
 	assert(not Catalogo.serveNaClasse("guerreiro", nil) and not Catalogo.serveNaClasse(nil, "Espada"))
 
 	-- Primeira escolha: uma só, com a arma da classe.
 	local p = Perfil.novo()
-	for _, invalida in { "Espada", "mago", "", 1, false, {} } do assert(not Perfil.escolherClasse(p, invalida)) end
+	for _, invalida in { "Espada", "Cajado", "bruxa", "", 1, false, {} } do assert(not Perfil.escolherClasse(p, invalida)) end
 	assert(not Perfil.trocarClasse(p, "guerreiro"), "Sem classe não há troca")
 	assert(Perfil.escolherClasse(p, "guerreiro") and p.classe == "guerreiro" and p.equipamentos.arma == "espada_enferrujada")
 	assert(not Perfil.escolherClasse(p, "arqueiro") and p.classe == "guerreiro")
@@ -28,7 +30,7 @@ return function(RPG)
 	p.saldos.moedas = PRECO * 3
 	ok, motivo = Perfil.trocarClasse(p, "guerreiro")
 	assert(not ok and motivo == "MesmaClasse" and p.saldos.moedas == PRECO * 3)
-	assert(not Perfil.trocarClasse(p, "mago") and p.saldos.moedas == PRECO * 3)
+	assert(not Perfil.trocarClasse(p, "bruxa") and p.saldos.moedas == PRECO * 3)
 
 	-- Sem arco: recebe o inicial. O escudo sai das costas e fica na bolsa.
 	assert(Perfil.trocarClasse(p, "arqueiro") and p.saldos.moedas == PRECO * 2 and p.classe == "arqueiro")
@@ -55,5 +57,14 @@ return function(RPG)
 	a.saldos.moedas, a.inventario.sabre_bandido, a.equipamentos.arma = PRECO, 1, "sabre_bandido"
 	assert(Perfil.trocarClasse(a, "guerreiro") and a.equipamentos.arma == "sabre_bandido")
 	assert(a.equipamentos.escudo == "escudo_velho" and a.inventario.escudo_velho == 1)
+
+	-- Mago: cajado inicial sem escudo e fôlego a mais. Na troca, recebe o cajado e guarda o resto.
+	local m = Perfil.novo()
+	assert(Perfil.escolherClasse(m, "mago") and m.equipamentos.arma == "cajado_aprendiz" and m.equipamentos.escudo == nil)
+	assert(Evolucao.bonus(m).RegenExtra - base.RegenExtra == 2 and Evolucao.bonus(m).ArcoExtra == base.ArcoExtra)
+	m.saldos.moedas = PRECO * 2
+	assert(Perfil.trocarClasse(m, "guerreiro") and m.equipamentos.arma == "espada_enferrujada" and m.equipamentos.escudo == "escudo_velho")
+	m.inventario.cajado_mestre = 1
+	assert(Perfil.trocarClasse(m, "mago") and m.equipamentos.arma == "cajado_mestre" and m.equipamentos.escudo == nil and m.inventario.escudo_velho == 1)
 	return true
 end

@@ -1,6 +1,6 @@
 # Proposta: classes, raças e personalização
 
-Proposta da Sabrina, 31/12/2026. **As raças foram feitas por sorteio, a pedido do proprietário. A aparência livre também foi feita. Guerreiro e arqueiro foram feitos; o mago fica para a segunda leva.** Nomes e números são ponto de partida para o proprietário mudar.
+Proposta da Sabrina, 31/12/2026. **As raças foram feitas por sorteio, a pedido do proprietário. A aparência livre também foi feita. Guerreiro, arqueiro e mago foram feitos.** Nomes e números são ponto de partida para o proprietário mudar.
 
 ## O que o jogador faz ao entrar
 
@@ -18,10 +18,9 @@ A classe dá a arma inicial, **uma vantagem sempre ativa** e **um golpe especial
 | --- | --- | --- | --- | --- |
 | Guerreiro | Espada e escudo | +10 de vida | Investida: avança e derruba o inimigo. Espera de 12 s | Feito |
 | Arqueiro | Arco | +5% de dano com arco | Chuva de flechas em uma área. Espera de 14 s | Feito |
-| Mago | Cajado (arma nova) | +2 de fôlego por segundo | Bola de fogo que explode em área. Espera de 12 s | Segunda leva |
+| Mago | Cajado (arma nova) | +2 de fôlego por segundo | Bola de fogo que explode em área. Espera de 12 s | Feito |
 
 - **Por que três:** o santuário tem três pedestais. Cada um vira o lugar de uma classe.
-- **Por que o mago depois:** precisa de arma, animações e ataques novos. As outras duas usam o que já existe.
 - **Bruxa, assassino e ninja** ficam para depois da Alpha. Assassino e ninja são parecidos e podem virar uma classe só. A adaga saiu das opções, então essa classe também pede uma arma nova.
 - **Trocar de classe (feito):** no santuário, por 200 moedas. Nível, pontos, árvore e itens ficam.
 
@@ -62,7 +61,7 @@ Cada leva tem imagem cedo, testes, Revisor e aprovação antes da próxima.
 1. Raças por giros e aparência (feitas).
 2. Guerreiro e arqueiro, com os golpes especiais e o santuário (feitos).
 3. Interface no celular, com o botão do golpe especial (feita).
-4. Mago, junto da etapa de combate e animações.
+4. Mago, junto da etapa de combate e animações (feito, aguarda aprovação).
 5. Salvamento.
 
 ## Pronto quando

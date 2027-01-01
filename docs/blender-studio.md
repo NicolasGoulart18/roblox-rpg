@@ -273,3 +273,14 @@ Medidas para uma cabeça de 1,2 stud, com o centro dela na origem. O importador 
 | Rosto_Decidido (imagem) | 110372556925464 |
 | Rosto_Gentil (imagem) | 136597977214801 |
 | Rosto_Marcado (imagem) | 75364653533678 |
+
+## Cajado (31/12/2026)
+
+Gerar com `tools/cajado.py` e saída em `.evidencias-alpha05.tmp/Cajado`. Reaproveita as funções de `tools/armas.py`. Origem no centro da pega e cristal para cima. O importador entrega em escala 0,28 e virado 180° em Y, como nas outras peças. O molde fica em `ServerStorage."Modelos da Vigília".Armas.Cajado`; as cores de cada cajado ficam em `Trajes.luau`.
+
+| Malha | Triângulos | Asset |
+| --- | ---: | --- |
+| Cajado_Haste | 5.516 | 100113368246547 |
+| Cajado_Cabo | 1.040 | 94040610528559 |
+| Cajado_Ferragem | 1.612 | 96230463414846 |
+| Cajado_Cristal | 152 | 134989195534547 |

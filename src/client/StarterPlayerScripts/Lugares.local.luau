@@ -122,7 +122,7 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	Fonte = function(s) return "Já abençoado", "A bênção da fonte ainda dura " .. quanto(s) .. "." end,
 	Pescar = function(s) return "O cardume se foi", "Os peixes voltam em " .. quanto(s) .. "." end,
 	VaraOcupada = function() return "Vara ocupada", "Alguém já está pescando aqui. Tente outra." end,
-	MesmaClasse = function() return "Este já é o seu caminho", "Escolha o outro pedestal para mudar de classe." end,
+	MesmaClasse = function() return "Este já é o seu caminho", "Escolha outro pedestal para mudar de classe." end,
 	SemMoedas = function() return "Faltam moedas", "A troca de classe custa " .. Catalogo.trocaDeClasse .. " moedas." end,
 	Bau = function(s) return "Baú vazio", "Volte em " .. quanto(s) .. "." end,
 }
@@ -209,7 +209,7 @@ end
 function ACOES.ClasseTrocada(ponto, _, dados)
 	local classe = Catalogo.classe(dados.classe)
 	local onde = meuCorpo() or ponto.Position
-	local tom = if dados.classe == "arqueiro" then VERDE else OURO
+	local tom = if dados.classe == "arqueiro" then VERDE elseif dados.classe == "mago" then AZUL else OURO
 	Brilhos.clarao(tom, 0.45, 0.5)
 	Brilhos.coluna(onde - Vector3.new(0, 2.8, 0), tom, 20, 3, 2.2)
 	Brilhos.espirais(onde - Vector3.new(0, 2.6, 0), tom, 3, 2.2, 5, 1.8)

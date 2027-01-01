@@ -301,14 +301,14 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		else
 			local arma = slots.arma and Catalogo.itens[slots.arma]
 			if item.espaco == "escudo" then
-				if arma and arma.tipo == "Arco" then return end
+				if arma and Catalogo.deLonge(arma.tipo) then return end
 				if acao == "Retirar" and slots.escudo ~= id then return end
 				slots.escudo = if acao == "Equipar" then id else nil
 			elseif item.espaco == "arma" then
 				-- Sempre há uma arma em uso. Para mudar, basta equipar outra.
 				if acao ~= "Equipar" then return end
-				-- O arco ocupa as duas mãos e guarda o escudo.
-				if item.tipo == "Arco" then slots.escudo = nil end
+				-- Arco e cajado ocupam as duas mãos e guardam o escudo.
+				if Catalogo.deLonge(item.tipo) then slots.escudo = nil end
 				slots.arma = id
 			else
 				return

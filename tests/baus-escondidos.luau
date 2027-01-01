@@ -42,6 +42,6 @@ return function(Missao, C)
 
 	-- O de ouro sempre traz uma rara.
 	premio = Missao.abrirEscondido(p, 3, fila(0.999999, 0.999999, 0.999999))
-	assert(premio.moedas == 100 and premio.item == "arco_saque" and premio.raridade == "Raro")
+	assert(premio.moedas == 100 and premio.item == "cajado_saque" and premio.raridade == "Raro")
 	return "Baús escondidos: ok"
 end

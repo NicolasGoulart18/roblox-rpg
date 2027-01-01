@@ -26,7 +26,7 @@ EM_PE.Rolar = { x = 4, y = -142, lado = 58 }
 
 local GLIFO: { [string]: string } = {
 	Defender = "checked-shield", Esquivar = "wingfoot", Atacar = "broadsword", Pesado = "sword-wound", Rolar = "volta",
-	guerreiro = "crossed-swords", arqueiro = "chuva", Arco = "arco",
+	guerreiro = "crossed-swords", arqueiro = "chuva", mago = "chama", Arco = "arco", Cajado = "cajado",
 }
 
 local function pulo(): GuiObject?

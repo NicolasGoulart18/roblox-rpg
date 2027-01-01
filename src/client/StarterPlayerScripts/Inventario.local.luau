@@ -403,7 +403,7 @@ local function numero(nome: string): number
 	return if typeof(valor) == "number" then valor else 0
 end
 
-local OFICIOS: { [string]: string } = { Espada = "Caminho da espada", Arco = "Caminho do arco", Machado = "Caminho do machado" }
+local OFICIOS: { [string]: string } = { Espada = "Caminho da espada", Arco = "Caminho do arco", Machado = "Caminho do machado", Cajado = "Caminho da magia" }
 local function noEspaco(espaco: string): string?
 	if espaco == "arma" then return jogador:GetAttribute("ArmaItem") :: string? end
 	if espaco == "escudo" then return jogador:GetAttribute("EscudoItem") :: string? end
@@ -482,11 +482,11 @@ local function mostrarFicha()
 		linha(1, "Defesa", "+" .. item.defesa .. comparar(item.defesa, atual))
 	end
 	local arma = noEspaco("arma")
-	local comArco = arma ~= nil and Catalogo.itens[arma].tipo == "Arco"
+	local deLonge = arma ~= nil and Catalogo.deLonge(Catalogo.itens[arma].tipo)
 	local preso = false
-	if item.espaco == "escudo" and comArco then
-		aviso.Text, preso = "O arco ocupa as duas mãos", true
-	elseif item.tipo == "Arco" and not emUso and noEspaco("escudo") then
+	if item.espaco == "escudo" and deLonge then
+		aviso.Text, preso = (if Catalogo.itens[arma :: string].tipo == "Arco" then "O arco" else "O cajado") .. " ocupa as duas mãos", true
+	elseif Catalogo.deLonge(item.tipo) and not emUso and noEspaco("escudo") then
 		aviso.Text = "Vai guardar o escudo"
 	end
 	if emUso and item.espaco == "arma" then preso = true end
