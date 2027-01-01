@@ -1,6 +1,6 @@
 --!strict
--- Primeira entrada: duas cartas em 3D, espada ou arco. Só apresentação e pedido.
--- O servidor aceita uma única escolha e entrega a arma.
+-- Primeira entrada: duas cartas em 3D, uma por classe. Só apresentação e pedido.
+-- O servidor aceita uma única escolha e entrega a arma da classe.
 local ContentProvider = game:GetService("ContentProvider")
 local Lighting = game:GetService("Lighting")
 local GuiService = game:GetService("GuiService")
@@ -60,11 +60,11 @@ local peca = Sala.peca
 
 local OPCOES = {
 	{
-		id = "Espada", nome = "Espada enferrujada", frase = "Gasta, mas firme de perto.\nVem com um escudo velho.", botao = "Lutar com a espada",
+		id = "Espada", classe = "guerreiro", nome = "Guerreiro", frase = "Espada e escudo. +10 de vida.\nEspecial: Investida", botao = "Ser guerreiro",
 		fundo = rgb(92, 26, 28), lacre = rgb(150, 28, 26), dano = 2, alcance = 1, defesa = 3,
 	},
 	{
-		id = "Arco", nome = "Arco de madeira", frase = "Simples e leve.\nAcerta de longe.", botao = "Lutar com o arco",
+		id = "Arco", classe = "arqueiro", nome = "Arqueiro", frase = "Arco. +5% de dano de longe.\nEspecial: Chuva de flechas", botao = "Ser arqueiro",
 		fundo = rgb(26, 62, 44), lacre = rgb(34, 98, 62), dano = 2, alcance = 4, defesa = 1,
 	},
 }
@@ -247,8 +247,8 @@ local function letreiro(nome: string, conteudo: string, fonte: Enum.Font, y: num
 	t.Parent = tela
 	return t
 end
-local titulo = letreiro("Titulo", "Escolha sua arma", Enum.Font.GrenzeGotisch, 0.075, 0.115, 84)
-local nota = letreiro("Nota", "É só o começo. Armas melhores virão depois", Enum.Font.Garamond, 0.93, 0.062, 30)
+local titulo = letreiro("Titulo", "Escolha sua classe", Enum.Font.GrenzeGotisch, 0.075, 0.115, 84)
+local nota = letreiro("Nota", "Dá para trocar depois, no santuário", Enum.Font.Garamond, 0.93, 0.062, 30)
 
 local confirmar = Instance.new("TextButton")
 confirmar.Name = "Confirmar"
@@ -485,7 +485,7 @@ confirmar.Activated:Connect(function()
 	if fase ~= "Escolha" or not carta then return end
 	fase = "Envio"
 	confirmar.Interactable = false
-	equipamento:FireServer("Escolher", carta.dados.id)
+	equipamento:FireServer("Escolher", carta.dados.classe)
 	local limite = os.clock() + 4
 	while not jogador:GetAttribute("ArmaInicial") and os.clock() < limite do task.wait() end
 	if not jogador:GetAttribute("ArmaInicial") then

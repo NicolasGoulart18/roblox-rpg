@@ -10,11 +10,13 @@ local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 local Linha = require(script.Parent:WaitForChild("LinhaDePesca"))
+local Janela = require(script.Parent:WaitForChild("JanelaDeClasse"))
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
 local aviso = ReplicatedStorage:WaitForChild("Vigilia"):WaitForChild("Lugar") :: RemoteEvent
+local pedirClasse = ReplicatedStorage:WaitForChild("Vigilia"):WaitForChild("Classe") :: RemoteEvent
 local px, rgb = UDim2.fromOffset, Color3.fromRGB
 local cores, escrever = Pecas.cores, Pecas.escrever
 local VERDE = { claro = rgb(236, 255, 214), cor = rgb(120, 220, 96), fundo = rgb(34, 120, 52) }
@@ -117,6 +119,8 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	Fonte = function(s) return "Já abençoado", "A bênção da fonte ainda dura " .. quanto(s) .. "." end,
 	Pescar = function(s) return "O cardume se foi", "Os peixes voltam em " .. quanto(s) .. "." end,
 	VaraOcupada = function() return "Vara ocupada", "Alguém já está pescando aqui. Tente outra." end,
+	MesmaClasse = function() return "Este já é o seu caminho", "Escolha o outro pedestal para mudar de classe." end,
+	SemMoedas = function() return "Faltam moedas", "A troca de classe custa " .. Catalogo.trocaDeClasse .. " moedas." end,
 	Bau = function(s) return "Baú vazio", "Volte em " .. quanto(s) .. "." end,
 }
 function ACOES.Recusa(ponto, _, dados)
@@ -193,6 +197,26 @@ end
 
 function ACOES.Espelho()
 	playerGui:SetAttribute("AparenciaAberta", true)
+end
+
+function ACOES.Classe(ponto, _, dados)
+	Janela.abrir(dados.classe, ponto, function(id) pedirClasse:FireServer(id) end)
+end
+
+function ACOES.ClasseTrocada(ponto, _, dados)
+	local classe = Catalogo.classe(dados.classe)
+	local onde = meuCorpo() or ponto.Position
+	local tom = if dados.classe == "arqueiro" then VERDE else OURO
+	Brilhos.clarao(tom, 0.45, 0.5)
+	Brilhos.coluna(onde - Vector3.new(0, 2.8, 0), tom, 20, 3, 2.2)
+	Brilhos.espirais(onde - Vector3.new(0, 2.6, 0), tom, 3, 2.2, 5, 1.8)
+	Brilhos.aneis(onde - Vector3.new(0, 2.8, 0), tom, 9, 3)
+	Brilhos.centelhas(onde, tom, 46, 0.9, 2)
+	Efeitos.som("Tchim", onde, 0.95)
+	Efeitos.som("Sininhos", onde, 1)
+	Efeitos.som("Aparo", onde, 0.9, 0.6)
+	Efeitos.tremer(0.3)
+	if classe then recado("Agora você é " .. string.lower(classe.nome) .. "!", "Golpe especial: " .. classe.golpe.nome .. ".") end
 end
 
 function ACOES.Farol(ponto, _, dados)

@@ -405,7 +405,8 @@ atualizar = function()
 		elseif magra and numero("PontosHabilidade") > 0 then "Habilidades " .. numero("PontosHabilidade") else "Habilidades"
 	saldo.Visible = not magra
 	for nome, b in abas do b.BackgroundColor3 = if nome == aba then cores.vinho else cores.madeira end
-	nivel.Text = "Nível " .. math.max(1, numero("Nivel"))
+	local classe = Catalogo.classe(jogador:GetAttribute("Classe"))
+	nivel.Text = (if classe and livro.Size.X.Offset >= 900 then classe.nome .. " · " else "") .. "Nível " .. math.max(1, numero("Nivel"))
 	local pontos = numero(if ehRaca then "Giros" elseif ehArvore then "PontosHabilidade" else "PontosAtributo")
 	textoSaldo.Text = if ehRaca then (if pontos == 1 then "1 giro" else pontos .. " giros")
 		else plural(pontos) .. (if pontos == 0 then "" else " para usar")
@@ -474,6 +475,9 @@ local function ajustar()
 	fita.Visible = not baixa
 	for _, b in { abaAtributos, abaArvore, abaRaca, fechar, nivel } do b.Position = dim(b.Position.X.Scale, b.Position.X.Offset, 0, topo) end
 	nivel.Visible = not estreita
+	-- Com espaço, o nome da classe entra antes do nível.
+	local comClasse = livro.Size.X.Offset >= 900
+	nivel.Size = px(if comClasse then 200 else 110, 44)
 	-- Celular em pé: as abas encolhem e o saldo vai para o nome delas.
 	local magra = largura < 560
 	local cabe = math.min(1, (dentro.X - 90) / 264) -- as três abas param antes do botão de fechar
@@ -482,7 +486,7 @@ local function ajustar()
 	abaRaca.Position = px(if magra then 22 + 206 * cabe elseif estreita then 278 else 370, topo)
 	abaRaca.Size = px(if magra then 58 * cabe elseif estreita then 84 else 110, 44)
 	for _, b in abas do b.TextSize = if magra then 17 else 22 end
-	saldo.Position = dim(1, if estreita then -70 else -196, 0, topo + 4)
+	saldo.Position = dim(1, if estreita then -70 elseif comClasse then -286 else -196, 0, topo + 4)
 	saldo.Size = px(if estreita then math.max(90, dentro.X - 446) else 176, 36)
 	textoSaldo.TextWrapped = estreita
 	textoSaldo.TextSize = if estreita then 14 else 16

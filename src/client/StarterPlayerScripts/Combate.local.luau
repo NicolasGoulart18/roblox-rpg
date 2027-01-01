@@ -15,6 +15,8 @@ local Postura = require(script.Parent:WaitForChild("PosturaCombate"))
 local Chefe = require(script.Parent:WaitForChild("PosturaChefe"))
 local Bichos = require(script.Parent:WaitForChild("Bichos"))
 local MiraDoArco = require(script.Parent:WaitForChild("MiraDoArco"))
+local Chuva = require(script.Parent:WaitForChild("ChuvaDeFlechas"))
+local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local moldeFlecha = ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model
 
 local gui = Instance.new("ScreenGui")
@@ -78,7 +80,7 @@ local function frenteDaLuta(raiz: BasePart, alcance: number): (Vector3, BasePart
 	return if rumo.Magnitude > 0.05 then rumo.Unit else raiz.CFrame.LookVector, alvo
 end
 
-local function mirar(pesado: boolean)
+local function mirar(pesado: boolean, chuva: boolean?)
 	local personagem = jogador.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	-- Com a arma guardada, o pedido só a puxa.
@@ -87,7 +89,7 @@ local function mirar(pesado: boolean)
 	if not raiz or not raiz:IsA("BasePart") or (typeof(ocupado) == "number" and workspace:GetServerTimeNow() < ocupado) then return end
 	if jogador:GetAttribute("Arma") == "Arco" then
 		-- O arqueiro vira para onde a mira aponta e a acompanha até soltar a corda.
-		local tempo = if pesado then 0.86 else 0.53
+		local tempo = if chuva then 0.72 elseif pesado then 0.86 else 0.53
 		mira = { frente = MiraDoArco.ponto() - raiz.Position, ate = os.clock() + tempo, avancar = false, apontar = true }
 		MiraDoArco.puxar(tempo)
 		return
@@ -106,7 +108,72 @@ local function evadir(nome: string)
 	controle:FireServer(nome, if passo.Magnitude > 0.1 then passo.Unit else nil, (frenteDaLuta(raiz, 14)))
 end
 
+-- GOLPE ESPECIAL. O servidor guarda a espera; aqui ela só aparece no botão.
+local function minhaClasse(): any
+	return Catalogo.classe(jogador:GetAttribute("Classe"))
+end
+local function esperaDoEspecial(): number
+	return (tonumber(jogador:GetAttribute("EspecialAte")) or 0) - workspace:GetServerTimeNow()
+end
+local function especial()
+	local classe = minhaClasse()
+	local personagem = jogador.Character
+	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	local corpo = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	if not classe or not raiz or not raiz:IsA("BasePart") or not corpo then return end
+	if esperaDoEspecial() > 0 then
+		Efeitos.som("Bloqueio", raiz.Position, 1.4, 0.4)
+		return
+	end
+	if classe.id == "arqueiro" then
+		if jogador:GetAttribute("Arma") == "Arco" then mirar(false, true) end
+		controle:FireServer("Especial", MiraDoArco.ponto())
+		return
+	end
+	-- A investida vai no inimigo perto. Sem ele, segue o movimento ou a câmera.
+	local frente, alvo = frenteDaLuta(raiz, 20)
+	local passo = corpo.MoveDirection * Vector3.new(1, 0, 1)
+	controle:FireServer("Especial", if not alvo and passo.Magnitude > 0.1 then passo.Unit else frente)
+end
+-- Cortina que sobe enquanto a espera corre, com os segundos por cima.
+local function mostrarEspera(botao: TextButton)
+	local cortina = Instance.new("Frame")
+	cortina.Name, cortina.BorderSizePixel, cortina.ZIndex = "Espera", 0, 4
+	cortina.BackgroundColor3, cortina.BackgroundTransparency = Color3.fromRGB(14, 8, 6), 0.25
+	cortina.Visible, cortina.Parent = false, botao
+	local conta = rotulo("Conta", botao, UDim2.fromScale(1, 1), UDim2.new(), 30)
+	conta.ZIndex, conta.TextStrokeTransparency, conta.Visible = 5, 0.2, false
+	local vez = 0
+	local function correr()
+		vez += 1
+		local minha = vez
+		local classe = minhaClasse()
+		if not classe or esperaDoEspecial() <= 0 then
+			cortina.Visible, conta.Visible = false, false
+			return
+		end
+		cortina.Visible, conta.Visible = true, true
+		while vez == minha do
+			local falta = esperaDoEspecial()
+			if falta <= 0 then break end
+			cortina.Size = UDim2.fromScale(1, math.clamp(falta / classe.golpe.espera, 0, 1))
+			conta.Text = tostring(math.ceil(falta))
+			task.wait(0.05)
+		end
+		if vez ~= minha then return end
+		cortina.Visible, conta.Visible = false, false
+		local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+		if acoes.Visible and raiz and raiz:IsA("BasePart") then
+			Pecas.faiscar(botao, UDim2.fromScale(0.5, 0.5), Color3.fromRGB(255, 196, 92), 7, 54)
+			Efeitos.som("Tchim", raiz.Position, 1.5, 0.45)
+		end
+	end
+	jogador:GetAttributeChangedSignal("EspecialAte"):Connect(correr)
+	task.spawn(correr)
+end
+
 MiraDoArco.iniciar(gui)
+local botoes: { TextButton } = {}
 local contexto = Instance.new("InputContext")
 contexto.Name = "ControlesDaVigilia"
 for indice, acao in {
@@ -115,21 +182,28 @@ for indice, acao in {
 	{ "Atacar", Enum.KeyCode.R, Enum.KeyCode.ButtonR1 },
 	{ "Pesado", Enum.KeyCode.X, Enum.KeyCode.ButtonR2 },
 	{ "Rolar", Enum.KeyCode.C, Enum.KeyCode.ButtonL2 },
+	{ "Especial", Enum.KeyCode.V, Enum.KeyCode.ButtonY },
 } do
 	local nome = acao[1] :: string
 	local tecla = acao[2] :: Enum.KeyCode
-	local botao = Pecas.botaoMadeira(acoes, nome, "")
-	botao.Position = UDim2.fromScale((indice - 1) / 5, 0)
-	botao.Size = UDim2.new(0.2,-3,1,0)
+	local botao = if nome == "Especial" then Pecas.botaoVinho(acoes, nome, "") else Pecas.botaoMadeira(acoes, nome, "")
+	botoes[indice] = botao
+	botao.Position = UDim2.fromScale((indice - 1) / 6, 0)
+	botao.Size = UDim2.new(1 / 6, -3, 1, 0)
 	botao.TextSize, botao.LineHeight = 20, 0.86
 	local function rotuloAcao()
 		local toque = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		local titulo = if nome == "Atacar" and jogador:GetAttribute("Arma") == "Arco" then "Atirar" else nome
+		local classe = minhaClasse()
+		if nome == "Especial" and classe then titulo = classe.golpe.curto end
 		botao.Text = if toque then titulo else Pecas.comTecla(titulo, tecla.Name, 12, true)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotuloAcao)
 	jogador:GetAttributeChangedSignal("Arma"):Connect(rotuloAcao)
+	jogador:GetAttributeChangedSignal("Classe"):Connect(rotuloAcao)
 	rotuloAcao()
+
+	if nome == "Especial" then mostrarEspera(botao) end
 
 	local entrada = Instance.new("InputAction")
 	entrada.Name = nome
@@ -140,6 +214,10 @@ for indice, acao in {
 	end
 	local function pedir()
 		if not UserInputService:GetFocusedTextBox() then
+			if nome == "Especial" then
+				especial()
+				return
+			end
 			if nome == "Esquivar" or nome == "Rolar" then
 				evadir(nome)
 				return
@@ -172,7 +250,8 @@ contexto.Parent = script
 
 local function posicionar()
 	local largura = gui.AbsoluteSize.X
-	acoes.Size = UDim2.fromOffset(math.min(338,math.max(254,largura-30)),44)
+	acoes.Size = UDim2.fromOffset(math.min(420,math.max(254,largura-24)),44)
+	for _, botao in botoes do botao.TextSize = if largura < 440 then 17 else 20 end
 	acoes.Position = UDim2.new(1,-12,1,if largura < 560 then -158 else -92)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(posicionar)
@@ -196,9 +275,9 @@ atualizarControles()
 -- Poses locais em eixos anatômicos. O servidor envia apenas a decisão e os
 -- marcos temporais. Nenhum Transform do cliente participa do cálculo de dano.
 type Pose = { [string]: CFrame }
-type Canal = { nome: string, inicio: number, contato: number, duracao: number, direcao: Vector3?, sentido: number?, emendado: boolean? }
+type Canal = { nome: string, inicio: number, contato: number, duracao: number, direcao: Vector3?, sentido: number?, emendado: boolean?, alto: boolean? }
 -- Trecho autorizado pelo servidor e percorrido pelo dono do personagem.
-type Deslize = { inicio: number, tempo: number, origem: Vector3, percurso: Vector3, frente: Vector3, rolar: boolean, ate: number }
+type Deslize = { inicio: number, tempo: number, origem: Vector3, percurso: Vector3, frente: Vector3, rolar: boolean, correr: boolean, ate: number }
 local deslize: Deslize? = nil
 type Junta = Motor6D | AnimationConstraint
 type Osso = { junta: Junta, eixo: CFrame, original: CFrame? }
@@ -245,6 +324,9 @@ malhoAlto.RightWrist, malhoBaixo.RightWrist = giro(-45,0,0), giro(-110,0,0)
 local maos = pose(giro(-5,0,0), giro(40,0,-4), giro(62,0,4), CFrame.identity, 0,0, 24, 34)
 -- Mãos ao alto, de quem se rende.
 local rendido = pose(CFrame.new(0,-0.12,0)*giro(-6,0,0), giro(158,0,20), giro(158,0,-20), CFrame.identity, 3,-3, 34, 34)
+-- Investida: recolhe o escudo e o ombro, corre, e joga os dois contra quem estiver na frente.
+local investir = pose(CFrame.new(0,-0.3,-0.2)*giro(-22,30,0), giro(-34,0,26), giro(74,0,22), giro(-20,0,10), 32,-28, 70,96)
+local trombar = pose(CFrame.new(0,-0.34,-0.6)*giro(-26,-26,0), giro(-52,0,24), giro(98,0,2), giro(-20,0,10), 40,-36, 44,22)
 local cortes: { [string]: { Pose } } = {
 	Malhar = { malhoAlto, malhoBaixo, malhoBaixo },
 	Talho = { alto, centro, baixo },
@@ -255,6 +337,7 @@ local cortes: { [string]: { Pose } } = {
 	Pesado = { levantar, centro, esmagar },
 	-- Do chefe. As poses vêm de PosturaChefe.
 	Varrer = {}, Volta = {}, Rachar = {}, Soco = {},
+	Investida = { investir, trombar, trombar },
 	Riposta = { guarda, estocada, baixo },
 	Disparo = { puxar, puxar, soltar }, -- tronco e braços vêm de Postura.atirar
 }
@@ -359,6 +442,10 @@ local function amostra(acao: Canal, t: number): (Pose, Pose, number, number)
 	elseif nome == "Queda" then
 		local a,b,alfa = quadro("Death01",t/(2*contato))
 		return a,b,alfa,suave(t/0.10)
+	elseif nome == "Derrubado" then
+		-- Cai, fica no chão e se levanta pelo mesmo caminho.
+		local a,b,alfa = quadro("Death01",math.min(t/0.5,(acao.duracao-t)/0.7)*0.62)
+		return a,b,alfa,suave(t/0.08)*suave((acao.duracao-t)/0.2)
 	elseif nome == "Rolamento" or nome == "Esquiva" then
 		return guarda,guarda,0,suave(t/0.06)*suave((acao.duracao-t)/0.13)
 	end
@@ -511,7 +598,7 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 	local rig = ativos[modelo] or lerRig(modelo)
 	ativos[modelo] = rig
 	if rig.acao and rig.acao.nome == "Queda" then return end
-	local canal: Canal = { nome = nome, inicio = inicio, contato = contato, duracao = duracao, emendado = nome == "Volta" and rig.acao ~= nil }
+	local canal: Canal = { nome = nome, inicio = inicio, contato = contato, duracao = duracao, emendado = nome == "Volta" and rig.acao ~= nil, alto = dados ~= nil and dados.alto == true }
 	local raiz = modelo:FindFirstChild("HumanoidRootPart")
 	if dados and dados.percurso and raiz and raiz:IsA("BasePart") then
 		local percurso, frente = dados.percurso :: Vector3, dados.frente :: Vector3
@@ -526,7 +613,7 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 		if modelo == jogador.Character then
 			local agora = os.clock()
 			mira = nil
-			deslize = { inicio = agora, tempo = dados.tempo, origem = raiz.Position, percurso = percurso, frente = frente, rolar = rolar, ate = agora + duracao - 0.12 }
+			deslize = { inicio = agora, tempo = dados.tempo, origem = raiz.Position, percurso = percurso, frente = frente, rolar = rolar, correr = nome == "Investida", ate = agora + duracao - 0.12 }
 		end
 	end
 	if raiz and raiz:IsA("BasePart") then
@@ -546,6 +633,17 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 			elseif nome == "Rachar" then
 				task.delay(math.max(0, inicio + contato - workspace:GetServerTimeNow()), function()
 					if rig.acao == canal then Efeitos.fenda(raiz.Position + raiz.CFrame.LookVector * 3.2, raiz.CFrame.LookVector) end
+				end)
+			elseif nome == "Investida" then
+				Efeitos.poeira(raiz.Position, 12, 1.2)
+				Efeitos.som("CortePesado", raiz.Position, 0.7)
+				for passo = 1, 4 do
+					task.delay(passo * contato / 5, function()
+						if rig.acao == canal then Efeitos.poeira(raiz.Position, 5, 1) end
+					end)
+				end
+				task.delay(math.max(0, inicio + contato - workspace:GetServerTimeNow()), function()
+					if rig.acao == canal then Efeitos.fenda(raiz.Position + raiz.CFrame.LookVector * 2, raiz.CFrame.LookVector) end
 				end)
 			elseif nome == "Pesado" or nome == "Esmagar" then
 				task.delay(math.max(0, inicio + contato + 0.06 - workspace:GetServerTimeNow()), function()
@@ -707,7 +805,7 @@ run.PreSimulation:Connect(function(dt: number)
 			minha.CFrame = minha.CFrame:Lerp(CFrame.lookAlong(minha.Position, fuga.frente), 0.5)
 			if passou < fuga.tempo then
 				local u = math.clamp((passou + dt) / fuga.tempo, 0, 1)
-				local feito = if fuga.rolar then 0.35 * u + 0.65 * math.sin(u * math.pi / 2) else 1 - (1 - u) ^ 2
+				local feito = if fuga.correr then u elseif fuga.rolar then 0.35 * u + 0.65 * math.sin(u * math.pi / 2) else 1 - (1 - u) ^ 2
 				local falta = (fuga.origem + fuga.percurso * feito - minha.Position) * Vector3.new(1, 0, 1)
 				local v = falta / dt
 				if v.Magnitude > 44 then v = v.Unit * 44 end
@@ -783,14 +881,14 @@ run.PreSimulation:Connect(function(dt: number)
 			continue
 		end
 		if rig.rastro then
-			rig.rastro.Enabled = acao ~= nil and cortes[acao.nome] ~= nil and acao.nome ~= "Soco" and t > acao.contato - 0.16 and t < acao.contato + 0.15
+			rig.rastro.Enabled = acao ~= nil and cortes[acao.nome] ~= nil and acao.nome ~= "Soco" and acao.nome ~= "Investida" and t > acao.contato - 0.16 and t < acao.contato + 0.15
 		end
 		local a, b, alfa, peso = alto, alto, 0, 0
 		if acao then a, b, alfa, peso = amostra(acao, t) end
 		local velocidade = if raiz and raiz:IsA("BasePart") then (raiz.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude else 0
 		local andando = velocidade > 1
 		local evasiva = acao ~= nil and (acao.nome == "Rolamento" or acao.nome == "Esquiva")
-		local recolhido = acao ~= nil and (evasiva or acao.nome == "Queda")
+		local recolhido = acao ~= nil and (evasiva or acao.nome == "Queda" or acao.nome == "Derrubado")
 		local tipo = if armado then armado:GetAttribute("Tipo") or "Espada" else "Espada"
 		local medidas = rig.medidas
 		local comEscudo = modelo:FindFirstChild("Escudo da costa") ~= nil
@@ -839,6 +937,11 @@ run.PreSimulation:Connect(function(dt: number)
 		else
 			if acao and acao.nome == "Disparo" and medidas then
 				for chave, valor in Postura.atirar(t, acao.contato, medidas, correndo) do ativa[chave] = valor end
+				if acao.alto then
+					-- Chuva de flechas: o tronco inteiro se inclina para mirar o céu.
+					local quadril = ativa.Root.Rotation
+					ativa.Waist = quadril:Inverse() * giro(34, 0, 0) * quadril * ativa.Waist
+				end
 			end
 			if acao and acao.nome == "Guarda" and comEscudo and medidas then
 				ativa.LeftShoulder, ativa.LeftElbow = Postura.guardarEscudo()
@@ -906,6 +1009,18 @@ controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: an
 		voar(tipo, posicao, inicio)
 		return
 	end
+	if mensagem == "Chuva" then
+		if not tipo or not tipo:IsDescendantOf(workspace) then return end
+		-- Três flechas sobem; a chuva desce no ponto que o servidor marcou.
+		local raiz = tipo:FindFirstChild("HumanoidRootPart")
+		if raiz and raiz:IsA("BasePart") then
+			for n = -1, 1 do
+				task.spawn(voar, tipo, raiz.Position + raiz.CFrame.LookVector * 22 + raiz.CFrame.RightVector * n * 4 + Vector3.new(0, 42, 0), { tempo = 0.45 })
+			end
+		end
+		Chuva.cair(tipo, posicao, inicio :: any)
+		return
+	end
 	if mensagem == "Pose" then
 		receberPose(tipo, posicao, inicio, contato, duracao, dados)
 		return
@@ -927,7 +1042,7 @@ controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: an
 		if tipo ~= "Esquiva" and tipo ~= "Derrota" then
 			local pausa = if dados.forte or dados.critico or tipo == "Aparo" then 0.1 else 0.055
 			local agora = workspace:GetServerTimeNow()
-			for _, modelo in { dados.autor, dados.alvo } do
+			for _, modelo in if dados.area then { dados.alvo } else { dados.autor, dados.alvo } do
 				local rig = modelo and ativos[modelo]
 				if rig and rig.acao and cortes[rig.acao.nome] then
 					rig.parada = { fase = agora - rig.acao.inicio, ate = agora + pausa }

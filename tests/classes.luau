@@ -1,0 +1,59 @@
+-- Execute no DataModel de servidor, em RPG, com a pasta dos módulos.
+return function(RPG)
+	local Catalogo = require(game:GetService("ReplicatedStorage").Catalogo)
+	local Perfil, Evolucao = require(RPG.PerfilPersonagem), require(RPG.Evolucao)
+	local PRECO = Catalogo.trocaDeClasse
+
+	assert(#Catalogo.classes == 2 and Catalogo.classe("mago") == nil and Catalogo.classe(1) == nil and Catalogo.classe(nil) == nil)
+	assert(Catalogo.serveNaClasse("guerreiro", "Espada") and Catalogo.serveNaClasse("guerreiro", "Machado") and not Catalogo.serveNaClasse("guerreiro", "Arco"))
+	assert(Catalogo.serveNaClasse("arqueiro", "Arco") and not Catalogo.serveNaClasse("arqueiro", "Espada"))
+	assert(not Catalogo.serveNaClasse("guerreiro", nil) and not Catalogo.serveNaClasse(nil, "Espada"))
+
+	-- Primeira escolha: uma só, com a arma da classe.
+	local p = Perfil.novo()
+	for _, invalida in { "Espada", "mago", "", 1, false, {} } do assert(not Perfil.escolherClasse(p, invalida)) end
+	assert(not Perfil.trocarClasse(p, "guerreiro"), "Sem classe não há troca")
+	assert(Perfil.escolherClasse(p, "guerreiro") and p.classe == "guerreiro" and p.equipamentos.arma == "espada_enferrujada")
+	assert(not Perfil.escolherClasse(p, "arqueiro") and p.classe == "guerreiro")
+
+	-- Bônus só da classe atual.
+	local limpo = Perfil.novo()
+	local base, com = Evolucao.bonus(limpo), Evolucao.bonus(p)
+	assert(com.Vida - base.Vida == 10 and com.ArcoExtra == base.ArcoExtra)
+
+	-- Troca: recusa sem moedas ou para a mesma classe, sem cobrar.
+	p.saldos.moedas = PRECO - 1
+	local ok, motivo = Perfil.trocarClasse(p, "arqueiro")
+	assert(not ok and motivo == "SemMoedas" and p.saldos.moedas == PRECO - 1 and p.classe == "guerreiro")
+	p.saldos.moedas = PRECO * 3
+	ok, motivo = Perfil.trocarClasse(p, "guerreiro")
+	assert(not ok and motivo == "MesmaClasse" and p.saldos.moedas == PRECO * 3)
+	assert(not Perfil.trocarClasse(p, "mago") and p.saldos.moedas == PRECO * 3)
+
+	-- Sem arco: recebe o inicial. O escudo sai das costas e fica na bolsa.
+	assert(Perfil.trocarClasse(p, "arqueiro") and p.saldos.moedas == PRECO * 2 and p.classe == "arqueiro")
+	assert(p.equipamentos.arma == "arco_madeira" and p.equipamentos.escudo == nil and p.inventario.escudo_velho == 1 and p.inventario.espada_enferrujada == 1)
+	assert(Evolucao.bonus(p).ArcoExtra - base.ArcoExtra == 5 and Evolucao.bonus(p).Vida == base.Vida)
+
+	-- De volta: não duplica peças e escolhe a melhor arma de perto.
+	local melhor, forca = nil, 0
+	for id, item in Catalogo.itens do
+		local s = Catalogo.status(id)
+		if s and item.tipo == "Espada" and s.dano * s.velocidade > forca then melhor, forca = id, s.dano * s.velocidade end
+	end
+	p.inventario[melhor] = 1
+	assert(Perfil.trocarClasse(p, "guerreiro") and p.equipamentos.arma == melhor and p.equipamentos.escudo == "escudo_velho")
+	assert(p.inventario.espada_enferrujada == 1 and p.inventario.escudo_velho == 1 and p.saldos.moedas == PRECO)
+
+	-- Quem já usa uma arma da nova classe continua com ela.
+	p.equipamentos.arma, p.equipamentos.escudo = "arco_madeira", nil
+	assert(Perfil.trocarClasse(p, "arqueiro") and p.equipamentos.arma == "arco_madeira" and p.saldos.moedas == 0)
+
+	-- Arqueiro que já lutava de perto: guarda a arma em uso e ganha o escudo.
+	local a = Perfil.novo()
+	assert(Perfil.escolherClasse(a, "arqueiro"))
+	a.saldos.moedas, a.inventario.sabre_bandido, a.equipamentos.arma = PRECO, 1, "sabre_bandido"
+	assert(Perfil.trocarClasse(a, "guerreiro") and a.equipamentos.arma == "sabre_bandido")
+	assert(a.equipamentos.escudo == "escudo_velho" and a.inventario.escudo_velho == 1)
+	return true
+end

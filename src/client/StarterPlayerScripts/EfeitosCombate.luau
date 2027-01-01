@@ -16,7 +16,7 @@ pasta.Name = "Efeitos de combate"
 pasta.Parent = workspace
 
 export type Dados = { alvo: Model?, autor: Model?, dano: number, forte: boolean, critico: boolean }
-export type Setor = { alcance: number, angulo: number, forte: boolean }
+export type Setor = { alcance: number, angulo: number, forte: boolean, cor: Color3? }
 
 local aco = Color3.fromRGB(255, 240, 208)
 local ambar = Color3.fromRGB(255, 178, 74)
@@ -247,7 +247,7 @@ function Efeitos.marcar(modelo: Model, origem: CFrame, inicio: number, contato: 
 	local centro = noChao(origem.Position)
 	base.Position = centro
 	base.Parent = pasta
-	local cor = if setor.forte then brasa else ambar
+	local cor = setor.cor or (if setor.forte then brasa else ambar)
 	local function feixe(a: Vector3, b: Vector3, larguraA: number, larguraB: number, opacidade: number): (Beam, Attachment)
 		local um, dois = Instance.new("Attachment"), Instance.new("Attachment")
 		um.Parent, dois.Parent = base, base

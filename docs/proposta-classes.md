@@ -1,12 +1,12 @@
 # Proposta: classes, raças e personalização
 
-Proposta da Sabrina, 31/12/2026. **As raças foram feitas por sorteio, a pedido do proprietário. A aparência livre também foi feita. Classes ainda não começaram.** Nomes e números são ponto de partida para o proprietário mudar.
+Proposta da Sabrina, 31/12/2026. **As raças foram feitas por sorteio, a pedido do proprietário. A aparência livre também foi feita. Guerreiro e arqueiro foram feitos; o mago fica para a segunda leva.** Nomes e números são ponto de partida para o proprietário mudar.
 
 ## O que o jogador faz ao entrar
 
 1. **Aparência (feita):** monta o personagem e o vê em 3D. Hoje a tela abre logo depois da escolha da arma.
 2. **Raça:** usa os 5 giros grátis. Hoje a tela abre logo depois da aparência.
-3. **Classe:** as cartas de arma de hoje passam a ser cartas de classe. Quem quer ser arqueiro começa como arqueiro.
+3. **Classe (feita):** as cartas de arma viraram cartas de classe. Hoje são a primeira tela.
 
 Aparência e classe são escolha livre nesta proposta. Na mesma tela medieval das cartas, sem história nem texto longo.
 
@@ -16,14 +16,14 @@ A classe dá a arma inicial, **uma vantagem sempre ativa** e **um golpe especial
 
 | Classe | Arma | Sempre ativo | Golpe especial | Quando |
 | --- | --- | --- | --- | --- |
-| Guerreiro | Espada e escudo | +10 de vida | Investida: avança e derruba o inimigo. Espera de 12 s | Primeira leva |
-| Arqueiro | Arco | +5% de dano com arco | Chuva de flechas em uma área. Espera de 14 s | Primeira leva |
+| Guerreiro | Espada e escudo | +10 de vida | Investida: avança e derruba o inimigo. Espera de 12 s | Feito |
+| Arqueiro | Arco | +5% de dano com arco | Chuva de flechas em uma área. Espera de 14 s | Feito |
 | Mago | Cajado (arma nova) | +2 de fôlego por segundo | Bola de fogo que explode em área. Espera de 12 s | Segunda leva |
 
-- **Por que três:** o santuário já tem três pedestais vazios. Cada um vira o lugar de uma classe.
+- **Por que três:** o santuário tem três pedestais. Cada um vira o lugar de uma classe.
 - **Por que o mago depois:** precisa de arma, animações e ataques novos. As outras duas usam o que já existe.
 - **Bruxa, assassino e ninja** ficam para depois da Alpha. Assassino e ninja são parecidos e podem virar uma classe só. A adaga saiu das opções, então essa classe também pede uma arma nova.
-- **Trocar de classe:** no santuário, por 200 moedas. Nível, pontos, árvore e itens ficam.
+- **Trocar de classe (feito):** no santuário, por 200 moedas. Nível, pontos, árvore e itens ficam.
 
 ## Raças (feitas, por sorteio)
 
@@ -60,7 +60,7 @@ Nenhum bônus mexe em velocidade nem em chance de crítico, que já chegam ao li
 Cada leva tem imagem cedo, testes, Revisor e aprovação antes da próxima.
 
 1. Raças por giros e aparência (feitas).
-2. Guerreiro e arqueiro, com os golpes especiais e o santuário.
+2. Guerreiro e arqueiro, com os golpes especiais e o santuário (feitos).
 3. Interface no celular, como já combinado, agora com o botão do golpe especial.
 4. Mago, junto da etapa de combate e animações.
 5. Salvamento.
@@ -74,7 +74,7 @@ Cada leva tem imagem cedo, testes, Revisor e aprovação antes da próxima.
 
 ## Decisões do proprietário
 
-1. Começar com guerreiro e arqueiro e deixar o mago para a segunda leva?
+1. ~~Começar com guerreiro e arqueiro e deixar o mago para a segunda leva?~~ Autorizado em 31/12/2026.
 2. ~~Classes por escolha ou por giros?~~ Decidido: escolha livre.
-3. Trocar de classe por 200 moedas?
+3. Trocar de classe por 200 moedas? Feito assim, informado antes sem objeção. Falta confirmar.
 4. Aprovar os números acima como ponto de partida?

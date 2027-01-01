@@ -305,6 +305,36 @@ function C.raca(id)
 	return if id then racaPorId[id] else nil
 end
 
+-- Classes, por escolha do jogador. Cada uma dá a arma inicial, uma vantagem sempre ativa e um golpe especial.
+-- O golpe só sai com a arma da classe. Tempos em segundos; "forca" multiplica o dano da arma a cada acerto.
+C.trocaDeClasse = 200 -- moedas, nos pedestais do santuário
+C.classes = {
+	{
+		id = "guerreiro", nome = "Guerreiro", arma = "Espada", bonus = { Vida = 10 }, vantagem = "+10 de vida máxima",
+		golpe = {
+			nome = "Investida", curto = "Investida", texto = "Avança com o escudo e derruba quem estiver na frente.",
+			espera = 12, folego = 20, forca = 2.4, avanco = { 11, 7, 4 }, raio = 7.5, queda = 1.9,
+		},
+	},
+	{
+		id = "arqueiro", nome = "Arqueiro", arma = "Arco", bonus = { ArcoExtra = 5 }, vantagem = "+5% de dano com arco",
+		golpe = {
+			nome = "Chuva de flechas", curto = "Chuva", texto = "Cobre uma área de flechas por quase dois segundos.",
+			espera = 14, folego = 20, forca = 0.6, raio = 8, demora = 0.8, ondas = 5, intervalo = 0.35,
+		},
+	},
+}
+local classePorId = {}
+for _, c in C.classes do classePorId[c.id] = c end
+function C.classe(id)
+	return if typeof(id) == "string" then classePorId[id] else nil
+end
+-- O guerreiro luta com qualquer arma de perto.
+function C.serveNaClasse(id, tipo)
+	if id == "arqueiro" then return tipo == "Arco" end
+	return id == "guerreiro" and tipo ~= nil and tipo ~= "Arco"
+end
+
 -- Aparência: só visual, de graça e sem limite de trocas. "avatar" mantém o que a pessoa já usa no Roblox.
 -- Cabelos, barbas e rostos são malhas e desenhos próprios, na pasta "Aparência da Vigília".
 local tom = Color3.fromRGB

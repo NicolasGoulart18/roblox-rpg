@@ -2,9 +2,23 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## Classes guerreiro e arqueiro (31/12/2026, Sabrina)
+
+- Autorizadas pelo proprietário em 31/12/2026. Aguardam a aprovação visual dele.
+- As cartas de entrada agora são de classe. Guerreiro: espada e escudo, +10 de vida, Investida. Arqueiro: arco, +5% de dano com arco, Chuva de flechas. Números e textos em `Catalogo.classes`.
+- Golpe especial: sexto botão, tecla V ou Y no controle, 20 de fôlego, com a contagem da espera no próprio botão. Morrer ou trocar de classe não zera a espera. Só sai com a arma da classe; o guerreiro pode usar qualquer arma de perto.
+- Investida (12 s): avança até 11 studs, parando em parede, água ou degrau, causa 2,4 vezes o dano da arma a quem estiver na frente e derruba por 1,9 s. O chefe leva o dano, mas não cai. Ninguém é empurrado para fora do próprio território.
+- Chuva de flechas (14 s): círculo de 8 studs no ponto mirado, cinco ondas de 0,6 vez o dano. De fora do território do inimigo, avisa, não fere e a espera cai para 3 s.
+- Troca no santuário: espada e arco expostos em dois pedestais, 200 moedas, com janela de confirmação. Nível, pontos, árvore e itens ficam. Quem não tem a arma ou o escudo da classe recebe os iniciais. O terceiro pedestal espera o mago.
+- `Combate.luau`: o acerto do golpe comum virou a função `ferir`, usada também pelos especiais. Novos módulos de tela: `ChuvaDeFlechas.luau` e `JanelaDeClasse.luau`. A tela Evoluir mostra a classe ao lado do nível quando há espaço.
+- Conferido em Play no computador: cartas, as duas classes, vida 110 do guerreiro, dano dos dois golpes, queda e empurrão do bandido, investida em lobo, slime e chefe, XP de um slime vencido pela chuva, chuva lançada de fora, troca paga, falta de moedas, pedidos falsos e repetidos cobrando uma vez só, espera mantida ao morrer e console sem erros. No simulador, Android de 359 pixels: botões em pé e janela em pé e deitado.
+- Revisor (subagente, só leitura): cinco achados corrigidos. Espera reduzida com ondas ainda ferindo, guerreiro sem escudo ao trocar já com arma de perto, aliado na frente desviando a chuva, empurrão para fora do território e troca contada como luta. Onze testes automáticos passaram, com o novo `tests/classes.luau`.
+- Não testados: celular e controle de verdade, dois jogadores (inclusive aliado na linha da chuva), internet lenta, investida contra dono de casa e na borda do território, e sons ouvidos por uma pessoa. Sem salvamento, a classe se perde ao sair.
+- Próximo passo: depois da aprovação, interface no celular.
+
 ## Aparência livre (31/12/2026, Sabrina)
 
-- Autorizada pelo proprietário em 31/12/2026. Aguarda a aprovação visual dele.
+- Autorizada e aprovada pelo proprietário em 31/12/2026.
 - Tela Aparência, aberta depois da escolha da arma e antes da raça. Oito cabelos (mais careca e o do próprio avatar), oito cores de cabelo, quatro rostos, quatro barbas, oito tons de pele e oito cores de roupa. Tem prévia em 3D, Sortear e Pronto. Fechar no × não muda nada.
 - Um espelho de pé no salão da estalagem reabre a tela, de graça e quantas vezes quiser.
 - Só visual, sem bônus. `Catalogo.aparencia` guarda as listas, o servidor confere os seis campos e aceita um pedido a cada 0,5 segundo. `Aparencia.luau` veste o personagem no jogo e nas prévias. Cor de pele da raça (orc) vence a escolhida.
@@ -12,7 +26,6 @@
 - Conferido em Play no computador: botões, sorteio, aplicar, fechar sem aplicar, passagem para a raça, espelho, pedidos falsos ignorados, quatro pedidos juntos valendo um, dano, renascer, sete raças com cabelos, um elmo, primeira pessoa, 60 quadros por segundo e console sem erros. No simulador: Android de 359 pixels, em pé e deitado.
 - Revisor (subagente, só leitura): sem falha de segurança. Corrigidos: cabeça que sumia se faltasse a peça nova, botões do mapa ativos com a tela aberta (também na Evoluir), aparência e raça que não abriam se a mochila estivesse aberta, avatar sem cores de corpo e tom da orelha do elfo na prévia. Nove testes automáticos passaram, com o novo `tests/aparencia.luau`.
 - Não testados: celular e controle de verdade, dois jogadores, avatar R6, cada elmo com cada cabelo. Sem salvamento, a aparência se perde ao sair.
-- Próximo passo: depois da aprovação, guerreiro e arqueiro com golpe especial. Falta decidir a troca de classe por 200 moedas.
 
 ## Raças por giros e redefinição da árvore (31/12/2026, Sabrina)
 

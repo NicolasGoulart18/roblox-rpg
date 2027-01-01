@@ -21,6 +21,7 @@ export type Dados = {
 	-- Baús ganhos e ainda fechados, baús já abertos e quantos seguidos vieram sem épico.
 	chefe: { baus: number, abertos: number, semEpico: number },
 	semSaque: number, -- vitórias seguidas sem cair arma
+	classe: string?, -- nada até a escolha das cartas
 	raca: string?, -- nada até o primeiro giro
 	giros: number,
 	redefinicoes: number, -- quantas vezes ainda pode refazer a árvore
@@ -57,6 +58,51 @@ function PerfilPersonagem.escolherArma(dados: Dados, tipo: unknown): boolean
 		dados.equipamentos[espaco] = id
 	end
 	return true
+end
+
+function PerfilPersonagem.escolherClasse(dados: Dados, id: unknown): boolean
+	local classe = Catalogo.classe(id)
+	if dados.classe or not classe or not PerfilPersonagem.escolherArma(dados, classe.arma) then return false end
+	dados.classe = classe.id
+	return true
+end
+
+-- Troca paga no santuário. Nível, pontos, árvore e itens ficam. Devolve o motivo quando recusa.
+function PerfilPersonagem.trocarClasse(dados: Dados, id: unknown): (boolean, string?)
+	local classe = Catalogo.classe(id)
+	if not dados.classe or not classe then return false, nil end
+	if dados.classe == classe.id then return false, "MesmaClasse" end
+	if dados.saldos.moedas < Catalogo.trocaDeClasse then return false, "SemMoedas" end
+	dados.saldos.moedas -= Catalogo.trocaDeClasse
+	dados.classe = classe.id
+	local slots, bolsa = dados.equipamentos, dados.inventario
+	local emUso = slots.arma and Catalogo.itens[slots.arma]
+	local serve = emUso and Catalogo.serveNaClasse(classe.id, emUso.tipo)
+	-- Quem não tem as peças da nova classe recebe as iniciais. Quem tem usa a melhor.
+	local melhor, forca, escudo, bloqueio = nil, 0, nil, 0
+	for peca, quantas in bolsa do
+		local item, status = Catalogo.itens[peca], Catalogo.status(peca)
+		if quantas < 1 or not item then continue end
+		if status and Catalogo.serveNaClasse(classe.id, item.tipo) and status.dano * status.velocidade > forca then
+			melhor, forca = peca, status.dano * status.velocidade
+		elseif item.espaco == "escudo" and item.bloqueio > bloqueio then
+			escudo, bloqueio = peca, item.bloqueio
+		end
+	end
+	local iniciais = Catalogo.iniciais[classe.arma]
+	if serve then
+		melhor = slots.arma
+	elseif not melhor then
+		melhor = iniciais.arma
+		bolsa[melhor] = 1
+	end
+	if iniciais.escudo and not escudo then
+		escudo = iniciais.escudo
+		bolsa[escudo] = 1
+	end
+	slots.arma = melhor
+	slots.escudo = if iniciais.escudo then escudo else nil
+	return true, nil
 end
 
 return PerfilPersonagem

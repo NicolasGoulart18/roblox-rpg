@@ -279,7 +279,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		-- Conta toda tentativa, inclusive as recusadas.
 		ultimaTroca[jogador] = agora
 		if acao == "Escolher" then
-			if not PerfilPersonagem.escolherArma(perfil, id) then return end
+			if not PerfilPersonagem.escolherClasse(perfil, id) then return end
 			publicar(jogador, perfil)
 			vestirArmas(jogador, personagem)
 			local raiz = personagem:FindFirstChild("HumanoidRootPart")
@@ -386,6 +386,17 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			local nova, motivo = Missao.juntar(perfil, ids)
 			if nova then publicar(jogador, perfil) end
 			return nova, motivo
+		end,
+		-- Troca paga no santuário. O lugar e a luta já foram conferidos em Lugares.
+		trocarClasse = function(jogador: Player, id: unknown): (boolean, string?)
+			local perfil, personagem = perfis[jogador], jogador.Character
+			if not perfil or not personagem or workspace:GetServerTimeNow() < (jogador:GetAttribute("OcupadoAte") or 0) then return false, nil end
+			local trocou, motivo = PerfilPersonagem.trocarClasse(perfil, id)
+			if trocou then
+				publicar(jogador, perfil)
+				vestirArmas(jogador, personagem)
+			end
+			return trocou, motivo
 		end,
 		-- Moedas achadas ou ganhas nos lugares do mapa. O valor já vem decidido do servidor.
 		premiar = function(jogador: Player, moedas: number): boolean

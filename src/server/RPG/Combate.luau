@@ -32,6 +32,9 @@ local PESADO = { nome = "Pesado", contato = 0.56, duracao = 1.07, forca = 2 }
 local RIPOSTA = { nome = "Riposta", contato = 0.16, duracao = 0.51, forca = 1.6 }
 local TIRO = { nome = "Disparo", contato = 0.42, duracao = 0.79, forca = 1 }
 local TIRO_FORTE = { nome = "Disparo", contato = 0.75, duracao = 1.22, forca = 1.5 }
+-- Golpes especiais das classes. Dano, área e espera ficam em Catalogo.classes.
+local INVESTIDA = { nome = "Investida", contato = 0.42, duracao = 0.95 }
+local CHUVA = { nome = "Chuva", contato = 0.62, duracao = 1.1 }
 -- Tempo médio de um golpe comum no ritmo de referência.
 local MEDIA_COMBO = (COMBO[1].duracao + COMBO[2].duracao + COMBO[3].duracao) / #COMBO
 local GUARDA = 0.95
@@ -319,6 +322,20 @@ function Combate.iniciar(
 		return zona, alvo
 	end
 
+	-- De onde sai a flecha e para onde vai. Consome a mira pedida pelo cliente.
+	local function linhaDeTiro(estado: Lutador, corpo: BasePart): (Vector3, Vector3)
+		local saida, olhar = corpo.Position + Vector3.new(0, 0.7, 0), corpo.CFrame.LookVector
+		local direcao = (olhar - Vector3.new(0, 0.08, 0)).Unit
+		local mira = estado.mira
+		estado.mira = nil
+		if mira and (mira - saida).Magnitude > 0.5 then
+			local pedida = (mira - saida).Unit
+			-- O corpo leva um instante para virar, mas ninguém atira pelas costas.
+			if horizontal(pedida).Magnitude < 0.3 or horizontal(pedida).Unit:Dot(horizontal(olhar).Unit) > -0.2 then direcao = pedida end
+		end
+		return saida, direcao
+	end
+
 	-- Um relógio para o aviso, a trajetória da lâmina e a amostra da hitbox.
 	local function animar(personagem: Model, nome: string, contato: number, duracao: number, resolver: (() -> ())?, dados: any?)
 		local inicio = workspace:GetServerTimeNow()
@@ -584,6 +601,117 @@ function Combate.iniciar(
 		prepararJogador(jogador)
 	end
 
+	-- Um acerto já conferido: dano, crédito, reação do alvo e efeitos. Devolve se ele segue de pé na luta.
+	type Golpe = { nome: string, forca: number }
+	local function ferir(jogador: Player, estado: Lutador, status: { dano: number }, golpe: Golpe, arco: boolean, zona: Zona, atual: Inimigo, de: Vector3, area: boolean): boolean
+		local vidaAntes = atual.humanoide.Health
+		local critico = math.random() < bonus(jogador, "CriticoExtra") / 100
+		-- DanoExtra é a porcentagem somada de Força e habilidades.
+		-- A bênção da fonte do santuário soma enquanto durar.
+		local bencao = if workspace:GetServerTimeNow() < bonus(jogador, "AbencoadoAte") then Catalogo.lugares.fonte.dano else 0
+		local extra = bonus(jogador, "DanoExtra") + bencao
+		if golpe == PESADO or golpe == TIRO_FORTE then extra += bonus(jogador, "PesadoExtra") end
+		if golpe == RIPOSTA then extra += bonus(jogador, "RipostaExtra") end
+		if arco then extra += bonus(jogador, "ArcoExtra") end
+		local dano = status.dano * golpe.forca * (1 + extra / 100)
+		if critico then dano *= 1.5 + bonus(jogador, "CriticoForca") / 100 end
+		dano = math.round(dano * 10) / 10
+		-- O dono da casa se rende com um fio de vida.
+		local morador = zona.tipo == "morador"
+		local rendeu = morador and dano >= vidaAntes - 1
+		if rendeu then dano = math.max(0.1, vidaAntes - 1) end
+		atual.humanoide:TakeDamage(dano)
+		if atual.humanoide.Health >= vidaAntes then
+			controle:FireClient(jogador, "Golpe sem efeito")
+			return false
+		end
+		-- Habilidades que devolvem vida a quem dá o golpe final, com ou sem missão.
+		local cura = bonus(jogador, "CuraVitoria")
+		if cura > 0 and atual.humanoide.Health <= 0 then
+			local corpo = vivo(estado.personagem)
+			if corpo then corpo.Health = math.min(corpo.MaxHealth, corpo.Health + cura) end
+		end
+		-- A primeira ronda exige os bandidos da costa. O campo só vale para patrulhas.
+		local patrulha = emPatrulha(jogador)
+		local antes = atual.contribuicoes[jogador]
+		-- Bicho vale XP para qualquer um, com ou sem missão.
+		if not morador and (Catalogo.inimigos[zona.tipo].bicho or ((zona.localidade == encontro or patrulha)
+			and (not podeContribuir or podeContribuir(jogador)))) then
+			atual.contribuicoes[jogador] = {
+				personagem = estado.personagem, patrulha = patrulha,
+				dano = (if antes then antes.dano else 0) + vidaAntes - math.max(0, atual.humanoide.Health),
+			}
+		end
+		local pesado = golpe == PESADO or golpe == RIPOSTA
+		local forte = pesado or golpe == TIRO_FORTE or golpe.nome == "Martelo" or golpe.nome == "Investida"
+		if atual.humanoide.Health > 0 and not rendeu then
+			-- O golpe pesado e a riposta interrompem o ataque rápido. O forte continua.
+			if pesado and atual.atacando and not atual.golpeForte then
+				atordoar(atual, 0.9)
+			else
+				animar(atual.modelo, "Recuo", 0.075, if forte then 0.4 else 0.29, nil)
+			end
+			if forte and not atual.atacando and os.clock() >= atual.presoAte then
+				local empurrao = horizontal(atual.raiz.Position - de)
+				if empurrao.Magnitude > 0.1 then
+					atual.raiz.AssemblyLinearVelocity += empurrao.Unit * 18
+				end
+			end
+		end
+		controle:FireAllClients("Impacto", "Acerto", atual.raiz.Position:Lerp(de, 0.2), {
+			alvo = atual.modelo, autor = estado.personagem, forte = forte, critico = critico, dano = dano, area = area,
+		})
+		if rendeu then encerrarBriga(zona, atual, "venceu") elseif atual.humanoide.Health <= 0 then creditarVitoria(zona, atual) end
+		return not rendeu and atual.humanoide.Health > 0
+	end
+
+	-- Todos os inimigos que o jogador pode ferir num círculo. O jogador precisa estar no mesmo território.
+	local function naArea(jogador: Player, de: Vector3, centro: Vector3, raio: number, altura: number): { { zona: Zona, atual: Inimigo } }
+		local lista, corpos = {}, {}
+		for _, estado in lutadores do table.insert(corpos, estado.personagem) end
+		for _, zona in zonas do
+			if zona.inimigo then table.insert(corpos, zona.inimigo.modelo) end
+		end
+		local filtro = parametros(corpos)
+		for _, zona in zonas do
+			local atual = zona.inimigo
+			if not atual or atual.humanoide.Health <= 0 or not atual.modelo.Parent or not podeFerir(jogador, zona) then continue end
+			local onde = atual.raiz.Position
+			if horizontal(onde - centro).Magnitude > raio or math.abs(onde.Y - centro.Y) > altura
+				or not emCombate(zona, de, zona.raio) or not emCombate(zona, onde, zona.raio + 1)
+				or workspace:Raycast(centro, onde - centro, filtro) then continue end
+			table.insert(lista, { zona = zona, atual = atual })
+		end
+		return lista
+	end
+
+	-- Joga no chão e cancela o golpe. O chefe é pesado demais e só sente o dano.
+	local function derrubar(zona: Zona, atual: Inimigo, de: Vector3, tempo: number)
+		if zona.tipo == "chefe" then return end
+		atordoar(atual, tempo)
+		if not Catalogo.inimigos[zona.tipo].bicho then animar(atual.modelo, "Derrubado", 0.3, tempo, nil) end
+		-- O corpo é lançado para trás. Parede, água ou barranco encurtam ou cancelam o voo.
+		local empurrao = horizontal(atual.raiz.Position - de)
+		local eixo = atual.raiz:FindFirstChild("RootAttachment")
+		if empurrao.Magnitude < 0.1 or not eixo or not eixo:IsA("Attachment") then return end
+		local voo = trajeto(atual.modelo, atual.humanoide, atual.raiz, empurrao.Unit, 5)
+		-- Ninguém é jogado para fora do próprio território.
+		if voo and not emCombate(zona, atual.raiz.Position + voo, zona.raio) then voo = nil end
+		if not voo then return end
+		local forca = Instance.new("LinearVelocity")
+		forca.Attachment0, forca.RelativeTo = eixo, Enum.ActuatorRelativeTo.World
+		forca.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+		forca.PrimaryTangentAxis, forca.SecondaryTangentAxis = Vector3.xAxis, Vector3.zAxis
+		forca.PlaneVelocity = Vector2.new(voo.X, voo.Z) / 0.22
+		forca.MaxForce = atual.raiz.AssemblyMass * 900
+		forca.Parent = atual.raiz
+		game:GetService("Debris"):AddItem(forca, 0.22)
+	end
+
+	-- Espera do golpe especial, por jogador. Morrer ou trocar de classe não a zera.
+	local especiais: { [Player]: number } = {}
+	Players.PlayerRemoving:Connect(function(jogador) especiais[jogador] = nil end)
+
 	controle.OnServerEvent:Connect(function(jogador: Player, pedido: unknown, direcaoPedida: unknown, frentePedida: unknown)
 		-- Enquanto a corda está puxada, o cliente atualiza para onde aponta.
 		if pedido == "Mirar" then
@@ -596,7 +724,7 @@ function Combate.iniciar(
 			arqueiro.mira = pontoValido(direcaoPedida, corpo.Position)
 			return
 		end
-		if pedido ~= "Atacar" and pedido ~= "Defender" and pedido ~= "Esquivar" and pedido ~= "Pesado" and pedido ~= "Rolar" then
+		if pedido ~= "Atacar" and pedido ~= "Defender" and pedido ~= "Esquivar" and pedido ~= "Pesado" and pedido ~= "Rolar" and pedido ~= "Especial" then
 			return
 		end
 		if not jogador:GetAttribute("ArmaInicial") then return end
@@ -617,7 +745,7 @@ function Combate.iniciar(
 		end
 
 		-- Com a arma guardada, o primeiro pedido de luta só a puxa.
-		if pedido == "Atacar" or pedido == "Pesado" or pedido == "Defender" then
+		if pedido == "Atacar" or pedido == "Pesado" or pedido == "Defender" or pedido == "Especial" then
 			estado.sacadaAte = agora + SACADA
 			if estado.personagem:GetAttribute("ModoArma") then
 				ajustarArma(jogador, estado, agora)
@@ -631,7 +759,16 @@ function Combate.iniciar(
 		if not status then return end
 		local arco = arma == "Arco"
 		local riposta = pedido == "Atacar" and agora < estado.ripostaAte and not arco
-		local custo = if pedido == "Pesado" then 26 elseif pedido == "Rolar" then 28 - bonus(jogador, "EsquivaFolego")
+		local classe = Catalogo.classe(jogador:GetAttribute("Classe"))
+		if pedido == "Especial" then
+			if not classe then return end
+			if not Catalogo.serveNaClasse(classe.id, arma) then
+				controle:FireClient(jogador, if classe.id == "arqueiro" then "A chuva de flechas pede um arco" else "A investida pede uma arma de perto")
+				return
+			end
+			if agora < (especiais[jogador] or 0) then return end
+		end
+		local custo = if pedido == "Especial" and classe then classe.golpe.folego elseif pedido == "Pesado" then 26 elseif pedido == "Rolar" then 28 - bonus(jogador, "EsquivaFolego")
 			elseif pedido == "Esquivar" then 20 - bonus(jogador, "EsquivaFolego")
 			elseif pedido == "Defender" then 14 - bonus(jogador, "GuardaFolego")
 			else status.folego
@@ -679,6 +816,92 @@ function Combate.iniciar(
 			animar(estado.personagem, nome, janela, if rolar then 0.76 else 0.54, nil,
 				{ percurso = percurso, frente = frente, tempo = if rolar then 0.52 else 0.3 })
 			controle:FireClient(jogador, nome)
+		elseif pedido == "Especial" and classe then
+			local regra = classe.golpe
+			especiais[jogador] = agora + regra.espera
+			jogador:SetAttribute("EspecialAte", workspace:GetServerTimeNow() + regra.espera)
+			local function lutando(): BasePart?
+				local _, corpo = vivo(jogador.Character)
+				return if corpo and lutadores[jogador] == estado and jogador.Character == estado.personagem and jogador:GetAttribute("ArmaItem") == item
+					and jogador:GetAttribute("Classe") == classe.id then corpo else nil
+			end
+			if classe.id == "guerreiro" then
+				local direcao = rumo(direcaoPedida) or frente
+				-- Parede, água ou degrau encurtam o avanço. Sem espaço, o golpe sai no lugar.
+				local avanco: Vector3? = nil
+				for _, distancia in regra.avanco do
+					avanco = trajeto(estado.personagem, humanoide, raiz, direcao, distancia)
+					if avanco then break end
+				end
+				estado.proximaAcao = agora + INVESTIDA.duracao
+				local golpe = { nome = INVESTIDA.nome, forca = regra.forca }
+				animar(estado.personagem, INVESTIDA.nome, INVESTIDA.contato, INVESTIDA.duracao, function()
+					local corpo = lutando()
+					if not corpo then return end
+					local onde = corpo.Position
+					for _, alvo in naArea(jogador, onde, onde, regra.raio, 5) do
+						-- Quem está colado apanha de qualquer lado; os outros, só pela frente.
+						local perto = horizontal(alvo.atual.raiz.Position - onde).Magnitude < 3
+						if (perto or deFrente(corpo, alvo.atual.raiz.Position, 0.25)) and ferir(jogador, estado, status, golpe, false, alvo.zona, alvo.atual, onde, false) then
+							derrubar(alvo.zona, alvo.atual, onde, regra.queda)
+						end
+					end
+				end, { percurso = avanco or direcao * 0.3, frente = direcao, tempo = INVESTIDA.contato - 0.06 })
+			else
+				estado.mira = pontoValido(direcaoPedida, raiz.Position)
+				estado.proximaAcao = agora + CHUVA.duracao
+				local golpe = { nome = CHUVA.nome, forca = regra.forca }
+				animar(estado.personagem, "Disparo", CHUVA.contato, CHUVA.duracao, function()
+					local corpo = lutando()
+					if not corpo then return end
+					local saida, direcao = linhaDeTiro(estado, corpo)
+					local _, alvo = naMira(jogador, saida, direcao, status.alcance)
+					local centro = saida + direcao * status.alcance
+					local corpos: { Instance } = {}
+					for _, outro in lutadores do table.insert(corpos, outro.personagem) end
+					for _, outra in zonas do
+						if outra.inimigo then table.insert(corpos, outra.inimigo.modelo) end
+					end
+					local filtro = parametros(corpos)
+					-- Companheiro ou outro inimigo no caminho não tapa: as flechas vão por cima.
+					if alvo and not workspace:Raycast(saida, alvo.raiz.Position - saida, filtro) then
+						centro = alvo.raiz.Position
+					else
+						local batida = workspace:Raycast(saida, centro - saida, filtro)
+						if batida then centro = batida.Position + batida.Normal end
+					end
+					local chao = workspace:Raycast(centro + Vector3.new(0, 1, 0), Vector3.new(0, -60, 0), filtro)
+					if chao then centro = chao.Position end
+					-- De fora do território ninguém fere. Avisa e devolve quase toda a espera.
+					local valeu = true
+					for _, outra in zonas do
+						local npc = outra.inimigo
+						if npc and npc.humanoide.Health > 0 and podeFerir(jogador, outra) and horizontal(npc.raiz.Position - centro).Magnitude <= regra.raio
+							and math.abs(npc.raiz.Position.Y - centro.Y) < 9 and not emCombate(outra, corpo.Position, outra.raio) then
+							if #naArea(jogador, corpo.Position, centro + Vector3.new(0, 3, 0), regra.raio, 6) == 0 then
+								valeu = false
+								controle:FireClient(jogador, "Longe demais • aproxime-se para acertar")
+								especiais[jogador] = os.clock() + 3
+								jogador:SetAttribute("EspecialAte", workspace:GetServerTimeNow() + 3)
+							end
+							break
+						end
+					end
+					controle:FireAllClients("Chuva", estado.personagem, centro, {
+						raio = regra.raio, demora = regra.demora, ondas = regra.ondas, intervalo = regra.intervalo,
+					})
+					if not valeu then return end
+					for onda = 0, regra.ondas - 1 do
+						task.delay(regra.demora + onda * regra.intervalo, function()
+							local agoraCorpo = lutando()
+							if not agoraCorpo then return end
+							for _, ferido in naArea(jogador, agoraCorpo.Position, centro + Vector3.new(0, 3, 0), regra.raio, 6) do
+								ferir(jogador, estado, status, golpe, true, ferido.zona, ferido.atual, centro, true)
+							end
+						end)
+					end
+				end, { alto = true })
+			end
 		else
 			local golpe = PESADO
 			if arco then
@@ -709,65 +932,7 @@ function Combate.iniciar(
 					and emVista(raizContato, atual.raiz)
 			end
 			local function acertar(raizContato: BasePart)
-				if not zona or not atual then return end
-				local vidaAntes = atual.humanoide.Health
-				local critico = math.random() < bonus(jogador, "CriticoExtra") / 100
-				-- DanoExtra é a porcentagem somada de Força e habilidades.
-				-- A bênção da fonte do santuário soma enquanto durar.
-				local bencao = if workspace:GetServerTimeNow() < bonus(jogador, "AbencoadoAte") then Catalogo.lugares.fonte.dano else 0
-				local extra = bonus(jogador, "DanoExtra") + bencao
-				if golpe == PESADO or golpe == TIRO_FORTE then extra += bonus(jogador, "PesadoExtra") end
-				if golpe == RIPOSTA then extra += bonus(jogador, "RipostaExtra") end
-				if arco then extra += bonus(jogador, "ArcoExtra") end
-				local dano = status.dano * golpe.forca * (1 + extra / 100)
-				if critico then dano *= 1.5 + bonus(jogador, "CriticoForca") / 100 end
-				dano = math.round(dano * 10) / 10
-				-- O dono da casa se rende com um fio de vida.
-				local morador = zona.tipo == "morador"
-				local rendeu = morador and dano >= vidaAntes - 1
-				if rendeu then dano = math.max(0.1, vidaAntes - 1) end
-				atual.humanoide:TakeDamage(dano)
-				if atual.humanoide.Health >= vidaAntes then
-					controle:FireClient(jogador, "Golpe sem efeito")
-					return
-				end
-				-- Habilidades que devolvem vida a quem dá o golpe final, com ou sem missão.
-				local cura = bonus(jogador, "CuraVitoria")
-				if cura > 0 and atual.humanoide.Health <= 0 then
-					local corpo = vivo(estado.personagem)
-					if corpo then corpo.Health = math.min(corpo.MaxHealth, corpo.Health + cura) end
-				end
-				-- A primeira ronda exige os bandidos da costa. O campo só vale para patrulhas.
-				local patrulha = emPatrulha(jogador)
-				local antes = atual.contribuicoes[jogador]
-				-- Bicho vale XP para qualquer um, com ou sem missão.
-				if not morador and (Catalogo.inimigos[zona.tipo].bicho or ((zona.localidade == encontro or patrulha)
-					and (not podeContribuir or podeContribuir(jogador)))) then
-					atual.contribuicoes[jogador] = {
-						personagem = estado.personagem, patrulha = patrulha,
-						dano = (if antes then antes.dano else 0) + vidaAntes - math.max(0, atual.humanoide.Health),
-					}
-				end
-				local pesado = golpe == PESADO or golpe == RIPOSTA
-				local forte = pesado or golpe == TIRO_FORTE or golpe.nome == "Martelo"
-				if atual.humanoide.Health > 0 and not rendeu then
-					-- O golpe pesado e a riposta interrompem o ataque rápido. O forte continua.
-					if pesado and atual.atacando and not atual.golpeForte then
-						atordoar(atual, 0.9)
-					else
-						animar(atual.modelo, "Recuo", 0.075, if forte then 0.4 else 0.29, nil)
-					end
-					if forte and not atual.atacando and agora >= atual.presoAte then
-						local empurrao = horizontal(atual.raiz.Position - raizContato.Position)
-						if empurrao.Magnitude > 0.1 then
-							atual.raiz.AssemblyLinearVelocity += empurrao.Unit * 18
-						end
-					end
-				end
-				controle:FireAllClients("Impacto", "Acerto", atual.raiz.Position:Lerp(raizContato.Position, 0.2), {
-					alvo = atual.modelo, autor = estado.personagem, forte = forte, critico = critico, dano = dano,
-				})
-				if rendeu then encerrarBriga(zona, atual, "venceu") elseif atual.humanoide.Health <= 0 then creditarVitoria(zona, atual) end
+				if zona and atual then ferir(jogador, estado, status, golpe, arco, zona, atual, raizContato.Position, false) end
 			end
 			animar(estado.personagem, golpe.nome, golpe.contato * ritmo, golpe.duracao * ritmo, function()
 				local raizContato = lutando()
@@ -777,16 +942,7 @@ function Combate.iniciar(
 					return
 				end
 				-- A flecha sempre sai. Só causa dano se o alvo era válido no disparo e segue vivo na chegada.
-				local saida = raizContato.Position + Vector3.new(0, 0.7, 0)
-				local olhar = raizContato.CFrame.LookVector
-				local direcao = (olhar - Vector3.new(0, 0.08, 0)).Unit
-				local mira = estado.mira
-				estado.mira = nil
-				if mira and (mira - saida).Magnitude > 0.5 then
-					local pedida = (mira - saida).Unit
-					-- O corpo leva um instante para virar, mas ninguém atira pelas costas.
-					if horizontal(pedida).Magnitude < 0.3 or horizontal(pedida).Unit:Dot(horizontal(olhar).Unit) > -0.2 then direcao = pedida end
-				end
+				local saida, direcao = linhaDeTiro(estado, raizContato)
 				zona, atual = naMira(jogador, saida, direcao, alcance)
 				local noAlvo = zona ~= nil and atual ~= nil and emCombate(zona, raizContato.Position, zona.raio)
 					and emCombate(zona, atual.raiz.Position, zona.raio + 1) and emVista(raizContato, atual.raiz)

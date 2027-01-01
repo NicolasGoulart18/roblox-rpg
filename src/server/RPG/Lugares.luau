@@ -1,5 +1,5 @@
 --!strict
--- O que o jogador pode usar nos lugares do mapa: sentar, comer, dormir, bater na bigorna, acender o farol, beber da fonte, pescar e abrir baús.
+-- O que o jogador pode usar nos lugares do mapa: sentar, comer, dormir, bater na bigorna, acender o farol, beber da fonte, trocar de classe, pescar e abrir baús.
 -- Cada ponto é um ProximityPrompt com a etiqueta UsoVigilia e o atributo Uso. O servidor confere e paga.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -19,10 +19,15 @@ type Estado = { livreEm: { [string]: number }, ocupadoAte: number, golpes: numbe
 type Uso = (jogador: Player, estado: Estado, personagem: Model, humanoide: Humanoid, raiz: BasePart, prompt: ProximityPrompt) -> ()
 
 function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, animar: (Model, string, number, number) -> (),
-	cobrar: (Player, number) -> number, lutar: Casas.Luta)
+	cobrar: (Player, number) -> number, lutar: Casas.Luta, trocarClasse: (Player, unknown) -> (boolean, string?))
 	local aviso = Instance.new("RemoteEvent")
 	aviso.Name = "Lugar"
 	aviso.Parent = rede
+	-- O jogador confirma a troca de classe na janela. O servidor confere de novo o pedestal.
+	local pedidoDeClasse = Instance.new("RemoteEvent")
+	pedidoDeClasse.Name = "Classe"
+	pedidoDeClasse.Parent = rede
+	local pedestais: { [string]: ProximityPrompt } = {}
 	local sorte = Random.new()
 	local casas = Casas.iniciar(aviso, premiar, cobrar, lutar)
 	local pesca = Pesca.iniciar(aviso, premiar, sorte)
@@ -123,6 +128,14 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		aviso:FireClient(jogador, "Espelho", prompt)
 	end
 
+	-- Só abre a janela. Quem troca e cobra é o pedido confirmado, mais abaixo.
+	function USOS.Classe(jogador, estado, _, humanoide, _, prompt)
+		if humanoide.Sit then return end
+		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
+		if jogador:GetAttribute("Classe") == prompt:GetAttribute("Classe") then recusar(jogador, prompt, "MesmaClasse") return end
+		aviso:FireClient(jogador, "Classe", prompt, { classe = prompt:GetAttribute("Classe") })
+	end
+
 	-- A chama é uma só para todos. Enquanto brilha, ninguém acende nem recebe de novo.
 	function USOS.Farol(jogador, estado, personagem, humanoide, _, prompt)
 		local chama = prompt.Parent
@@ -182,6 +195,8 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 			warn("Ponto de uso sem função: " .. prompt:GetFullName())
 			return
 		end
+		local classe = prompt:GetAttribute("Classe")
+		if typeof(classe) == "string" and Catalogo.classe(classe) then pedestais[classe] = prompt end
 		if parte:IsA("Seat") then
 			parte:GetPropertyChangedSignal("Occupant"):Connect(function() prompt.Enabled = parte.Occupant == nil end)
 		end
@@ -195,6 +210,25 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 			uso(jogador, estado, personagem, humanoide, raiz, prompt)
 		end)
 	end
+
+	pedidoDeClasse.OnServerEvent:Connect(function(jogador: Player, id: unknown)
+		local prompt = if typeof(id) == "string" then pedestais[id] else nil
+		local parte = prompt and prompt.Parent
+		local estado, personagem = estados[jogador], jogador.Character
+		local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
+		local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+		if not prompt or not parte or not parte:IsA("BasePart") or not estado or not humanoide or humanoide.Health <= 0 or humanoide.Sit
+			or not raiz or not raiz:IsA("BasePart") or os.clock() < estado.ocupadoAte
+			or (raiz.Position - parte.Position).Magnitude > prompt.MaxActivationDistance + FOLGA then return end
+		estado.ocupadoAte = os.clock() + 1
+		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
+		local ferido = estado.feridoEm
+		local trocou, motivo = trocarClasse(jogador, id)
+		-- A vida máxima pode baixar com a troca. Isso não conta como briga.
+		if trocou then task.delay(0.1, function() estado.feridoEm = ferido end) end
+		if trocou then aviso:FireClient(jogador, "ClasseTrocada", prompt, { classe = id })
+		elseif motivo then recusar(jogador, prompt, motivo) end
+	end)
 
 	local function entrar(jogador: Player)
 		estados[jogador] = { livreEm = {}, ocupadoAte = 0, golpes = 0, feridoEm = -math.huge }
