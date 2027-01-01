@@ -18,6 +18,7 @@ local MiraDoArco = require(script.Parent:WaitForChild("MiraDoArco"))
 local Magia = require(script.Parent:WaitForChild("Magia"))
 local Chuva = require(script.Parent:WaitForChild("ChuvaDeFlechas"))
 local Toque = require(script.Parent:WaitForChild("BotoesDeToque"))
+local Hud = require(script.Parent:WaitForChild("PecasDoHud"))
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local moldeFlecha = ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model
 
@@ -149,7 +150,7 @@ local function mostrarEspera(botao: TextButton)
 	cortina.BackgroundColor3, cortina.BackgroundTransparency = Color3.fromRGB(14, 8, 6), 0.25
 	cortina.Size, cortina.Visible, cortina.Parent = UDim2.fromScale(1, 1), false, botao
 	local raio, corte = Instance.new("UICorner"), Instance.new("UIGradient")
-	raio.CornerRadius, raio.Parent = UDim.new(0, 4), cortina
+	raio.CornerRadius, raio.Parent = UDim.new(0.5, 0), cortina
 	corte.Rotation, corte.Parent = 90, cortina
 	local conta = rotulo("Conta", botao, UDim2.fromScale(1, 1), UDim2.new(), 30)
 	conta.ZIndex, conta.TextStrokeTransparency, conta.Visible = 5, 0.2, false
@@ -203,18 +204,17 @@ for indice, acao in {
 } do
 	local nome = acao[1] :: string
 	local tecla = acao[2] :: Enum.KeyCode
-	local botao = if nome == "Especial" then Pecas.botaoVinho(acoes, nome, "") else Pecas.botaoMadeira(acoes, nome, "")
+	local botao = Hud.botao(acoes, nome, if nome == "Especial" then Hud.cores.vinho else nil)
 	botoes[indice] = botao
-	botao.LineHeight = 0.86
-	local curva = Instance.new("UICorner")
-	curva.CornerRadius, curva.Parent = UDim.new(0, 4), botao:FindFirstChild("Friso")
+	-- Os nomes aparecem no começo, até o jogador aprender os botões.
+	botao:SetAttribute("Ensinar", true)
 	local function rotuloAcao()
-		local toque = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		local entradaAtual = UserInputService.PreferredInput
+		local atalho = if entradaAtual == Enum.PreferredInput.Touch then nil elseif entradaAtual == Enum.PreferredInput.Gamepad then ((acao[3] :: Enum.KeyCode).Name:gsub("Button", "")) else tecla.Name
 		local titulo = if nome == "Atacar" and jogador:GetAttribute("Arma") == "Arco" then "Atirar" elseif nome == "Atacar" and jogador:GetAttribute("Arma") == "Cajado" then "Magia" else nome
 		local classe = minhaClasse()
 		if nome == "Especial" and classe then titulo = classe.golpe.curto end
-		botao.Text = if toque then "" else Pecas.comTecla(titulo, tecla.Name, 12, true)
-		Toque.rotular(botao, titulo, if nome == "Especial" and classe then classe.id elseif titulo == "Atirar" then "Arco" elseif titulo == "Magia" then "Cajado" else nome)
+		Toque.rotular(botao, titulo, if nome == "Especial" and classe then classe.id elseif titulo == "Atirar" then "Arco" elseif titulo == "Magia" then "Cajado" else nome, atalho)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotuloAcao)
 	jogador:GetAttributeChangedSignal("Arma"):Connect(rotuloAcao)
@@ -268,10 +268,15 @@ for indice, acao in {
 	entrada.Parent = contexto
 end
 contexto.Parent = script
+task.spawn(function()
+	while not acoes.Visible or not gui.Enabled do task.wait(0.5) end
+	task.wait(25)
+	for _, botao in botoes do botao:SetAttribute("Ensinar", nil) end
+end)
 
 local function posicionar()
 	local toque = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-	if toque then Toque.arrumar(gui, acoes, botoes) else Toque.desarrumar(acoes, botoes, gui.AbsoluteSize.X) end
+	if toque then Toque.arrumar(gui, acoes, botoes) else Toque.desarrumar(acoes, botoes, gui.AbsoluteSize) end
 	-- O aviso sobe um pouco, para não ficar atrás dos botões redondos.
 	aviso.Position = UDim2.fromScale(0.5, if toque then 0.56 else 0.65)
 end

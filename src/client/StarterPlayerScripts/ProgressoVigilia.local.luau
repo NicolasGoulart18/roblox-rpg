@@ -10,11 +10,13 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+local Hud = require(script.Parent:WaitForChild("PecasDoHud"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
 local px, rgb = UDim2.fromOffset, Color3.fromRGB
-local cores, escrever, quadro, losango = Pecas.cores, Pecas.escrever, Pecas.quadro, Pecas.losango
+local losango = Pecas.losango
+local C = Hud.cores
 local RONDA, CARGA, CHEFE = Catalogo.missoes.vigilia, Catalogo.missoes.carga, Catalogo.missoes.chefe
 
 local gui = Instance.new("ScreenGui")
@@ -24,69 +26,99 @@ gui.DisplayOrder = 4
 gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
--- ESTADO DO JOGADOR
-local estado, folhaEstado = Pecas.moldura(gui, "Estado", cores.couro)
-local medalha = losango(folhaEstado, UDim2.new(), 40, cores.vinho)
-medalha.Name = "Medalhao"
-Pecas.sombrear(medalha, rgb(180, 160, 160))
-Pecas.traco(medalha, cores.ouro, 2)
-local friso = quadro(medalha, "Friso", cores.vinho)
-friso.BackgroundTransparency, friso.Position, friso.Size = 1, px(3, 3), UDim2.new(1, -6, 1, -6)
-Pecas.traco(friso, cores.ouro, 1).Transparency = 0.55
-local nivel = escrever(folhaEstado, "Nivel", "1", Enum.Font.GrenzeGotisch, cores.creme)
-nivel.TextXAlignment, nivel.ZIndex = Enum.TextXAlignment.Center, 3
+-- ESTADO DO JOGADOR: medalhão com anel de experiência, duas barras finas e a bolsa.
+local estado = Pecas.quadro(gui, "Estado", C.fundo)
+estado.BackgroundTransparency = 1
+local medalha = Pecas.quadro(estado, "Medalhao", C.fundo)
+medalha.BackgroundTransparency = 0.2
+Hud.cantos(medalha, UDim.new(0.5, 0))
+local aro = Instance.new("UIStroke")
+aro.Color, aro.Thickness, aro.Transparency, aro.Parent = rgb(10, 8, 8), 4, 0.35, medalha
+local encherXP = Hud.anel(medalha, C.ouro, 4)
+local nivel = Hud.texto(medalha, "Nivel", "1", Enum.Font.GrenzeGotisch, 34, C.creme)
+nivel.Size, nivel.Position, nivel.ZIndex = UDim2.fromScale(1, 1), px(0, -1), 5
 
-type Medidor = { trilho: Frame, cheio: Frame, nome: TextLabel, valor: TextLabel }
+type Medidor = { trilho: Frame, cheio: Frame, perda: Frame, valor: TextLabel }
 local function medidor(nome: string, cor: Color3): Medidor
-	local trilho, cheio = Pecas.barra(folhaEstado, nome, cor)
-	local rotulo = escrever(trilho, "Rotulo", nome, Enum.Font.Garamond, cores.creme)
-	local valor = escrever(trilho, "Valor", "", Enum.Font.Merriweather, cores.creme)
-	valor.TextXAlignment = Enum.TextXAlignment.Right
-	for _, t in { rotulo, valor } do
-		t.Position, t.Size, t.ZIndex = px(7, 0), UDim2.new(1, -14, 1, -1), 3
-		t.TextStrokeColor3, t.TextStrokeTransparency = rgb(24, 12, 8), 0.45
-	end
-	return { trilho = trilho, cheio = cheio, nome = rotulo, valor = valor }
+	local trilho, cheio, perda = Hud.barra(estado, nome, cor)
+	local valor = Hud.texto(trilho, "Valor", "", Enum.Font.GothamBold, 11, C.creme)
+	valor.Size, valor.ZIndex = UDim2.fromScale(1, 1), 3
+	return { trilho = trilho, cheio = cheio, perda = perda, valor = valor }
 end
-local vida = medidor("Vida", rgb(158, 40, 32))
-local folego = medidor("Fôlego", rgb(58, 122, 80))
-local xp = medidor("Experiência", rgb(186, 134, 48))
+local vida = medidor("Vida", C.vida)
+local folego = medidor("Fôlego", C.folego)
+folego.valor.Visible = false
 
 local function encher(m: Medidor, atual: number, maximo: number)
-	local parte = if maximo > 0 then math.clamp(atual / maximo, 0, 1) else 0
-	TweenService:Create(m.cheio, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(parte, 1) }):Play()
+	local tamanho = UDim2.fromScale(if maximo > 0 then math.clamp(atual / maximo, 0, 1) else 0, 1)
+	TweenService:Create(m.cheio, TweenInfo.new(0.15, Enum.EasingStyle.Quad), { Size = tamanho }):Play()
+	-- A faixa clara espera um pouco e desce: mostra quanto se perdeu.
+	TweenService:Create(m.perda, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0.25), { Size = tamanho }):Play()
 	m.valor.Text = string.format("%d / %d", math.ceil(atual), math.ceil(maximo))
 end
 
-local iconeMoeda = quadro(folhaEstado, "Moeda", cores.couro)
+local iconeMoeda = Pecas.quadro(estado, "Moeda", C.fundo)
 iconeMoeda.BackgroundTransparency = 1
-Pecas.desenharGlifo(iconeMoeda, "Moeda", rgb(226, 176, 78), 0, 1)
-local moedas = escrever(folhaEstado, "Moedas", "0", Enum.Font.Merriweather, rgb(240, 206, 138))
-local iconeDiamante = losango(folhaEstado, UDim2.new(), 9, rgb(96, 188, 206))
+Pecas.desenharGlifo(iconeMoeda, "Moeda", rgb(236, 188, 88), 0, 1)
+local moedas = Hud.texto(estado, "Moedas", "0", Enum.Font.GothamBold, 13, rgb(246, 214, 146))
+local iconeDiamante = losango(estado, UDim2.new(), 9, rgb(96, 188, 206))
 iconeDiamante.Name = "Diamante"
 Pecas.traco(iconeDiamante, rgb(206, 240, 246), 1)
-local diamantes = escrever(folhaEstado, "Diamantes", "0", Enum.Font.Merriweather, rgb(170, 222, 232))
+local diamantes = Hud.texto(estado, "Diamantes", "0", Enum.Font.GothamBold, 13, rgb(176, 228, 238))
+moedas.TextXAlignment, diamantes.TextXAlignment = Enum.TextXAlignment.Left, Enum.TextXAlignment.Left
 
--- MISSÃO
-local missao, folhaMissao = Pecas.moldura(gui, "Missao", cores.papel)
-local titulo = escrever(folhaMissao, "Titulo", RONDA.titulo, Enum.Font.GrenzeGotisch, cores.vinho)
-local objetivo = escrever(folhaMissao, "Objetivo", "", Enum.Font.Garamond, cores.tinta)
+-- MISSÃO: só texto, encostado à direita, sob a bússola.
+local missao = Pecas.quadro(gui, "Missao", C.fundo)
+missao.BackgroundTransparency = 1
+local titulo = Hud.texto(missao, "Titulo", RONDA.titulo, Enum.Font.GrenzeGotisch, 23, C.ouro)
+local objetivo = Hud.texto(missao, "Objetivo", "", Enum.Font.Merriweather, 14, C.creme)
+titulo.TextXAlignment, objetivo.TextXAlignment = Enum.TextXAlignment.Right, Enum.TextXAlignment.Right
 objetivo.TextWrapped, objetivo.TextYAlignment = true, Enum.TextYAlignment.Top
-objetivo.LineHeight = 0.92
+-- O texto cresce para baixo e empurra as marcas.
+objetivo.AutomaticSize = Enum.AutomaticSize.Y
+local coluna = Instance.new("UIListLayout")
+coluna.SortOrder, coluna.Padding, coluna.Parent = Enum.SortOrder.LayoutOrder, UDim.new(0, 4), missao
+titulo.LayoutOrder, objetivo.LayoutOrder = 1, 2
 -- Um losango por inimigo. Cada vitória pinta o seu.
+local marcador = Pecas.quadro(missao, "Marcas", C.fundo)
+marcador.BackgroundTransparency, marcador.LayoutOrder = 1, 3
 local marcas: { Frame } = {}
 for n = 1, math.max(RONDA.alvo, CARGA.alvo, CHEFE.alvo) do
-	local m = losango(folhaMissao, UDim2.new(), 11, cores.papel)
+	local m = losango(marcador, UDim2.new(), 9, C.fundo)
 	m.Name = "Marca" .. n
-	Pecas.traco(m, cores.vinho, 1.5)
+	Pecas.traco(m, C.ouro, 1.3)
 	marcas[n] = m
 end
 
 -- BOTÕES
-local inventario = Pecas.botaoMadeira(gui, "AbrirInventario", "Inventário")
-local evoluir = Pecas.botaoMadeira(gui, "AbrirEvolucao", "Evoluir")
-local conversar = Pecas.botaoVinho(gui, "Conversar", "Falar com o vigia")
+local inventario = Hud.botao(gui, "AbrirInventario")
+local evoluir = Hud.botao(gui, "AbrirEvolucao")
+Hud.trocarIcone(inventario, "bolsa", 0.52);
+Hud.trocarIcone(evoluir, "arvore", 0.5)
+for nome, b in { ["Inventário"] = inventario, Evoluir = evoluir } do
+	-- O nome sai embaixo, porque em cima ficam as barras.
+	local legenda = b:FindFirstChild("Legenda") :: TextLabel
+	legenda.Text, legenda.AnchorPoint, legenda.Position = nome, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 1, 10)
+end
+local teclaInventario, teclaEvoluir = Hud.tecla(inventario, "B"), Hud.tecla(evoluir, "T")
+local pontosNovos = Hud.texto(evoluir, "Pontos", "", Enum.Font.GothamBold, 11, rgb(255, 255, 255))
+pontosNovos.BackgroundColor3, pontosNovos.BackgroundTransparency, pontosNovos.ZIndex = rgb(190, 40, 34), 0, 8
+pontosNovos.AnchorPoint, pontosNovos.Position, pontosNovos.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.88, 0.12), px(20, 18)
+Hud.cantos(pontosNovos, UDim.new(0.5, 0))
+
+local conversar = Instance.new("TextButton")
+conversar.Name, conversar.Text, conversar.AutoButtonColor, conversar.BorderSizePixel = "Conversar", "", false, 0
+conversar.BackgroundColor3, conversar.BackgroundTransparency = C.fundo, 0.18
 conversar.AnchorPoint, conversar.Visible = Vector2.new(0.5, 0.5), false
+Hud.cantos(conversar, UDim.new(0.5, 0))
+Hud.metal(conversar, 1.6)
+local teclaUsar = Hud.tecla(conversar, "E")
+teclaUsar.Position, teclaUsar.Size, teclaUsar.TextSize = UDim2.new(0, 25, 0.5, 0), px(26, 24), 14
+local chamadaUsar = Hud.texto(conversar, "Chamada", "", Enum.Font.Merriweather, 17, C.creme)
+chamadaUsar.TextScaled = true
+local limiteDoTexto = Instance.new("UITextSizeConstraint")
+limiteDoTexto.MaxTextSize, limiteDoTexto.MinTextSize, limiteDoTexto.Parent = 17, 10, chamadaUsar
+conversar.Parent = gui
 
 -- O botão do centro serve para falar, recolher a carga e abrir o baú.
 local CONVITES: { [string]: string } = { ["Falar com a vigia"] = "Falar com o vigia", ["Pegar a carga"] = "Pegar a carga", ["Abrir o baú"] = "Abrir o baú" }
@@ -99,11 +131,12 @@ end
 local function rotular()
 	local teclado = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	local pontos = (jogador:GetAttribute("PontosAtributo") or 0) + (jogador:GetAttribute("PontosHabilidade") or 0)
-	inventario.Text = if teclado then Pecas.comTecla("Inventário", "B", 14) else "Inventário"
-	evoluir.Text = if pontos > 0 then "Evoluir +" .. pontos elseif teclado then Pecas.comTecla("Evoluir", "T", 14) else "Evoluir"
-	evoluir.BackgroundColor3 = if pontos > 0 then cores.vinho else cores.madeira
-	local chamada = if convite then textoDoConvite(convite) or "" else "Falar com o vigia"
-	conversar.Text = if teclado then Pecas.comTecla(chamada, "E", 16) else chamada
+	teclaInventario.Visible, teclaEvoluir.Visible, teclaUsar.Visible = teclado, teclado, teclado
+	pontosNovos.Text, pontosNovos.Visible = tostring(pontos), pontos > 0
+	evoluir.BackgroundColor3 = if pontos > 0 then C.vinho else C.fundo
+	chamadaUsar.Text = if convite then textoDoConvite(convite) or "" else "Falar com o vigia"
+	local margem = if teclado then 46 else 18
+	chamadaUsar.Position, chamadaUsar.Size = px(margem, 0), UDim2.new(1, -margem - 18, 1, 0)
 end
 
 local function por(o: GuiObject, x: number, y: number, l: number, a: number)
@@ -114,63 +147,46 @@ local function arrumar()
 	local tam = gui.AbsoluteSize
 	if tam.X < 10 or tam.Y < 10 then return end
 	local compacto = tam.X < 620 or tam.Y < 480
-	local x, largura = if compacto then 8 else 14, if compacto then 236 else 318
-	local gema = if compacto then 30 else 42
-	local meia = gema * 0.71
-	local a1, a2, a3 = if compacto then 15 else 21, if compacto then 12 else 17, if compacto then 11 else 16
-	local vao = if compacto then 3 else 5
-	local barras = a1 + a2 + a3 + vao * 2
-	local xBarra = meia * 2 + (if compacto then 16 else 22)
-	local lBarra = largura - 10 - xBarra - (if compacto then 7 else 10)
-	local cimo = if compacto then 6 else 9
-	local bolsa = if compacto then 14 else 20
-	local alturaEstado = 10 + cimo * 2 + barras + vao + bolsa
-	por(estado, x, 4, largura, alturaEstado)
-	local meioX, meioY = meia + (if compacto then 8 else 11), cimo + (barras + vao + bolsa) / 2
-	medalha.Position, medalha.Size = px(meioX, meioY), px(gema, gema)
-	por(nivel, meioX - meia, meioY - 20, meia * 2, 38)
-	nivel.TextSize = if compacto then 26 else 38
-	local y = cimo
-	for _, dados in { { vida, a1 }, { folego, a2 }, { xp, a3 } } do
-		local m, alto = dados[1] :: Medidor, dados[2] :: number
-		por(m.trilho, xBarra, y, lBarra, alto)
-		m.nome.TextSize, m.valor.TextSize = math.round(alto * 0.95), math.round(alto * 0.62)
-		y += alto + vao
-	end
-	local lado = if compacto then 11 else 15
-	por(iconeMoeda, xBarra, y + (bolsa - lado) / 2, lado, lado)
-	por(moedas, xBarra + lado + 5, y, lBarra / 2 - lado - 5, bolsa)
-	iconeDiamante.Position, iconeDiamante.Size = px(xBarra + lBarra / 2 + 6, y + bolsa / 2), px(lado * 0.62, lado * 0.62)
-	por(diamantes, xBarra + lBarra / 2 + 17, y, lBarra / 2 - 17, bolsa)
-	moedas.TextSize, diamantes.TextSize = if compacto then 11 else 14, if compacto then 11 else 14
+	local toque = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local x, y = if compacto then 12 else 20, if compacto then 8 else 12
+	local gema = if compacto then 44 else 58
+	local lVida = if compacto then 132 else 210
+	por(estado, x, y, gema + 12 + lVida, gema + 6)
+	por(medalha, 0, 0, gema, gema)
+	nivel.TextSize = if compacto then 27 else 36
+	local xBarra = gema + (if compacto then 10 else 13)
+	local aVida, aFolego = if compacto then 12 else 16, if compacto then 5 else 7
+	por(vida.trilho, xBarra, 3, lVida, aVida)
+	por(folego.trilho, xBarra, 3 + aVida + 4, lVida * 0.78, aFolego)
+	vida.valor.TextSize = if compacto then 9 else 11
+	local yBolsa = 3 + aVida + aFolego + (if compacto then 9 else 12)
+	local lado = if compacto then 12 else 15
+	por(iconeMoeda, xBarra, yBolsa, lado, lado)
+	por(moedas, xBarra + lado + 5, yBolsa, 54, lado)
+	iconeDiamante.Position, iconeDiamante.Size = px(xBarra + lado + 68, yBolsa + lado / 2), px(lado * 0.58, lado * 0.58)
+	por(diamantes, xBarra + lado + 79, yBolsa, 54, lado)
+	moedas.TextSize, diamantes.TextSize = if compacto then 11 else 13, if compacto then 11 else 13
 
-	local alturaBotao = if compacto then 40 else 38
-	local topoBotao = 4 + alturaEstado + (if compacto then 6 else 9)
-	local lInventario = math.floor(largura * 0.55)
-	por(inventario, x, topoBotao, lInventario - 3, alturaBotao)
-	por(evoluir, x + lInventario + 3, topoBotao, largura - lInventario - 3, alturaBotao)
-	inventario.TextSize, evoluir.TextSize = if compacto then 19 else 23, if compacto then 19 else 23
+	local lBotao = if toque or compacto then 44 else 42
+	local yBotao = y + gema + (if compacto then 10 else 16)
+	por(inventario, x, yBotao, lBotao, lBotao)
+	por(evoluir, x + lBotao + 12, yBotao, lBotao, lBotao)
 
-	local topoMissao = topoBotao + alturaBotao + (if compacto then 6 else 9)
-	local cabeca, linhas = if compacto then 20 else 28, if compacto then 32 else 42
-	-- Celular deitado: a missão vai para o canto direito e deixa o direcional livre.
+	-- A bússola ocupa o canto direito. Com a tela deitada e baixa, o texto vai para o lado dela.
+	local bussola = if compacto then 64 else 88
 	local aoLado = compacto and tam.X >= 560
-	if aoLado then topoMissao = 4 end
-	por(missao, if aoLado then tam.X - largura - 8 else x, topoMissao, largura, 10 + cabeca + linhas + (if compacto then 8 else 14))
-	local dentro = largura - 10 - 24
-	por(titulo, 12, if compacto then 2 else 5, dentro, cabeca)
-	por(objetivo, 12, cabeca + (if compacto then 4 else 8), dentro, linhas)
-	titulo.TextSize, objetivo.TextSize = if compacto then 21 else 28, if compacto then 16 else 21
-	for n, m in marcas do
-		m.Position = px(largura - 10 - 16 - (#marcas - n) * (if compacto then 18 else 22), (if compacto then 3 else 6) + cabeca / 2)
-		m.Size = if compacto then px(9, 9) else px(11, 11)
-	end
+	local largura = if aoLado then 210 elseif compacto then math.min(170, tam.X - 200) else 270
+	local direita = tam.X - (if compacto then 12 else 20) - (if aoLado then bussola + 14 else 0)
+	local cabeca = if compacto then 20 else 26
+	por(missao, direita - largura, if aoLado then y else y + bussola + (if compacto then 24 else 30), largura, cabeca + 62)
+	titulo.Size, objetivo.Size, marcador.Size = px(largura, cabeca), px(largura, 0), px(largura, 16)
+	titulo.TextSize, objetivo.TextSize = if compacto then 19 else 25, if compacto then 12 else 14
+	for n, m in marcas do m.Position = UDim2.new(1, -6 - (#marcas - n) * 18, 0.5, 0) end
 
 	local vaoLivre = if aoLado then math.clamp(tam.X - 259 - 150, 140, 190) else 190
-	conversar.Size = if compacto then px(vaoLivre, 44) else px(236, 48)
-	conversar.TextSize = if compacto then 22 else 26
+	conversar.Size = if compacto then px(vaoLivre, 42) else px(230, 46)
 	-- No celular em pé, fica acima dos botões de luta. Deitado, entre o direcional e eles.
-	conversar.Position = if tam.X < 560 then UDim2.new(0.5, 0, 1, -262) elseif tam.Y < 480 then UDim2.new(0, math.min(tam.X / 2 + 55, tam.X - 259) - vaoLivre / 2, 1, -30) else UDim2.fromScale(0.5, if UserInputService.PreferredInput == Enum.PreferredInput.Touch then 0.6 else 0.76)
+	conversar.Position = if tam.X < 560 then UDim2.new(0.5, 0, 1, -262) elseif tam.Y < 480 then UDim2.new(0, math.min(tam.X / 2 + 55, tam.X - 259) - vaoLivre / 2, 1, -30) else UDim2.fromScale(0.5, if toque then 0.6 else 0.76)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrumar)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotular)
@@ -265,9 +281,9 @@ local function apresentar()
 	moedas.Text, diamantes.Text = tostring(numero("Moedas", 0)), tostring(numero("Diamantes", 0))
 	local inicio, proximo = numero("XPInicioNivel", 0), numero("XPProximoNivel", 0)
 	if proximo > inicio then
-		encher(xp, math.clamp(numero("XP", 0) - inicio, 0, proximo - inicio), proximo - inicio)
+		encherXP((numero("XP", 0) - inicio) / (proximo - inicio))
 	else
-		xp.cheio.Size, xp.valor.Text = UDim2.fromScale(1, 1), "Máximo"
+		encherXP(1)
 	end
 	local fase = jogador:GetAttribute("MissaoVigilia")
 	local ficha, vencidos = RONDA, numero("BandidosVencidos", 0)
@@ -290,7 +306,7 @@ local function apresentar()
 	for n, m in marcas do
 		local vez = n - (#marcas - ficha.alvo)
 		m.Visible = emCurso and vez >= 1
-		m.BackgroundColor3 = if vez <= vencidos then rgb(166, 34, 30) else cores.papel
+		m.BackgroundColor3 = if vez <= vencidos then rgb(206, 52, 42) else C.fundo
 	end
 	for _, modelo in CollectionService:GetTagged("CargaDaVila") do mostrarCarga(modelo) end
 	rotular()

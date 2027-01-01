@@ -50,12 +50,12 @@ local function recado(cabeca: string, corpo: string)
 	local largura = if compacto then 264 else 380
 	caixa.Size = px(largura, if compacto then 88 else 112)
 	-- Em tela estreita, sai de cima das barras de vida: vai para o lado livre ou para o meio.
-	local espaco, barras = tela.AbsoluteSize.X, if compacto then 250 else 340
+	local espaco, barras = tela.AbsoluteSize.X, if compacto then 200 else 310
 	if espaco < 10 or (espaco - largura) / 2 >= barras then
 		caixa.Position = UDim2.new(0.5, 0, 0, 14)
 	elseif tela.AbsoluteSize.Y < 480 then
-		-- Celular deitado: cobre a missão por um instante, longe dos botões de luta.
-		caixa.Position = px(espaco - largura / 2 - 8, 4)
+		-- Celular deitado: cobre a missão por um instante, longe da bússola e dos botões de luta.
+		caixa.Position = px(espaco - largura / 2 - 86, 4)
 	elseif espaco - barras >= largura + 12 then
 		caixa.Position = px((espaco + barras) / 2, 14)
 	else

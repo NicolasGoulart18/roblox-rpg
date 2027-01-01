@@ -59,9 +59,11 @@ local function avisar(id: string)
 	escala.Scale = cheia
 	-- Deitado, usa o canto da missão, acima dos botões de luta.
 	local altura = if tela.AbsoluteSize.Y < 480 then UDim.new(0, 46) else UDim.new(0.42, 0)
+	-- E não cobre a bússola.
+	local folga = if tela.AbsoluteSize.Y < 480 then -88 else -14
 	caixa.Position = UDim2.new(UDim.new(1, 330), altura)
 	caixa.Visible = true
-	TweenService:Create(caixa, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(UDim.new(1, -14), altura) }):Play()
+	TweenService:Create(caixa, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(UDim.new(1, folga), altura) }):Play()
 	local inicio = os.clock()
 	while vez == minha and os.clock() - inicio < 4 do
 		if girar then girar((os.clock() - inicio) * 110 % 360) end

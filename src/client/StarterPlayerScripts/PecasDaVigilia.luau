@@ -190,12 +190,11 @@ local function botaoVinho(pai: Instance, nome: string, conteudo: string): TextBu
 	b.Name, b.Text, b.Font, b.RichText = nome, conteudo, Enum.Font.GrenzeGotisch, true
 	b.BackgroundColor3, b.TextColor3, b.BorderSizePixel = vinho, creme, 0
 	local raio = Instance.new("UICorner")
-	raio.CornerRadius, raio.Parent = UDim.new(0, 4), b
-	local contorno = traco(b, ouro, 2)
+	raio.CornerRadius, raio.Parent = UDim.new(0, 8), b
+	local contorno = traco(b, ouro, 1.5)
+	local metal = Instance.new("UIGradient")
+	metal.Rotation, metal.Color, metal.Parent = 60, ColorSequence.new(rgb(255, 246, 224), rgb(150, 122, 90)), contorno
 	sombrear(b, rgb(190, 170, 164))
-	local friso = quadro(b, "Friso", vinho)
-	friso.BackgroundTransparency, friso.Position, friso.Size = 1, px(4, 4), UDim2.new(1, -8, 1, -8)
-	traco(friso, ouro, 1).Transparency = 0.6
 	b.MouseEnter:Connect(function() contorno.Color = rgb(255, 222, 150) end)
 	b.MouseLeave:Connect(function() contorno.Color = ouro end)
 	b.Parent = pai
@@ -217,27 +216,6 @@ local function botaoMadeira(pai: Instance, nome: string, conteudo: string): Text
 	local b = botaoVinho(pai, nome, conteudo)
 	b.BackgroundColor3 = madeira
 	return b
-end
-
--- Moldura leve, para o que fica sempre na tela.
-local function moldura(pai: Instance, nome: string, fundo: Color3): (Frame, Frame)
-	local caixa = quadro(pai, nome, madeira)
-	sombrear(caixa, rgb(176, 160, 150))
-	traco(caixa, rgb(28, 16, 10), 1.5)
-	local folha = quadro(caixa, "Folha", fundo)
-	folha.Position, folha.Size = px(5, 5), UDim2.new(1, -10, 1, -10)
-	sombrear(folha, rgb(214, 196, 172))
-	traco(folha, rgb(150, 104, 52), 1)
-	envelhecer(folha, if fundo == papel then rgb(94, 52, 24) else rgb(10, 6, 4), 0.35, 12)
-	for _, x in { 0, 1 } do
-		for _, y in { 0, 1 } do
-			local canto = losango(caixa, UDim2.new(x, if x == 0 then 3 else -3, y, if y == 0 then 3 else -3), 11, bronze)
-			canto.ZIndex = 3
-			traco(canto, rgb(40, 24, 16), 1)
-			losango(canto, UDim2.fromScale(0.5, 0.5), 5, ouro).Rotation = 0
-		end
-	end
-	return caixa, folha
 end
 
 -- Texto de botão com a tecla em letra simples, fácil de ler.
@@ -271,6 +249,6 @@ Pecas.comTecla, Pecas.faiscar = comTecla, faiscar
 Pecas.glifos = GLIFOS
 Pecas.quadro, Pecas.traco, Pecas.sombrear, Pecas.escrever, Pecas.losango = quadro, traco, sombrear, escrever, losango
 Pecas.envelhecer, Pecas.fita, Pecas.painel, Pecas.desenharGlifo = envelhecer, fita, painel, desenharGlifo
-Pecas.botaoVinho, Pecas.botaoMadeira, Pecas.barra, Pecas.moldura = botaoVinho, botaoMadeira, barra, moldura
+Pecas.botaoVinho, Pecas.botaoMadeira, Pecas.barra = botaoVinho, botaoMadeira, barra
 
 return Pecas

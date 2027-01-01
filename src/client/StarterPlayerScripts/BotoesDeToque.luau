@@ -1,10 +1,9 @@
 --!strict
 -- Botões de luta no celular: redondos, em volta do pulo, ao alcance do polegar direito.
--- No teclado e no controle, a faixa comum continua valendo.
+-- No teclado e no controle, a mesma família vira uma fileira no centro de baixo.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local Glifos = require(script.Parent:WaitForChild("GlifosDaArvore"))
-local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
+local Hud = require(script.Parent:WaitForChild("PecasDoHud"))
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local px = UDim2.fromOffset
@@ -24,9 +23,9 @@ local DEITADO: { [string]: Lugar } = {
 local EM_PE: { [string]: Lugar } = table.clone(DEITADO)
 EM_PE.Rolar = { x = 4, y = -142, lado = 58 }
 
-local GLIFO: { [string]: string } = {
-	Defender = "checked-shield", Esquivar = "wingfoot", Atacar = "broadsword", Pesado = "sword-wound", Rolar = "volta",
-	guerreiro = "crossed-swords", arqueiro = "chuva", mago = "chama", Arco = "arco", Cajado = "cajado",
+local ICONE: { [string]: string } = {
+	Defender = "escudo", Esquivar = "esquiva", Atacar = "espada", Pesado = "pesado", Rolar = "rolar",
+	guerreiro = "investida", arqueiro = "chuva", mago = "fogo", Arco = "arco", Cajado = "cajado",
 }
 
 local function pulo(): GuiObject?
@@ -35,44 +34,21 @@ local function pulo(): GuiObject?
 	return if botao and botao:IsA("GuiObject") and botao.AbsoluteSize.X > 10 then botao else nil
 end
 
--- Mostra o ícone e o nome curto no lugar do texto comum.
-function Toque.rotular(botao: TextButton, titulo: string, chave: string)
-	local rosto = botao:FindFirstChild("Rosto")
-	if not rosto then
-		local novo = Pecas.quadro(botao, "Rosto", Pecas.cores.creme)
-		novo.BackgroundTransparency, novo.Size, novo.ZIndex = 1, UDim2.fromScale(1, 1), 2
-		local legenda = Pecas.escrever(novo, "Legenda", "", Enum.Font.GrenzeGotisch, Pecas.cores.creme)
-		legenda.TextXAlignment, legenda.ZIndex = Enum.TextXAlignment.Center, 3
-		legenda.AnchorPoint, legenda.Position, legenda.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.75), UDim2.fromScale(1.1, 0.3)
-		legenda.TextStrokeColor3, legenda.TextStrokeTransparency = Color3.fromRGB(24, 12, 8), 0.3
-		rosto = novo
-	end
-	local f = rosto :: Frame
-	local desenho = GLIFO[chave]
-	if f:GetAttribute("Desenho") ~= desenho then
-		f:SetAttribute("Desenho", desenho)
-		local velho = f:FindFirstChild("Selo")
-		if velho then velho:Destroy() end
-		if desenho then
-			local selo = Glifos.desenhar(f, desenho, Pecas.cores.creme, 0.42)
-			selo.Position, selo.Visible = UDim2.fromScale(0.5, 0.38), f:GetAttribute("Esperando") ~= true
-		end
-	end
-	(f :: any).Legenda.Text = titulo
+-- Ícone, nome e tecla do botão. O nome só aparece com o mouse em cima ou nos primeiros segundos.
+function Toque.rotular(botao: TextButton, titulo: string, chave: string, tecla: string?)
+	Hud.trocarIcone(botao, ICONE[chave] or "espada", 0.58);
+	(botao :: any).Legenda.Text = titulo
+	local etiqueta = botao:FindFirstChild("Tecla") or Hud.tecla(botao, "")
+	local e = etiqueta :: TextLabel
+	e.Text, e.Visible = tecla or "", tecla ~= nil
+	e.Size = px(if tecla and #tecla > 1 then 22 else 17, 15)
 end
 
 -- Durante a espera, o desenho sai e dá lugar aos segundos.
 function Toque.esconderDesenho(botao: TextButton, sim: boolean)
-	local rosto = botao:FindFirstChild("Rosto")
-	if rosto then rosto:SetAttribute("Esperando", sim) end
-	local selo = rosto and rosto:FindFirstChild("Selo")
-	if selo and selo:IsA("GuiObject") then selo.Visible = not sim end
-end
-
-local function redondo(botao: TextButton, sim: boolean)
-	for _, d in botao:GetDescendants() do
-		if d:IsA("UICorner") then d.CornerRadius = if sim then UDim.new(0.5, 0) else UDim.new(0, 4) end
-	end
+	botao:SetAttribute("Esperando", sim)
+	local icone = botao:FindFirstChild("Icone")
+	if icone and icone:IsA("GuiObject") then icone.Visible = not sim end
 end
 
 -- Afunda enquanto o dedo está em cima.
@@ -114,27 +90,27 @@ function Toque.arrumar(gui: ScreenGui, acoes: Frame, botoes: { TextButton })
 		local lado = l.lado * escala
 		botao.AnchorPoint, botao.Size = Vector2.new(0.5, 0.5), px(lado, lado)
 		botao.Position = px(math.min(centro.X + l.x * escala, tam.X - lado / 2 - 2), centro.Y + l.y * escala)
-		redondo(botao, true)
-		local rosto = botao:FindFirstChild("Rosto") :: any
-		if rosto then
-			rosto.Visible = true
-			rosto.Legenda.TextSize = math.round(lado * 0.27)
-		end
+		-- No toque o nome fica dentro do botão, pequeno, e some quando o jogador já aprendeu.
+		local legenda = (botao :: any).Legenda :: TextLabel
+		legenda.AnchorPoint, legenda.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -2)
+		legenda.TextSize = math.round(lado * 0.17)
 	end
 end
 
--- Volta à faixa de madeira do computador e do controle.
-function Toque.desarrumar(acoes: Frame, botoes: { TextButton }, largura: number)
-	acoes.AnchorPoint = Vector2.new(1, 1)
-	acoes.Size = px(math.min(420, math.max(254, largura - 24)), 44)
-	acoes.Position = UDim2.new(1, -12, 1, if largura < 560 then -158 else -92)
-	for n, botao in botoes do
-		botao.AnchorPoint = Vector2.zero
-		botao.Position, botao.Size = UDim2.fromScale((n - 1) / #botoes, 0), UDim2.new(1 / #botoes, -3, 1, 0)
-		botao.TextSize = if largura < 440 then 17 else 20
-		redondo(botao, false)
-		local rosto = botao:FindFirstChild("Rosto")
-		if rosto then (rosto :: Frame).Visible = false end
+-- Fileira no centro de baixo, para o computador e o controle. O golpe especial é maior.
+function Toque.desarrumar(acoes: Frame, botoes: { TextButton }, tela: Vector2)
+	local escala = math.clamp(math.min((tela.X - 24) / 352, tela.Y / 560), 0.62, 1)
+	local comum, maior, vao = 48 * escala, 62 * escala, 10 * escala
+	acoes.AnchorPoint = Vector2.new(0.5, 1)
+	acoes.Size = px(comum * (#botoes - 1) + maior + vao * (#botoes - 1), maior)
+	acoes.Position = UDim2.new(0.5, 0, 1, -18)
+	local x = 0
+	for _, botao in botoes do
+		local lado = if botao.Name == "Especial" then maior else comum
+		botao.AnchorPoint, botao.Position, botao.Size = Vector2.new(0, 0.5), UDim2.new(0, x, 0.5, 0), px(lado, lado)
+		x += lado + vao
+		local legenda = (botao :: any).Legenda :: TextLabel
+		legenda.AnchorPoint, legenda.Position, legenda.TextSize = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0, -6), 12
 	end
 end
 

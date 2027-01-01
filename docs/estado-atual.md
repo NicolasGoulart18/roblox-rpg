@@ -2,6 +2,16 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
+## HUD novo, bússola e chão da ilha (31/12/2026, Sabrina)
+
+- Pedido do proprietário em 31/12/2026, com capturas. Aguarda a aprovação visual dele.
+- HUD: saíram as caixas de madeira. Medalhão do nível com anel de experiência, barras finas de vida e fôlego, bolsa, botões redondos com ícones de traço próprios (`Path2D`) e missão só em texto, à direita. Os botões de luta viraram uma fileira no centro de baixo no computador e seguem em volta do pulo no celular. Os nomes aparecem nos primeiros 25 segundos e, depois, só com o mouse em cima. Os botões das outras telas ficaram com uma borda só. Fica em `PecasDoHud.luau`, `ProgressoVigilia.local.luau` e `BotoesDeToque.luau`.
+- Bússola (`Bussola.local.luau`): no canto direito, gira com a câmera, aponta para a missão, mostra a distância e pinta de vermelho os inimigos dela a até 90 studs. Ao clicar, tocar ou apertar **G** (direcional para cima no controle), liga setas no chão pelo caminho e uma marca com nome e distância sobre o destino. Só lê atributos: nada mudou no servidor.
+- Chão: o proprietário viu a ilha sem o terreno, com cara de água. O terreno salvo está inteiro: 32.064 pontos medidos, nenhum sem chão. **O defeito não se repetiu** em três qualidades gráficas e com trocas bruscas de câmera, então a causa não está provada. Duas proteções: a água que existia escondida embaixo da ilha virou rocha (196.543 células), e a cortina da entrada espera 1,2 s com a câmera já no mapa. Se voltar, anotar o que foi feito antes e a qualidade gráfica.
+- Conferido em Play no computador e no simulador (Android de 359 pixels em pé e deitado, iPhone 17 Pro deitado): destino certo nas 14 fases de missão, 12 rotas do cais e da vila até os seis destinos, clique na bússola sem atacar, personagem levado só pelas setas da vila aos bandidos (295 studs, sem travar), espera do especial, inventário e Evolução, 60 quadros por segundo e console sem erros do jogo.
+- Revisor (subagente, só leitura): sem falha grave. Corrigidos: a linha reta de reserva que não voltava a procurar rota, resposta atrasada de rota antiga, texto longo sobre os losangos, dica sobre a missão no celular deitado e listas refeitas a cada quadro.
+- Não testados: celular e controle de verdade, percurso a pé até o acampamento e o chefe, e internet lenta. Os testes automáticos não foram repetidos, porque só telas e terreno mudaram.
+
 ## Mago e animações de combate (31/12/2026, Sabrina)
 
 - Autorizado pelo proprietário em 31/12/2026. Aguarda a aprovação visual dele.
