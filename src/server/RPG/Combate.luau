@@ -482,6 +482,8 @@ function Combate.iniciar(
 		novo:SetAttribute("Nivel", ficha.nivel)
 		humanoide.WalkSpeed = if ehChefe then 13 else 9
 		prepararMorte(novo, humanoide)
+		-- Encostado em outro corpo, o boneco o escalava como escada e subia sem parar.
+		humanoide:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
 		Trajes.equipar(novo, if ehChefe then "Machado" elseif ehArqueiro then "Arco" else "Espada", false)
 		-- Depois de armar, para a arma crescer junto com o corpo.
 		local escala = molde:GetAttribute("Escala")
@@ -512,6 +514,7 @@ function Combate.iniciar(
 		novo:SetAttribute("Nivel", ficha.nivel)
 		novo:SetAttribute("Bicho", zona.tipo)
 		prepararMorte(novo, humanoide)
+		humanoide:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
 		novo:PivotTo(zona.casa * CFrame.Angles(0, math.random() * math.pi * 2, 0))
 		-- A mira do arco usa o território para avisar quando é preciso chegar mais perto.
 		novo:SetAttribute("Territorio", zona.centro.Position)

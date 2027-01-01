@@ -31,6 +31,17 @@
 - Revisor (subagente, só leitura): sem falha grave. Corrigidos: guarda na frente cegava o arqueiro, que se curava; ele andava no meio do tiro; faixa mais estreita que o acerto; jogador um pouco acima não era atingido.
 - Não testados: dificuldade com uma pessoa jogando, dois jogadores, celular e as classes de longe contra o arqueiro.
 
+### Teste geral (01/01/2027)
+
+- Pedido do proprietário: testar vários lugares. Play no computador, com um robô que ataca e esquiva 0,25 s depois do aviso.
+- **Passou:** classe, aparência, giro de raça, as três missões, morte e volta, saque, chefe e baú, posto com os três vencidos, ensopado, cama, assento, baú esquecido, bigorna, gavetas, fonte, farol, início da pesca e conversa com os sete moradores. 60 quadros por segundo, console limpo e doze testes automáticos.
+- **Corrigidos:**
+  - Dois inimigos encostados se escalavam e subiam sem parar (guarda e arqueiro a 800 studs). `Climbing` desligado nos inimigos e nos donos das casas.
+  - O jogador podia ficar de pé na cabeça do chefe, onde nenhum alcança o outro. Agora escorrega para o lado.
+  - Nas casas de moradores e na do faroleiro, a câmera saía pela parede. As chapas opacas estavam sem colisão. Olhando rente a uma janela, a moldura ainda tapa parte da vista.
+- **Dificuldade, a decidir pelo proprietário:** no nível 8, com a espada inicial, o robô caiu em 17 s no posto e em 51 s no acampamento. Os três só foram vencidos com cura de teste ligada.
+- **Não testados:** arqueiro e mago, forja de três armas, fisgada até o fim, troca de classe, dois jogadores e celular.
+
 ## Lobo com ossos no lugar publicado (01/01/2027, Sabrina)
 
 - Pedido do proprietário: corrigir o lobo, que ficava sem esqueleto na experiência publicada.

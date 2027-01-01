@@ -124966,7 +124966,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.309016943</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -125170,7 +125170,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.309016943</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -125374,7 +125374,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.309016943</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -125578,7 +125578,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.309016943</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -125782,7 +125782,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.309016943</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -125986,7 +125986,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.309016943</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -127108,7 +127108,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.309016943</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -142394,7 +142394,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.99026823</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -142598,7 +142598,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.99026823</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -142802,7 +142802,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.99026823</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -143006,7 +143006,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.99026823</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -143210,7 +143210,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.99026823</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -143414,7 +143414,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.99026823</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -144536,7 +144536,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.99026823</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -160367,7 +160367,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.965925932</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -160571,7 +160571,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.965925932</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -160775,7 +160775,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.965925932</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -160979,7 +160979,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.965925932</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -161183,7 +161183,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.965925932</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -161387,7 +161387,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.965925932</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -162509,7 +162509,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>6.66133815e-16</R21>
 									<R22>-0.965925932</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -791111,7 +791111,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>-1.50730489e-17</R21>
 									<R22>-4.37114025e-08</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -791315,7 +791315,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>-1.50730489e-17</R21>
 									<R22>-4.37114025e-08</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -791519,7 +791519,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>-1.50730489e-17</R21>
 									<R22>-4.37114025e-08</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -791723,7 +791723,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>-1.50730489e-17</R21>
 									<R22>-4.37114025e-08</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -791927,7 +791927,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>-1.50730489e-17</R21>
 									<R22>-4.37114025e-08</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -792131,7 +792131,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>-1.50730489e-17</R21>
 									<R22>-4.37114025e-08</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -793253,7 +793253,7 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<R21>-1.50730489e-17</R21>
 									<R22>-4.37114025e-08</R22>
 								</CoordinateFrame>
-								<bool name="CanCollide">false</bool>
+								<bool name="CanCollide">true</bool>
 								<bool name="CanQuery">true</bool>
 								<bool name="CanTouch">false</bool>
 								<bool name="CastShadow">false</bool>
@@ -1207530,6 +1207530,22 @@ run.PreAnimation:Connect(function()
 	end
 end)
 
+-- Ninguém fica de pé em cima de um inimigo: ali um não alcança o outro. Escorrega para o lado.
+local pisando = RaycastParams.new()
+pisando.RespectCanCollide = true
+local function escorregar(personagem: Model, corpo: Humanoid)
+	local raiz = personagem:FindFirstChild("HumanoidRootPart")
+	if not raiz or not raiz:IsA("BasePart") or raiz.Anchored or corpo.Sit then return end
+	pisando.FilterDescendantsInstances = { personagem }
+	local apoio = workspace:Blockcast(raiz.CFrame.Rotation + raiz.Position, Vector3.new(1.6, 0.4, 1.2), Vector3.new(0, -3.6, 0), pisando)
+	local inimigo = apoio and apoio.Instance:FindFirstAncestorOfClass("Model")
+	while inimigo and not inimigo:HasTag("InimigoVigilia") do inimigo = inimigo:FindFirstAncestorOfClass("Model") end
+	if not inimigo then return end
+	local fora = (raiz.Position - inimigo:GetPivot().Position) * Vector3.new(1, 0, 1)
+	local lado = if fora.Magnitude > 0.2 then fora.Unit else raiz.CFrame.RightVector * Vector3.new(1, 0, 1)
+	raiz.AssemblyLinearVelocity = lado * 18 + Vector3.new(0, math.min(raiz.AssemblyLinearVelocity.Y, -6), 0)
+end
+
 run.PreSimulation:Connect(function(dt: number)
 	local agora = workspace:GetServerTimeNow()
 	local foco = mira
@@ -1207582,6 +1207598,7 @@ run.PreSimulation:Connect(function(dt: number)
 			end
 		end
 	end
+	if eu and meuCorpo and meuCorpo.Health > 0 then escorregar(eu, meuCorpo) end
 	for _, inimigo in CollectionService:GetTagged("InimigoVigilia") do
 		if inimigo:IsA("Model") and inimigo:IsDescendantOf(workspace) and not ativos[inimigo] and inimigo:FindFirstChild("Espada de guarda") then
 			ativos[inimigo] = lerRig(inimigo)
@@ -1223001,6 +1223018,8 @@ function Combate.iniciar(
 		novo:SetAttribute("Nivel", ficha.nivel)
 		humanoide.WalkSpeed = if ehChefe then 13 else 9
 		prepararMorte(novo, humanoide)
+		-- Encostado em outro corpo, o boneco o escalava como escada e subia sem parar.
+		humanoide:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
 		Trajes.equipar(novo, if ehChefe then "Machado" elseif ehArqueiro then "Arco" else "Espada", false)
 		-- Depois de armar, para a arma crescer junto com o corpo.
 		local escala = molde:GetAttribute("Escala")
@@ -1223031,6 +1223050,7 @@ function Combate.iniciar(
 		novo:SetAttribute("Nivel", ficha.nivel)
 		novo:SetAttribute("Bicho", zona.tipo)
 		prepararMorte(novo, humanoide)
+		humanoide:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
 		novo:PivotTo(zona.casa * CFrame.Angles(0, math.random() * math.pi * 2, 0))
 		-- A mira do arco usa o território para avisar quando é preciso chegar mais perto.
 		novo:SetAttribute("Territorio", zona.centro.Position)
@@ -1226994,6 +1227014,7 @@ function Casas.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean,
 		humanoide.BreakJointsOnDeath = false
 		-- O dono se rende antes de morrer, em qualquer situação.
 		humanoide:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+		humanoide:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
 		raiz.Anchored = false
 		raiz:SetNetworkOwner(nil)
 		animar(humanoide)

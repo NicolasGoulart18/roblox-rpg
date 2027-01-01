@@ -190,6 +190,7 @@ function Casas.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean,
 		humanoide.BreakJointsOnDeath = false
 		-- O dono se rende antes de morrer, em qualquer situação.
 		humanoide:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+		humanoide:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
 		raiz.Anchored = false
 		raiz:SetNetworkOwner(nil)
 		animar(humanoide)

@@ -853,6 +853,22 @@ run.PreAnimation:Connect(function()
 	end
 end)
 
+-- Ninguém fica de pé em cima de um inimigo: ali um não alcança o outro. Escorrega para o lado.
+local pisando = RaycastParams.new()
+pisando.RespectCanCollide = true
+local function escorregar(personagem: Model, corpo: Humanoid)
+	local raiz = personagem:FindFirstChild("HumanoidRootPart")
+	if not raiz or not raiz:IsA("BasePart") or raiz.Anchored or corpo.Sit then return end
+	pisando.FilterDescendantsInstances = { personagem }
+	local apoio = workspace:Blockcast(raiz.CFrame.Rotation + raiz.Position, Vector3.new(1.6, 0.4, 1.2), Vector3.new(0, -3.6, 0), pisando)
+	local inimigo = apoio and apoio.Instance:FindFirstAncestorOfClass("Model")
+	while inimigo and not inimigo:HasTag("InimigoVigilia") do inimigo = inimigo:FindFirstAncestorOfClass("Model") end
+	if not inimigo then return end
+	local fora = (raiz.Position - inimigo:GetPivot().Position) * Vector3.new(1, 0, 1)
+	local lado = if fora.Magnitude > 0.2 then fora.Unit else raiz.CFrame.RightVector * Vector3.new(1, 0, 1)
+	raiz.AssemblyLinearVelocity = lado * 18 + Vector3.new(0, math.min(raiz.AssemblyLinearVelocity.Y, -6), 0)
+end
+
 run.PreSimulation:Connect(function(dt: number)
 	local agora = workspace:GetServerTimeNow()
 	local foco = mira
@@ -905,6 +921,7 @@ run.PreSimulation:Connect(function(dt: number)
 			end
 		end
 	end
+	if eu and meuCorpo and meuCorpo.Health > 0 then escorregar(eu, meuCorpo) end
 	for _, inimigo in CollectionService:GetTagged("InimigoVigilia") do
 		if inimigo:IsA("Model") and inimigo:IsDescendantOf(workspace) and not ativos[inimigo] and inimigo:FindFirstChild("Espada de guarda") then
 			ativos[inimigo] = lerRig(inimigo)
