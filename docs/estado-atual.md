@@ -4,6 +4,7 @@
 
 ## Agora (02/01/2027)
 
+- **Trabalho pausado** em 02/01/2027, a pedido do proprietário. Ler primeiro o [resumo da pausa](RESUMO-TEMPORARIO.md).
 - **Pronto e aprovado:** mapa, três missões, chefe, baús, forja, árvore, raças, aparência, três classes, HUD, bússola e salvamento. Situação por etapa no [plano](PLANO-ALPHA-EXECUCAO.md).
 - **Próximo passo:** o proprietário ver o [carregamento, o salão e a loja](#carregamento-salão-da-raça-e-da-classe-e-loja-02012027-sabrina), junto com o [menu e as configurações](#menu-inicial-e-configurações-02012027-sabrina), e jogar a [nova progressão](#nova-progressão-e-pedidos-do-vigia-01012027-sabrina). Depois do aceite, o que resta da Entrega C. Ordem completa na [proposta de conteúdo](proposta-conteudo.md).
 - **Master:** recebeu todo o trabalho até `fad6364` em 01/01/2027, com autorização do proprietário. As Entregas A e B ainda não foram juntadas.
