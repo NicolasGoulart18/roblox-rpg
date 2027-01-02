@@ -20,7 +20,7 @@ local MEIO = Vector2.new(0.5, 0.5)
 local GOTICA, LETRA = Font.new("rbxasset://fonts/families/GrenzeGotisch.json", Enum.FontWeight.Bold), Font.fromEnum(Enum.Font.Merriweather)
 local LOGO, PLACAS = "rbxassetid://105431929918700", "rbxassetid://133035490541813"
 -- As placas vêm numa imagem só, de 1000 por 920. Cada fatia é uma placa com a corrente de cima.
-local FATIAS = { viga = { 0, 154 }, principal = { 154, 408 }, primeira = { 408, 570 }, segunda = { 570, 738 } }
+local FATIAS = { viga = { 0, 154 }, principal = { 154, 408 }, primeira = { 408, 570 }, segunda = { 570, 738 }, terceira = { 738, 920 } }
 
 local function tela(nome: string, recuo: Enum.ScreenInsets, ordem: number): ScreenGui
 	local g = Instance.new("ScreenGui")
@@ -35,15 +35,12 @@ local function quadro(pai: Instance, nome: string, cor: Color3): Frame
 	return f
 end
 
--- A cortina cobre tudo desde o primeiro quadro.
+-- A tela de carregamento (ReplicatedFirst) cobre a montagem. Sem ela, a cortina cobre.
+local carregando = if game:GetService("ReplicatedFirst"):FindFirstChild("Carregamento") then playerGui:WaitForChild("Carregamento", 2) else nil
 local frente = tela("MenuCortina", Enum.ScreenInsets.None, 57)
 local cortina = quadro(frente, "Cortina", rgb(8, 6, 5))
 cortina.Size = UDim2.fromScale(1, 1)
-local abertura = Instance.new("ImageLabel")
-abertura.Name, abertura.BackgroundTransparency, abertura.Image = "Logo", 1, LOGO
-abertura.AnchorPoint, abertura.Position, abertura.Size = MEIO, UDim2.fromScale(0.5, 0.3), UDim2.fromScale(0.8, 0.5)
-abertura.ScaleType, abertura.ImageTransparency, abertura.Parent = Enum.ScaleType.Fit, 1, cortina
-TweenService:Create(abertura, TweenInfo.new(0.8), { ImageTransparency = 0 }):Play()
+local function etapa(n: number) playerGui:SetAttribute("Carga", n) end
 
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Cena = require(script.Parent:WaitForChild("CenaDoMenu"))
@@ -54,19 +51,25 @@ local Sala = require(script.Parent:WaitForChild("SalaDaVigilia"))
 -- Guarda o brilho normal do mapa antes de a noite chegar.
 require(script.Parent:WaitForChild("Brilhos"))
 
-while not jogador:GetAttribute("PerfilPronto") do jogador:GetAttributeChangedSignal("PerfilPronto"):Wait() end
 if not game:IsLoaded() then game.Loaded:Wait() end
+etapa(1)
+while not jogador:GetAttribute("PerfilPronto") do jogador:GetAttributeChangedSignal("PerfilPronto"):Wait() end
+etapa(2)
 local pedido = ReplicatedStorage:WaitForChild("Vigilia"):WaitForChild("Menu") :: RemoteEvent
 local voltou = jogador:GetAttribute("ArmaInicial") ~= nil
 local criado = voltou and jogador:GetAttribute("Raca") ~= nil
 
--- CENA. Imagens e mapa chegam juntos, atrás da cortina, com limite de espera.
+-- CENA. Imagens e mapa chegam juntos, atrás do carregamento, com limite de espera.
 local imagens = false
 task.spawn(function()
 	pcall(function() ContentProvider:PreloadAsync({ LOGO, PLACAS }) end)
+	local outras: { any } = { Catalogo.versoDaCarta, Catalogo.armario, Catalogo.itensDaLoja, ReplicatedStorage:FindFirstChild("Loja do Mercador") }
+	for _, r in Catalogo.racas do table.insert(outras, r.carta) end
+	pcall(function() ContentProvider:PreloadAsync(outras) end)
 	imagens = true
 end)
 Cena.esperarMapa(8)
+etapa(3)
 do
 	local limite = os.clock() + 6
 	local function vestido(): boolean
@@ -74,6 +77,7 @@ do
 		return corpo ~= nil and corpo:FindFirstChild("Traje da costa") ~= nil and jogador:HasAppearanceLoaded()
 	end
 	while os.clock() < limite and not (imagens and vestido()) do task.wait(0.1) end
+	etapa(4)
 end
 local toqueAntes, escondidos = GuiService.TouchControlsEnabled, {}
 GuiService.TouchControlsEnabled, ProximityPromptService.Enabled = false, false
@@ -106,6 +110,7 @@ local gui = tela("MenuInicial", Enum.ScreenInsets.CoreUISafeInsets, 5)
 local som = Sala.sonoplastia(gui)
 local logo = Instance.new("ImageLabel")
 logo.Name, logo.BackgroundTransparency, logo.Image, logo.Parent = "Logo", 1, LOGO, gui
+if carregando then logo.ImageTransparency = 1 end -- o nome chega deslizando da tela de carregamento
 
 local function escrever(pai: Instance, nome: string, conteudo: string, fonte: Font, cor: Color3, contorno: Color3?): TextLabel
 	local t = Instance.new("TextLabel")
@@ -175,11 +180,13 @@ local function abrir(atributo: string)
 end
 if criado then
 	placa("primeira", "Personagem", 490, 63, creme, function() abrir("AparenciaAberta") end)
-	placa("segunda", "Configurações", 652, 63, creme, function() abrir("AjustesAbertos") end)
+	placa("segunda", "Loja", 652, 63, creme, function() abrir("LojaAberta") end)
+	placa("terceira", "Configurações", 816, 60, creme, function() abrir("AjustesAbertos") end)
 else
-	placa("primeira", "Configurações", 490, 63, creme, function() abrir("AjustesAbertos") end)
+	placa("primeira", "Loja", 490, 63, creme, function() abrir("LojaAberta") end)
+	placa("segunda", "Configurações", 652, 63, creme, function() abrir("AjustesAbertos") end)
 end
-local ALTURA = (if criado then 738 else 570) / 1000 -- das placas à mostra, para cada pixel de largura
+local ALTURA = (if criado then 920 else 738) / 1000 -- das placas à mostra, para cada pixel de largura
 
 -- CARTÃO: quem ele é e quanto falta para a próxima evolução
 local cartao: Frame? = nil
@@ -255,12 +262,12 @@ local function arrumar()
 	elseif h < 520 then
 		lLogo = h * 0.74
 		xLogo, yLogo = 4, -0.15 * lLogo
-		lPlacas = math.min(h * 0.86, w * 0.42)
-		xPlacas, yPlacas = 14, h - 4 - lPlacas * 0.738
+		lPlacas = math.min(h * (if criado then 0.72 else 0.86), w * 0.42)
+		xPlacas, yPlacas = 14, h - 4 - lPlacas * ALTURA
 	else
 		local s = math.min(h / 790, w / 1300)
 		lLogo, xLogo, yLogo = 718 * s, 24 * s, -96 * s
-		lPlacas, xPlacas, yPlacas = 500 * s, 48 * s, 384 * s + (h - 790 * s) * 0.3
+		lPlacas, xPlacas, yPlacas = (if criado then 432 else 500) * s, 48 * s, 374 * s + (h - 790 * s) * 0.3
 	end
 	logo.Position, logo.Size = px(xLogo, yLogo), px(lLogo, lLogo * 0.672)
 	placas.Position, placas.Size = px(xPlacas, yPlacas - descida.Value * (yPlacas + lPlacas * 0.95)), px(lPlacas, lPlacas * 0.92)
@@ -289,19 +296,21 @@ local function focar()
 end
 local function conferir()
 	if saindo then return end
-	local livre = not playerGui:GetAttribute("AparenciaAberta") and not playerGui:GetAttribute("AjustesAbertos")
+	local livre = not playerGui:GetAttribute("AparenciaAberta") and not playerGui:GetAttribute("AjustesAbertos") and not playerGui:GetAttribute("LojaAberta")
 	local antes = gui.Enabled
 	gui.Enabled = livre
 	if livre and not antes then focar() end
 end
 local a = playerGui:GetAttributeChangedSignal("AparenciaAberta"):Connect(conferir)
 local b = playerGui:GetAttributeChangedSignal("AjustesAbertos"):Connect(conferir)
+local c = playerGui:GetAttributeChangedSignal("LojaAberta"):Connect(conferir)
 
 sair = function()
 	if saindo then return end
 	saindo = true
 	a:Disconnect()
 	b:Disconnect()
+	c:Disconnect()
 	GuiService.SelectedObject = nil
 	som("Aco")
 	Musica.parar()
@@ -335,14 +344,21 @@ end
 
 -- ABRIR
 for _ = 1, 20 do RunService.PreRender:Wait() end
+etapa(5)
+if carregando then
+	cortina.BackgroundTransparency = 1
+	local limite = os.clock() + 8
+	while carregando.Parent and not playerGui:GetAttribute("CargaPronta") and os.clock() < limite do task.wait() end
+else
+	TweenService:Create(cortina, TweenInfo.new(1.1, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 }):Play()
+end
 Musica.tocar()
-TweenService:Create(abertura, TweenInfo.new(0.5), { ImageTransparency = 1 }):Play()
-TweenService:Create(cortina, TweenInfo.new(1.1, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 }):Play()
-task.wait(0.35)
+task.wait(0.45)
 if GuiService.ReducedMotionEnabled then
 	descida.Value = 0
 else
 	TweenService:Create(descida, TweenInfo.new(0.9, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Value = 0 }):Play()
 end
 task.wait(0.9)
+logo.ImageTransparency = 0
 focar()

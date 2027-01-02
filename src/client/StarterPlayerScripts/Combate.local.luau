@@ -337,7 +337,7 @@ posicionar()
 
 local function atualizarControles()
 	local emJogo = playerGui:GetAttribute("MochilaVigiliaAberta") ~= true and playerGui:GetAttribute("EvolucaoAberta") ~= true
-	emJogo = emJogo and playerGui:GetAttribute("ConversaAberta") ~= true and playerGui:GetAttribute("AparenciaAberta") ~= true and playerGui:GetAttribute("AjustesAbertos") ~= true and playerGui:GetAttribute("EscolhaConcluida") == true
+	emJogo = emJogo and playerGui:GetAttribute("ConversaAberta") ~= true and playerGui:GetAttribute("AparenciaAberta") ~= true and playerGui:GetAttribute("AjustesAbertos") ~= true and playerGui:GetAttribute("LojaAberta") ~= true and playerGui:GetAttribute("EscolhaConcluida") == true
 	gui.Enabled = playerGui:GetAttribute("EscolhaConcluida") == true and playerGui:GetAttribute("MochilaVigiliaAberta") ~= true
 	contexto.Enabled = emJogo
 	MiraDoArco.permitir(emJogo)
@@ -347,6 +347,7 @@ playerGui:GetAttributeChangedSignal("EvolucaoAberta"):Connect(atualizarControles
 playerGui:GetAttributeChangedSignal("ConversaAberta"):Connect(atualizarControles)
 playerGui:GetAttributeChangedSignal("AparenciaAberta"):Connect(atualizarControles)
 playerGui:GetAttributeChangedSignal("AjustesAbertos"):Connect(atualizarControles)
+playerGui:GetAttributeChangedSignal("LojaAberta"):Connect(atualizarControles)
 playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(atualizarControles)
 playerGui:GetAttributeChangedSignal("MochilaVigiliaAberta"):Connect(atualizarControles)
 atualizarControles()

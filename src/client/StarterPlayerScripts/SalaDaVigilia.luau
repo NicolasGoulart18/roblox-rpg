@@ -1,11 +1,12 @@
 --!strict
--- Sala de pedra à luz de velas, longe do mapa. Cartas e inventário acontecem nela. Só apresentação.
+-- Sala de pedra à luz de velas, acima do mapa. Cartas e inventário acontecem nela. Só apresentação.
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
 local Ajustes = require(script.Parent:WaitForChild("Ajustes"))
 
 local Sala = {}
-Sala.ORIGEM = CFrame.new(0, 3000, 0)
+-- Logo acima do teto do Salão. Muito longe do jogador, as luzes demoram segundos para acender.
+Sala.ORIGEM = CFrame.new(0, 325, 500)
 local v, cf, rgb = Vector3.new, CFrame.new, Color3.fromRGB
 local bronze, metal = rgb(104, 84, 62), Enum.Material.Metal
 local function giro(x: number, y: number, z: number): CFrame

@@ -244,7 +244,7 @@ local function festejar(f: Festa)
 end
 
 -- FILA
-local TELAS = { "ConversaAberta", "MochilaVigiliaAberta", "EvolucaoAberta", "AparenciaAberta", "AjustesAbertos" }
+local TELAS = { "ConversaAberta", "MochilaVigiliaAberta", "EvolucaoAberta", "AparenciaAberta", "AjustesAbertos", "LojaAberta" }
 local function ocupada(): boolean
 	for _, nome in TELAS do
 		if playerGui:GetAttribute(nome) == true then return true end

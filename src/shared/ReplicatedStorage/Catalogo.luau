@@ -342,14 +342,30 @@ ligar("d4", "e4")
 C.giros = 5 -- de presente, uma vez por jogador
 C.redefinicoes = 1 -- quantas vezes a árvore pode ser refeita de graça
 C.racas = {
-	{ id = "humano", nome = "Humano", raridade = "Comum", chance = 24, frase = "Bom em tudo um pouco.", bonus = { Vida = 5, FolegoExtra = 5, DanoExtra = 3 } },
-	{ id = "anao", nome = "Anão", raridade = "Comum", chance = 18, frase = "Barba trançada e couro grosso.", bonus = { Vida = 20, BloqueioExtra = 1 } },
-	{ id = "coelho", nome = "Coelho", raridade = "Comum", chance = 18, frase = "Orelhas em pé, sempre pronto para saltar.", bonus = { FolegoExtra = 10, EsquivaFolego = 2 } },
-	{ id = "elfo", nome = "Elfo", raridade = "Raro", chance = 14, frase = "Orelhas pontudas e mira de caçador.", bonus = { ArcoExtra = 12, FolegoExtra = 10 } },
-	{ id = "orc", nome = "Orc", raridade = "Raro", chance = 14, frase = "Presas, pele verde e mão pesada.", bonus = { PesadoExtra = 12, Vida = 12 }, pele = Color3.fromRGB(96, 122, 70) },
-	{ id = "lobo", nome = "Lobo", raridade = "Épico", chance = 5, frase = "Cada vitória devolve um pouco de vida.", bonus = { DanoExtra = 8, CuraVitoria = 4 } },
-	{ id = "raposa", nome = "Raposa", raridade = "Épico", chance = 5, frase = "Espera o erro e responde.", bonus = { RipostaExtra = 15, RegenExtra = 3, DanoExtra = 4 } },
-	{ id = "dragao", nome = "Dragão", raridade = "Lendário", chance = 2, frase = "Chifres, cauda e sangue quente.", bonus = { DanoExtra = 10, Vida = 20, CriticoForca = 10 } },
+	{ id = "humano", nome = "Humano", carta = "rbxassetid://101905107393028", raridade = "Comum", chance = 24, frase = "Bom em tudo um pouco.", bonus = { Vida = 5, FolegoExtra = 5, DanoExtra = 3 } },
+	{ id = "anao", nome = "Anão", carta = "rbxassetid://112481540588958", raridade = "Comum", chance = 18, frase = "Barba trançada e couro grosso.", bonus = { Vida = 20, BloqueioExtra = 1 } },
+	{ id = "coelho", nome = "Coelho", carta = "rbxassetid://98962196239727", raridade = "Comum", chance = 18, frase = "Orelhas em pé, sempre pronto para saltar.", bonus = { FolegoExtra = 10, EsquivaFolego = 2 } },
+	{ id = "elfo", nome = "Elfo", carta = "rbxassetid://94904164942952", raridade = "Raro", chance = 14, frase = "Orelhas pontudas e mira de caçador.", bonus = { ArcoExtra = 12, FolegoExtra = 10 } },
+	{ id = "orc", nome = "Orc", carta = "rbxassetid://102698012484119", raridade = "Raro", chance = 14, frase = "Presas, pele verde e mão pesada.", bonus = { PesadoExtra = 12, Vida = 12 }, pele = Color3.fromRGB(96, 122, 70) },
+	{ id = "lobo", nome = "Lobo", carta = "rbxassetid://105204578841813", raridade = "Épico", chance = 5, frase = "Cada vitória devolve um pouco de vida.", bonus = { DanoExtra = 8, CuraVitoria = 4 } },
+	{ id = "raposa", nome = "Raposa", carta = "rbxassetid://84114765654030", raridade = "Épico", chance = 5, frase = "Espera o erro e responde.", bonus = { RipostaExtra = 15, RegenExtra = 3, DanoExtra = 4 } },
+	{ id = "dragao", nome = "Dragão", carta = "rbxassetid://80903336482159", raridade = "Lendário", chance = 2, frase = "Chifres, cauda e sangue quente.", bonus = { DanoExtra = 10, Vida = 20, CriticoForca = 10 } },
+}
+C.versoDaCarta = "rbxassetid://94258779880807"
+
+-- LOJA EM ROBUX. Itens e preços são proposta: nada é cobrado enquanto o item não tiver "produto".
+-- "mostra" diz o que aparece no pedestal. "figura" é a posição na imagem C.itensDaLoja.
+C.armario = "rbxassetid://82714290813913"
+C.itensDaLoja = "rbxassetid://75101527272372"
+C.loja = {
+	{ id = "capa", nome = "Capa do Farol", preco = 79, mostra = "Capa", frase = "Lã azul, gola de pele e barra bordada a ouro. Muda só o visual." },
+	{ id = "brasa", nome = "Arma em brasa", preco = 59, mostra = "Brasa", frase = "Sua arma acende e solta fagulhas. O dano continua o mesmo." },
+	{ id = "corsario", nome = "Traje de Corsário", preco = 149, mostra = "Traje", frase = "Casaco longo, colete e chapéu de três pontas. Muda só o visual." },
+	{ id = "cavalo", nome = "Cavalo", preco = 249, mostra = "Cavalo", frase = "Uma montaria só sua, para cruzar a ilha mais depressa." },
+	{ id = "segundaRaca", nome = "Segunda raça", preco = 99, figura = 1, frase = "Guarde duas raças e troque entre elas quando quiser." },
+	{ id = "refazer", nome = "Refazer a árvore", preco = 39, figura = 2, frase = "Devolve todos os pontos de habilidade para gastar de novo." },
+	{ id = "giros", nome = "5 giros de raça", preco = 99, figura = 3, frase = "Cinco sorteios, com as mesmas chances da tela de raça. Jogando, você também ganha giros." },
+	{ id = "apoiador", nome = "Apoiador", preco = 199, figura = 4, frase = "Uma coroa ao lado do seu nome. Não dá vantagem na luta." },
 }
 local racaPorId = {}
 for _, r in C.racas do racaPorId[r.id] = r end

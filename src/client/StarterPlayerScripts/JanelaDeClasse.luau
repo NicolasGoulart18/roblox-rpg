@@ -81,7 +81,7 @@ function Janela.abrir(id: string, ponto: BasePart, confirmar: (string) -> (), gr
 	local corpo = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
 	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
 	if escolha or not classe or not corpo or corpo.Health <= 0 or not raiz or not raiz:IsA("BasePart") or playerGui:GetAttribute(OCUPADA)
-		or playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("EvolucaoAberta") or playerGui:GetAttribute("AparenciaAberta") or playerGui:GetAttribute("AjustesAbertos") then return end
+		or playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("EvolucaoAberta") or playerGui:GetAttribute("AparenciaAberta") or playerGui:GetAttribute("AjustesAbertos") or playerGui:GetAttribute("LojaAberta") then return end
 	escolha, enviar, daProva = id, confirmar, grau ~= nil
 	titulo.Text = "Virar " .. string.lower(classe.nome) .. "?"
 	linhas[1].Text = classe.vantagem

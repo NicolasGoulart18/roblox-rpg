@@ -245,7 +245,7 @@ end
 local function livre(): Humanoid?
 	local corpo = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
 	if not corpo or corpo.Health <= 0 or not (playerGui:GetAttribute("EscolhaConcluida") or playerGui:GetAttribute(CRIACAO) == "Aparencia" or playerGui:GetAttribute("MenuAberto")) or playerGui:GetAttribute("EvolucaoAberta")
-		or playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AjustesAbertos") then return nil end
+		or playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AjustesAbertos") or playerGui:GetAttribute("LojaAberta") then return nil end
 	return corpo
 end
 

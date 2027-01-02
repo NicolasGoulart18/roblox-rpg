@@ -45,8 +45,8 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Ordem combinada:** cartas, vigia com missão e interface, inventário, bosque e chefe. Cumprida em 31/12/2026.
 - **Graus de classe (aprovado em 01/01/2027):** cinco por classe, nos níveis 1, 30, 100, 200 e 350, com prova no santuário. Cada um aumenta um pouco o dano, e o do nível 30 traz um golpe novo. Nomes no estilo sombrio, escolhido pelo proprietário. Feito, à espera do aceite. Ideias para depois, sem autorização: dois caminhos por classe, grau Lendário com as outras ilhas, ladino e curandeiro.
 - **Outras ilhas (ideia do proprietário, 01/01/2027, sem autorização para construir):** ilhas ligadas entre si, cada uma com tema próprio, como uma ilha dos demônios, novos chefes e novos personagens, para o jogo não acabar perto do nível 10.
-- **Menu e configurações (visual aprovado em 02/01/2027):** tela inicial com o farol à noite e o personagem do jogador, e livro de configurações com som, combate e interface. Feito, à espera do aceite.
-- **Itens em Robux:** o proprietário quer vender alguns, mais baratos que os do jogo que ele usou como comparação. Nada foi criado. Itens e preços dependem da aprovação dele, e a loja fica escondida até lá.
+- **Menu e configurações (visual aprovado em 02/01/2027):** tela inicial com o farol à noite e o personagem do jogador, e livro de configurações com som, combate e interface. Antes dele há uma tela de carregamento com o título. Feito, à espera do aceite.
+- **Itens em Robux:** o proprietário quer vender alguns, mais baratos que os do jogo que ele usou como comparação. A loja existe no jogo só como vitrine, a pedido dele: mostra oito itens propostos, com "Em breve", e não vende. Itens, preços e a criação dos produtos dependem da aprovação dele. Lista no [estado atual](estado-atual.md).
 - **Nome do jogo:** a definir pelo proprietário. A tela inicial mostra "Ponta da Vigília", o nome da ilha, até lá. O nome antigo foi descartado por ele em 31/12/2026.
 
 ## Direção aprovada em 30/12/2026

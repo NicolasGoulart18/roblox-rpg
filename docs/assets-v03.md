@@ -72,6 +72,12 @@ Faroleiro: as mesmas peças do Estalajadeiro, recoloridas. Capa, lanterna e faro
 - Música do menu: [Tiny Ripples in the River](https://create.roblox.com/store/asset/9039607235), da APM Music, pela Creator Store.
 - Os exemplos de som reutilizam lâmina, tchim e chuva já creditados. A fogueira e o estandarte são cópias dos que já estão no mapa.
 
+## Carregamento, raça e loja
+
+- Imagens próprias, feitas no Blender para este projeto e enviadas à conta do proprietário. Cartas das raças: humano 101905107393028, anão 112481540588958, coelho 98962196239727, elfo 94904164942952, orc 102698012484119, lobo 105204578841813, raposa 84114765654030, dragão 80903336482159 e verso 94258779880807. Lampiões do carregamento 120916713687838 e 81183641192992, fundo do carregamento 105048213272793, armário 82714290813913 e itens da loja 75101527272372.
+- Capa do Farol, Traje de Corsário e Cavalo: malhas geradas para este projeto com a ferramenta de geração do Roblox Studio (107871189871340, 123307172212941 e 136348265968062; texturas 113127626011521, 95683989947737 e 74366710547259).
+- O salão é montado com peças nativas. Sons já creditados.
+
 ## Ambientação, bichos da mata e sons do lugar
 
 - Lobo e slime: malhas geradas para este projeto com a ferramenta de geração do Roblox Studio (modelos 138205849982815 e 76491499987988). O lobo foi alongado e ganhou 21 ossos próprios; essa versão é a malha 77978784067278, na conta do proprietário. A textura do slime foi descartada; cor, olhos e núcleo são próprios.

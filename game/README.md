@@ -22,7 +22,7 @@ O mapa guarda a cena e uma cópia executável dos scripts. Os arquivos de `src` 
 
 ## Primeiro teste jogável
 
-1. Na tela inicial, abra Configurações, mexa em uma barra e volte. Toque em Jogar. Escolha classe, aparência e raça. Chegue ao posto de ronda e fale com o vigia usando **E** ou o botão de conversa. Leia as duas falas e aceite. Com "Agora não" (**Q**), a missão deve continuar disponível.
+1. Espere o carregamento. Na tela inicial, abra a Loja e toque em alguns itens, abra Configurações, mexa em uma barra e volte. Toque em Jogar. Escolha classe e aparência e gire a raça. Chegue ao posto de ronda e fale com o vigia usando **E** ou o botão de conversa. Leia as duas falas e aceite. Com "Agora não" (**Q**), a missão deve continuar disponível.
 2. Siga as pedras a oeste. Clique na bússola ou aperte **G** para ver o caminho no chão. Ataque com **R**, defenda com **F** e esquive com **Q**, ou use os botões. Os bandidos avisam antes de golpear. Cada vitória pinta um losango e dá 20 XP e 5 moedas. Após a terceira, o objetivo deve pedir o retorno.
 3. Volte ao vigia, receba a recompensa e converse de novo. O total deve permanecer em 200 XP e 30 moedas, no nível 3, com um único par de botas no inventário.
 4. Abra o inventário com **B** ou pelo botão. Equipe e retire as botas. A Defesa deve passar de 0 a 4 e voltar a 0. A aparência acompanha a troca.
@@ -47,7 +47,11 @@ O [registro da etapa 02](../docs/historico.md) registra o teste dos três víncu
 | --- | --- | --- |
 | `ReplicatedStorage` | `src/shared/ReplicatedStorage` | 4 módulos |
 | `ServerScriptService.RPG` | `src/server/RPG` | 20 fontes; a que inicia tudo é `Vigilia.legacy.luau` |
-| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | 48 fontes |
+| `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | 53 fontes |
+
+`src/client/ReplicatedFirst/Carregamento.local.luau` é a fonte de `ReplicatedFirst.Carregamento` e **não é sincronizada**. Depois de editar o arquivo, copie o texto para o script pelo MCP e confira se ficou igual.
+
+Apagar um arquivo de uma pasta vinculada pode pausar a sincronização dela, sem aviso. Se uma edição parar de chegar ao Studio, selecione a pasta no Explorer e use **Sincronização de script → Retomar sincronização**, mantendo a versão do disco.
 
 Preservar os `require` e os remotes em seus caminhos atuais. Os LocalScripts requerem extensão `.local.luau` no Script Sync. Vigilia é um Script com RunContext Legacy e requer `Vigilia.legacy.luau`. Módulos usam `.luau`, como `Aparencia`, `Boneco`, `EfeitosCombate`, `PecasDaVigilia`, `PosturaCombate` e `SalaDaVigilia`. `Tecnicas.luau` não está no mapa e deve ficar fora dos diretórios sincronizados, junto da cobertura de testes existente.
 

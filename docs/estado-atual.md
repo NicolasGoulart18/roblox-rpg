@@ -5,11 +5,27 @@
 ## Agora (02/01/2027)
 
 - **Pronto e aprovado:** mapa, três missões, chefe, baús, forja, árvore, raças, aparência, três classes, HUD, bússola e salvamento. Situação por etapa no [plano](PLANO-ALPHA-EXECUCAO.md).
-- **Próximo passo:** o proprietário ver o [menu e as configurações](#menu-inicial-e-configurações-02012027-sabrina) e jogar a [nova progressão](#nova-progressão-e-pedidos-do-vigia-01012027-sabrina). Depois do aceite, o que resta da Entrega C. Ordem completa na [proposta de conteúdo](proposta-conteudo.md).
+- **Próximo passo:** o proprietário ver o [carregamento, o salão e a loja](#carregamento-salão-da-raça-e-da-classe-e-loja-02012027-sabrina), junto com o [menu e as configurações](#menu-inicial-e-configurações-02012027-sabrina), e jogar a [nova progressão](#nova-progressão-e-pedidos-do-vigia-01012027-sabrina). Depois do aceite, o que resta da Entrega C. Ordem completa na [proposta de conteúdo](proposta-conteudo.md).
 - **Master:** recebeu todo o trabalho até `fad6364` em 01/01/2027, com autorização do proprietário. As Entregas A e B ainda não foram juntadas.
-- **Decisões paradas do proprietário:** nome do jogo; itens e preços em Robux, com a loja escondida até lá; venda de giros, hoje proibida a menores de 18 no Brasil; arqueiro que circula o chefe quase sem risco.
+- **Decisões paradas do proprietário:** nome do jogo; itens e preços em Robux, já visíveis na loja como "Em breve"; venda de giros, hoje proibida a menores de 18 no Brasil; arqueiro que circula o chefe quase sem risco.
 - **Nunca testado:** dois jogadores nas classes, chefe, baús, furto e salvamento; internet lenta; sessão inteira cronometrada.
 - Entregas anteriores ao HUD e ao salvamento ficam no [histórico](historico.md).
+
+## Carregamento, salão da raça e da classe, e loja (02/01/2027, Sabrina)
+
+- Pedido do proprietário depois de ver o menu: título junto com a tela, raça mais bonita, animação ao ganhar a classe, loja e tela de carregamento. As capturas de outro jogo serviram só de referência.
+- **Carregamento:** primeira coisa que aparece. Título, farol ao fundo e uma fileira de lampiões que acende conforme o jogo carrega, com dicas. Traz o mapa, o perfil e as imagens, e passa para o menu sem corte. De 2,7 a 4,5 s no Studio.
+- **Salão:** cenário próprio, com vitral, velas e pedestal. Serve à raça, à festa da classe e à loja.
+- **Raça:** oito cartas ilustradas com a chance de cada uma. Tocar mostra o personagem com aquela raça. O giro é uma roleta de cartas, com suspense maior nas raras, vulto no pedestal e revelação com a cor da raridade. Trocar uma raça rara pede um segundo toque. O sorteio, as chances e os giros continuam no servidor, sem mudança.
+- **Classe:** ao escolher a carta, o vulto junta a luz da classe e aparece com a arma, o nome, o golpe e a vantagem.
+- **Loja do Mercador:** no menu e no HUD. Armário com oito itens, prévia no pedestal e arraste para girar. **Não vende nada:** o botão fica em "Em breve", nenhum produto foi criado e o servidor não mudou.
+- **Itens e preços propostos pela Sabrina, à espera de aprovação (Robux):** Refazer a árvore 39, Arma em brasa 59, Capa do Farol 79, Segunda raça 99, 5 giros de raça 99, Traje de Corsário 149, Apoiador 199, Cavalo 249.
+- **Antes de vender:** checagem de restrição por jogador (`PolicyService`, `ArePaidRandomItemsRestricted`) para os giros, chances visíveis antes da compra, entrega validada no servidor e Revisor. Nada disso existe ainda. Cavalo, Segunda raça e os outros itens também não existem no jogo, só a prévia.
+- **Consertos:** cabelo e acessórios seguem a cabeça no salão; as salas de cartas e da raça ficam logo acima do mapa e abrem acesas, sem segundos no escuro; a bolsa não abre mais clara demais.
+- **No mapa:** pasta `ReplicatedStorage["Loja do Mercador"]`, com capa, traje e cavalo, e o script `ReplicatedFirst.Carregamento`.
+- Passou em Play: criação do arqueiro até entrar no mapa, festa do mago no celular simulado, giro comum e épico, troca de rara com confirmação, aba Raça pelo livro, loja pelo menu e pelo jogo, bolsa; iPhone simulado deitado e em pé; doze testes automáticos. Um aviso de textura da capa apareceu uma vez no console ao abrir o lugar; a imagem chegou em seguida.
+- Revisor não foi chamado: nada mudou no servidor, em prêmios ou no salvamento.
+- Não testados: sons; controle; movimento reduzido; celular de verdade; internet lenta; lugar publicado; dois jogadores.
 
 ## Menu inicial e configurações (02/01/2027, Sabrina)
 

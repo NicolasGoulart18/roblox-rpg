@@ -145,7 +145,7 @@ end
 local function ocupada(): boolean
 	-- A festa da missão ou do chefe vem primeiro.
 	return playerGui:GetAttribute("FestaAberta") == true or playerGui:GetAttribute("ConversaAberta") == true or playerGui:GetAttribute("MochilaVigiliaAberta") == true
-		or playerGui:GetAttribute("EvolucaoAberta") == true or playerGui:GetAttribute("AparenciaAberta") == true or playerGui:GetAttribute("AjustesAbertos") == true or playerGui:GetAttribute("EscolhaConcluida") ~= true
+		or playerGui:GetAttribute("EvolucaoAberta") == true or playerGui:GetAttribute("AparenciaAberta") == true or playerGui:GetAttribute("AjustesAbertos") == true or playerGui:GetAttribute("LojaAberta") == true or playerGui:GetAttribute("EscolhaConcluida") ~= true
 end
 
 local vez = 0
@@ -247,7 +247,7 @@ local function verificar()
 	mostrado = agora
 end
 jogador:GetAttributeChangedSignal("Nivel"):Connect(verificar)
-for _, nome in { "ConversaAberta", "MochilaVigiliaAberta", "EvolucaoAberta", "AparenciaAberta", "AjustesAbertos" } do
+for _, nome in { "ConversaAberta", "MochilaVigiliaAberta", "EvolucaoAberta", "AparenciaAberta", "AjustesAbertos", "LojaAberta" } do
 	playerGui:GetAttributeChangedSignal(nome):Connect(function()
 		if playerGui:GetAttribute(nome) == true and tela.Enabled then esconder() end
 	end)

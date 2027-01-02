@@ -4,10 +4,8 @@
 local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
-local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Regras = require(ReplicatedStorage:WaitForChild("AjustesDoJogo"))
@@ -15,6 +13,7 @@ local Ajustes = require(script.Parent:WaitForChild("Ajustes"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 local Hud = require(script.Parent:WaitForChild("PecasDoHud"))
 local Musica = require(script.Parent:WaitForChild("Musica"))
+local Pausa = require(script.Parent:WaitForChild("Pausa"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Sala = require(script.Parent:WaitForChild("SalaDaVigilia"))
 
@@ -565,44 +564,20 @@ end)
 -- ABRIR E FECHAR
 local function abrir()
 	if restaurar then return end
-	local noMenu = playerGui:GetAttribute("MenuAberto") == true
-	local corpo = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
-	local livre = noMenu or (playerGui:GetAttribute("EscolhaConcluida") and corpo and corpo.Health > 0
-		and not playerGui:GetAttribute("EvolucaoAberta") and not playerGui:GetAttribute("MochilaVigiliaAberta")
-		and not playerGui:GetAttribute("ConversaAberta"))
-	if not livre or playerGui:GetAttribute("AparenciaAberta") then
+	if not Pausa.livre() or playerGui:GetAttribute("LojaAberta") then
 		fechar()
 		return
 	end
 	local ligacoes: { RBXScriptConnection } = {}
-	local toque, convites = GuiService.TouchControlsEnabled, ProximityPromptService.Enabled
-	local escondidos: { Enum.CoreGuiType } = {}
-	for _, tipo in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Chat } do
-		if StarterGui:GetCoreGuiEnabled(tipo) then
-			table.insert(escondidos, tipo)
-			StarterGui:SetCoreGuiEnabled(tipo, false)
-		end
-	end
-	GuiService.TouchControlsEnabled, ProximityPromptService.Enabled = false, false
-	if not noMenu and corpo then
-		-- Apanhar ou morrer devolve o jogador à luta.
-		local vida = corpo.Health
-		table.insert(ligacoes, corpo.HealthChanged:Connect(function(agora)
-			if agora < vida - 0.1 then fechar() end
-			vida = agora
-		end))
-		table.insert(ligacoes, jogador.CharacterRemoving:Connect(fechar))
-		-- Ele não anda às cegas enquanto lê.
-		table.insert(ligacoes, RunService.PreRender:Connect(function() jogador:Move(Vector3.zero) end))
-	end
+	local voltar = Pausa.abrir(fechar)
 	table.insert(ligacoes, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() montar() end))
 	restaurar = function()
 		for _, l in ligacoes do l:Disconnect() end
 		fundo.Enabled, gui.Enabled, contexto.Enabled = false, false, false
 		arrastando, quadroVivo = nil, nil
 		paginas:ClearAllChildren()
-		GuiService.TouchControlsEnabled, ProximityPromptService.Enabled, GuiService.SelectedObject = toque, convites, nil
-		for _, tipo in escondidos do StarterGui:SetCoreGuiEnabled(tipo, true) end
+		GuiService.SelectedObject = nil
+		voltar()
 	end
 	atual = 1
 	fundo.Enabled, gui.Enabled, contexto.Enabled = true, true, true

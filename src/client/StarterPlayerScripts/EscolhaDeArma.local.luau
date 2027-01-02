@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Sala = require(script.Parent:WaitForChild("SalaDaVigilia"))
+local festaDaClasse = require(script.Parent:WaitForChild("FestaDaClasse"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
@@ -58,9 +59,14 @@ local function criarPersonagem()
 	while raiz and raiz:IsA("BasePart") and raiz.Anchored and os.clock() < soltar do task.wait() end
 	prender(jogador.Character, true)
 	local renasceu = jogador.CharacterAdded:Connect(function(corpo) prender(corpo, playerGui:GetAttribute("Criacao") ~= nil) end)
+	-- O salão da raça aparece atrás desta tela: a cortina sai enquanto ele está aberto.
+	local salao = playerGui:GetAttributeChangedSignal("SalaoAberto"):Connect(function()
+		cortina.BackgroundTransparency = if playerGui:GetAttribute("SalaoAberto") then 1 else 0
+	end)
 	playerGui:SetAttribute("Criacao", "Aparencia")
 	while playerGui:GetAttribute("Criacao") do playerGui:GetAttributeChangedSignal("Criacao"):Wait() end
 	renasceu:Disconnect()
+	salao:Disconnect()
 	prender(jogador.Character, false)
 	tela.DisplayOrder = 50
 end
@@ -541,6 +547,7 @@ local function guardarCartas()
 	end
 end
 
+local assentar: Tween? = nil -- a luz da sala, que ainda pode estar baixando
 local function voltarAoJogo()
 	apagar()
 	GuiService.TouchControlsEnabled = toqueAntes
@@ -584,9 +591,13 @@ confirmar.Activated:Connect(function()
 			outra.queima = os.clock()
 		end
 	end
-	task.wait(1.9)
-	cair(0, 0.45)
-	guardarCartas()
+	task.wait(1.4)
+	festaDaClasse(carta.dados.classe, function()
+		-- A luz do salão é dele: a da sala para de mudar.
+		if assentar then assentar:Cancel() end
+		guardarCartas()
+	end)
+	cortina.BackgroundTransparency = 0
 	cair(1, 0.3)
 	criarPersonagem()
 	cair(0, 0.35)
@@ -603,7 +614,6 @@ cena.Parent = workspace
 -- Até lá, uma luz de fundo forte mostra as cartas. Ela baixa devagar, sem voltar ao escuro.
 local apagarSala = Sala.iluminar()
 Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.ExposureCompensation = rgb(255, 226, 196), rgb(255, 226, 196), 0.7
-local assentar: Tween? = nil
 apagar = function()
 	if assentar then assentar:Cancel() end
 	apagarSala()

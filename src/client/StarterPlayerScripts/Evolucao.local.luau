@@ -89,7 +89,6 @@ sombra.BackgroundTransparency, sombra.Visible, sombra.Active = 0.22, false, true
 local livro, folha = Pecas.painel(sombra, "Livro")
 livro.AnchorPoint, livro.Position = MEIO, dim(0.5, 0, 0.5, 6)
 local fita = Pecas.fita(livro, "Evolução", 220)
-local function titularFita(nome) fita.Pano.Nome.Text = nome end
 
 local abas = {}
 local function novaAba(nome, titulo, x, largura)
@@ -315,7 +314,7 @@ local faiscar = Pecas.faiscar
 
 -- Na criação do personagem a câmera está na sala, longe do corpo.
 local function ouvido()
-	if playerGui:GetAttribute(CRIACAO) then return workspace.CurrentCamera.CFrame * Vector3.new(0, 0, -4) end
+	if playerGui:GetAttribute(CRIACAO) or playerGui:GetAttribute("SalaoAberto") then return workspace.CurrentCamera.CFrame * Vector3.new(0, 0, -4) end
 	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
 	return raiz and raiz.Position
 end
@@ -324,14 +323,18 @@ local function tilintar(tom, forca)
 	if onde then Efeitos.som("Tchim", onde, tom, forca) end
 end
 
-local raca = criarRaca(folha, {
-	faiscar = faiscar, tilintar = tilintar, pular = pular,
+local mostrar
+-- A raça usa a tela cheia, no salão. O livro some enquanto ela está aberta.
+local raca = criarRaca({
+	tilintar = tilintar,
 	tocar = function(nome) if tocar then tocar(nome) end end,
 	sininhos = function()
 		local onde = ouvido()
 		if onde then Efeitos.som("Sininhos", onde, 1.1) end
 	end,
 	aoMudar = function() atualizar() end,
+	sair = function() mostrar(nil) end,
+	voltar = function() mostrar("Stats") end,
 })
 
 local aba, zoom, inteira = "Stats", nil, 1
@@ -405,7 +408,11 @@ end
 
 atualizar = function()
 	if not sombra.Visible then return end
-	local ehArvore, ehRaca = aba == "Habilidades", aba == "Raca"
+	if aba == "Raca" then
+		raca.atualizar()
+		return
+	end
+	local ehArvore = aba == "Habilidades"
 	local magra = livro.Size.X.Offset < 560
 	local teclado = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	abaAtributos.Text = if teclado then Pecas.comTecla("Atributos", "T", 14)
@@ -417,24 +424,14 @@ atualizar = function()
 	local classe = Catalogo.classe(jogador:GetAttribute("Classe"))
 	local grau = numero("Grau")
 	nivel.Text = (if classe and livro.Size.X.Offset >= 900 then Catalogo.nomeDoGrau(classe.id, math.max(1, grau)) .. " · " else "") .. "Nível " .. math.max(1, numero("Nivel"))
-	local criando = playerGui:GetAttribute(CRIACAO) ~= nil
-	for _, b in abas do b.Visible = not criando end
-	nivel.Visible = not criando and livro.Size.X.Offset >= 880
-	fechar.Text = if not criando then "×" elseif jogador:GetAttribute("Raca") then "Entrar na vila" else "Pular"
-	fechar.Size, fechar.TextSize = if criando then px(190, 44) else px(44, 44), if criando then 24 else 32
-	titularFita(if criando then "Sua raça" else "Evolução")
-	local pontos = numero(if ehRaca then "Giros" elseif ehArvore then "PontosHabilidade" else "PontosAtributo")
-	textoSaldo.Text = if ehRaca then (if pontos == 1 then "1 giro" else pontos .. " giros")
-		else plural(pontos) .. (if pontos == 0 then "" else " para usar")
+	nivel.Visible = livro.Size.X.Offset >= 880
+	local pontos = numero(if ehArvore then "PontosHabilidade" else "PontosAtributo")
+	textoSaldo.Text = plural(pontos) .. (if pontos == 0 then "" else " para usar")
 	contornoSaldo.Color = if pontos > 0 then DESTAQUE else cores.bronze
 	saldo.BackgroundColor3 = if pontos > 0 then cores.vinho else cores.madeira
-	pagina.Visible, rodape.Visible = not ehArvore and not ehRaca, not ehArvore and not ehRaca
+	pagina.Visible, rodape.Visible = not ehArvore, not ehArvore
 	quadroArvore.Visible, ficha.Visible = ehArvore, ehArvore
 	refazer.Visible = false
-	if ehRaca then
-		raca.atualizar()
-		return
-	end
 	if not ehArvore then
 		for n, linha in linhas do
 			local a = Catalogo.atributos[n]
@@ -503,18 +500,13 @@ local function ajustar()
 	for _, b in abas do b.TextSize = if magra then 17 else 22 end
 	saldo.Position = dim(1, if estreita then -70 elseif comClasse then -286 else -196, 0, topo + 4)
 	saldo.Size = px(if estreita then math.max(90, dentro.X - 446) else 176, 36)
-	if playerGui:GetAttribute(CRIACAO) then
-		-- Sem as abas, o saldo fica ao lado do botão de entrar na vila.
-		saldo.Position, saldo.Size = dim(1, -220, 0, topo + 4), px(120, 36)
-	end
 	textoSaldo.TextWrapped = estreita
 	textoSaldo.TextSize = if estreita then 14 else 16
 	local y = topo + 54
 	local corpo = Vector2.new(dentro.X - 36, dentro.Y - y - (if baixa then 12 else 20))
 
-	raca.ajustar(18, y, corpo.X, corpo.Y)
 	-- Com espaço, fica ao lado do saldo. Senão, no canto de baixo da árvore, que rola.
-	local folga = dentro.X >= 1180 and not playerGui:GetAttribute(CRIACAO)
+	local folga = dentro.X >= 1180
 	refazer.Parent = if folga then folha else quadroArvore
 	refazer.AnchorPoint = if folga then Vector2.new(1, 0) else Vector2.one
 	refazer.Position = if folga then dim(1, -474, 0, topo) else dim(1, -10, 1, -10)
@@ -627,9 +619,9 @@ contexto.Name = "Evolucao"
 local saida = Instance.new("InputContext")
 saida.Name, saida.Enabled = "FecharEvolucao", false
 
-local function mostrar(destino)
+function mostrar(destino)
 	local corpo = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
-	if destino and (playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AparenciaAberta") or playerGui:GetAttribute("AjustesAbertos")
+	if destino and (playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AparenciaAberta") or playerGui:GetAttribute("AjustesAbertos") or playerGui:GetAttribute("LojaAberta")
 		or not (playerGui:GetAttribute("EscolhaConcluida") or playerGui:GetAttribute(CRIACAO) == "Raca") or not corpo or corpo.Health <= 0) then
 		playerGui:SetAttribute(ABERTA, sombra.Visible)
 		return
@@ -682,6 +674,7 @@ local function mostrar(destino)
 	end
 	if tocar then tocar("Papel") end
 	ajustar()
+	livro.Visible, sombra.BackgroundTransparency = aba ~= "Raca", if aba == "Raca" then 1 else 0.22
 	raca.visivel(aba == "Raca")
 	if aba == "Raca" then raca.mostrar() end
 	atualizar()
@@ -699,10 +692,7 @@ playerGui:GetAttributeChangedSignal(ABERTA):Connect(function()
 	local quer = playerGui:GetAttribute(ABERTA) == true
 	if quer and not sombra.Visible then mostrar("Stats") elseif not quer and sombra.Visible then mostrar(nil) end
 end)
-fechar.Activated:Connect(function()
-	if playerGui:GetAttribute(CRIACAO) and raca.girando then return end
-	mostrar(nil)
-end)
+fechar.Activated:Connect(function() mostrar(nil) end)
 abaAtributos.Activated:Connect(function() mostrar("Stats") end)
 abaArvore.Activated:Connect(function() mostrar("Habilidades") end)
 abaRaca.Activated:Connect(function() mostrar("Raca") end)
@@ -750,7 +740,9 @@ local voltar = Instance.new("InputAction")
 voltar.Name = "Voltar"
 local botaoB = Instance.new("InputBinding")
 botaoB.KeyCode, botaoB.Parent = Enum.KeyCode.ButtonB, voltar
-voltar.Pressed:Connect(function() mostrar(nil) end)
+voltar.Pressed:Connect(function()
+	if not (playerGui:GetAttribute(CRIACAO) and raca.girando) then mostrar(nil) end
+end)
 voltar.Parent = saida
 contexto.Parent, saida.Parent = script, script
 

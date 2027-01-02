@@ -148,8 +148,8 @@ RunService.PreRender:Connect(function(dt: number)
 	local emCena = camera.CameraType ~= Enum.CameraType.Scriptable
 	tom.Enabled = emCena
 	tom.Brightness, tom.Saturation = atual.escuro, atual.apaga
-	-- O menu inicial tem o céu dele.
-	local noMenu = playerGui:GetAttribute("MenuAberto") == true
+	-- O menu inicial e o salão têm o ar deles.
+	local noMenu = playerGui:GetAttribute("MenuAberto") == true or playerGui:GetAttribute("SalaoAberto") == true
 	if ceu and not noMenu then ceu.Haze = nevoaBase + atual.nevoa end
 	if nuvens and not noMenu then nuvens.Cover, nuvens.Density = math.min(1, cobreBase + atual.cobre), math.min(1, densaBase + atual.densa) end
 

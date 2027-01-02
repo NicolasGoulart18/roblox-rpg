@@ -779,7 +779,7 @@ local function abrirTela()
 	local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	local camera = workspace.CurrentCamera
 	if not personagem or not humanoide or humanoide.Health <= 0 or not camera
-		or playerGui:GetAttribute("EvolucaoAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AparenciaAberta") or playerGui:GetAttribute("AjustesAbertos") or not playerGui:GetAttribute("EscolhaConcluida") then
+		or playerGui:GetAttribute("EvolucaoAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AparenciaAberta") or playerGui:GetAttribute("AjustesAbertos") or playerGui:GetAttribute("LojaAberta") or not playerGui:GetAttribute("EscolhaConcluida") then
 		playerGui:SetAttribute(ABERTO, false)
 		return
 	end
@@ -798,8 +798,8 @@ local function abrirTela()
 	local apagar = Sala.iluminar()
 	-- As luzes da sala acendem aos poucos. Uma claridade geral cobre esse intervalo.
 	local ambiente, exposicao = Lighting.Ambient, Lighting.ExposureCompensation
-	Lighting.Ambient, Lighting.ExposureCompensation = rgb(255, 222, 190), 0.9
-	local amanhecer = TweenService:Create(Lighting, TweenInfo.new(1.3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, false, 1.1), { Ambient = ambiente, ExposureCompensation = exposicao })
+	Lighting.Ambient, Lighting.ExposureCompensation = rgb(150, 134, 118), 0.3
+	local amanhecer = TweenService:Create(Lighting, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, false, 0.4), { Ambient = ambiente, ExposureCompensation = exposicao })
 	amanhecer:Play()
 	local escondidos = {}
 	for _, tipo in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Chat } do
