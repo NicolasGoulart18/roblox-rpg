@@ -127,8 +127,8 @@ end
 -- ATRIBUTOS
 local pagina = rolagem(folha, "Atributos")
 pagina.ScrollingDirection = Enum.ScrollingDirection.Y
-local rodape = texto(folha, "PorNivel", string.format("Cada nível dá %d pontos de atributo e %d de habilidade.",
-	Catalogo.porNivel.atributos, Catalogo.porNivel.habilidades), 16, cores.tintaFraca, LETRA, Enum.TextXAlignment.Center)
+local rodape = texto(folha, "PorNivel", string.format("Até o nível %d, cada nível dá %d de atributo e %d de habilidade. Depois, um ou outro.",
+	Catalogo.porNivel.rapido, Catalogo.porNivel.atributos, Catalogo.porNivel.habilidades), 16, cores.tintaFraca, LETRA, Enum.TextXAlignment.Center)
 rodape.TextWrapped = true
 local linhas = {}
 for n, a in Catalogo.atributos do

@@ -21,7 +21,7 @@ return function(rpg, C)
 	igual(P.novo(), P.restaurar(nil, 0), "nada guardado")
 	local p = P.novo()
 	assert(P.escolherClasse(p, "arqueiro"))
-	T.adicionarXP(p.progresso, 1234)
+	T.adicionarXP(p.progresso, 80000)
 	E.creditar(p)
 	assert(E.gastar(p, "Atributo", C.atributos[1][1]))
 	for _, h in C.habilidades do E.gastar(p, "Habilidade", h.id) end
@@ -34,15 +34,24 @@ return function(rpg, C)
 	p.progresso.vitorias[1], p.progresso.liberadas = true, 2
 	p.esperas = { Bigorna = 500 }
 	p.graus = { arqueiro = 2, mago = 3 }
+	p.pedido = { id = "lobo", feitos = 2, anterior = "peixe", cumpridos = 7 }
 	p.desconhecidos = { espada_do_futuro = 2 }
 	p.aparencia.cabelo = "Coque"
 	igual(p, viaJson(p, 100), "cheio")
-	-- Gravado quando havia três graus: cada um vai para o grau do mesmo nível. A segunda leitura não muda nada.
+	-- Gravado quando todo nível custava 100: mantém o nível uma vez só. A evolução sem nível volta a ser disputada.
 	local antigo = P.guardar(p, 0)
-	antigo.escalaDeGraus = nil
+	antigo.escalaDeXP, antigo.xp, antigo.graus = nil, 1950, { arqueiro = 5 }
 	local convertido = P.restaurar(antigo, 0)
-	assert(convertido.graus.arqueiro == 3 and convertido.graus.mago == 5 and convertido.graus.guerreiro == nil)
-	assert(viaJson(convertido, 0).graus.arqueiro == 3)
+	assert(convertido.progresso.nivel == 20 and convertido.graus.arqueiro == nil)
+	local inicio, fim = T.limitesXP(20)
+	assert(math.abs((convertido.progresso.xp - inicio) / (fim - inicio) - 0.5) < 0.01)
+	assert(viaJson(convertido, 0).progresso.xp == convertido.progresso.xp)
+	-- Gastou mais pontos do que o nível dá na regra nova: tudo volta, sem dívida escondida.
+	antigo.xp, antigo.atributos = 3900, { ["Força"] = 40, Vitalidade = 77 }
+	local devolvido = P.restaurar(antigo, 0)
+	assert(devolvido.progresso.nivel == 40 and next(devolvido.atributos) == nil and devolvido.pontos.atributos == (C.pontosAte(40)))
+	antigo.xp = 10000
+	assert(P.restaurar(antigo, 0).graus.arqueiro == 3)
 	assert(next(viaJson(p, 501).esperas) == nil, "Espera vencida não volta")
 	assert(P.guardar(p, 0, 50).moedas == 27 and P.guardar(p, 0, 500).moedas == 0 and p.saldos.moedas == 77)
 
@@ -65,7 +74,7 @@ return function(rpg, C)
 	local semClasse = P.restaurar({ armaInicial = "Espada", inventario = { [C.iniciais.Espada.arma] = 3 } }, 0)
 	assert(not semClasse.armaInicial and P.escolherClasse(semClasse, "guerreiro") and semClasse.inventario[C.iniciais.Espada.arma] == 3)
 	-- Nó que saiu do jogo devolve os pontos.
-	assert(P.restaurar({ xp = 500, habilidades = { no_antigo = true } }, 0).pontos.habilidades == 5 * C.porNivel.habilidades)
+	assert(P.restaurar({ xp = 500, pedido = { id = "nada", feitos = 9 }, premiado = 99, habilidades = { no_antigo = true } }, 0).pontos.habilidades == 5 * C.porNivel.habilidades)
 
 	-- COFRE: dois servidores na mesma loja
 	local loja = S.memoria()

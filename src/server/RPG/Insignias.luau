@@ -3,15 +3,15 @@
 local Insignias = {}
 local GRUPO = "Insígnias do grau"
 local v, rgb = Vector3.new, Color3.fromRGB
-type Metal = { placa: Color3, friso: Color3, couro: boolean? }
+type Metal = { placa: Color3, friso: Color3 }
 local METAIS: { [number]: Metal } = {
-	[2] = { placa = rgb(92, 58, 36), friso = rgb(156, 104, 58), couro = true },
-	[3] = { placa = rgb(104, 114, 126), friso = rgb(176, 186, 196) },
+	[2] = { placa = rgb(104, 114, 126), friso = rgb(176, 186, 196) },
+	[3] = { placa = rgb(78, 84, 96), friso = rgb(184, 142, 84) },
 	[4] = { placa = rgb(58, 62, 72), friso = rgb(150, 158, 170) },
 	[5] = { placa = rgb(190, 128, 40), friso = rgb(250, 208, 112) },
 }
 local CORES: { [string]: Color3 } = { guerreiro = rgb(255, 120, 60), arqueiro = rgb(112, 226, 110), mago = rgb(110, 160, 255) }
--- Pano da capa dos dois últimos graus, escuro e na cor da classe.
+-- Pano da capa, da segunda evolução em diante: escuro e na cor da classe.
 local PANOS: { [string]: Color3 } = { guerreiro = rgb(112, 26, 24), arqueiro = rgb(28, 62, 36), mago = rgb(38, 36, 96) }
 
 local FAIXAS = { 2.7, 3.05, 2.85, 3.15, 2.75 }
@@ -55,7 +55,7 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 	local tronco = personagem:FindFirstChild("UpperTorso") or personagem:FindFirstChild("Torso")
 	if not metal or not cor or not tronco or not tronco:IsA("BasePart") then Insignias.ajustarTraje(personagem) return end
 	local mestre = grau >= 5
-	local material = if metal.couro then Enum.Material.Leather else Enum.Material.Metal
+	local material = Enum.Material.Metal
 	local grupo = Instance.new("Model")
 	grupo.Name = GRUPO
 	for lado, nome in { [-1] = "Left", [1] = "Right" } :: { [number]: string } do
@@ -64,7 +64,7 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 		local a = braco.Size
 		local topo = a.Y / 2
 		-- Duas placas que descem pelo braço, cada uma com a borda clara por baixo.
-		for n = 0, if metal.couro then 0 else 1 do
+		for n = 0, 1 do
 			local larga, alta = 1 - n * 0.09, 0.92 - n * 0.16
 			local pose = CFrame.new(lado * (0.06 + n * 0.05), topo - 0.06 - n * 0.3, 0) * CFrame.Angles(0, 0, math.rad(lado * -(10 + n * 5)))
 			peca(grupo, braco, "Friso", v((a.X + 0.44) * larga, alta * 0.8, (a.Z + 0.48) * larga), pose * CFrame.new(0, -0.14, 0), metal.friso, material)
@@ -77,7 +77,7 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 		end
 	end
 	local pano = PANOS[classe or ""]
-	if grau >= 4 and pano then
+	if grau >= 3 and pano then
 		-- Capa por cima da do traje, que guarda a cor escolhida pelo jogador. Faixas de alturas diferentes dão as dobras.
 		local t = tronco.Size
 		local costas = CFrame.new(0, t.Y / 2, t.Z / 2 + 0.38) * CFrame.Angles(math.rad(-11), 0, 0)
@@ -92,7 +92,7 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 		local selo = costas * CFrame.new(0, -1.15, 0.13) * CFrame.Angles(0, 0, math.rad(45))
 		reta(peca(grupo, tronco, "Selo", v(0.66, 0.66, 0.06), selo, metal.friso, Enum.Material.Metal))
 		reta(peca(grupo, tronco, "Luz do selo", v(0.4, 0.4, 0.1), selo, cor, Enum.Material.Neon))
-		if not mestre then
+		if grau == 4 then
 			-- Gola de pele: tufos compridos, um por cima do outro, dos ombros às costas.
 			for fileira = 0, 1 do
 				for n = -6, 6 do
@@ -108,7 +108,6 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 	end
 	grupo.Parent = personagem
 	Insignias.ajustarTraje(personagem)
-	if metal.couro then return end
 	local faiscas = Instance.new("ParticleEmitter")
 	faiscas.Texture, faiscas.Color = "rbxasset://textures/particles/sparkles_main.dds", ColorSequence.new(metal.friso, cor)
 	faiscas.LightEmission, faiscas.LightInfluence, faiscas.Rate = 1, 0, if mestre then 12 elseif grau == 4 then 8 else 5

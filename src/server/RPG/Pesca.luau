@@ -27,7 +27,7 @@ function Pesca.julgar(agora: number, morde: number): Puxada
 	return if agora <= morde + REGRAS.janela then "Pegou" else "Tarde"
 end
 
-function Pesca.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean, sorte: Random)
+function Pesca.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean, sorte: Random, contar: (Player, string) -> ())
 	local linhas: { [ProximityPrompt]: Linha } = {}
 
 	local function soltar(linha: Linha, motivo: string, dados: { [string]: any }?)
@@ -64,6 +64,7 @@ function Pesca.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean,
 			local acabou = perfil.cardume >= REGRAS.cardume
 			if acabou then perfil.cardume, perfil.esperas.Pescar = 0, workspace:GetServerTimeNow() + REGRAS.espera end
 			local pagou = premiar(jogador, REGRAS.peixes[n].moedas)
+			contar(jogador, "peixe")
 			soltar(linha, "Pegou", { peixe = n, moedas = if pagou then REGRAS.peixes[n].moedas else 0, acabou = acabou })
 			return nil, nil
 		end

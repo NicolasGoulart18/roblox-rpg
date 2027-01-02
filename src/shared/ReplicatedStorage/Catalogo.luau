@@ -1,6 +1,33 @@
 -- Configuração experimental V0.2. O servidor mantém sua própria cópia.
 local C = {
-	porNivel = { atributos = 3, habilidades = 1 },
+	-- Pontos de cada nível até "rapido". Dali em diante os níveis se alternam: um dá atributo, o outro habilidade.
+	porNivel = { atributos = 3, habilidades = 1, rapido = 30 },
+	-- Prêmio extra de alguns níveis, pago uma vez. "arma" entrega a peça rara da classe.
+	premios = {
+		[5] = { moedas = 60 },
+		[10] = { moedas = 80, giros = 1 },
+		[15] = { moedas = 100, arma = true },
+		[20] = { moedas = 150, giros = 1 },
+		[25] = { moedas = 200, redefinicoes = 1 },
+	},
+	armasRaras = { Espada = "espada_saque", Arco = "arco_saque", Cajado = "cajado_saque" },
+	-- Pedidos do vigia: um atrás do outro, sempre diferente do anterior. "valor" pesa o prêmio, que cresce com o nível.
+	-- "espera" nomeia o descanso do lugar: enquanto ele corre, o pedido não sai.
+	pedidos = {
+		{ id = "bandido", titulo = "Estrada limpa", texto = "Vença bandidos na costa.", alvo = 4, nivel = 1, valor = 1 },
+		{ id = "slime", titulo = "Gosma na trilha", texto = "Vença slimes na mata.", alvo = 3, nivel = 1, valor = 0.9 },
+		{ id = "lobo", titulo = "Uivos na mata", texto = "Vença lobos na mata.", alvo = 3, nivel = 2, valor = 1 },
+		{ id = "especial", titulo = "Mostre sua arte", texto = "Derrube inimigos com golpes especiais.", alvo = 3, nivel = 2, valor = 1.1 },
+		{ id = "peixe", titulo = "Panela vazia", texto = "Pesque no quebra-mar, perto do cais.", alvo = 2, nivel = 1, valor = 0.8, espera = "Pescar" },
+		{ id = "bigorna", titulo = "Braço emprestado", texto = "Ajude o ferreiro na bigorna.", alvo = 1, nivel = 1, valor = 0.6, espera = "Bigorna" },
+		{ id = "guarda", titulo = "Guarda baixa", texto = "Vença guardas no acampamento ou no posto.", alvo = 3, nivel = 5, valor = 1.3 },
+		{ id = "arqueiro", titulo = "Flechas caladas", texto = "Vença o arqueiro do posto do leste.", alvo = 1, nivel = 6, valor = 1.1 },
+		{ id = "chefe", titulo = "Trono vazio", texto = "Vença o chefe na arena.", alvo = 1, nivel = 10, valor = 1.6 },
+	},
+	-- A cada "bonus" pedidos cumpridos, vem junto uma arma rara. "troca": segundos entre uma troca de pedido e outra.
+	regraDosPedidos = { bonus = 5, troca = 30 },
+	-- De vez em quando nasce um inimigo temido: maior, mais forte e com prêmio muito melhor.
+	temido = { chance = 0.08, vida = 3, forca = 1.35, xp = 4, moedas = 5, escala = 1.16, tipos = { bandido = true, guarda = true, arqueiro = true, lobo = true, slime = true } },
 	-- Cada tipo de inimigo. A força multiplica o dano dos golpes. O XP vale depois da primeira missão.
 	-- Retorno: segundos até outro ocupar o lugar. Moedas: menor e maior valor de cada vitória.
 	inimigos = {
@@ -14,11 +41,11 @@ local C = {
 		slime = { nome = "Slime", nivel = 1, vida = 22, forca = 1, xp = 6, moedas = { 1, 1 }, retorno = 45, passeio = 4, bicho = { corrida = 10 } },
 		lobo = { nome = "Lobo", nivel = 2, vida = 34, forca = 1, xp = 12, moedas = { 1, 2 }, retorno = 60, passeio = 6, bicho = { corrida = 18 } },
 		-- Só nas provas do santuário. Valem o grau, e não XP nem moedas.
-		guardiao_menor = { nome = "Guardião rachado", nivel = 5, vida = 34, forca = 0.65, xp = 0, retorno = 0, escala = 0.9 },
-		guardiao = { nome = "Guardião de pedra", nivel = 10, vida = 75, forca = 1.4, xp = 0, retorno = 0 },
-		guardiao_forte = { nome = "Guardião de pedra", nivel = 20, vida = 150, forca = 1.7, xp = 0, retorno = 0 },
-		guardiao_anciao = { nome = "Guardião ancião", nivel = 12, vida = 190, forca = 1.6, xp = 0, retorno = 0, escala = 1.3 },
-		guardiao_mestre = { nome = "Guardião ancião", nivel = 22, vida = 420, forca = 2.3, xp = 0, retorno = 0, escala = 1.45 },
+		-- As dos níveis 100 em diante são estimativa: serão acertadas quando as outras ilhas existirem.
+		guardiao = { nome = "Guardião de pedra", nivel = 30, vida = 130, forca = 2, xp = 0, retorno = 0 },
+		guardiao_forte = { nome = "Guardião de pedra", nivel = 100, vida = 420, forca = 3.2, xp = 0, retorno = 0 },
+		guardiao_anciao = { nome = "Guardião ancião", nivel = 110, vida = 1300, forca = 3.4, xp = 0, retorno = 0, escala = 1.3 },
+		guardiao_mestre = { nome = "Guardião mestre", nivel = 350, vida = 4200, forca = 5, xp = 0, retorno = 0, escala = 1.45 },
 		-- Dono de casa, só contra quem ele flagrou. Não morre, não dá XP e não larga nada.
 		morador = { nome = "Dono da casa", nivel = 2, vida = 40, forca = 0.8, xp = 0, retorno = 0 },
 	},
@@ -101,7 +128,7 @@ local C = {
 	corrida = { base = 20, teto = 24 },
 	atributos = {
 		{ "Vitalidade", "+8 de vida máxima", "Vida", 8 },
-		{ "Força", "+5% de dano", "DanoExtra", 5 },
+		{ "Força", "+5% de dano", "DanoExtra", 5, 40 },
 		{ "Defesa", "−1 de dano recebido", "Armadura", 1, 11 },
 		{ "Destreza", "+2% de crítico", "CriticoExtra", 2, 36 },
 		{ "Resistência", "+5 de fôlego máximo", "FolegoExtra", 5 },
@@ -341,6 +368,11 @@ C.classes = {
 			falta = "A investida pede uma arma de perto",
 			espera = 12, folego = 20, forca = 2.4, avanco = { 11, 7, 4 }, raio = 7.5, queda = 1.9,
 		},
+		segundo = {
+			nome = "Quebra-Terra", curto = "Terra", texto = "Racha o chão e derruba todos em volta.",
+			falta = "O Quebra-Terra pede uma arma de perto",
+			espera = 20, folego = 25, forca = 2.8, raio = 10, queda = 2.2,
+		},
 	},
 	{
 		id = "arqueiro", nome = "Arqueiro", arma = "Arco", bonus = { ArcoExtra = 5 }, vantagem = "+5% de dano com arco",
@@ -348,6 +380,11 @@ C.classes = {
 			nome = "Chuva de flechas", curto = "Chuva", texto = "Cobre uma área de flechas por quase dois segundos.",
 			falta = "A chuva de flechas pede um arco",
 			espera = 14, folego = 20, forca = 0.6, raio = 8, demora = 0.8, ondas = 5, intervalo = 0.35,
+		},
+		segundo = {
+			nome = "Flecha Perfurante", curto = "Perfurar", texto = "Uma flecha só, que atravessa todos no caminho.",
+			falta = "A Flecha Perfurante pede um arco",
+			espera = 18, folego = 25, forca = 3.6, alcance = 40, largura = 2.6,
 		},
 	},
 	{
@@ -357,6 +394,11 @@ C.classes = {
 			falta = "A bola de fogo pede um cajado",
 			espera = 12, folego = 20, forca = 2.6, raio = 7.5,
 		},
+		segundo = {
+			nome = "Raios em Cadeia", curto = "Raios", texto = "Um raio que salta de inimigo em inimigo.",
+			falta = "Os Raios em Cadeia pedem um cajado",
+			espera = 20, folego = 25, forca = 2.4, saltos = 4, salto = 32,
+		},
 	},
 }
 local classePorId = {}
@@ -364,21 +406,15 @@ for _, c in C.classes do classePorId[c.id] = c end
 function C.classe(id)
 	return if typeof(id) == "string" then classePorId[id] else nil
 end
--- Graus de cada classe. "golpe" multiplica o dano do golpe especial; "raio", a área dele; "vantagem", o bônus da classe.
+-- Evoluções de cada classe. São raras: a primeira cabe nesta ilha e as outras esperam as próximas.
+-- "dano" soma por cento a todo golpe; "golpe" multiplica os golpes da classe; "raio", a área; "vantagem", o bônus da classe.
 -- Para subir é preciso o nível e vencer a prova no pedestal da classe, dentro do "tempo". "moedas" paga uma vez por classe.
 -- "tipo" muda a prova: nada são ondas de guardiões; Fonte, ondas que atacam a fonte; Alvos e Tochas pedem pontaria.
+C.grauDoSegundo = 2 -- evolução que ensina o segundo golpe
 C.graus = {
-	{ nivel = 1, golpe = 1, raio = 1, vantagem = 1 },
+	{ nivel = 1, dano = 0, golpe = 1, raio = 1, vantagem = 1 },
 	{
-		nivel = 5, golpe = 1.15, raio = 1.07, vantagem = 1.5, visual = "ombreiras de couro", moedas = 50,
-		prova = { tempo = 90, ondas = { { "guardiao_menor" }, { "guardiao_menor" } } },
-	},
-	{
-		nivel = 10, golpe = 1.3, raio = 1.15, vantagem = 2, visual = "ombreiras de aço", moedas = 100,
-		prova = { tempo = 150, ondas = { { "guardiao" }, { "guardiao", "guardiao" }, { "guardiao_anciao" } } },
-	},
-	{
-		nivel = 15, golpe = 1.5, raio = 1.22, vantagem = 2.5, visual = "capa de pele", moedas = 200,
+		nivel = 30, dano = 10, golpe = 1.15, raio = 1.07, vantagem = 2, visual = "ombreiras de aço", moedas = 300,
 		porClasse = {
 			-- "fonte" é quanto ela aguenta; "dano", quanto cada guardião tira a cada pancada.
 			guerreiro = { tipo = "Fonte", tempo = 180, fonte = 100, dano = 4, ondas = { { "guardiao", "guardiao" }, { "guardiao", "guardiao" }, { "guardiao", "guardiao", "guardiao" } } },
@@ -389,8 +425,16 @@ C.graus = {
 		},
 	},
 	{
-		nivel = 20, golpe = 1.7, raio = 1.3, vantagem = 3, visual = "armadura dourada", moedas = 300,
-		prova = { tempo = 210, ondas = { { "guardiao_forte", "guardiao_forte" }, { "guardiao_forte", "guardiao_forte" }, { "guardiao_mestre" } } },
+		nivel = 100, dano = 20, golpe = 1.3, raio = 1.15, vantagem = 3, visual = "capa de batalha", moedas = 1000,
+		prova = { tempo = 210, ondas = { { "guardiao_forte" }, { "guardiao_forte", "guardiao_forte" }, { "guardiao_anciao" } } },
+	},
+	{
+		nivel = 200, dano = 35, golpe = 1.5, raio = 1.22, vantagem = 4, visual = "gola de pele", moedas = 2500,
+		prova = { tempo = 240, ondas = { { "guardiao_forte", "guardiao_forte" }, { "guardiao_forte", "guardiao_forte", "guardiao_forte" }, { "guardiao_anciao", "guardiao_anciao" } } },
+	},
+	{
+		nivel = 350, dano = 50, golpe = 1.7, raio = 1.3, vantagem = 5, visual = "armadura dourada", moedas = 6000,
+		prova = { tempo = 300, ondas = { { "guardiao_anciao" }, { "guardiao_anciao", "guardiao_anciao" }, { "guardiao_mestre" } } },
 	},
 }
 C.nomesDosGraus = {
@@ -409,6 +453,53 @@ end
 -- A vantagem da classe como o jogador lê, já no grau pedido.
 function C.vantagem(classe, grau)
 	return (string.gsub(classe.vantagem, "%d+", function(n) return C.numero(tonumber(n) * C.graus[grau].vantagem) end))
+end
+-- Tudo o que a evolução dá, para a janela da prova e a festa.
+function C.premioDoGrau(classe, grau)
+	local regra, partes = C.graus[grau], {}
+	if grau == C.grauDoSegundo then table.insert(partes, "novo golpe " .. classe.segundo.nome) end
+	table.insert(partes, "+" .. regra.dano .. "% de dano em tudo")
+	table.insert(partes, C.vantagem(classe, grau))
+	return partes
+end
+
+-- Total de pontos que um nível já deu, desde o primeiro.
+local custoDaArvore = 0
+for _, h in C.habilidades do custoDaArvore += h.custo end
+function C.pontosAte(nivel)
+	local regra, ganhos = C.porNivel, nivel - 1
+	local cheios = math.min(ganhos, regra.rapido - 1)
+	local resto = ganhos - cheios
+	local habilidades = cheios * regra.habilidades + resto // 2
+	-- Com a árvore completa, o nível que daria habilidade dá atributo.
+	local sobra = math.max(0, habilidades - custoDaArvore)
+	return cheios * regra.atributos + (resto + 1) // 2 + sobra, habilidades - sobra
+end
+-- Prêmio extra de um nível, ou nil. Depois da tabela, um a cada dez níveis.
+function C.premioDoNivel(nivel)
+	if C.premios[nivel] then return C.premios[nivel] end
+	if nivel <= C.porNivel.rapido or nivel % 10 ~= 0 then return nil end
+	return { moedas = nivel * 10, giros = if nivel % 50 == 0 then 1 else nil }
+end
+function C.textoDoPremio(premio, classe)
+	local partes = {}
+	if premio.arma then
+		local dona = C.classe(classe)
+		table.insert(partes, C.itens[C.armasRaras[if dona then dona.arma else "Espada"]].nome)
+	end
+	if premio.giros then table.insert(partes, "+1 giro de raça") end
+	if premio.redefinicoes then table.insert(partes, "refazer a árvore de graça") end
+	table.insert(partes, premio.moedas .. " moedas")
+	return table.concat(partes, ", ")
+end
+function C.proximoPremio(nivel)
+	repeat nivel += 1 until C.premioDoNivel(nivel)
+	return nivel, C.premioDoNivel(nivel)
+end
+local pedidoPorId = {}
+for _, p in C.pedidos do pedidoPorId[p.id] = p end
+function C.pedido(id)
+	return if typeof(id) == "string" then pedidoPorId[id] else nil
 end
 -- O guerreiro luta com qualquer arma de perto.
 function C.serveNaClasse(id, tipo)

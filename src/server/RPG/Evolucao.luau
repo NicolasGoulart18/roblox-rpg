@@ -6,11 +6,29 @@ local E = {}
 
 function E.creditar(p: Dados)
 	local saldo = p.pontos
-	local niveis = p.progresso.nivel - saldo.nivelCreditado
-	if niveis <= 0 then return end
-	saldo.atributos += niveis * C.porNivel.atributos
-	saldo.habilidades += niveis * C.porNivel.habilidades
-	saldo.nivelCreditado = p.progresso.nivel
+	local nivel = p.progresso.nivel
+	if nivel > saldo.nivelCreditado then
+		local atributos, habilidades = C.pontosAte(nivel)
+		local antes, antesDaArvore = C.pontosAte(saldo.nivelCreditado)
+		saldo.atributos += atributos - antes
+		saldo.habilidades += habilidades - antesDaArvore
+		saldo.nivelCreditado = nivel
+	end
+	-- Prêmios dos níveis marcados. Sem classe ainda não dá para saber a arma.
+	local classe = C.classe(p.classe)
+	if not classe then return end
+	while p.premiado < nivel do
+		p.premiado += 1
+		local premio = C.premioDoNivel(p.premiado)
+		if not premio then continue end
+		p.saldos.moedas += premio.moedas
+		p.giros += premio.giros or 0
+		p.redefinicoes += premio.redefinicoes or 0
+		if premio.arma then
+			local id = C.armasRaras[classe.arma]
+			p.inventario[id] = (p.inventario[id] or 0) + 1
+		end
+	end
 end
 
 function E.gastar(p: Dados, tipo: unknown, id: unknown): boolean

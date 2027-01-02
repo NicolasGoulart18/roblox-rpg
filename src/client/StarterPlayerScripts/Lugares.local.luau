@@ -125,7 +125,8 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	MesmaClasse = function() return "Este já é o seu caminho", "Escolha outro pedestal para mudar de classe." end,
 	FaltaNivel = function(n)
 		local grau = (tonumber(jogador:GetAttribute("Grau")) or 1) + 1
-		return "Ainda não", string.format("A prova de %s abre no nível %d.", Catalogo.nomeDoGrau(jogador:GetAttribute("Classe"), grau), n)
+		local classe = Catalogo.classe(jogador:GetAttribute("Classe"))
+		return "Ainda não", string.format("%s: nível %d. Traz %s.", Catalogo.nomeDoGrau(classe.id, grau), n, Catalogo.premioDoGrau(classe, grau)[1])
 	end,
 	ProvaDescanso = function(s) return "Recupere o fôlego", "A prova abre de novo em " .. quanto(s) .. "." end,
 	ArmaDaProva = function() return "Arma errada", "Esta prova pede a arma da sua classe." end,
@@ -284,7 +285,7 @@ function ACOES.PassoDaProva(ponto, _, dados)
 	local ultima = dados.onda ~= nil and dados.ondas > 1 and dados.onda == dados.ondas
 	Efeitos.som("Alerta", onde, if ultima then 0.6 else 0.8)
 	Efeitos.tremer(if ultima then 0.5 else 0.25)
-	if ultima then recado("Última onda!", if dados.fonte then "A fonte ainda precisa de você." elseif dados.grau == 2 then "Falta só mais um guardião." else "O guardião ancião despertou.")
+	if ultima then recado("Última onda!", if dados.fonte then "A fonte ainda precisa de você." else "Os guardiões mais antigos despertaram.")
 	elseif (dados.onda or 1) == 1 then recado("A prova começou!", CHAMADAS[dados.tipo or ""] or "As estátuas do santuário acordaram.")
 	else recado("Onda " .. dados.onda, "Mais guardiões se levantam.") end
 end

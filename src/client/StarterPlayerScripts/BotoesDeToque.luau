@@ -18,14 +18,16 @@ local DEITADO: { [string]: Lugar } = {
 	Defender = { x = -162, y = 8, lado = 58 },
 	Especial = { x = -147, y = -63, lado = 62 },
 	Rolar = { x = -222, y = -30, lado = 58 },
+	Segundo = { x = -213, y = -97, lado = 58 },
 }
 -- Em pé falta largura: o rolamento sobe e deixa o direcional livre.
 local EM_PE: { [string]: Lugar } = table.clone(DEITADO)
 EM_PE.Rolar = { x = 4, y = -142, lado = 58 }
+EM_PE.Segundo = { x = -110, y = -136, lado = 58 }
 
 local ICONE: { [string]: string } = {
 	Defender = "escudo", Esquivar = "esquiva", Atacar = "espada", Pesado = "pesado", Rolar = "rolar",
-	guerreiro = "investida", arqueiro = "chuva", mago = "fogo", Arco = "arco", Cajado = "cajado",
+	guerreiro = "investida", arqueiro = "chuva", mago = "fogo", guerreiro2 = "terra", arqueiro2 = "perfurar", mago2 = "raios", Arco = "arco", Cajado = "cajado",
 }
 
 local function pulo(): GuiObject?
@@ -99,7 +101,7 @@ end
 
 -- Fileira no centro de baixo, para o computador e o controle. O golpe especial é maior.
 function Toque.desarrumar(acoes: Frame, botoes: { TextButton }, tela: Vector2)
-	local escala = math.clamp(math.min((tela.X - 24) / 352, tela.Y / 560), 0.62, 1)
+	local escala = math.clamp(math.min((tela.X - 24) / 410, tela.Y / 560), 0.62, 1)
 	local comum, maior, vao = 48 * escala, 62 * escala, 10 * escala
 	acoes.AnchorPoint = Vector2.new(0.5, 1)
 	acoes.Size = px(comum * (#botoes - 1) + maior + vao * (#botoes - 1), maior)

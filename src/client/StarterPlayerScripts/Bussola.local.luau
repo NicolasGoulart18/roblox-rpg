@@ -29,16 +29,26 @@ local LUGARES: { [string]: { nome: string, caminho: { string }, posicao: Vector3
 	campo = { nome = "Guardas do acampamento", caminho = { "Terras do Estuário", "Acampamento dos saqueadores", "Ponto do saqueador" }, posicao = Vector3.new(42, 68, -311) },
 	carga = { nome = "Carga da vila", caminho = { "Acampamento dos bandidos", "Carga da vila", "Colisor" }, posicao = Vector3.new(9.5, 66, -309) },
 	chefe = { nome = "Chefe dos bandidos", caminho = { "Arena do chefe", "Ponto do chefe" }, posicao = Vector3.new(-113, 66, -327) },
+	lobo = { nome = "Lobos", caminho = { "Bichos da mata", "Ponto do lobo" }, posicao = Vector3.new(-112, 30, 2) },
+	slime = { nome = "Slimes", caminho = { "Bichos da mata", "Ponto do slime" }, posicao = Vector3.new(-118, 23, 45) },
+	arqueiro = { nome = "Arqueiro do posto", caminho = { "Posto do leste", "Ponto do arqueiro" }, posicao = Vector3.new(241, 38, -76) },
+	peixe = { nome = "Varas de pesca", caminho = { "Quebra-mar", "Vara 2", "Ponto" }, posicao = Vector3.new(151, 6, 463) },
+	bigorna = { nome = "Bigorna do ferreiro", caminho = { "Forja da Enseada", "Pontos de uso", "Bigorna" }, posicao = Vector3.new(-63, 22, 195) },
 	prova = { nome = "Santuário", caminho = { "Santuário da Vigília" }, posicao = Vector3.new(-299, 62, -155) },
 	bau = { nome = "Baú do chefe", caminho = { "Arena do chefe", "Baú do chefe", "Colisor" }, posicao = Vector3.new(-107, 64, -341) },
 }
 -- Nome do lugar em que nascem os inimigos de cada destino.
-local MORADA: { [string]: string } = { costa = "Costa do Saqueador", campo = "Acampamento dos saqueadores", chefe = "Arena do chefe" }
+local MORADA: { [string]: string } = { costa = "Costa do Saqueador", campo = "Acampamento dos saqueadores", chefe = "Arena do chefe", lobo = "Bichos da mata", slime = "Bichos da mata", arqueiro = "Posto do leste" }
+-- Onde vários tipos dividem o lugar, só o tipo pedido conta.
+local SO_ESTE: { [string]: string } = { lobo = "lobo", slime = "slime", arqueiro = "Arqueiro" }
+local DO_PEDIDO: { [string]: string } = { bandido = "costa", guarda = "campo", especial = "costa" }
 
 local function qualLugar(): string
 	local baus = jogador:GetAttribute("BausDoChefe")
 	if typeof(baus) == "number" and baus > 0 then return "bau" end
 	if Objetivo.prova() then return "prova" end
+	local pedido = Objetivo.pedido()
+	if pedido then return DO_PEDIDO[pedido.id] or pedido.id end
 	local nivel = jogador:GetAttribute("Nivel") or 1
 	local ronda, carga, chefe = jogador:GetAttribute("MissaoVigilia"), jogador:GetAttribute("MissaoCarga"), jogador:GetAttribute("MissaoChefe")
 	if ronda ~= "Concluida" then return if ronda == "EmCurso" then "costa" else "vigia" end
@@ -52,12 +62,13 @@ local function qualLugar(): string
 	return if chefe ~= "ParaEntregar" and nivel < Catalogo.missoes.chefe.nivel then "campo" else "vigia"
 end
 
-local function inimigosDe(morada: string): { BasePart }
+local function inimigosDe(morada: string, so: string?): { BasePart }
 	local lista: { BasePart } = {}
 	for _, modelo in CollectionService:GetTagged("InimigoVigilia") do
 		local casa = modelo.Parent
 		local corpo, vida = modelo:FindFirstChild("HumanoidRootPart"), modelo:FindFirstChildOfClass("Humanoid")
-		if casa and casa.Name == morada and corpo and corpo:IsA("BasePart") and vida and vida.Health > 0 then table.insert(lista, corpo) end
+		if casa and casa.Name == morada and corpo and corpo:IsA("BasePart") and vida and vida.Health > 0
+			and (not so or modelo.Name == so or modelo:GetAttribute("Bicho") == so) then table.insert(lista, corpo) end
 	end
 	return lista
 end
@@ -69,7 +80,7 @@ local function destino(de: Vector3): Destino
 	local morada = MORADA[id]
 	if morada then
 		local melhor: BasePart?, menor = nil, math.huge
-		for _, corpo in inimigosDe(morada) do
+		for _, corpo in inimigosDe(morada, SO_ESTE[id]) do
 			-- Quem já era o alvo leva vantagem, para a seta não ficar trocando.
 			local d = (corpo.Position - de).Magnitude - (if corpo == ultimoAlvo then 12 else 0)
 			if d < menor then melhor, menor = corpo, d end

@@ -302,13 +302,20 @@ for _, classe in Catalogo.classes do
 		if agora > antes then
 			local regra = Catalogo.graus[agora]
 			juntar({
-				chamada = "NOVO GRAU", titulo = Catalogo.nomeDoGrau(classe.id, agora), xp = 0, moedas = regra.moedas, grande = true,
-				recado = string.format("%s mais forte. Agora: %s.", classe.golpe.nome, Catalogo.vantagem(classe, agora)),
+				chamada = "EVOLUÇÃO DE CLASSE", titulo = Catalogo.nomeDoGrau(classe.id, agora), xp = 0, moedas = regra.moedas, grande = true,
+				recado = "Agora: " .. table.concat(Catalogo.premioDoGrau(classe, agora), "  ·  "),
 			})
 		end
 		antes = agora
 	end)
 end
+-- Pedido do vigia pago na hora. O próximo já aparece no recado.
+(ReplicatedStorage.Vigilia:WaitForChild("PedidoPago") :: RemoteEvent).OnClientEvent:Connect(function(pago: any)
+	juntar({
+		chamada = "PEDIDO CUMPRIDO", titulo = pago.titulo, xp = pago.xp, moedas = pago.moedas, grande = pago.arma ~= nil,
+		recado = if pago.arma then "Bônus: " .. Catalogo.itens[pago.arma].nome .. " na sua bolsa!" else nil,
+	})
+end)
 local baus = tonumber(jogador:GetAttribute("BausDoChefe")) or 0
 jogador:GetAttributeChangedSignal("BausDoChefe"):Connect(function()
 	local agora = tonumber(jogador:GetAttribute("BausDoChefe")) or 0

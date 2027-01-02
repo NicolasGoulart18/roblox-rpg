@@ -77,11 +77,18 @@ return function(RPG)
 	assert(Perfil.proximoGrau(g) == 2 and not Perfil.graduar(g, "mago", 2) and not Perfil.graduar(g, "guerreiro", 3))
 	assert(Perfil.graduar(g, "guerreiro", 2) and Perfil.grau(g) == 2 and g.saldos.moedas == Catalogo.graus[2].moedas)
 	assert(not Perfil.graduar(g, "guerreiro", 2) and g.saldos.moedas == Catalogo.graus[2].moedas, "A prova paga uma vez")
-	assert(Evolucao.bonus(g).Vida - base.Vida == 15 and Catalogo.vantagem(Catalogo.classe("guerreiro"), 2):find("15"))
+	assert(Evolucao.bonus(g).Vida - base.Vida == 20 and Catalogo.vantagem(Catalogo.classe("guerreiro"), 2):find("20"))
 	g.progresso.nivel = Catalogo.graus[#Catalogo.graus].nivel
 	g.saldos.moedas = PRECO
 	assert(Perfil.trocarClasse(g, "mago") and Perfil.grau(g) == 1 and g.graus.guerreiro == 2, "Cada classe tem o próprio grau")
 	for n = 2, #Catalogo.graus do assert(Perfil.graduar(g, "mago", n)) end
+	-- Cada evolução é mais rara e mais forte que a anterior.
+	for n = 2, #Catalogo.graus do
+		local antes, agora = Catalogo.graus[n - 1], Catalogo.graus[n]
+		assert(agora.nivel > antes.nivel and agora.dano > antes.dano and agora.golpe > antes.golpe and agora.moedas > (antes.moedas or 0))
+	end
+	assert(Catalogo.graus[2].nivel == 30)
+	for _, c in Catalogo.classes do assert(c.segundo.espera > 0 and c.segundo.forca > 0 and Catalogo.premioDoGrau(c, 2)[1]:find(c.segundo.nome, 1, true)) end
 	-- Todo grau tem nome nas três classes, e todo grau depois do primeiro tem prova e visual.
 	for _, c in Catalogo.classes do
 		assert(#Catalogo.nomesDosGraus[c.id] == #Catalogo.graus)
@@ -91,8 +98,8 @@ return function(RPG)
 			for _, onda in prova.ondas or {} do for _, tipo in onda do assert(Catalogo.inimigos[tipo]) end end
 		end
 	end
-	assert(Catalogo.vantagem(Catalogo.classe("arqueiro"), 2):find("7,5"))
+	assert(Catalogo.vantagem(Catalogo.classe("arqueiro"), 2):find("10"))
 	local fim, maximo = Perfil.proximoGrau(g)
-	assert(fim == nil and maximo == "GrauMaximo" and Evolucao.bonus(g).RegenExtra - base.RegenExtra == 6)
+	assert(fim == nil and maximo == "GrauMaximo" and Evolucao.bonus(g).RegenExtra - base.RegenExtra == 10)
 	return true
 end

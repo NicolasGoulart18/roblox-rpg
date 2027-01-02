@@ -29,6 +29,9 @@ export type Dados = {
 	aparencia: { [string]: string }, -- uma opção de cada lista de Catalogo.aparencia
 	esperas: { [string]: number }, -- até quando cada coisa descansa, na hora do servidor
 	cardume: number, -- peixes já tirados do cardume atual
+	premiado: number, -- último nível com o prêmio extra já entregue
+	-- Pedido em curso, quanto já foi feito, qual foi o anterior e quantos já foram cumpridos.
+	pedido: { id: string?, feitos: number, anterior: string?, cumpridos: number },
 	desconhecidos: { [string]: number }, -- itens que esta versão do catálogo não tem. Voltam quando ele os tiver.
 }
 
@@ -51,11 +54,14 @@ function PerfilPersonagem.novo(): Dados
 		aparencia = Catalogo.aparenciaInicial(),
 		esperas = {},
 		cardume = 0,
+		premiado = 1,
+		pedido = { feitos = 0, cumpridos = 0 },
 		desconhecidos = {},
 	}
 end
 
 -- SALVAMENTO
+local ESCALA_DE_XP = 2 -- sem esta marca, o perfil é do tempo em que todo nível custava 100
 -- Cópia pronta para gravar. "retidas" são moedas em disputa: quem sai no meio de uma briga por furto não as leva.
 function PerfilPersonagem.guardar(dados: Dados, agora: number, retidas: number?): { [string]: any }
 	local esperas, vitorias = {}, {}
@@ -70,7 +76,8 @@ function PerfilPersonagem.guardar(dados: Dados, agora: number, retidas: number?)
 		habilidades = table.clone(dados.habilidades),
 		moedas = math.max(0, dados.saldos.moedas - (retidas or 0)), diamantes = dados.saldos.diamantes,
 		inventario = table.clone(dados.inventario), desconhecidos = table.clone(dados.desconhecidos),
-		armaInicial = dados.armaInicial, classe = dados.classe, raca = dados.raca, graus = table.clone(dados.graus), escalaDeGraus = #Catalogo.graus,
+		armaInicial = dados.armaInicial, classe = dados.classe, raca = dados.raca, graus = table.clone(dados.graus),
+		escalaDeXP = ESCALA_DE_XP, premiado = dados.premiado, pedido = table.clone(dados.pedido),
 		equipamentos = table.clone(dados.equipamentos),
 		missoes = table.clone(dados.missoes), chefe = table.clone(dados.chefe),
 		semSaque = dados.semSaque, giros = dados.giros, redefinicoes = dados.redefinicoes,
@@ -104,18 +111,24 @@ function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
 	for _, ilha in tabela(g.vitorias) do
 		if Travessias.ilhas[ilha] then p.progresso.vitorias[ilha] = true end
 	end
-	Travessias.adicionarXP(p.progresso, inteiro(g.xp, 0))
+	local xp = inteiro(g.xp, 0)
+	Travessias.adicionarXP(p.progresso, if g.escalaDeXP == ESCALA_DE_XP then xp else Travessias.converterXP(xp))
+	p.premiado = math.clamp(inteiro(g.premiado, 1), 1, p.progresso.nivel)
 
-	local ganhos = p.progresso.nivel - 1
-	local livres = ganhos * Catalogo.porNivel.atributos
+	local livres, livresDaArvore = Catalogo.pontosAte(p.progresso.nivel)
 	local gastos = tabela(g.atributos)
 	for _, a in Catalogo.atributos do
 		local pontos = inteiro(gastos[a[1]], 0, a[5])
 		if pontos > 0 then p.atributos[a[1]] = pontos end
 		livres -= pontos
 	end
-	p.pontos.atributos = math.max(0, livres)
-	livres = ganhos * Catalogo.porNivel.habilidades
+	-- Gastou mais do que o nível dá, porque a regra mudou: devolve tudo para distribuir de novo.
+	if livres < 0 then
+		table.clear(p.atributos)
+		livres = (Catalogo.pontosAte(p.progresso.nivel))
+	end
+	p.pontos.atributos = livres
+	livres = livresDaArvore
 	local aprendidas = tabela(g.habilidades)
 	for _, h in Catalogo.habilidades do
 		if aprendidas[h.id] == true then
@@ -123,7 +136,11 @@ function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
 			livres -= h.custo
 		end
 	end
-	p.pontos.habilidades = math.max(0, livres)
+	if livres < 0 then
+		table.clear(p.habilidades)
+		livres = livresDaArvore
+	end
+	p.pontos.habilidades = livres
 	p.pontos.nivelCreditado = p.progresso.nivel
 
 	p.saldos.moedas, p.saldos.diamantes = inteiro(g.moedas, 0), inteiro(g.diamantes, 0)
@@ -152,11 +169,10 @@ function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
 		if Catalogo.deLonge(Catalogo.itens[p.equipamentos.arma].tipo) then p.equipamentos.escudo = nil end
 	end
 
-	-- Antes eram três graus: o segundo era o do nível 10 e o terceiro, o do nível 20.
-	local antigos = g.escalaDeGraus == nil
+	-- Evolução pede nível: a ganha quando ela custava menos volta a ser disputada.
 	for id, grau in tabela(g.graus) do
 		local valor = inteiro(grau, 1, #Catalogo.graus)
-		if antigos and valor > 1 then valor = if valor == 2 then 3 else 5 end
+		while valor > 1 and p.progresso.nivel < Catalogo.graus[valor].nivel do valor -= 1 end
 		if Catalogo.classe(id) and valor > 1 then p.graus[id] = valor end
 	end
 
@@ -166,6 +182,12 @@ function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
 	end
 	missoes.bandidos = inteiro(fases.bandidos, 0, Catalogo.missoes.vigilia.alvo)
 	missoes.guardas = inteiro(fases.guardas, 0, Catalogo.missoes.carga.alvo)
+	local pedido = tabela(g.pedido)
+	local regra = Catalogo.pedido(pedido.id)
+	p.pedido = {
+		id = if regra then regra.id else nil, feitos = if regra then inteiro(pedido.feitos, 0, regra.alvo - 1) else 0,
+		anterior = if Catalogo.pedido(pedido.anterior) then pedido.anterior else nil, cumpridos = inteiro(pedido.cumpridos, 0),
+	}
 	local chefe = tabela(g.chefe)
 	p.chefe = { baus = inteiro(chefe.baus, 0), abertos = inteiro(chefe.abertos, 0), semEpico = inteiro(chefe.semEpico, 0) }
 	p.semSaque = inteiro(g.semSaque, 0)

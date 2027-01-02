@@ -25,7 +25,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 	cobrar: (Player, number) -> number, lutar: Casas.Luta, trocarClasse: (Player, unknown) -> (boolean, string?),
 	perfilDe: (Player) -> Perfil?, reter: (Player, number) -> (),
 	provar: (Player, Model, Vector3, { [string]: any }, ({ [string]: any }) -> (), (boolean, string?) -> ()) -> boolean,
-	graduar: (Player, string, number) -> boolean)
+	graduar: (Player, string, number) -> boolean, contar: (Player, string) -> ())
 	local aviso = Instance.new("RemoteEvent")
 	aviso.Name = "Lugar"
 	aviso.Parent = rede
@@ -39,7 +39,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 	local perdeuEm: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any -- dá a vez a quem espera
 	local sorte = Random.new()
 	local casas = Casas.iniciar(aviso, premiar, cobrar, lutar, reter)
-	local pesca = Pesca.iniciar(aviso, premiar, sorte)
+	local pesca = Pesca.iniciar(aviso, premiar, sorte, contar)
 	local estados: { [Player]: Estado } = {}
 
 	-- Quanto falta para usar de novo. Zero quando já pode.
@@ -121,6 +121,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 			aviso:FireAllClients("Martelada", prompt, { golpe = golpe, golpes = REGRAS.bigorna.golpes })
 			if golpe >= REGRAS.bigorna.golpes and premiar(jogador, REGRAS.bigorna.moedas) then
 				aviso:FireClient(jogador, "Pagamento", prompt, { moedas = REGRAS.bigorna.moedas })
+				contar(jogador, "bigorna")
 			end
 		end)
 	end

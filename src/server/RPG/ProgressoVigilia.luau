@@ -15,7 +15,7 @@ local Progresso = {}
 -- O jogador pode se mexer um pouco enquanto lê a conversa.
 local FOLGA_DA_CONVERSA = 4
 -- Esperas que a luta e os lugares deixam em atributos do jogador. Vão e voltam com o perfil.
-local TEMPOS = { "EspecialAte", "DescansadoAte", "AbencoadoAte" }
+local TEMPOS = { "EspecialAte", "SegundoAte", "DescansadoAte", "AbencoadoAte" }
 
 local function montarBotas(personagem: Model, equipadas: boolean)
 	local anterior = personagem:FindFirstChild("Botas da Vigília")
@@ -89,6 +89,10 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local aparencia = Instance.new("RemoteEvent")
 	aparencia.Name = "Aparencia"
 	aparencia.Parent = equipamento.Parent
+	-- Só do servidor para o cliente: o pedido do vigia que acabou de ser pago.
+	local pedidoPago = Instance.new("RemoteEvent")
+	pedidoPago.Name = "PedidoPago"
+	pedidoPago.Parent = equipamento.Parent
 	local dados = Random.new()
 	local function sortear(): number
 		return dados:NextInteger(0, 999999) / 1000000
@@ -109,6 +113,15 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local raizVigia = vigia:WaitForChild("HumanoidRootPart") :: BasePart
 
 	local function publicar(jogador: Player, perfil: Missao.Perfil)
+		-- Antes dos saldos: subir de nível pode render moedas, giro e arma.
+		Evolucao.creditar(perfil)
+		Missao.garantirPedido(perfil, workspace:GetServerTimeNow(), sortear)
+		jogador:SetAttribute("Pedido", perfil.pedido.id)
+		jogador:SetAttribute("PedidoFeitos", perfil.pedido.feitos)
+		jogador:SetAttribute("PedidosCumpridos", perfil.pedido.cumpridos)
+		local pedidoXP, pedidoMoedas = Missao.premioDoPedido(perfil)
+		jogador:SetAttribute("PedidoXP", pedidoXP)
+		jogador:SetAttribute("PedidoMoedas", pedidoMoedas)
 		local xpInicioNivel, xpProximoNivel = Travessias.limitesXP(perfil.progresso.nivel)
 		jogador:SetAttribute("XP", perfil.progresso.xp)
 		jogador:SetAttribute("Nivel", perfil.progresso.nivel)
@@ -152,9 +165,19 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		-- Experiência total que abre a próxima prova de grau. Nada no último grau.
 		local proximo = Catalogo.graus[PerfilPersonagem.grau(perfil) + 1]
 		jogador:SetAttribute("XPDaProva", if proximo then (Travessias.limitesXP(proximo.nivel)) else nil)
+		jogador:SetAttribute("XPDoGrauAtual", (Travessias.limitesXP(Catalogo.graus[PerfilPersonagem.grau(perfil)].nivel)))
 		jogador:SetAttribute("FaltaEpico", Catalogo.baus.chefe.garantia - perfil.chefe.semEpico)
 		jogador:SetAttribute("BausDoChefe", perfil.chefe.baus)
 		for campo, id in perfil.aparencia do jogador:SetAttribute("Ap_" .. campo, id) end
+	end
+
+	-- Um feito que pode valer para o pedido do vigia. Devolve o que foi pago, se ele se completou.
+	local function contar(jogador: Player, perfil: Missao.Perfil, feito: string): Missao.Pago?
+		local pago = Missao.contarPedido(perfil, feito, workspace:GetServerTimeNow(), sortear)
+		if not pago then return nil end
+		-- Sai depois dos saldos, para a festa já anunciar o pedido seguinte.
+		task.defer(function() if jogador.Parent then pedidoPago:FireClient(jogador, pago) end end)
+		return pago
 	end
 
 	-- Aparência antes da raça: as orelhas usam o tom de pele já escolhido.
@@ -277,6 +300,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		Aceitar = Missao.aceitar, Entregar = Missao.entregar,
 		AceitarCarga = Missao.aceitarCarga, EntregarCarga = Missao.entregarCarga,
 		AceitarChefe = Missao.aceitarChefe, EntregarChefe = Missao.entregarChefe,
+		TrocarPedido = function(perfil) return Missao.trocarPedido(perfil, workspace:GetServerTimeNow(), sortear) end,
 	}
 	-- A janela de conversa abre no cliente. Aceitar e entregar só valem ao lado do vigia.
 	conversa.OnServerEvent:Connect(function(jogador: Player, resposta: unknown)
@@ -433,14 +457,29 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			local perfil = perfis[jogador]
 			return perfil ~= nil and perfil.armaInicial ~= nil
 		end,
-		derrotar = function(jogador: Player, tipo: string, onde: Vector3)
+		-- "como" diz se o inimigo era temido e se caiu com um golpe especial deste jogador.
+		-- Devolve só o que a luta rendeu: o pedido pago tem a própria festa.
+		derrotar = function(jogador: Player, tipo: string, onde: Vector3, como: { temido: boolean, especial: boolean }): (number, number)
 			local perfil = perfis[jogador]
-			if not perfil then return end
+			if not perfil then return 0, 0 end
+			local xp, moedas = perfil.progresso.xp, perfil.saldos.moedas
 			-- Só bandido conta para a ronda, e ela paga o próprio prêmio. Bicho não larga arma.
-			if tipo ~= "bandido" or not Missao.derrotar(perfil) then Missao.vencer(perfil, tipo, sortear) end
-			local arma = Missao.sortearSaque(perfil, tipo, sortear)
+			local daRonda = tipo == "bandido" and Missao.derrotar(perfil)
+			if not daRonda or como.temido then Missao.vencer(perfil, tipo, sortear, como.temido) end
+			xp, moedas = perfil.progresso.xp - xp, perfil.saldos.moedas - moedas
+			local arma = Missao.sortearSaque(perfil, tipo, sortear, como.temido)
+			-- Uma vitória vale para um pedido só, mesmo que o seguinte peça o mesmo inimigo.
+			if not contar(jogador, perfil, tipo) and como.especial then contar(jogador, perfil, "especial") end
 			publicar(jogador, perfil)
 			if arma then saqueDaLuta:FireClient(jogador, arma, onde) end
+			return xp, moedas
+		end,
+		-- Feito de fora da luta: peixe fisgado, serviço na bigorna.
+		contar = function(jogador: Player, feito: string)
+			local perfil = perfis[jogador]
+			if not perfil then return end
+			contar(jogador, perfil, feito)
+			publicar(jogador, perfil)
 		end,
 		-- Troca feita na forja. O pedido já passou pela conferência de lugar.
 		juntar = function(jogador: Player, ids: { string }): (string?, string?)

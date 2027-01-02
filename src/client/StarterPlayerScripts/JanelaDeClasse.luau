@@ -40,6 +40,7 @@ local voltar = Pecas.botaoMadeira(folha, "Voltar", "Agora não")
 
 local escolha: string? = nil
 local enviar: ((string) -> ())? = nil
+local daProva = false -- os textos da prova são mais longos que os da troca
 local ligacoes: { RBXScriptConnection } = {}
 
 local function arrumar()
@@ -51,7 +52,7 @@ local function arrumar()
 	local y = if baixo then 10 else 20
 	titulo.TextSize, titulo.Position, titulo.Size = if baixo then 30 else 40, px(16, y), UDim2.new(1, -32, 0, if baixo then 34 else 46)
 	y += if baixo then 38 else 56
-	for n, altura in { 1, if estreito then 3 else 2, 2 } do
+	for n, altura in if daProva then { if estreito then 3 else 2, if estreito then 4 else 3, 2 } else { 1, if estreito then 3 else 2, 2 } do
 		local linha = linhas[n]
 		linha.TextSize, linha.Position, linha.Size = letra, px(18, y), UDim2.new(1, -36, 0, altura * (letra + 3))
 		y += altura * (letra + 3) + (if baixo then 4 else 10)
@@ -81,22 +82,21 @@ function Janela.abrir(id: string, ponto: BasePart, confirmar: (string) -> (), gr
 	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
 	if escolha or not classe or not corpo or corpo.Health <= 0 or not raiz or not raiz:IsA("BasePart") or playerGui:GetAttribute(OCUPADA)
 		or playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("EvolucaoAberta") or playerGui:GetAttribute("AparenciaAberta") then return end
-	escolha, enviar = id, confirmar
+	escolha, enviar, daProva = id, confirmar, grau ~= nil
 	titulo.Text = "Virar " .. string.lower(classe.nome) .. "?"
 	linhas[1].Text = classe.vantagem
 	linhas[2].Text = string.format("<b>%s:</b> %s", classe.golpe.nome, classe.golpe.texto)
 	linhas[3].Text = "Nível, pontos, habilidades e itens continuam seus."
 	if grau then
-		local regra, antes = Catalogo.graus[grau], Catalogo.graus[grau - 1]
+		local regra = Catalogo.graus[grau]
 		local prova = Catalogo.provaDoGrau(id, grau)
 		titulo.Text = "Prova: " .. Catalogo.nomeDoGrau(id, grau)
 		linhas[1].Text = if prova.tipo == "Fonte" then string.format("Defenda a fonte e vença %d ondas em %d segundos. Ferido, o guardião larga a fonte e vem atrás de você.", #prova.ondas, prova.tempo)
 			elseif prova.tipo == "Alvos" then string.format("Acerte %d alvos em %d segundos. Cada um some depois de %d segundos.", prova.total, prova.tempo, prova.dura)
 			elseif prova.tipo == "Tochas" then string.format("Acenda %d tochas com magia e mantenha todas acesas ao mesmo tempo. Você tem %d segundos.", prova.total, prova.tempo)
-			elseif grau == 2 then string.format("Vença %d guardiões rachados, um de cada vez, em %d segundos.", #prova.ondas, prova.tempo)
 			else string.format("Vença %d ondas de guardiões em %d segundos.", #prova.ondas, prova.tempo)
-		linhas[2].Text = string.format("<b>Prêmio:</b> golpe especial %d%% mais forte, %s, %s e %d moedas.",
-			math.round((regra.golpe / antes.golpe - 1) * 100), Catalogo.vantagem(classe, grau), regra.visual, regra.moedas)
+		linhas[2].Text = string.format("<b>Prêmio:</b> %s, %s e %d moedas.",
+			table.concat(Catalogo.premioDoGrau(classe, grau), ", "), regra.visual, regra.moedas)
 		linhas[3].Text = "Cair ou sair do santuário encerra a prova. Tentar de novo é de graça."
 	end
 	local function contar()

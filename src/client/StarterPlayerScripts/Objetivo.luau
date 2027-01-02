@@ -89,11 +89,20 @@ function Objetivo.ler(): Ficha
 		f.depois = "Libera a missão: " .. ficha.titulo
 		f.medida = if meta > 0 then math.clamp(xp / meta, 0, 1) else nil
 	end
+	local pedido = Objetivo.pedido()
+	if pedido then
+		local resta = Catalogo.regraDosPedidos.bonus - numero("PedidosCumpridos", 0) % Catalogo.regraDosPedidos.bonus
+		f.titulo, f.texto, f.medida = pedido.titulo, pedido.texto, nil
+		f.emCurso, f.alvo, f.vencidos = true, pedido.alvo, numero("PedidoFeitos", 0)
+		f.depois = string.format("Prêmio: %d XP e %d moedas\n%s", numero("PedidoXP", 0), numero("PedidoMoedas", 0),
+			if resta == 1 then "Este vale também uma arma rara!" else string.format("Arma rara em %d pedidos", resta))
+	end
 	local grau = Objetivo.prova()
 	if grau then
 		f.titulo = "Prova: " .. Catalogo.nomeDoGrau(jogador:GetAttribute("Classe"), grau)
 		f.texto = "Vá ao santuário e use o pedestal da sua classe."
-		f.depois, f.medida = "Golpe especial mais forte e " .. Catalogo.graus[grau].visual, nil
+		f.depois, f.medida = "Prêmio: " .. Catalogo.premioDoGrau(Catalogo.classe(jogador:GetAttribute("Classe")), grau)[1], nil
+		f.emCurso = false
 	end
 	-- Um baú esperando vem antes de tudo, mas as marcas da missão continuam.
 	if numero("BausDoChefe", 0) > 0 then
@@ -102,10 +111,35 @@ function Objetivo.ler(): Ficha
 	return f
 end
 
+-- O caminho até a próxima evolução da classe, para a barra que fica sempre no painel.
+export type Caminho = { nome: string, nivel: number, alvo: number, medida: number, pronta: boolean }
+function Objetivo.evolucao(): Caminho?
+	local meta, grau = numero("XPDaProva", 0), numero("Grau", 1) + 1
+	if meta <= 0 or not jogador:GetAttribute("Classe") then return nil end
+	local antes = numero("XPDoGrauAtual", 0)
+	return {
+		nome = Catalogo.nomeDoGrau(jogador:GetAttribute("Classe"), grau), nivel = numero("Nivel", 1), alvo = Catalogo.graus[grau].nivel,
+		medida = math.clamp((numero("XP", 0) - antes) / math.max(1, meta - antes), 0, 1), pronta = numero("XP", 0) >= meta,
+	}
+end
+
+-- O pedido do vigia vale quando não há missão em curso nem prova aberta.
+function Objetivo.pedido(): any
+	if Objetivo.prova() or jogador:GetAttribute("MissaoVigilia") ~= "Concluida" then return nil end
+	for nome, regra in { MissaoCarga = CARGA, MissaoChefe = CHEFE } :: { [string]: any } do
+		local fase = jogador:GetAttribute(nome)
+		if fase == "EmCurso" or fase == "ParaRecolher" or fase == "ParaEntregar" then return nil end
+		-- Serviço novo esperando: o vigia vem antes.
+		if fase == "Disponivel" and numero("Nivel", 1) >= regra.nivel and (nome == "MissaoCarga" or jogador:GetAttribute("MissaoCarga") == "Concluida") then return nil end
+	end
+	return Catalogo.pedido(jogador:GetAttribute("Pedido"))
+end
+
 -- Tudo o que pode mudar a resposta.
 Objetivo.atributos = {
 	"XP", "Nivel", "XPDoServico", "FaltaEpico", "MissaoVigilia", "BandidosVencidos", "MissaoCarga", "GuardasVencidos",
-	"MissaoChefe", "BausDoChefe", "XPDaProva", "Grau",
+	"MissaoChefe", "BausDoChefe", "XPDaProva", "Grau", "XPDoGrauAtual", "Classe",
+	"Pedido", "PedidoFeitos", "PedidosCumpridos", "PedidoXP",
 }
 
 return Objetivo

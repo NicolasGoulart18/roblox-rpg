@@ -51,17 +51,76 @@ end
 
 -- Vitória que não conta para a ronda: sempre rende experiência e moedas.
 -- Antes de entregar a ronda, gente armada vale a mesma experiência dos bandidos dela.
-function Missao.vencer(perfil: Perfil, inimigo: string, sortear: () -> number)
+-- "temido" é o inimigo raro: mesmo lugar, prêmio multiplicado.
+function Missao.vencer(perfil: Perfil, inimigo: string, sortear: () -> number, temido: boolean?)
 	local ficha = Catalogo.inimigos[inimigo]
 	local patrulha = perfil.missoes.vigilia == "Concluida"
-	Travessias.adicionarXP(perfil.progresso, if patrulha or ficha.bicho then ficha.xp else math.min(ficha.xp, RONDA.vitoria.xp))
+	local xp = if patrulha or ficha.bicho then ficha.xp else math.min(ficha.xp, RONDA.vitoria.xp)
+	Travessias.adicionarXP(perfil.progresso, xp * (if temido then Catalogo.temido.xp else 1))
 	if ficha.moedas then
 		local menor, maior = ficha.moedas[1], ficha.moedas[2]
-		perfil.saldos.moedas += menor + math.floor(sortear() * (maior - menor + 1))
+		perfil.saldos.moedas += (menor + math.floor(sortear() * (maior - menor + 1))) * (if temido then Catalogo.temido.moedas else 1)
 	end
 	if not patrulha then return end
 	if inimigo == "guarda" then Missao.derrotarGuarda(perfil) end
 	if inimigo == "chefe" then Missao.derrotarChefe(perfil) end
+end
+
+-- PEDIDOS DO VIGIA: depois da primeira missão há sempre um em curso. Cumprido, paga na hora e dá lugar a outro.
+local REGRA = Catalogo.regraDosPedidos
+-- Cresce com o custo do nível, para valer a pena do começo ao fim.
+function Missao.premioDoPedido(perfil: Perfil): (number, number)
+	local regra = Catalogo.pedido(perfil.pedido.id)
+	if not regra then return 0, 0 end
+	local nivel = perfil.progresso.nivel
+	local inicio, fim = Travessias.limitesXP(nivel)
+	return math.round(regra.valor * (50 + 0.3 * (fim - inicio)) / 5) * 5, math.round(regra.valor * (15 + math.min(nivel, 100)))
+end
+
+local function trocar(perfil: Perfil, agora: number, sortear: () -> number)
+	local atual, serve = perfil.pedido, {}
+	for _, p in Catalogo.pedidos do
+		if p.id == atual.id or p.id == atual.anterior or perfil.progresso.nivel < p.nivel
+			or (p.espera and (perfil.esperas[p.espera] or 0) > agora) then continue end
+		table.insert(serve, p)
+	end
+	local novo = serve[1 + math.floor(sortear() * #serve)] or Catalogo.pedidos[1]
+	atual.anterior, atual.id, atual.feitos = atual.id, novo.id, 0
+end
+
+function Missao.garantirPedido(perfil: Perfil, agora: number, sortear: () -> number)
+	if perfil.missoes.vigilia == "Concluida" and perfil.classe and not perfil.pedido.id then trocar(perfil, agora, sortear) end
+end
+
+-- Troca pedida em conversa com o vigia.
+function Missao.trocarPedido(perfil: Perfil, agora: number, sortear: () -> number): boolean
+	if not perfil.pedido.id or (perfil.esperas.TrocarPedido or 0) > agora then return false end
+	perfil.esperas.TrocarPedido = agora + REGRA.troca
+	trocar(perfil, agora, sortear)
+	return true
+end
+
+-- Soma um feito. Devolve o que foi pago quando o pedido se completa.
+export type Pago = { titulo: string, xp: number, moedas: number, arma: string? }
+function Missao.contarPedido(perfil: Perfil, feito: string, agora: number, sortear: () -> number): Pago?
+	local atual = perfil.pedido
+	local regra = Catalogo.pedido(atual.id)
+	if not regra or regra.id ~= feito then return nil end
+	atual.feitos += 1
+	if atual.feitos < regra.alvo then return nil end
+	local xp, moedas = Missao.premioDoPedido(perfil)
+	local pago: Pago = { titulo = regra.titulo, xp = xp, moedas = moedas }
+	Travessias.adicionarXP(perfil.progresso, xp)
+	perfil.saldos.moedas += moedas
+	atual.cumpridos += 1
+	local classe = Catalogo.classe(perfil.classe)
+	if classe and atual.cumpridos % REGRA.bonus == 0 then
+		local id = Catalogo.armasRaras[classe.arma]
+		perfil.inventario[id] = (perfil.inventario[id] or 0) + 1
+		pago.arma = id
+	end
+	trocar(perfil, agora, sortear)
+	return pago
 end
 
 -- SEGUNDA MISSÃO: vencer os guardas, recolher a carga e voltar.
@@ -216,10 +275,10 @@ end
 
 -- Arma que cai de um inimigo vencido, ou nil. Usa o mesmo tipo de sorteio do baú.
 local SAQUES = Catalogo.saques
-function Missao.sortearSaque(perfil: Perfil, inimigo: string, sortear: () -> number): string?
+function Missao.sortearSaque(perfil: Perfil, inimigo: string, sortear: () -> number, temido: boolean?): string?
 	local chance = SAQUES.chance[inimigo]
 	if not chance or not perfil.armaInicial then return nil end
-	if sortear() >= chance and perfil.semSaque + 1 < SAQUES.garantia then
+	if not temido and sortear() >= chance and perfil.semSaque + 1 < SAQUES.garantia then
 		perfil.semSaque += 1
 		return nil
 	end

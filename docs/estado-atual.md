@@ -5,11 +5,35 @@
 ## Agora (01/01/2027)
 
 - **Pronto e aprovado:** mapa, três missões, chefe, baús, forja, árvore, raças, aparência, três classes, HUD, bússola e salvamento. Situação por etapa no [plano](PLANO-ALPHA-EXECUCAO.md).
-- **Próximo passo:** o proprietário jogar a Entrega B, agora com [cinco graus](#cinco-graus-de-classe-01012027-sabrina). Depois do aceite, Entrega C. Ordem completa na [proposta de conteúdo](proposta-conteudo.md).
+- **Próximo passo:** o proprietário jogar a [nova progressão](#nova-progressão-e-pedidos-do-vigia-01012027-sabrina). Depois do aceite, o que resta da Entrega C. Ordem completa na [proposta de conteúdo](proposta-conteudo.md).
 - **Master:** recebeu todo o trabalho até `fad6364` em 01/01/2027, com autorização do proprietário. As Entregas A e B ainda não foram juntadas.
-- **Decisões paradas do proprietário:** nome do jogo; venda de giros, hoje proibida a menores de 18 no Brasil; Força sem teto, que derruba o chefe em um golpe muito acima do nível 20; arqueiro que circula o chefe quase sem risco.
+- **Decisões paradas do proprietário:** nome do jogo; venda de giros, hoje proibida a menores de 18 no Brasil; arqueiro que circula o chefe quase sem risco.
 - **Nunca testado:** dois jogadores nas classes, chefe, baús, furto e salvamento; internet lenta; sessão inteira cronometrada.
 - Entregas anteriores ao HUD e ao salvamento ficam no [histórico](historico.md).
+
+## Nova progressão e pedidos do vigia (01/01/2027, Sabrina)
+
+- Pedido do proprietário: evoluir de classe mais tarde, sem ficar repetitivo, com cada evolução melhorando o jogador. Substitui os níveis, prêmios e provas da seção seguinte. Os nomes continuam.
+
+| Nível | Dano em tudo | Golpe especial | Vantagem da classe | Prova | Visual | Moedas |
+|---|---|---|---|---|---|---|
+| 1 | normal | 1 vez | 1 vez | nenhuma | traje comum | 0 |
+| 30 | +10% | 1,15 vez | 2 vezes | uma por classe, e libera o segundo golpe | ombreiras de aço | 300 |
+| 100 | +20% | 1,3 vez | 3 vezes | três ondas, 210 s | capa de batalha | 1000 |
+| 200 | +35% | 1,5 vez | 4 vezes | três ondas, 240 s | gola de pele | 2500 |
+| 350 | +50% | 1,7 vez | 5 vezes | três ondas, 300 s | armadura dourada | 6000 |
+
+- **Segundo golpe** (tecla Z, seta esquerda no controle, botão próprio no celular): Quebra-Terra, Flecha Perfurante e Raios em Cadeia. Antes do nível 30 aparece apagado. O primeiro alvo precisa estar na luta; a flecha e o raio também ferem os vizinhos, menos o chefe.
+- **XP:** cada nível custa um pouco mais (100 no primeiro, 12 a mais a cada um). O nível 30 pede 7.772 XP. Até ele, 3 pontos de atributo e 1 de habilidade por nível. Depois, um tipo de cada vez. Força tem limite de 40 pontos.
+- **Prêmios no caminho:** níveis 5, 10, 15, 20 e 25, e depois a cada 10.
+- **Pedidos do vigia:** nove tipos, depois da primeira missão. Trocam sozinhos, pagam na hora e a cada cinco vem uma arma rara. Dá para pedir outro na conversa.
+- **Inimigo temido:** 8% de chance, dourado, mais forte e com prêmio maior.
+- **Tela:** barra da próxima classe sempre visível, pedido no painel e na bússola, prêmio na festa de nível.
+- **Perfil salvo:** a conversão mantém o nível e a fração, uma vez só. Evolução sem o nível exigido é disputada de novo. Ao publicar, encerrar os servidores antigos.
+- Todos os números são proposta da Sabrina. Nesta ilha só a evolução do nível 30 é realista. As outras esperam novas ilhas.
+- Passou em Play: doze testes automáticos; prova do guerreiro no nível 30 vencida em luta por um robô, em 67 s; segundo golpe das três classes, com três alvos de uma vez no raio e na flecha; pedido pago com arma rara; festa de nível e de evolução; troca de pedido; inimigo temido; iPhone simulado deitado e em pé; console limpo.
+- Revisor (subagente, só leitura): sem prêmio indevido pelo cliente. Corrigidos: servidor antigo podia regravar o perfil novo (formato do salvamento subiu para 2, e o antigo passa a recusar); pontos gastos acima da regra nova agora voltam todos; vizinho ferido de longe se curava na hora; texto da última onda; dois testes.
+- Não testados: o tempo real até o nível 30 com uma pessoa jogando; provas dos níveis 100, 200 e 350 com a força nova; provas do arqueiro e do mago com a janela nova; dois jogadores; controle e celular de verdade.
 
 ## Cinco graus de classe (01/01/2027, Sabrina)
 

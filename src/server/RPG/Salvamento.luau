@@ -7,7 +7,9 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Salvamento = {}
-Salvamento.VERSAO = 1 -- formato do envelope abaixo
+-- Subir quando um servidor antigo não puder regravar o perfil novo sem estragar: ele passa a recusar a leitura.
+-- 2: curva de XP nova, prêmios de nível e pedidos.
+Salvamento.VERSAO = 2
 Salvamento.TRAVA = 300 -- segundos até outro servidor poder assumir um perfil abandonado
 Salvamento.INTERVALO = 90 -- segundos entre gravações durante o jogo
 local REPETIR = 15 -- depois de uma gravação que falhou

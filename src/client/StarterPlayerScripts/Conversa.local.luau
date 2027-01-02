@@ -243,13 +243,31 @@ local falas: { [string]: () -> Fala } = {
 		}
 	end,
 }
+-- O pedido em curso e a troca por outro. Serve sempre que não há missão nova.
+local function falarDoPedido(antes: string): Fala
+	local tarefa = Catalogo.pedido(jogador:GetAttribute("Pedido"))
+	if not tarefa then return { texto = antes, opcoes = { ate } } end
+	return {
+		texto = string.format("%s Enquanto isso, meu pedido é este: %s Pago assim que terminar.", antes, string.lower(string.sub(tarefa.texto, 1, 1)) .. string.sub(tarefa.texto, 2)),
+		opcoes = { { texto = "Já vou", faz = fechar }, { texto = "Tem outro?", faz = function()
+			local anterior, vez, limite = jogador:GetAttribute("Pedido"), restaurar, os.clock() + 2
+			pedido:FireServer("TrocarPedido")
+			while restaurar == vez and jogador:GetAttribute("Pedido") == anterior and os.clock() < limite do task.wait() end
+			if restaurar ~= vez then return end
+			local novo = Catalogo.pedido(jogador:GetAttribute("Pedido"))
+			if novo and novo.id ~= anterior then
+				if som then som("Papel") end
+				dizer({ texto = "Está bem, tenho este aqui. " .. novo.texto, opcoes = { { texto = "Já vou", faz = fechar } } })
+			else
+				dizer({ texto = "Calma, mal acabei de lhe dar um. Volte daqui a pouco.", opcoes = { ate } })
+			end
+		end } },
+	}
+end
 local falasCarga: { [string]: () -> Fala } = {
 	Disponivel = function()
 		if (tonumber(jogador:GetAttribute("Nivel")) or 1) < CARGA.nivel then
-			return {
-				texto = string.format("Tenho serviço mais pesado, mas ainda não é para você. Treine na costa e volte no nível %d.", CARGA.nivel),
-				opcoes = { ate },
-			}
+			return falarDoPedido(string.format("Tenho serviço mais pesado, mas só no nível %d.", CARGA.nivel))
 		end
 		return {
 			texto = "Agora sim, tem braço para isto. Os bandidos levaram um caixote da vila para o acampamento deles, além das ruínas.",
@@ -287,10 +305,7 @@ local falasCarga: { [string]: () -> Fala } = {
 local falasChefe: { [string]: () -> Fala } = {
 	Disponivel = function()
 		if (tonumber(jogador:GetAttribute("Nivel")) or 1) < CHEFE.nivel then
-			return {
-				texto = string.format("Esses bandidos têm um chefe, e ele é outra história. Fique mais forte e volte no nível %d.", CHEFE.nivel),
-				opcoes = { ate },
-			}
+			return falarDoPedido(string.format("O chefe deles é outra história. Volte no nível %d.", CHEFE.nivel))
 		end
 		return {
 			texto = "Está na hora de cortar o mal pela raiz. O chefe deles fez de uma ruína a sua arena, a oeste do acampamento.",
@@ -321,7 +336,7 @@ local falasChefe: { [string]: () -> Fala } = {
 		}
 	end,
 	Concluida = function()
-		return { texto = "A trilha anda calma, mas bandido é como maré: sempre volta. E sempre tem um novo chefe naquele trono.", opcoes = { ate } }
+		return falarDoPedido("Bandido é como maré: sempre volta.")
 	end,
 }
 -- Quem não dá missão só conversa. O nome vem do atributo Quem, no prompt.

@@ -18,6 +18,7 @@ local Bichos = require(script.Parent:WaitForChild("Bichos"))
 local MiraDoArco = require(script.Parent:WaitForChild("MiraDoArco"))
 local Magia = require(script.Parent:WaitForChild("Magia"))
 local Chuva = require(script.Parent:WaitForChild("ChuvaDeFlechas"))
+local Segundo = require(script.Parent:WaitForChild("SegundoGolpe"))
 local Toque = require(script.Parent:WaitForChild("BotoesDeToque"))
 local Hud = require(script.Parent:WaitForChild("PecasDoHud"))
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
@@ -88,7 +89,7 @@ local function atiraDeLonge(): boolean
 	return Catalogo.deLonge(jogador:GetAttribute("Arma"))
 end
 
-local function mirar(pesado: boolean, especial: boolean?)
+local function mirar(pesado: boolean, especial: boolean?, segundo: boolean?)
 	local personagem = jogador.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	-- Com a arma guardada, o pedido só a puxa.
@@ -98,7 +99,7 @@ local function mirar(pesado: boolean, especial: boolean?)
 	if atiraDeLonge() then
 		-- Arqueiro e mago viram para onde a mira aponta e a acompanham até soltar o golpe.
 		local arco = jogador:GetAttribute("Arma") == "Arco"
-		local tempo = if especial then (if arco then 0.72 else 0.84) elseif pesado then (if arco then 0.86 else 1) else 0.57
+		local tempo = if segundo then (if arco then 0.9 else 0.84) elseif especial then (if arco then 0.72 else 0.84) elseif pesado then (if arco then 0.86 else 1) else 0.57
 		mira = { frente = MiraDoArco.ponto() - raiz.Position, ate = os.clock() + tempo, avancar = false, apontar = true }
 		MiraDoArco.puxar(tempo)
 		return
@@ -121,22 +122,48 @@ end
 local function minhaClasse(): any
 	return Catalogo.classe(jogador:GetAttribute("Classe"))
 end
-local function esperaDoEspecial(): number
-	return (tonumber(jogador:GetAttribute("EspecialAte")) or 0) - workspace:GetServerTimeNow()
+-- "Especial" ou "Segundo". O segundo golpe só vem com a primeira evolução da classe.
+local function esperaDe(nome: string): number
+	return (tonumber(jogador:GetAttribute(nome .. "Ate")) or 0) - workspace:GetServerTimeNow()
 end
-local function especial()
+local function regraDe(nome: string): any
+	local classe = minhaClasse()
+	return if not classe then nil elseif nome == "Segundo" then classe.segundo else classe.golpe
+end
+local function travado(nome: string): boolean
+	return nome == "Segundo" and (tonumber(jogador:GetAttribute("Grau")) or 1) < Catalogo.grauDoSegundo
+end
+local revisao = 0
+local function avisar(mensagem: string)
+	revisao += 1
+	local atual = revisao
+	aviso.Text = mensagem
+	task.delay(1.6, function()
+		if atual == revisao then aviso.Text = "" end
+	end)
+end
+local function especial(nome: string)
 	local classe = minhaClasse()
 	local personagem = jogador.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	local corpo = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	if not classe or not raiz or not raiz:IsA("BasePart") or not corpo then return end
-	if esperaDoEspecial() > 0 then
+	if travado(nome) then
+		Efeitos.som("Bloqueio", raiz.Position, 0.8, 0.5)
+		avisar(string.format("%s: vire %s no nível %d", classe.segundo.nome, Catalogo.nomeDoGrau(classe.id, Catalogo.grauDoSegundo), Catalogo.graus[Catalogo.grauDoSegundo].nivel))
+		return
+	end
+	if esperaDe(nome) > 0 then
 		Efeitos.som("Bloqueio", raiz.Position, 1.4, 0.4)
 		return
 	end
 	if classe.id ~= "guerreiro" then
-		if atiraDeLonge() then mirar(false, true) end
-		controle:FireServer("Especial", MiraDoArco.ponto())
+		if atiraDeLonge() then mirar(false, true, nome == "Segundo") end
+		controle:FireServer(nome, MiraDoArco.ponto())
+		return
+	end
+	if nome == "Segundo" then
+		controle:FireServer(nome)
 		return
 	end
 	-- A investida vai no inimigo perto. Sem ele, segue o movimento ou a câmera.
@@ -145,7 +172,7 @@ local function especial()
 	controle:FireServer("Especial", if not alvo and passo.Magnitude > 0.1 then passo.Unit else frente)
 end
 -- Cortina que sobe enquanto a espera corre, com os segundos por cima.
-local function mostrarEspera(botao: TextButton)
+local function mostrarEspera(botao: TextButton, nome: string)
 	local cortina = Instance.new("Frame")
 	cortina.Name, cortina.BorderSizePixel, cortina.ZIndex = "Espera", 0, 4
 	cortina.BackgroundColor3, cortina.BackgroundTransparency = Color3.fromRGB(14, 8, 6), 0.25
@@ -154,23 +181,28 @@ local function mostrarEspera(botao: TextButton)
 	raio.CornerRadius, raio.Parent = UDim.new(0.5, 0), cortina
 	corte.Rotation, corte.Parent = 90, cortina
 	local conta = rotulo("Conta", botao, UDim2.fromScale(1, 1), UDim2.new(), 30)
+	-- Antes da evolução o golpe já aparece, apagado, com o nível em que ele chega.
+	local trava = rotulo("Trava", botao, UDim2.fromScale(1, 1), UDim2.new(), 17)
+	trava.ZIndex, trava.TextStrokeTransparency, trava.TextColor3 = 6, 0.1, Color3.fromRGB(255, 214, 128)
+	trava.Text = "Nível " .. Catalogo.graus[Catalogo.grauDoSegundo].nivel
 	conta.ZIndex, conta.TextStrokeTransparency, conta.Visible = 5, 0.2, false
 	local vez = 0
 	local function correr()
 		vez += 1
 		local minha = vez
-		local classe = minhaClasse()
-		if not classe or esperaDoEspecial() <= 0 then
-			cortina.Visible, conta.Visible = false, false
+		local regra, preso = regraDe(nome), travado(nome)
+		trava.Visible = preso
+		if not regra or preso or esperaDe(nome) <= 0 then
+			cortina.Visible, conta.Visible, corte.Transparency = preso, false, NumberSequence.new(0)
 			Toque.esconderDesenho(botao, false)
 			return
 		end
 		cortina.Visible, conta.Visible = true, true
 		Toque.esconderDesenho(botao, true)
 		while vez == minha do
-			local falta = esperaDoEspecial()
+			local falta = esperaDe(nome)
 			if falta <= 0 then break end
-			local parte = math.clamp(falta / classe.golpe.espera, 0.002, 0.997)
+			local parte = math.clamp(falta / regra.espera, 0.002, 0.997)
 			corte.Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(parte, 0),
 				NumberSequenceKeypoint.new(parte + 0.002, 1), NumberSequenceKeypoint.new(1, 1),
@@ -187,7 +219,7 @@ local function mostrarEspera(botao: TextButton)
 			Efeitos.som("Tchim", raiz.Position, 1.5, 0.45)
 		end
 	end
-	jogador:GetAttributeChangedSignal("EspecialAte"):Connect(correr)
+	for _, muda in { nome .. "Ate", "Classe", "Grau" } do jogador:GetAttributeChangedSignal(muda):Connect(correr) end
 	task.spawn(correr)
 end
 
@@ -202,27 +234,29 @@ for indice, acao in {
 	{ "Pesado", Enum.KeyCode.X, Enum.KeyCode.ButtonR2 },
 	{ "Rolar", Enum.KeyCode.C, Enum.KeyCode.ButtonL2 },
 	{ "Especial", Enum.KeyCode.V, Enum.KeyCode.ButtonY },
+	{ "Segundo", Enum.KeyCode.Z, Enum.KeyCode.DPadLeft },
 } do
 	local nome = acao[1] :: string
 	local tecla = acao[2] :: Enum.KeyCode
-	local botao = Hud.botao(acoes, nome, if nome == "Especial" then Hud.cores.vinho else nil)
+	local daClasse = nome == "Especial" or nome == "Segundo"
+	local botao = Hud.botao(acoes, nome, if daClasse then Hud.cores.vinho else nil)
 	botoes[indice] = botao
 	-- Os nomes aparecem no começo, até o jogador aprender os botões.
 	botao:SetAttribute("Ensinar", true)
 	local function rotuloAcao()
 		local entradaAtual = UserInputService.PreferredInput
-		local atalho = if entradaAtual == Enum.PreferredInput.Touch then nil elseif entradaAtual == Enum.PreferredInput.Gamepad then ((acao[3] :: Enum.KeyCode).Name:gsub("Button", "")) else tecla.Name
+		local atalho = if entradaAtual == Enum.PreferredInput.Touch then nil elseif entradaAtual == Enum.PreferredInput.Gamepad then ((acao[3] :: Enum.KeyCode).Name:gsub("Button", ""):gsub("DPadLeft", "<")) else tecla.Name
 		local titulo = if nome == "Atacar" and jogador:GetAttribute("Arma") == "Arco" then "Atirar" elseif nome == "Atacar" and jogador:GetAttribute("Arma") == "Cajado" then "Magia" else nome
 		local classe = minhaClasse()
-		if nome == "Especial" and classe then titulo = classe.golpe.curto end
-		Toque.rotular(botao, titulo, if nome == "Especial" and classe then classe.id elseif titulo == "Atirar" then "Arco" elseif titulo == "Magia" then "Cajado" else nome, atalho)
+		if daClasse and classe then titulo = regraDe(nome).curto end
+		Toque.rotular(botao, titulo, if nome == "Segundo" and classe then classe.id .. "2" elseif nome == "Especial" and classe then classe.id elseif titulo == "Atirar" then "Arco" elseif titulo == "Magia" then "Cajado" else nome, atalho)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotuloAcao)
 	jogador:GetAttributeChangedSignal("Arma"):Connect(rotuloAcao)
 	jogador:GetAttributeChangedSignal("Classe"):Connect(rotuloAcao)
 	rotuloAcao()
 
-	if nome == "Especial" then mostrarEspera(botao) end
+	if daClasse then mostrarEspera(botao, nome) end
 
 	local entrada = Instance.new("InputAction")
 	entrada.Name = nome
@@ -233,8 +267,8 @@ for indice, acao in {
 	end
 	local function pedir()
 		if not UserInputService:GetFocusedTextBox() then
-			if nome == "Especial" then
-				especial()
+			if daClasse then
+				especial(nome)
 				return
 			end
 			if nome == "Esquivar" or nome == "Rolar" then
@@ -377,6 +411,8 @@ local cortes: { [string]: { Pose } } = {
 	Disparo = { puxar, puxar, soltar }, -- tronco e braços vêm de Postura.atirar
 }
 
+-- O segundo golpe de cada classe usa o corpo de um golpe já existente. O efeito é próprio.
+local CORPO_DE: { [string]: string } = { QuebraTerra = "Pesado", Perfurante = "Disparo", Raios = "FeiticoForte" }
 local MAGIAS = { Feitico = true, FeiticoForte = true, BolaDeFogo = true }
 
 -- Quaternius, Universal Animation Library Standard (CC0), UAL1_Standard.glb.
@@ -658,6 +694,7 @@ end
 
 local function receberPose(modelo: Model?, nome: string, inicio: number, contato: number, duracao: number, dados: any?)
 	if not modelo or not modelo:IsDescendantOf(workspace) then return end
+	nome = CORPO_DE[nome] or nome
 	if modelo:GetAttribute("Bicho") then
 		Bichos.pose(modelo, nome, inicio, contato, duracao)
 		return
@@ -1112,7 +1149,6 @@ poseLocal.Name = "PoseLocal"
 poseLocal.Event:Connect(receberPose)
 poseLocal.Parent = controle.Parent
 
-local revisao = 0
 controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: any, inicio: number, contato: number, duracao: number, dados: any?)
 	if mensagem == "Flecha" then
 		local dados = inicio :: any
@@ -1121,6 +1157,13 @@ controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: an
 	end
 	if mensagem == "BolaDeFogo" then
 		if tipo and tipo:IsDescendantOf(workspace) then Magia.bola(tipo, posicao, inicio :: any) end
+		return
+	end
+	if mensagem == "Segundo" then
+		if tipo and tipo:IsDescendantOf(workspace) then
+			if posicao == "arqueiro" then task.spawn(voar, tipo, (inicio :: any).ate, { tempo = 0.16, cravar = true }) end
+			Segundo.mostrar(tipo, posicao, inicio :: any)
+		end
 		return
 	end
 	if mensagem == "Chuva" then
@@ -1168,11 +1211,6 @@ controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: an
 		Efeitos.recompensa(tipo, posicao)
 		return
 	end
-	revisao += 1
-	local atual = revisao
-	aviso.Text = mensagem
-	task.delay(1.6, function()
-		if atual == revisao then aviso.Text = "" end
-	end)
+	avisar(mensagem)
 end)
 gui.Parent = playerGui

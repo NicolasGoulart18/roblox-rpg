@@ -1206695,6 +1206695,7 @@ local Bichos = require(script.Parent:WaitForChild("Bichos"))
 local MiraDoArco = require(script.Parent:WaitForChild("MiraDoArco"))
 local Magia = require(script.Parent:WaitForChild("Magia"))
 local Chuva = require(script.Parent:WaitForChild("ChuvaDeFlechas"))
+local Segundo = require(script.Parent:WaitForChild("SegundoGolpe"))
 local Toque = require(script.Parent:WaitForChild("BotoesDeToque"))
 local Hud = require(script.Parent:WaitForChild("PecasDoHud"))
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
@@ -1206765,7 +1206766,7 @@ local function atiraDeLonge(): boolean
 	return Catalogo.deLonge(jogador:GetAttribute("Arma"))
 end
 
-local function mirar(pesado: boolean, especial: boolean?)
+local function mirar(pesado: boolean, especial: boolean?, segundo: boolean?)
 	local personagem = jogador.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	-- Com a arma guardada, o pedido só a puxa.
@@ -1206775,7 +1206776,7 @@ local function mirar(pesado: boolean, especial: boolean?)
 	if atiraDeLonge() then
 		-- Arqueiro e mago viram para onde a mira aponta e a acompanham até soltar o golpe.
 		local arco = jogador:GetAttribute("Arma") == "Arco"
-		local tempo = if especial then (if arco then 0.72 else 0.84) elseif pesado then (if arco then 0.86 else 1) else 0.57
+		local tempo = if segundo then (if arco then 0.9 else 0.84) elseif especial then (if arco then 0.72 else 0.84) elseif pesado then (if arco then 0.86 else 1) else 0.57
 		mira = { frente = MiraDoArco.ponto() - raiz.Position, ate = os.clock() + tempo, avancar = false, apontar = true }
 		MiraDoArco.puxar(tempo)
 		return
@@ -1206798,22 +1206799,48 @@ end
 local function minhaClasse(): any
 	return Catalogo.classe(jogador:GetAttribute("Classe"))
 end
-local function esperaDoEspecial(): number
-	return (tonumber(jogador:GetAttribute("EspecialAte")) or 0) - workspace:GetServerTimeNow()
+-- "Especial" ou "Segundo". O segundo golpe só vem com a primeira evolução da classe.
+local function esperaDe(nome: string): number
+	return (tonumber(jogador:GetAttribute(nome .. "Ate")) or 0) - workspace:GetServerTimeNow()
 end
-local function especial()
+local function regraDe(nome: string): any
+	local classe = minhaClasse()
+	return if not classe then nil elseif nome == "Segundo" then classe.segundo else classe.golpe
+end
+local function travado(nome: string): boolean
+	return nome == "Segundo" and (tonumber(jogador:GetAttribute("Grau")) or 1) < Catalogo.grauDoSegundo
+end
+local revisao = 0
+local function avisar(mensagem: string)
+	revisao += 1
+	local atual = revisao
+	aviso.Text = mensagem
+	task.delay(1.6, function()
+		if atual == revisao then aviso.Text = "" end
+	end)
+end
+local function especial(nome: string)
 	local classe = minhaClasse()
 	local personagem = jogador.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	local corpo = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	if not classe or not raiz or not raiz:IsA("BasePart") or not corpo then return end
-	if esperaDoEspecial() > 0 then
+	if travado(nome) then
+		Efeitos.som("Bloqueio", raiz.Position, 0.8, 0.5)
+		avisar(string.format("%s: vire %s no nível %d", classe.segundo.nome, Catalogo.nomeDoGrau(classe.id, Catalogo.grauDoSegundo), Catalogo.graus[Catalogo.grauDoSegundo].nivel))
+		return
+	end
+	if esperaDe(nome) > 0 then
 		Efeitos.som("Bloqueio", raiz.Position, 1.4, 0.4)
 		return
 	end
 	if classe.id ~= "guerreiro" then
-		if atiraDeLonge() then mirar(false, true) end
-		controle:FireServer("Especial", MiraDoArco.ponto())
+		if atiraDeLonge() then mirar(false, true, nome == "Segundo") end
+		controle:FireServer(nome, MiraDoArco.ponto())
+		return
+	end
+	if nome == "Segundo" then
+		controle:FireServer(nome)
 		return
 	end
 	-- A investida vai no inimigo perto. Sem ele, segue o movimento ou a câmera.
@@ -1206822,7 +1206849,7 @@ local function especial()
 	controle:FireServer("Especial", if not alvo and passo.Magnitude > 0.1 then passo.Unit else frente)
 end
 -- Cortina que sobe enquanto a espera corre, com os segundos por cima.
-local function mostrarEspera(botao: TextButton)
+local function mostrarEspera(botao: TextButton, nome: string)
 	local cortina = Instance.new("Frame")
 	cortina.Name, cortina.BorderSizePixel, cortina.ZIndex = "Espera", 0, 4
 	cortina.BackgroundColor3, cortina.BackgroundTransparency = Color3.fromRGB(14, 8, 6), 0.25
@@ -1206831,23 +1206858,28 @@ local function mostrarEspera(botao: TextButton)
 	raio.CornerRadius, raio.Parent = UDim.new(0.5, 0), cortina
 	corte.Rotation, corte.Parent = 90, cortina
 	local conta = rotulo("Conta", botao, UDim2.fromScale(1, 1), UDim2.new(), 30)
+	-- Antes da evolução o golpe já aparece, apagado, com o nível em que ele chega.
+	local trava = rotulo("Trava", botao, UDim2.fromScale(1, 1), UDim2.new(), 17)
+	trava.ZIndex, trava.TextStrokeTransparency, trava.TextColor3 = 6, 0.1, Color3.fromRGB(255, 214, 128)
+	trava.Text = "Nível " .. Catalogo.graus[Catalogo.grauDoSegundo].nivel
 	conta.ZIndex, conta.TextStrokeTransparency, conta.Visible = 5, 0.2, false
 	local vez = 0
 	local function correr()
 		vez += 1
 		local minha = vez
-		local classe = minhaClasse()
-		if not classe or esperaDoEspecial() <= 0 then
-			cortina.Visible, conta.Visible = false, false
+		local regra, preso = regraDe(nome), travado(nome)
+		trava.Visible = preso
+		if not regra or preso or esperaDe(nome) <= 0 then
+			cortina.Visible, conta.Visible, corte.Transparency = preso, false, NumberSequence.new(0)
 			Toque.esconderDesenho(botao, false)
 			return
 		end
 		cortina.Visible, conta.Visible = true, true
 		Toque.esconderDesenho(botao, true)
 		while vez == minha do
-			local falta = esperaDoEspecial()
+			local falta = esperaDe(nome)
 			if falta <= 0 then break end
-			local parte = math.clamp(falta / classe.golpe.espera, 0.002, 0.997)
+			local parte = math.clamp(falta / regra.espera, 0.002, 0.997)
 			corte.Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(parte, 0),
 				NumberSequenceKeypoint.new(parte + 0.002, 1), NumberSequenceKeypoint.new(1, 1),
@@ -1206864,7 +1206896,7 @@ local function mostrarEspera(botao: TextButton)
 			Efeitos.som("Tchim", raiz.Position, 1.5, 0.45)
 		end
 	end
-	jogador:GetAttributeChangedSignal("EspecialAte"):Connect(correr)
+	for _, muda in { nome .. "Ate", "Classe", "Grau" } do jogador:GetAttributeChangedSignal(muda):Connect(correr) end
 	task.spawn(correr)
 end
 
@@ -1206879,27 +1206911,29 @@ for indice, acao in {
 	{ "Pesado", Enum.KeyCode.X, Enum.KeyCode.ButtonR2 },
 	{ "Rolar", Enum.KeyCode.C, Enum.KeyCode.ButtonL2 },
 	{ "Especial", Enum.KeyCode.V, Enum.KeyCode.ButtonY },
+	{ "Segundo", Enum.KeyCode.Z, Enum.KeyCode.DPadLeft },
 } do
 	local nome = acao[1] :: string
 	local tecla = acao[2] :: Enum.KeyCode
-	local botao = Hud.botao(acoes, nome, if nome == "Especial" then Hud.cores.vinho else nil)
+	local daClasse = nome == "Especial" or nome == "Segundo"
+	local botao = Hud.botao(acoes, nome, if daClasse then Hud.cores.vinho else nil)
 	botoes[indice] = botao
 	-- Os nomes aparecem no começo, até o jogador aprender os botões.
 	botao:SetAttribute("Ensinar", true)
 	local function rotuloAcao()
 		local entradaAtual = UserInputService.PreferredInput
-		local atalho = if entradaAtual == Enum.PreferredInput.Touch then nil elseif entradaAtual == Enum.PreferredInput.Gamepad then ((acao[3] :: Enum.KeyCode).Name:gsub("Button", "")) else tecla.Name
+		local atalho = if entradaAtual == Enum.PreferredInput.Touch then nil elseif entradaAtual == Enum.PreferredInput.Gamepad then ((acao[3] :: Enum.KeyCode).Name:gsub("Button", ""):gsub("DPadLeft", "<")) else tecla.Name
 		local titulo = if nome == "Atacar" and jogador:GetAttribute("Arma") == "Arco" then "Atirar" elseif nome == "Atacar" and jogador:GetAttribute("Arma") == "Cajado" then "Magia" else nome
 		local classe = minhaClasse()
-		if nome == "Especial" and classe then titulo = classe.golpe.curto end
-		Toque.rotular(botao, titulo, if nome == "Especial" and classe then classe.id elseif titulo == "Atirar" then "Arco" elseif titulo == "Magia" then "Cajado" else nome, atalho)
+		if daClasse and classe then titulo = regraDe(nome).curto end
+		Toque.rotular(botao, titulo, if nome == "Segundo" and classe then classe.id .. "2" elseif nome == "Especial" and classe then classe.id elseif titulo == "Atirar" then "Arco" elseif titulo == "Magia" then "Cajado" else nome, atalho)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotuloAcao)
 	jogador:GetAttributeChangedSignal("Arma"):Connect(rotuloAcao)
 	jogador:GetAttributeChangedSignal("Classe"):Connect(rotuloAcao)
 	rotuloAcao()
 
-	if nome == "Especial" then mostrarEspera(botao) end
+	if daClasse then mostrarEspera(botao, nome) end
 
 	local entrada = Instance.new("InputAction")
 	entrada.Name = nome
@@ -1206910,8 +1206944,8 @@ for indice, acao in {
 	end
 	local function pedir()
 		if not UserInputService:GetFocusedTextBox() then
-			if nome == "Especial" then
-				especial()
+			if daClasse then
+				especial(nome)
 				return
 			end
 			if nome == "Esquivar" or nome == "Rolar" then
@@ -1207054,6 +1207088,8 @@ local cortes: { [string]: { Pose } } = {
 	Disparo = { puxar, puxar, soltar }, -- tronco e braços vêm de Postura.atirar
 }
 
+-- O segundo golpe de cada classe usa o corpo de um golpe já existente. O efeito é próprio.
+local CORPO_DE: { [string]: string } = { QuebraTerra = "Pesado", Perfurante = "Disparo", Raios = "FeiticoForte" }
 local MAGIAS = { Feitico = true, FeiticoForte = true, BolaDeFogo = true }
 
 -- Quaternius, Universal Animation Library Standard (CC0), UAL1_Standard.glb.
@@ -1207335,6 +1207371,7 @@ end
 
 local function receberPose(modelo: Model?, nome: string, inicio: number, contato: number, duracao: number, dados: any?)
 	if not modelo or not modelo:IsDescendantOf(workspace) then return end
+	nome = CORPO_DE[nome] or nome
 	if modelo:GetAttribute("Bicho") then
 		Bichos.pose(modelo, nome, inicio, contato, duracao)
 		return
@@ -1207789,7 +1207826,6 @@ poseLocal.Name = "PoseLocal"
 poseLocal.Event:Connect(receberPose)
 poseLocal.Parent = controle.Parent
 
-local revisao = 0
 controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: any, inicio: number, contato: number, duracao: number, dados: any?)
 	if mensagem == "Flecha" then
 		local dados = inicio :: any
@@ -1207798,6 +1207834,13 @@ controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: an
 	end
 	if mensagem == "BolaDeFogo" then
 		if tipo and tipo:IsDescendantOf(workspace) then Magia.bola(tipo, posicao, inicio :: any) end
+		return
+	end
+	if mensagem == "Segundo" then
+		if tipo and tipo:IsDescendantOf(workspace) then
+			if posicao == "arqueiro" then task.spawn(voar, tipo, (inicio :: any).ate, { tempo = 0.16, cravar = true }) end
+			Segundo.mostrar(tipo, posicao, inicio :: any)
+		end
 		return
 	end
 	if mensagem == "Chuva" then
@@ -1207845,12 +1207888,7 @@ controle.OnClientEvent:Connect(function(mensagem: string, tipo: any, posicao: an
 		Efeitos.recompensa(tipo, posicao)
 		return
 	end
-	revisao += 1
-	local atual = revisao
-	aviso.Text = mensagem
-	task.delay(1.6, function()
-		if atual == revisao then aviso.Text = "" end
-	end)
+	avisar(mensagem)
 end)
 gui.Parent = playerGui
 ]]></ProtectedString>
@@ -1207976,8 +1208014,15 @@ local function piscar()
 		TweenService:Create(texto, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { TextColor3 = cor, TextTransparency = 0 }):Play()
 	end
 end
+-- Sempre à vista: quanto falta para a próxima evolução da classe.
+local classe = Hud.texto(missao, "Classe", "", Enum.Font.GrenzeGotisch, 18, rgb(255, 196, 96))
+classe.TextXAlignment, classe.LayoutOrder = Enum.TextXAlignment.Right, 6
+local rumo, rumoCheio = Pecas.barra(missao, "CaminhoDaClasse", rgb(232, 146, 60))
+rumo.LayoutOrder = 7
 local marcas: { Frame } = {}
-for n = 1, math.max(RONDA.alvo, CARGA.alvo, CHEFE.alvo) do
+local maiorAlvo = math.max(RONDA.alvo, CARGA.alvo, CHEFE.alvo)
+for _, p in Catalogo.pedidos do maiorAlvo = math.max(maiorAlvo, p.alvo) end
+for n = 1, maiorAlvo do
 	local m = losango(marcador, UDim2.new(), 9, C.fundo)
 	m.Name = "Marca" .. n
 	Pecas.traco(m, C.ouro, 1.3)
@@ -1208076,6 +1208121,7 @@ local function arrumar()
 	por(missao, direita - largura, if aoLado then y else y + bussola + (if compacto then 24 else 30), largura, 0)
 	titulo.Size, objetivo.Size, marcador.Size = px(largura, cabeca), px(largura, 0), px(largura, 16)
 	depois.Size, depois.TextSize, caminho.Size = px(largura, 0), if compacto then 11 else 13, px(largura, if compacto then 5 else 7)
+	classe.Size, classe.TextSize, rumo.Size = px(largura, if compacto then 18 else 24), if compacto then 15 else 19, px(largura, if compacto then 5 else 8)
 	titulo.TextSize, objetivo.TextSize = if compacto then 19 else 25, if compacto then 12 else 14
 	for n, m in marcas do m.Position = UDim2.new(1, -6 - (#marcas - n) * 18, 0.5, 0) end
 
@@ -1208085,6 +1208131,12 @@ local function arrumar()
 	conversar.Position = if tam.X < 560 then UDim2.new(0.5, 0, 1, -262) elseif tam.Y < 480 then UDim2.new(0, math.min(tam.X / 2 + 55, tam.X - 259) - vaoLivre / 2, 1, -30) else UDim2.fromScale(0.5, if toque then 0.6 else 0.76)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrumar)
+-- Na tela baixa, a festa da conquista ocupa a mesma faixa do painel da missão.
+local function darLugar()
+	missao.Visible = not (playerGui:GetAttribute("FestaAberta") and gui.AbsoluteSize.Y < 480)
+end
+playerGui:GetAttributeChangedSignal("FestaAberta"):Connect(darLugar)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(darLugar)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotular)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(arrumar)
 
@@ -1208200,10 +1208252,17 @@ local function apresentar()
 	diamantes.Visible, iconeDiamante.Visible = numero("Diamantes", 0) > 0, numero("Diamantes", 0) > 0
 	rolar()
 	local f = Objetivo.ler()
-	if objetivo.Text ~= "" and f.titulo .. f.depois ~= titulo.Text .. depois.Text then piscar() end
+	if objetivo.Text ~= "" and f.titulo .. f.texto ~= titulo.Text .. objetivo.Text then piscar() end
 	titulo.Text, objetivo.Text, depois.Text = f.titulo, f.texto, f.depois
 	caminho.Visible, marcador.Visible = f.medida ~= nil, f.emCurso
 	if f.medida then TweenService:Create(caminhoCheio, TweenInfo.new(0.5, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(f.medida, 1) }):Play() end
+	local evolucao = Objetivo.evolucao()
+	classe.Visible, rumo.Visible = evolucao ~= nil, evolucao ~= nil
+	if evolucao then
+		classe.Text = if evolucao.pronta then evolucao.nome .. ": prova aberta!" else string.format("%s: nível %d de %d", evolucao.nome, evolucao.nivel, evolucao.alvo)
+		classe.TextColor3 = if evolucao.pronta then rgb(255, 236, 170) else rgb(255, 196, 96)
+		TweenService:Create(rumoCheio, TweenInfo.new(0.5, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(evolucao.medida, 1) }):Play()
+	end
 	-- As marcas encostam na direita, qualquer que seja a quantidade.
 	for n, m in marcas do
 		local vez = n - (#marcas - f.alvo)
@@ -1208390,8 +1208449,8 @@ end
 -- ATRIBUTOS
 local pagina = rolagem(folha, "Atributos")
 pagina.ScrollingDirection = Enum.ScrollingDirection.Y
-local rodape = texto(folha, "PorNivel", string.format("Cada nível dá %d pontos de atributo e %d de habilidade.",
-	Catalogo.porNivel.atributos, Catalogo.porNivel.habilidades), 16, cores.tintaFraca, LETRA, Enum.TextXAlignment.Center)
+local rodape = texto(folha, "PorNivel", string.format("Até o nível %d, cada nível dá %d de atributo e %d de habilidade. Depois, um ou outro.",
+	Catalogo.porNivel.rapido, Catalogo.porNivel.atributos, Catalogo.porNivel.habilidades), 16, cores.tintaFraca, LETRA, Enum.TextXAlignment.Center)
 rodape.TextWrapped = true
 local linhas = {}
 for n, a in Catalogo.atributos do
@@ -1209740,9 +1209799,14 @@ local function barra(instancia: Instance)
 	nome.Text = string.format("%s • Nível %d", humanoide.DisplayName, nivel)
 	local function comparar()
 		local diferenca = nivel - (tonumber(jogador:GetAttribute("Nivel")) or 1)
-		nome.TextColor3 = if diferenca >= 3 then Color3.fromRGB(255, 132, 112)
+		nome.TextColor3 = if instancia:GetAttribute("Temido") then Color3.fromRGB(255, 190, 40) elseif diferenca >= 3 then Color3.fromRGB(255, 132, 112)
 			elseif diferenca > 0 then Color3.fromRGB(255, 196, 92)
 			else Color3.fromRGB(253, 238, 210)
+	end
+	-- O temido tem nome em ouro vivo, aparece de mais longe e chega com um aviso grave.
+	if instancia:GetAttribute("Temido") then
+		placa.MaxDistance = 90
+		Efeitos.som("Alerta", cabeca.Position, 0.6)
 	end
 	comparar()
 	local escuta = jogador:GetAttributeChangedSignal("Nivel"):Connect(comparar)
@@ -1211470,7 +1211534,8 @@ local function atualizar()
 		["Fôlego"] = tostring(100 + numero("FolegoExtra")),
 		-- Mesma conta do servidor: a arma e a porcentagem de Força, habilidades e bênção da fonte.
 		Dano = if status then Catalogo.numero(status.dano * (1 + (numero("DanoExtra") + bencao
-			+ (if arma and Catalogo.itens[arma].tipo == "Arco" then numero("ArcoExtra") else 0)) / 100)) else "0",
+			+ (if arma and Catalogo.itens[arma].tipo == "Arco" then numero("ArcoExtra") else 0)) / 100)
+			* (1 + Catalogo.graus[math.max(1, numero("Grau"))].dano / 100)) else "0",
 		Velocidade = if status then Catalogo.numero(status.velocidade) .. " /s" else "0",
 		Defesa = tostring(numero("Defesa")),
 		["Crítico"] = numero("CriticoExtra") .. "%",
@@ -1211885,7 +1211950,7 @@ atalho.Pressed:Connect(function()
 end)
 atalho.Parent, contexto.Parent = contexto, script
 
-for _, nome in { "ArmaItem", "EscudoItem", "Estoque", "BotasEquipadas", "PeitoralItem", "CapaceteItem", "CalcasItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "ArcoExtra", "CriticoExtra", "FolegoExtra", "AbencoadoAte" } do
+for _, nome in { "ArmaItem", "EscudoItem", "Estoque", "BotasEquipadas", "PeitoralItem", "CapaceteItem", "CalcasItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "Grau", "ArcoExtra", "CriticoExtra", "FolegoExtra", "AbencoadoAte" } do
 	jogador:GetAttributeChangedSignal(nome):Connect(atualizar)
 end
 -- O fim da bênção não muda atributo nenhum: a ficha se refaz na hora em que ela acaba.
@@ -1212426,13 +1212491,31 @@ local falas: { [string]: () -> Fala } = {
 		}
 	end,
 }
+-- O pedido em curso e a troca por outro. Serve sempre que não há missão nova.
+local function falarDoPedido(antes: string): Fala
+	local tarefa = Catalogo.pedido(jogador:GetAttribute("Pedido"))
+	if not tarefa then return { texto = antes, opcoes = { ate } } end
+	return {
+		texto = string.format("%s Enquanto isso, meu pedido é este: %s Pago assim que terminar.", antes, string.lower(string.sub(tarefa.texto, 1, 1)) .. string.sub(tarefa.texto, 2)),
+		opcoes = { { texto = "Já vou", faz = fechar }, { texto = "Tem outro?", faz = function()
+			local anterior, vez, limite = jogador:GetAttribute("Pedido"), restaurar, os.clock() + 2
+			pedido:FireServer("TrocarPedido")
+			while restaurar == vez and jogador:GetAttribute("Pedido") == anterior and os.clock() < limite do task.wait() end
+			if restaurar ~= vez then return end
+			local novo = Catalogo.pedido(jogador:GetAttribute("Pedido"))
+			if novo and novo.id ~= anterior then
+				if som then som("Papel") end
+				dizer({ texto = "Está bem, tenho este aqui. " .. novo.texto, opcoes = { { texto = "Já vou", faz = fechar } } })
+			else
+				dizer({ texto = "Calma, mal acabei de lhe dar um. Volte daqui a pouco.", opcoes = { ate } })
+			end
+		end } },
+	}
+end
 local falasCarga: { [string]: () -> Fala } = {
 	Disponivel = function()
 		if (tonumber(jogador:GetAttribute("Nivel")) or 1) < CARGA.nivel then
-			return {
-				texto = string.format("Tenho serviço mais pesado, mas ainda não é para você. Treine na costa e volte no nível %d.", CARGA.nivel),
-				opcoes = { ate },
-			}
+			return falarDoPedido(string.format("Tenho serviço mais pesado, mas só no nível %d.", CARGA.nivel))
 		end
 		return {
 			texto = "Agora sim, tem braço para isto. Os bandidos levaram um caixote da vila para o acampamento deles, além das ruínas.",
@@ -1212470,10 +1212553,7 @@ local falasCarga: { [string]: () -> Fala } = {
 local falasChefe: { [string]: () -> Fala } = {
 	Disponivel = function()
 		if (tonumber(jogador:GetAttribute("Nivel")) or 1) < CHEFE.nivel then
-			return {
-				texto = string.format("Esses bandidos têm um chefe, e ele é outra história. Fique mais forte e volte no nível %d.", CHEFE.nivel),
-				opcoes = { ate },
-			}
+			return falarDoPedido(string.format("O chefe deles é outra história. Volte no nível %d.", CHEFE.nivel))
 		end
 		return {
 			texto = "Está na hora de cortar o mal pela raiz. O chefe deles fez de uma ruína a sua arena, a oeste do acampamento.",
@@ -1212504,7 +1212584,7 @@ local falasChefe: { [string]: () -> Fala } = {
 		}
 	end,
 	Concluida = function()
-		return { texto = "A trilha anda calma, mas bandido é como maré: sempre volta. E sempre tem um novo chefe naquele trono.", opcoes = { ate } }
+		return falarDoPedido("Bandido é como maré: sempre volta.")
 	end,
 }
 -- Quem não dá missão só conversa. O nome vem do atributo Quem, no prompt.
@@ -1212979,6 +1213059,7 @@ local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
+local Objetivo = require(script.Parent:WaitForChild("Objetivo"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
@@ -1212997,7 +1213078,7 @@ tela.Enabled = false
 
 local base = quadro(tela, "Base", cores.couro)
 base.BackgroundTransparency, base.AnchorPoint = 1, Vector2.new(0.5, 0)
-base.Position, base.Size = UDim2.fromScale(0.5, 0.03), px(680, 350)
+base.Position, base.Size = UDim2.fromScale(0.5, 0.03), px(760, 410)
 local escala = Instance.new("UIScale")
 escala.Parent = base
 
@@ -1213046,8 +1213127,10 @@ end
 local numero = texto("Numero", 54, 92, 90, Enum.Font.GrenzeGotisch, CLARO)
 local chamada = texto("Chamada", 184, 62, 62, Enum.Font.GrenzeGotisch, OURO)
 local pontos = texto("Pontos", 246, 36, 29, Enum.Font.Merriweather, CLARO)
+local extra = texto("Extra", 280, 30, 21, Enum.Font.Merriweather, CLARO)
+local classe = texto("Classe", 308, 36, 30, Enum.Font.GrenzeGotisch, rgb(255, 170, 84))
 local gastar = Pecas.botaoVinho(base, "Gastar", "Usar pontos")
-gastar.AnchorPoint, gastar.Position, gastar.Size, gastar.ZIndex = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 292), px(240, 48), 3
+gastar.AnchorPoint, gastar.Position, gastar.Size, gastar.ZIndex = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 352), px(240, 48), 3
 gastar.TextSize = 27
 -- Reflexo que passa pelas letras.
 local reflexo = Instance.new("UIGradient")
@@ -1213116,10 +1213199,28 @@ local function festejar(antes: number, agora: number)
 	vez += 1
 	local minha = vez
 	local ganhos = agora - antes
-	local atributos, habilidades = ganhos * Catalogo.porNivel.atributos, ganhos * Catalogo.porNivel.habilidades
+	local atributos, habilidades = Catalogo.pontosAte(agora)
+	local atributosAntes, habilidadesAntes = Catalogo.pontosAte(antes)
+	atributos, habilidades = atributos - atributosAntes, habilidades - habilidadesAntes
 	numero.Text = tostring(antes)
 	chamada.Text = if ganhos > 1 then string.format("Você subiu %d níveis!", ganhos) else "Você subiu de nível!"
-	pontos.Text = string.format("+%d de atributo   ·   +%d de habilidade", atributos, habilidades)
+	local partes = {}
+	if atributos > 0 then table.insert(partes, string.format("+%d de atributo", atributos)) end
+	if habilidades > 0 then table.insert(partes, string.format("+%d de habilidade", habilidades)) end
+	pontos.Text = table.concat(partes, "   ·   ")
+	-- O prêmio deste nível, ou o que vem a seguir, e o caminho até a próxima evolução.
+	local ganho: string? = nil
+	for n = antes + 1, agora do
+		local premio = Catalogo.premioDoNivel(n)
+		if premio then ganho = string.format("Prêmio do nível %d: %s", n, Catalogo.textoDoPremio(premio, jogador:GetAttribute("Classe"))) end
+	end
+	local evolucao = Objetivo.evolucao()
+	local alvo, dela = Catalogo.proximoPremio(agora)
+	extra.Text = ganho or if evolucao and alvo >= evolucao.alvo then "" else string.format("No nível %d: %s", alvo, Catalogo.textoDoPremio(dela, jogador:GetAttribute("Classe")))
+	extra.TextColor3 = if ganho then rgb(150, 236, 190) else CLARO
+	local falta = if evolucao then evolucao.alvo - agora else 0
+	classe.Text = if not evolucao then "" elseif falta <= 0 then string.format("A prova de %s está aberta!", evolucao.nome)
+		else string.format("%s %d %s para virar %s", if falta == 1 then "Falta" else "Faltam", falta, if falta == 1 then "nível" else "níveis", evolucao.nome)
 	local teclado = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	gastar.Text = if teclado then Pecas.comTecla("Usar pontos", "T", 15) else "Usar pontos"
 	ajustar()
@@ -1213679,7 +1213780,8 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	MesmaClasse = function() return "Este já é o seu caminho", "Escolha outro pedestal para mudar de classe." end,
 	FaltaNivel = function(n)
 		local grau = (tonumber(jogador:GetAttribute("Grau")) or 1) + 1
-		return "Ainda não", string.format("A prova de %s abre no nível %d.", Catalogo.nomeDoGrau(jogador:GetAttribute("Classe"), grau), n)
+		local classe = Catalogo.classe(jogador:GetAttribute("Classe"))
+		return "Ainda não", string.format("%s: nível %d. Traz %s.", Catalogo.nomeDoGrau(classe.id, grau), n, Catalogo.premioDoGrau(classe, grau)[1])
 	end,
 	ProvaDescanso = function(s) return "Recupere o fôlego", "A prova abre de novo em " .. quanto(s) .. "." end,
 	ArmaDaProva = function() return "Arma errada", "Esta prova pede a arma da sua classe." end,
@@ -1213838,7 +1213940,7 @@ function ACOES.PassoDaProva(ponto, _, dados)
 	local ultima = dados.onda ~= nil and dados.ondas > 1 and dados.onda == dados.ondas
 	Efeitos.som("Alerta", onde, if ultima then 0.6 else 0.8)
 	Efeitos.tremer(if ultima then 0.5 else 0.25)
-	if ultima then recado("Última onda!", if dados.fonte then "A fonte ainda precisa de você." elseif dados.grau == 2 then "Falta só mais um guardião." else "O guardião ancião despertou.")
+	if ultima then recado("Última onda!", if dados.fonte then "A fonte ainda precisa de você." else "Os guardiões mais antigos despertaram.")
 	elseif (dados.onda or 1) == 1 then recado("A prova começou!", CHAMADAS[dados.tipo or ""] or "As estátuas do santuário acordaram.")
 	else recado("Onda " .. dados.onda, "Mais guardiões se levantam.") end
 end
@@ -1217926,6 +1218028,7 @@ local voltar = Pecas.botaoMadeira(folha, "Voltar", "Agora não")
 
 local escolha: string? = nil
 local enviar: ((string) -> ())? = nil
+local daProva = false -- os textos da prova são mais longos que os da troca
 local ligacoes: { RBXScriptConnection } = {}
 
 local function arrumar()
@@ -1217937,7 +1218040,7 @@ local function arrumar()
 	local y = if baixo then 10 else 20
 	titulo.TextSize, titulo.Position, titulo.Size = if baixo then 30 else 40, px(16, y), UDim2.new(1, -32, 0, if baixo then 34 else 46)
 	y += if baixo then 38 else 56
-	for n, altura in { 1, if estreito then 3 else 2, 2 } do
+	for n, altura in if daProva then { if estreito then 3 else 2, if estreito then 4 else 3, 2 } else { 1, if estreito then 3 else 2, 2 } do
 		local linha = linhas[n]
 		linha.TextSize, linha.Position, linha.Size = letra, px(18, y), UDim2.new(1, -36, 0, altura * (letra + 3))
 		y += altura * (letra + 3) + (if baixo then 4 else 10)
@@ -1217967,22 +1218070,21 @@ function Janela.abrir(id: string, ponto: BasePart, confirmar: (string) -> (), gr
 	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
 	if escolha or not classe or not corpo or corpo.Health <= 0 or not raiz or not raiz:IsA("BasePart") or playerGui:GetAttribute(OCUPADA)
 		or playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("EvolucaoAberta") or playerGui:GetAttribute("AparenciaAberta") then return end
-	escolha, enviar = id, confirmar
+	escolha, enviar, daProva = id, confirmar, grau ~= nil
 	titulo.Text = "Virar " .. string.lower(classe.nome) .. "?"
 	linhas[1].Text = classe.vantagem
 	linhas[2].Text = string.format("<b>%s:</b> %s", classe.golpe.nome, classe.golpe.texto)
 	linhas[3].Text = "Nível, pontos, habilidades e itens continuam seus."
 	if grau then
-		local regra, antes = Catalogo.graus[grau], Catalogo.graus[grau - 1]
+		local regra = Catalogo.graus[grau]
 		local prova = Catalogo.provaDoGrau(id, grau)
 		titulo.Text = "Prova: " .. Catalogo.nomeDoGrau(id, grau)
 		linhas[1].Text = if prova.tipo == "Fonte" then string.format("Defenda a fonte e vença %d ondas em %d segundos. Ferido, o guardião larga a fonte e vem atrás de você.", #prova.ondas, prova.tempo)
 			elseif prova.tipo == "Alvos" then string.format("Acerte %d alvos em %d segundos. Cada um some depois de %d segundos.", prova.total, prova.tempo, prova.dura)
 			elseif prova.tipo == "Tochas" then string.format("Acenda %d tochas com magia e mantenha todas acesas ao mesmo tempo. Você tem %d segundos.", prova.total, prova.tempo)
-			elseif grau == 2 then string.format("Vença %d guardiões rachados, um de cada vez, em %d segundos.", #prova.ondas, prova.tempo)
 			else string.format("Vença %d ondas de guardiões em %d segundos.", #prova.ondas, prova.tempo)
-		linhas[2].Text = string.format("<b>Prêmio:</b> golpe especial %d%% mais forte, %s, %s e %d moedas.",
-			math.round((regra.golpe / antes.golpe - 1) * 100), Catalogo.vantagem(classe, grau), regra.visual, regra.moedas)
+		linhas[2].Text = string.format("<b>Prêmio:</b> %s, %s e %d moedas.",
+			table.concat(Catalogo.premioDoGrau(classe, grau), ", "), regra.visual, regra.moedas)
 		linhas[3].Text = "Cair ou sair do santuário encerra a prova. Tentar de novo é de graça."
 	end
 	local function contar()
@@ -1218073,14 +1218175,16 @@ local DEITADO: { [string]: Lugar } = {
 	Defender = { x = -162, y = 8, lado = 58 },
 	Especial = { x = -147, y = -63, lado = 62 },
 	Rolar = { x = -222, y = -30, lado = 58 },
+	Segundo = { x = -213, y = -97, lado = 58 },
 }
 -- Em pé falta largura: o rolamento sobe e deixa o direcional livre.
 local EM_PE: { [string]: Lugar } = table.clone(DEITADO)
 EM_PE.Rolar = { x = 4, y = -142, lado = 58 }
+EM_PE.Segundo = { x = -110, y = -136, lado = 58 }
 
 local ICONE: { [string]: string } = {
 	Defender = "escudo", Esquivar = "esquiva", Atacar = "espada", Pesado = "pesado", Rolar = "rolar",
-	guerreiro = "investida", arqueiro = "chuva", mago = "fogo", Arco = "arco", Cajado = "cajado",
+	guerreiro = "investida", arqueiro = "chuva", mago = "fogo", guerreiro2 = "terra", arqueiro2 = "perfurar", mago2 = "raios", Arco = "arco", Cajado = "cajado",
 }
 
 local function pulo(): GuiObject?
@@ -1218154,7 +1218258,7 @@ end
 
 -- Fileira no centro de baixo, para o computador e o controle. O golpe especial é maior.
 function Toque.desarrumar(acoes: Frame, botoes: { TextButton }, tela: Vector2)
-	local escala = math.clamp(math.min((tela.X - 24) / 352, tela.Y / 560), 0.62, 1)
+	local escala = math.clamp(math.min((tela.X - 24) / 410, tela.Y / 560), 0.62, 1)
 	local comum, maior, vao = 48 * escala, 62 * escala, 10 * escala
 	acoes.AnchorPoint = Vector2.new(0.5, 1)
 	acoes.Size = px(comum * (#botoes - 1) + maior + vao * (#botoes - 1), maior)
@@ -1218512,6 +1218616,9 @@ local DESENHOS: { [string]: string } = {
 	fogo = "~12.5,2 14.5,6.5 18.5,11 18,17.5 12,21.8 6,17.5 5.5,12.5 8,9|~8,9 9.3,11.3 11.5,7.5 12.5,2|~12,13 14.6,16.4 12,19 9.4,16.4 12,13",
 	investida = "~15,4 18,5.6 21.5,6.3|21.5,6.3 21,12|~21,12 19,16.5 15,20 11,16.5 9,12|9,12 8.5,6.3|~8.5,6.3 12,5.6 15,4|1.5,7.5 5.5,7.5|2.5,12 6,12|4,16.5 8,16.5",
 	chuva = "5,2 5,13|2.5,10.5 5,13.5 7.5,10.5|12,6 12,21|9.5,18.3 12,21.3 14.5,18.3|19,2 19,13|16.5,10.5 19,13.5 21.5,10.5",
+	terra = "12,2 12,11|8.5,7.5 12,11.5 15.5,7.5|2,14 7,13 10,15.5 14,13 17,15.5 22,14|10,15.5 8,21|14,13 15.5,21|4,18 6,20|20,18 18.5,20",
+	perfurar = "2,22 21,3|14.5,3 21,3 21,9.5|o8,16,3.4,0,360|o14.5,9.5,2.6,0,360",
+	raios = "13,2 6,12 11,12 8,20|19,6 15,12 18.5,12 16,18|3.5,15 2.5,19",
 	bolsa = "~5.5,9 3.6,14 4,20|4,20 20,20|~20,20 20.4,14 18.5,9|18.5,9 5.5,9|o12,9,4,180,360|9.5,13.5 14.5,13.5|12,13.5 12,16",
 	arvore = "o12,5,2.6,0,360|o5,18.5,2.6,0,360|o19,18.5,2.6,0,360|12,7.6 12,12|5,15.9 5,12 19,12 19,15.9",
 	bandeira = "6,22 6,3|~6,3 11,2.4 14,5 19,4|19,4 19,13|~19,13 14,14 11,11.4 6,12",
@@ -1218754,16 +1218861,26 @@ local LUGARES: { [string]: { nome: string, caminho: { string }, posicao: Vector3
 	campo = { nome = "Guardas do acampamento", caminho = { "Terras do Estuário", "Acampamento dos saqueadores", "Ponto do saqueador" }, posicao = Vector3.new(42, 68, -311) },
 	carga = { nome = "Carga da vila", caminho = { "Acampamento dos bandidos", "Carga da vila", "Colisor" }, posicao = Vector3.new(9.5, 66, -309) },
 	chefe = { nome = "Chefe dos bandidos", caminho = { "Arena do chefe", "Ponto do chefe" }, posicao = Vector3.new(-113, 66, -327) },
+	lobo = { nome = "Lobos", caminho = { "Bichos da mata", "Ponto do lobo" }, posicao = Vector3.new(-112, 30, 2) },
+	slime = { nome = "Slimes", caminho = { "Bichos da mata", "Ponto do slime" }, posicao = Vector3.new(-118, 23, 45) },
+	arqueiro = { nome = "Arqueiro do posto", caminho = { "Posto do leste", "Ponto do arqueiro" }, posicao = Vector3.new(241, 38, -76) },
+	peixe = { nome = "Varas de pesca", caminho = { "Quebra-mar", "Vara 2", "Ponto" }, posicao = Vector3.new(151, 6, 463) },
+	bigorna = { nome = "Bigorna do ferreiro", caminho = { "Forja da Enseada", "Pontos de uso", "Bigorna" }, posicao = Vector3.new(-63, 22, 195) },
 	prova = { nome = "Santuário", caminho = { "Santuário da Vigília" }, posicao = Vector3.new(-299, 62, -155) },
 	bau = { nome = "Baú do chefe", caminho = { "Arena do chefe", "Baú do chefe", "Colisor" }, posicao = Vector3.new(-107, 64, -341) },
 }
 -- Nome do lugar em que nascem os inimigos de cada destino.
-local MORADA: { [string]: string } = { costa = "Costa do Saqueador", campo = "Acampamento dos saqueadores", chefe = "Arena do chefe" }
+local MORADA: { [string]: string } = { costa = "Costa do Saqueador", campo = "Acampamento dos saqueadores", chefe = "Arena do chefe", lobo = "Bichos da mata", slime = "Bichos da mata", arqueiro = "Posto do leste" }
+-- Onde vários tipos dividem o lugar, só o tipo pedido conta.
+local SO_ESTE: { [string]: string } = { lobo = "lobo", slime = "slime", arqueiro = "Arqueiro" }
+local DO_PEDIDO: { [string]: string } = { bandido = "costa", guarda = "campo", especial = "costa" }
 
 local function qualLugar(): string
 	local baus = jogador:GetAttribute("BausDoChefe")
 	if typeof(baus) == "number" and baus > 0 then return "bau" end
 	if Objetivo.prova() then return "prova" end
+	local pedido = Objetivo.pedido()
+	if pedido then return DO_PEDIDO[pedido.id] or pedido.id end
 	local nivel = jogador:GetAttribute("Nivel") or 1
 	local ronda, carga, chefe = jogador:GetAttribute("MissaoVigilia"), jogador:GetAttribute("MissaoCarga"), jogador:GetAttribute("MissaoChefe")
 	if ronda ~= "Concluida" then return if ronda == "EmCurso" then "costa" else "vigia" end
@@ -1218777,12 +1218894,13 @@ local function qualLugar(): string
 	return if chefe ~= "ParaEntregar" and nivel < Catalogo.missoes.chefe.nivel then "campo" else "vigia"
 end
 
-local function inimigosDe(morada: string): { BasePart }
+local function inimigosDe(morada: string, so: string?): { BasePart }
 	local lista: { BasePart } = {}
 	for _, modelo in CollectionService:GetTagged("InimigoVigilia") do
 		local casa = modelo.Parent
 		local corpo, vida = modelo:FindFirstChild("HumanoidRootPart"), modelo:FindFirstChildOfClass("Humanoid")
-		if casa and casa.Name == morada and corpo and corpo:IsA("BasePart") and vida and vida.Health > 0 then table.insert(lista, corpo) end
+		if casa and casa.Name == morada and corpo and corpo:IsA("BasePart") and vida and vida.Health > 0
+			and (not so or modelo.Name == so or modelo:GetAttribute("Bicho") == so) then table.insert(lista, corpo) end
 	end
 	return lista
 end
@@ -1218794,7 +1218912,7 @@ local function destino(de: Vector3): Destino
 	local morada = MORADA[id]
 	if morada then
 		local melhor: BasePart?, menor = nil, math.huge
-		for _, corpo in inimigosDe(morada) do
+		for _, corpo in inimigosDe(morada, SO_ESTE[id]) do
 			-- Quem já era o alvo leva vantagem, para a seta não ficar trocando.
 			local d = (corpo.Position - de).Magnitude - (if corpo == ultimoAlvo then 12 else 0)
 			if d < menor then melhor, menor = corpo, d end
@@ -1219274,11 +1219392,20 @@ function Objetivo.ler(): Ficha
 		f.depois = "Libera a missão: " .. ficha.titulo
 		f.medida = if meta > 0 then math.clamp(xp / meta, 0, 1) else nil
 	end
+	local pedido = Objetivo.pedido()
+	if pedido then
+		local resta = Catalogo.regraDosPedidos.bonus - numero("PedidosCumpridos", 0) % Catalogo.regraDosPedidos.bonus
+		f.titulo, f.texto, f.medida = pedido.titulo, pedido.texto, nil
+		f.emCurso, f.alvo, f.vencidos = true, pedido.alvo, numero("PedidoFeitos", 0)
+		f.depois = string.format("Prêmio: %d XP e %d moedas\n%s", numero("PedidoXP", 0), numero("PedidoMoedas", 0),
+			if resta == 1 then "Este vale também uma arma rara!" else string.format("Arma rara em %d pedidos", resta))
+	end
 	local grau = Objetivo.prova()
 	if grau then
 		f.titulo = "Prova: " .. Catalogo.nomeDoGrau(jogador:GetAttribute("Classe"), grau)
 		f.texto = "Vá ao santuário e use o pedestal da sua classe."
-		f.depois, f.medida = "Golpe especial mais forte e " .. Catalogo.graus[grau].visual, nil
+		f.depois, f.medida = "Prêmio: " .. Catalogo.premioDoGrau(Catalogo.classe(jogador:GetAttribute("Classe")), grau)[1], nil
+		f.emCurso = false
 	end
 	-- Um baú esperando vem antes de tudo, mas as marcas da missão continuam.
 	if numero("BausDoChefe", 0) > 0 then
@@ -1219287,10 +1219414,35 @@ function Objetivo.ler(): Ficha
 	return f
 end
 
+-- O caminho até a próxima evolução da classe, para a barra que fica sempre no painel.
+export type Caminho = { nome: string, nivel: number, alvo: number, medida: number, pronta: boolean }
+function Objetivo.evolucao(): Caminho?
+	local meta, grau = numero("XPDaProva", 0), numero("Grau", 1) + 1
+	if meta <= 0 or not jogador:GetAttribute("Classe") then return nil end
+	local antes = numero("XPDoGrauAtual", 0)
+	return {
+		nome = Catalogo.nomeDoGrau(jogador:GetAttribute("Classe"), grau), nivel = numero("Nivel", 1), alvo = Catalogo.graus[grau].nivel,
+		medida = math.clamp((numero("XP", 0) - antes) / math.max(1, meta - antes), 0, 1), pronta = numero("XP", 0) >= meta,
+	}
+end
+
+-- O pedido do vigia vale quando não há missão em curso nem prova aberta.
+function Objetivo.pedido(): any
+	if Objetivo.prova() or jogador:GetAttribute("MissaoVigilia") ~= "Concluida" then return nil end
+	for nome, regra in { MissaoCarga = CARGA, MissaoChefe = CHEFE } :: { [string]: any } do
+		local fase = jogador:GetAttribute(nome)
+		if fase == "EmCurso" or fase == "ParaRecolher" or fase == "ParaEntregar" then return nil end
+		-- Serviço novo esperando: o vigia vem antes.
+		if fase == "Disponivel" and numero("Nivel", 1) >= regra.nivel and (nome == "MissaoCarga" or jogador:GetAttribute("MissaoCarga") == "Concluida") then return nil end
+	end
+	return Catalogo.pedido(jogador:GetAttribute("Pedido"))
+end
+
 -- Tudo o que pode mudar a resposta.
 Objetivo.atributos = {
 	"XP", "Nivel", "XPDoServico", "FaltaEpico", "MissaoVigilia", "BandidosVencidos", "MissaoCarga", "GuardasVencidos",
-	"MissaoChefe", "BausDoChefe", "XPDaProva", "Grau",
+	"MissaoChefe", "BausDoChefe", "XPDaProva", "Grau", "XPDoGrauAtual", "Classe",
+	"Pedido", "PedidoFeitos", "PedidosCumpridos", "PedidoXP",
 }
 
 return Objetivo
@@ -1219613,13 +1219765,20 @@ for _, classe in Catalogo.classes do
 		if agora > antes then
 			local regra = Catalogo.graus[agora]
 			juntar({
-				chamada = "NOVO GRAU", titulo = Catalogo.nomeDoGrau(classe.id, agora), xp = 0, moedas = regra.moedas, grande = true,
-				recado = string.format("%s mais forte. Agora: %s.", classe.golpe.nome, Catalogo.vantagem(classe, agora)),
+				chamada = "EVOLUÇÃO DE CLASSE", titulo = Catalogo.nomeDoGrau(classe.id, agora), xp = 0, moedas = regra.moedas, grande = true,
+				recado = "Agora: " .. table.concat(Catalogo.premioDoGrau(classe, agora), "  ·  "),
 			})
 		end
 		antes = agora
 	end)
 end
+-- Pedido do vigia pago na hora. O próximo já aparece no recado.
+(ReplicatedStorage.Vigilia:WaitForChild("PedidoPago") :: RemoteEvent).OnClientEvent:Connect(function(pago: any)
+	juntar({
+		chamada = "PEDIDO CUMPRIDO", titulo = pago.titulo, xp = pago.xp, moedas = pago.moedas, grande = pago.arma ~= nil,
+		recado = if pago.arma then "Bônus: " .. Catalogo.itens[pago.arma].nome .. " na sua bolsa!" else nil,
+	})
+end)
 local baus = tonumber(jogador:GetAttribute("BausDoChefe")) or 0
 jogador:GetAttributeChangedSignal("BausDoChefe"):Connect(function()
 	local agora = tonumber(jogador:GetAttribute("BausDoChefe")) or 0
@@ -1219646,6 +1219805,91 @@ end)
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">19a890e43cc05c470b49a14f0000eb7e</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBXA640CF8E9F484DD79428E5D46440B5FA">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- Efeitos do segundo golpe de cada classe: chão rachado, flecha de luz e raios em cadeia. Só apresentação.
+local Debris = game:GetService("Debris")
+local TweenService = game:GetService("TweenService")
+local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
+local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
+
+local Segundo = {}
+local LONGE = 160
+export type Dados = { grau: number, raio: number?, de: Vector3?, ate: Vector3?, pontos: { Vector3 }?, passo: number? }
+
+-- Risco de luz que afina até sumir.
+local function risco(de: Vector3, ate: Vector3, cor: Color3, grossura: number, vida: number)
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+	p.Material, p.Color, p.Transparency = Enum.Material.Neon, cor, 0.15
+	p.Shape, p.Size = Enum.PartType.Cylinder, Vector3.new((ate - de).Magnitude, grossura, grossura)
+	p.CFrame = CFrame.lookAt(de:Lerp(ate, 0.5), ate) * CFrame.Angles(0, math.rad(90), 0)
+	p.Parent = workspace.CurrentCamera
+	TweenService:Create(p, TweenInfo.new(vida, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(p.Size.X, 0.05, 0.05), Transparency = 1 }):Play()
+	Debris:AddItem(p, vida + 0.1)
+end
+
+function Segundo.mostrar(modelo: Model, classe: string, dados: Dados)
+	local raiz, camera = modelo:FindFirstChild("HumanoidRootPart"), workspace.CurrentCamera
+	local tom = Brilhos.graus[dados.grau]
+	if not raiz or not raiz:IsA("BasePart") or not camera or not tom or (camera.CFrame.Position - raiz.Position).Magnitude > LONGE then return end
+	local pes = raiz.Position - Vector3.new(0, 2.7, 0)
+	if classe == "guerreiro" then
+		Efeitos.quebrarChao(raiz.Position, raiz.CFrame.LookVector)
+		Brilhos.aneis(pes, tom, (dados.raio or 10) * 2, 3)
+		Brilhos.centelhas(pes, tom, 50 + dados.grau * 12, 1.3)
+		Brilhos.lampada(raiz.Position, tom.cor, 28, 2.6, 0.7)
+		if dados.grau >= 4 then Brilhos.coluna(pes, tom, 18, 5, 1) end
+	elseif classe == "arqueiro" and dados.de and dados.ate then
+		local de, ate = dados.de, dados.ate
+		risco(de, ate, tom.claro, 0.35, 0.45)
+		risco(de, ate, tom.cor, 1.1, 0.3)
+		for n = 1, 4 do
+			local onde = de:Lerp(ate, n / 4)
+			task.delay(n * 0.03, function()
+				Brilhos.centelhas(onde, tom, 12 + dados.grau * 3, 0.7)
+				Brilhos.halo(onde, tom, 3, 0.35)
+			end)
+		end
+		Brilhos.lampada(de, tom.cor, 20, 2, 0.4)
+		Efeitos.som("Flecha", de, 0.7, 1.2)
+		Efeitos.som("CortePesado", de, 1.4)
+		Efeitos.som("Cravar", ate, 0.8)
+		Efeitos.tremer(0.3)
+	elseif dados.pontos then
+		local antes = dados.de or raiz.Position
+		for n, onde in dados.pontos do
+			local de = antes
+			task.delay((n - 1) * (dados.passo or 0.1), function()
+				Brilhos.relampago(de, onde, tom, 0.16, 2)
+				Brilhos.relampago(onde + Vector3.new(0, 30, 0), onde, tom, 0.2, 2)
+				Brilhos.centelhas(onde, tom, 26 + dados.grau * 6, 1)
+				Brilhos.aneis(onde - Vector3.new(0, 2.5, 0), tom, 7, 1)
+				Brilhos.lampada(onde, tom.cor, 22, 2.6, 0.4)
+				Efeitos.som("Raio", onde, 0.95 + n * 0.1, 0.9)
+				Efeitos.tremer(0.25)
+			end)
+			antes = onde
+		end
+	end
+end
+
+return Segundo
+]]></ProtectedString>
+					<string name="ScriptGuid">{203169D7-D92A-4C70-ACE4-C0883F74A905}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">SegundoGolpe</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000386b0</UniqueId>
 				</Properties>
 			</Item>
 		</Item>
@@ -1220259,7 +1220503,34 @@ end)
 				<Content name="LinkedSource"><null></null></Content>
 				<ProtectedString name="Source"><![CDATA[-- Configuração experimental V0.2. O servidor mantém sua própria cópia.
 local C = {
-	porNivel = { atributos = 3, habilidades = 1 },
+	-- Pontos de cada nível até "rapido". Dali em diante os níveis se alternam: um dá atributo, o outro habilidade.
+	porNivel = { atributos = 3, habilidades = 1, rapido = 30 },
+	-- Prêmio extra de alguns níveis, pago uma vez. "arma" entrega a peça rara da classe.
+	premios = {
+		[5] = { moedas = 60 },
+		[10] = { moedas = 80, giros = 1 },
+		[15] = { moedas = 100, arma = true },
+		[20] = { moedas = 150, giros = 1 },
+		[25] = { moedas = 200, redefinicoes = 1 },
+	},
+	armasRaras = { Espada = "espada_saque", Arco = "arco_saque", Cajado = "cajado_saque" },
+	-- Pedidos do vigia: um atrás do outro, sempre diferente do anterior. "valor" pesa o prêmio, que cresce com o nível.
+	-- "espera" nomeia o descanso do lugar: enquanto ele corre, o pedido não sai.
+	pedidos = {
+		{ id = "bandido", titulo = "Estrada limpa", texto = "Vença bandidos na costa.", alvo = 4, nivel = 1, valor = 1 },
+		{ id = "slime", titulo = "Gosma na trilha", texto = "Vença slimes na mata.", alvo = 3, nivel = 1, valor = 0.9 },
+		{ id = "lobo", titulo = "Uivos na mata", texto = "Vença lobos na mata.", alvo = 3, nivel = 2, valor = 1 },
+		{ id = "especial", titulo = "Mostre sua arte", texto = "Derrube inimigos com golpes especiais.", alvo = 3, nivel = 2, valor = 1.1 },
+		{ id = "peixe", titulo = "Panela vazia", texto = "Pesque no quebra-mar, perto do cais.", alvo = 2, nivel = 1, valor = 0.8, espera = "Pescar" },
+		{ id = "bigorna", titulo = "Braço emprestado", texto = "Ajude o ferreiro na bigorna.", alvo = 1, nivel = 1, valor = 0.6, espera = "Bigorna" },
+		{ id = "guarda", titulo = "Guarda baixa", texto = "Vença guardas no acampamento ou no posto.", alvo = 3, nivel = 5, valor = 1.3 },
+		{ id = "arqueiro", titulo = "Flechas caladas", texto = "Vença o arqueiro do posto do leste.", alvo = 1, nivel = 6, valor = 1.1 },
+		{ id = "chefe", titulo = "Trono vazio", texto = "Vença o chefe na arena.", alvo = 1, nivel = 10, valor = 1.6 },
+	},
+	-- A cada "bonus" pedidos cumpridos, vem junto uma arma rara. "troca": segundos entre uma troca de pedido e outra.
+	regraDosPedidos = { bonus = 5, troca = 30 },
+	-- De vez em quando nasce um inimigo temido: maior, mais forte e com prêmio muito melhor.
+	temido = { chance = 0.08, vida = 3, forca = 1.35, xp = 4, moedas = 5, escala = 1.16, tipos = { bandido = true, guarda = true, arqueiro = true, lobo = true, slime = true } },
 	-- Cada tipo de inimigo. A força multiplica o dano dos golpes. O XP vale depois da primeira missão.
 	-- Retorno: segundos até outro ocupar o lugar. Moedas: menor e maior valor de cada vitória.
 	inimigos = {
@@ -1220273,11 +1220544,11 @@ local C = {
 		slime = { nome = "Slime", nivel = 1, vida = 22, forca = 1, xp = 6, moedas = { 1, 1 }, retorno = 45, passeio = 4, bicho = { corrida = 10 } },
 		lobo = { nome = "Lobo", nivel = 2, vida = 34, forca = 1, xp = 12, moedas = { 1, 2 }, retorno = 60, passeio = 6, bicho = { corrida = 18 } },
 		-- Só nas provas do santuário. Valem o grau, e não XP nem moedas.
-		guardiao_menor = { nome = "Guardião rachado", nivel = 5, vida = 34, forca = 0.65, xp = 0, retorno = 0, escala = 0.9 },
-		guardiao = { nome = "Guardião de pedra", nivel = 10, vida = 75, forca = 1.4, xp = 0, retorno = 0 },
-		guardiao_forte = { nome = "Guardião de pedra", nivel = 20, vida = 150, forca = 1.7, xp = 0, retorno = 0 },
-		guardiao_anciao = { nome = "Guardião ancião", nivel = 12, vida = 190, forca = 1.6, xp = 0, retorno = 0, escala = 1.3 },
-		guardiao_mestre = { nome = "Guardião ancião", nivel = 22, vida = 420, forca = 2.3, xp = 0, retorno = 0, escala = 1.45 },
+		-- As dos níveis 100 em diante são estimativa: serão acertadas quando as outras ilhas existirem.
+		guardiao = { nome = "Guardião de pedra", nivel = 30, vida = 130, forca = 2, xp = 0, retorno = 0 },
+		guardiao_forte = { nome = "Guardião de pedra", nivel = 100, vida = 420, forca = 3.2, xp = 0, retorno = 0 },
+		guardiao_anciao = { nome = "Guardião ancião", nivel = 110, vida = 1300, forca = 3.4, xp = 0, retorno = 0, escala = 1.3 },
+		guardiao_mestre = { nome = "Guardião mestre", nivel = 350, vida = 4200, forca = 5, xp = 0, retorno = 0, escala = 1.45 },
 		-- Dono de casa, só contra quem ele flagrou. Não morre, não dá XP e não larga nada.
 		morador = { nome = "Dono da casa", nivel = 2, vida = 40, forca = 0.8, xp = 0, retorno = 0 },
 	},
@@ -1220360,7 +1220631,7 @@ local C = {
 	corrida = { base = 20, teto = 24 },
 	atributos = {
 		{ "Vitalidade", "+8 de vida máxima", "Vida", 8 },
-		{ "Força", "+5% de dano", "DanoExtra", 5 },
+		{ "Força", "+5% de dano", "DanoExtra", 5, 40 },
 		{ "Defesa", "−1 de dano recebido", "Armadura", 1, 11 },
 		{ "Destreza", "+2% de crítico", "CriticoExtra", 2, 36 },
 		{ "Resistência", "+5 de fôlego máximo", "FolegoExtra", 5 },
@@ -1220600,6 +1220871,11 @@ C.classes = {
 			falta = "A investida pede uma arma de perto",
 			espera = 12, folego = 20, forca = 2.4, avanco = { 11, 7, 4 }, raio = 7.5, queda = 1.9,
 		},
+		segundo = {
+			nome = "Quebra-Terra", curto = "Terra", texto = "Racha o chão e derruba todos em volta.",
+			falta = "O Quebra-Terra pede uma arma de perto",
+			espera = 20, folego = 25, forca = 2.8, raio = 10, queda = 2.2,
+		},
 	},
 	{
 		id = "arqueiro", nome = "Arqueiro", arma = "Arco", bonus = { ArcoExtra = 5 }, vantagem = "+5% de dano com arco",
@@ -1220607,6 +1220883,11 @@ C.classes = {
 			nome = "Chuva de flechas", curto = "Chuva", texto = "Cobre uma área de flechas por quase dois segundos.",
 			falta = "A chuva de flechas pede um arco",
 			espera = 14, folego = 20, forca = 0.6, raio = 8, demora = 0.8, ondas = 5, intervalo = 0.35,
+		},
+		segundo = {
+			nome = "Flecha Perfurante", curto = "Perfurar", texto = "Uma flecha só, que atravessa todos no caminho.",
+			falta = "A Flecha Perfurante pede um arco",
+			espera = 18, folego = 25, forca = 3.6, alcance = 40, largura = 2.6,
 		},
 	},
 	{
@@ -1220616,6 +1220897,11 @@ C.classes = {
 			falta = "A bola de fogo pede um cajado",
 			espera = 12, folego = 20, forca = 2.6, raio = 7.5,
 		},
+		segundo = {
+			nome = "Raios em Cadeia", curto = "Raios", texto = "Um raio que salta de inimigo em inimigo.",
+			falta = "Os Raios em Cadeia pedem um cajado",
+			espera = 20, folego = 25, forca = 2.4, saltos = 4, salto = 32,
+		},
 	},
 }
 local classePorId = {}
@@ -1220623,21 +1220909,15 @@ for _, c in C.classes do classePorId[c.id] = c end
 function C.classe(id)
 	return if typeof(id) == "string" then classePorId[id] else nil
 end
--- Graus de cada classe. "golpe" multiplica o dano do golpe especial; "raio", a área dele; "vantagem", o bônus da classe.
+-- Evoluções de cada classe. São raras: a primeira cabe nesta ilha e as outras esperam as próximas.
+-- "dano" soma por cento a todo golpe; "golpe" multiplica os golpes da classe; "raio", a área; "vantagem", o bônus da classe.
 -- Para subir é preciso o nível e vencer a prova no pedestal da classe, dentro do "tempo". "moedas" paga uma vez por classe.
 -- "tipo" muda a prova: nada são ondas de guardiões; Fonte, ondas que atacam a fonte; Alvos e Tochas pedem pontaria.
+C.grauDoSegundo = 2 -- evolução que ensina o segundo golpe
 C.graus = {
-	{ nivel = 1, golpe = 1, raio = 1, vantagem = 1 },
+	{ nivel = 1, dano = 0, golpe = 1, raio = 1, vantagem = 1 },
 	{
-		nivel = 5, golpe = 1.15, raio = 1.07, vantagem = 1.5, visual = "ombreiras de couro", moedas = 50,
-		prova = { tempo = 90, ondas = { { "guardiao_menor" }, { "guardiao_menor" } } },
-	},
-	{
-		nivel = 10, golpe = 1.3, raio = 1.15, vantagem = 2, visual = "ombreiras de aço", moedas = 100,
-		prova = { tempo = 150, ondas = { { "guardiao" }, { "guardiao", "guardiao" }, { "guardiao_anciao" } } },
-	},
-	{
-		nivel = 15, golpe = 1.5, raio = 1.22, vantagem = 2.5, visual = "capa de pele", moedas = 200,
+		nivel = 30, dano = 10, golpe = 1.15, raio = 1.07, vantagem = 2, visual = "ombreiras de aço", moedas = 300,
 		porClasse = {
 			-- "fonte" é quanto ela aguenta; "dano", quanto cada guardião tira a cada pancada.
 			guerreiro = { tipo = "Fonte", tempo = 180, fonte = 100, dano = 4, ondas = { { "guardiao", "guardiao" }, { "guardiao", "guardiao" }, { "guardiao", "guardiao", "guardiao" } } },
@@ -1220648,8 +1220928,16 @@ C.graus = {
 		},
 	},
 	{
-		nivel = 20, golpe = 1.7, raio = 1.3, vantagem = 3, visual = "armadura dourada", moedas = 300,
-		prova = { tempo = 210, ondas = { { "guardiao_forte", "guardiao_forte" }, { "guardiao_forte", "guardiao_forte" }, { "guardiao_mestre" } } },
+		nivel = 100, dano = 20, golpe = 1.3, raio = 1.15, vantagem = 3, visual = "capa de batalha", moedas = 1000,
+		prova = { tempo = 210, ondas = { { "guardiao_forte" }, { "guardiao_forte", "guardiao_forte" }, { "guardiao_anciao" } } },
+	},
+	{
+		nivel = 200, dano = 35, golpe = 1.5, raio = 1.22, vantagem = 4, visual = "gola de pele", moedas = 2500,
+		prova = { tempo = 240, ondas = { { "guardiao_forte", "guardiao_forte" }, { "guardiao_forte", "guardiao_forte", "guardiao_forte" }, { "guardiao_anciao", "guardiao_anciao" } } },
+	},
+	{
+		nivel = 350, dano = 50, golpe = 1.7, raio = 1.3, vantagem = 5, visual = "armadura dourada", moedas = 6000,
+		prova = { tempo = 300, ondas = { { "guardiao_anciao" }, { "guardiao_anciao", "guardiao_anciao" }, { "guardiao_mestre" } } },
 	},
 }
 C.nomesDosGraus = {
@@ -1220668,6 +1220956,53 @@ end
 -- A vantagem da classe como o jogador lê, já no grau pedido.
 function C.vantagem(classe, grau)
 	return (string.gsub(classe.vantagem, "%d+", function(n) return C.numero(tonumber(n) * C.graus[grau].vantagem) end))
+end
+-- Tudo o que a evolução dá, para a janela da prova e a festa.
+function C.premioDoGrau(classe, grau)
+	local regra, partes = C.graus[grau], {}
+	if grau == C.grauDoSegundo then table.insert(partes, "novo golpe " .. classe.segundo.nome) end
+	table.insert(partes, "+" .. regra.dano .. "% de dano em tudo")
+	table.insert(partes, C.vantagem(classe, grau))
+	return partes
+end
+
+-- Total de pontos que um nível já deu, desde o primeiro.
+local custoDaArvore = 0
+for _, h in C.habilidades do custoDaArvore += h.custo end
+function C.pontosAte(nivel)
+	local regra, ganhos = C.porNivel, nivel - 1
+	local cheios = math.min(ganhos, regra.rapido - 1)
+	local resto = ganhos - cheios
+	local habilidades = cheios * regra.habilidades + resto // 2
+	-- Com a árvore completa, o nível que daria habilidade dá atributo.
+	local sobra = math.max(0, habilidades - custoDaArvore)
+	return cheios * regra.atributos + (resto + 1) // 2 + sobra, habilidades - sobra
+end
+-- Prêmio extra de um nível, ou nil. Depois da tabela, um a cada dez níveis.
+function C.premioDoNivel(nivel)
+	if C.premios[nivel] then return C.premios[nivel] end
+	if nivel <= C.porNivel.rapido or nivel % 10 ~= 0 then return nil end
+	return { moedas = nivel * 10, giros = if nivel % 50 == 0 then 1 else nil }
+end
+function C.textoDoPremio(premio, classe)
+	local partes = {}
+	if premio.arma then
+		local dona = C.classe(classe)
+		table.insert(partes, C.itens[C.armasRaras[if dona then dona.arma else "Espada"]].nome)
+	end
+	if premio.giros then table.insert(partes, "+1 giro de raça") end
+	if premio.redefinicoes then table.insert(partes, "refazer a árvore de graça") end
+	table.insert(partes, premio.moedas .. " moedas")
+	return table.concat(partes, ", ")
+end
+function C.proximoPremio(nivel)
+	repeat nivel += 1 until C.premioDoNivel(nivel)
+	return nivel, C.premioDoNivel(nivel)
+end
+local pedidoPorId = {}
+for _, p in C.pedidos do pedidoPorId[p.id] = p end
+function C.pedido(id)
+	return if typeof(id) == "string" then pedidoPorId[id] else nil
 end
 -- O guerreiro luta com qualquer arma de perto.
 function C.serveNaClasse(id, tipo)
@@ -1223666,6 +1224001,13 @@ local FEITICO_FORTE = { nome = "FeiticoForte", contato = 0.72, duracao = 1.26, f
 local INVESTIDA = { nome = "Investida", contato = 0.42, duracao = 0.95 }
 local BOLA = { nome = "BolaDeFogo", contato = 0.72, duracao = 1.25 }
 local CHUVA = { nome = "Chuva", contato = 0.62, duracao = 1.1 }
+-- Segundo golpe, aprendido na primeira evolução. Os números ficam em "segundo", na classe.
+local QUEBRA = { nome = "QuebraTerra", contato = 0.62, duracao = 1.2 }
+local PERFURANTE = { nome = "Perfurante", contato = 0.8, duracao = 1.25 }
+local RAIOS = { nome = "Raios", contato = 0.72, duracao = 1.25 }
+local PASSO_DO_RAIO = 0.13 -- segundos entre um salto e outro
+-- Golpes que contam como especiais nos pedidos do vigia.
+local ESPECIAIS = { [INVESTIDA.nome] = true, [BOLA.nome] = true, [CHUVA.nome] = true, [QUEBRA.nome] = true, [PERFURANTE.nome] = true, [RAIOS.nome] = true }
 -- Tempo médio de um golpe comum no ritmo de referência.
 local MEDIA_COMBO = (COMBO[1].duracao + COMBO[2].duracao + COMBO[3].duracao) / #COMBO
 local GUARDA = 0.95
@@ -1223705,7 +1224047,6 @@ local SEQUENCIAS: { [string]: { Ataque } } = {
 	lobo = { ATAQUES.Mordida, ATAQUES.Mordida, ATAQUES.Bote },
 	slime = { ATAQUES.Pulo, ATAQUES.Pulo, ATAQUES.Esborracho },
 	morador = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
-	guardiao_menor = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 	guardiao = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 	guardiao_forte = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 	guardiao_anciao = { ATAQUES.Rapido, ATAQUES.Forte, ATAQUES.Rapido, ATAQUES.Soco },
@@ -1223769,6 +1224110,8 @@ type Inimigo = {
 	saltoAte: number,
 	passeio: Vector3?, -- para onde o bicho caminha sem alvo
 	passeioApos: number,
+	temido: boolean?, -- raro: mais forte e com prêmio multiplicado
+	finalDe: Player?, -- quem deu o golpe fatal com um golpe especial
 	mirando: boolean?, -- o arqueiro ainda acompanha o alvo com o arco puxado
 }
 
@@ -1223885,7 +1224228,7 @@ function Combate.iniciar(
 	controle: RemoteEvent,
 	encontro: Model,
 	modelos: { Model },
-	aoDerrotar: ((Player, string, Vector3) -> ())?,
+	aoDerrotar: ((Player, string, Vector3, { temido: boolean, especial: boolean }) -> (number, number))?,
 	lerDefesa: ((Player) -> number)?,
 	podeContribuir: ((Player) -> boolean)?,
 	chefe: Model?,
@@ -1224072,18 +1224415,18 @@ function Combate.iniciar(
 			-- Onde há participação mínima, quem ajudou recebe mesmo que tenha caído antes do fim.
 			local ficha = Catalogo.inimigos[zona.tipo]
 			local parte = ficha.participacao
-			local presente = jogador.Character == participante.personagem and raiz and emCombate(zona, raiz.Position, zona.raio + 1)
+			local presente = jogador.Character == participante.personagem and raiz
+				and (emCombate(zona, raiz.Position, zona.raio + 1) or atual.finalDe == jogador)
 			if (ficha.bicho or participante.patrulha == emPatrulha(jogador)) and (parte or presente) then
 				-- A folga cobre o arredondamento da vida.
 				if parte and participante.dano < parte * atual.humanoide.MaxHealth - 0.01 then
 					controle:FireClient(jogador, "Você ajudou pouco nesta luta • sem prêmio")
 					continue
 				end
-				local xp, moedas = bonus(jogador, "XP"), bonus(jogador, "Moedas")
-				aoDerrotar(jogador, zona.tipo, atual.raiz.Position)
+				local xp, moedas = aoDerrotar(jogador, zona.tipo, atual.raiz.Position, { temido = atual.temido == true, especial = atual.finalDe == jogador })
 				-- Só apresentação. O crédito já foi feito no perfil.
 				controle:FireClient(jogador, "Recompensa", atual.raiz.Position, {
-					xp = bonus(jogador, "XP") - xp, moedas = bonus(jogador, "Moedas") - moedas,
+					xp = xp, moedas = moedas,
 				})
 			end
 		end
@@ -1224142,6 +1224485,26 @@ function Combate.iniciar(
 		luz.Color, luz.Range, luz.Brightness, luz.Parent = Color3.fromRGB(120, 205, 255), 9, 1, cabeca
 	end
 
+	-- De vez em quando o lugar traz um inimigo temido. Maior, mais duro, dourado e com prêmio melhor.
+	local function temer(zona: Zona, modelo: Model, humanoide: Humanoid, raiz: BasePart): boolean
+		local regra = Catalogo.temido
+		if zona.dono or not regra.tipos[zona.tipo] or math.random() >= regra.chance then return false end
+		humanoide.DisplayName = Catalogo.inimigos[zona.tipo].nome .. " temido"
+		humanoide.MaxHealth *= regra.vida
+		humanoide.Health = humanoide.MaxHealth
+		modelo:SetAttribute("Temido", true)
+		modelo:ScaleTo(modelo:GetScale() * regra.escala)
+		local luz = Instance.new("PointLight")
+		luz.Color, luz.Range, luz.Brightness, luz.Parent = Color3.fromRGB(255, 176, 60), 14, 1.6, raiz
+		local brasas = Instance.new("ParticleEmitter")
+		brasas.Texture, brasas.Color = "rbxasset://textures/particles/sparkles_main.dds", ColorSequence.new(Color3.fromRGB(255, 214, 120), Color3.fromRGB(255, 96, 30))
+		brasas.LightEmission, brasas.LightInfluence, brasas.Rate = 1, 0, 16
+		brasas.Lifetime, brasas.Speed, brasas.SpreadAngle = NumberRange.new(0.8, 1.5), NumberRange.new(1, 2.4), Vector2.new(50, 50)
+		brasas.Acceleration, brasas.Size, brasas.Transparency = Vector3.new(0, 2, 0), NumberSequence.new(0.4, 0), NumberSequence.new(0.1, 1)
+		brasas.Parent = raiz
+		return true
+	end
+
 	-- Cada ponto tem sempre o mesmo bandido, com roupa própria.
 	local function nascerBandido(zona: Zona, agora: number): Inimigo
 		local ehChefe = zona.tipo == "chefe" and chefe ~= nil
@@ -1224171,7 +1224534,8 @@ function Combate.iniciar(
 			novo:SetAttribute("Ladrao", zona.dono.UserId)
 		end
 		if typeof(escala) == "number" then novo:ScaleTo(escala) end
-		novo:PivotTo(zona.casa)
+		local temido = temer(zona, novo, humanoide, raiz)
+		novo:PivotTo(if temido then zona.casa + Vector3.new(0, 0.5, 0) else zona.casa)
 		-- A mira do arco usa o território para avisar quando é preciso chegar mais perto.
 		novo:SetAttribute("Territorio", zona.centro.Position)
 		novo:SetAttribute("RaioDoTerritorio", zona.raio)
@@ -1224181,7 +1224545,7 @@ function Combate.iniciar(
 		return {
 			modelo = novo, humanoide = humanoide, raiz = raiz, aviso = aviso, contorno = contorno,
 			contribuicoes = {}, atacando = false, golpe = 0, sequencia = 0, golpeForte = false, atordoadoAte = 0, proximoGolpe = agora + 1, presoAte = 0, rugiu = not ehChefe,
-			ultimaPresenca = agora, saltoAte = 0, passeioApos = 0,
+			ultimaPresenca = agora, saltoAte = 0, passeioApos = 0, temido = temido,
 		}
 	end
 
@@ -1224198,7 +1224562,8 @@ function Combate.iniciar(
 		novo:SetAttribute("Bicho", zona.tipo)
 		prepararMorte(novo, humanoide)
 		humanoide:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
-		novo:PivotTo(zona.casa * CFrame.Angles(0, math.random() * math.pi * 2, 0))
+		local temido = temer(zona, novo, humanoide, raiz)
+		novo:PivotTo(zona.casa * CFrame.new(0, if temido then 0.4 else 0, 0) * CFrame.Angles(0, math.random() * math.pi * 2, 0))
 		-- A mira do arco usa o território para avisar quando é preciso chegar mais perto.
 		novo:SetAttribute("Territorio", zona.centro.Position)
 		novo:SetAttribute("RaioDoTerritorio", zona.raio)
@@ -1224209,7 +1224574,7 @@ function Combate.iniciar(
 			modelo = novo, humanoide = humanoide, raiz = raiz, aviso = novo:FindFirstChild("Aviso de golpe", true) :: BillboardGui,
 			contorno = novo:FindFirstChildOfClass("Highlight") :: Highlight,
 			contribuicoes = {}, atacando = false, golpe = 0, sequencia = math.random(0, 2), golpeForte = false, atordoadoAte = 0,
-			proximoGolpe = agora + 1, presoAte = 0, rugiu = true, ultimaPresenca = agora, saltoAte = 0, passeioApos = agora + 2,
+			proximoGolpe = agora + 1, presoAte = 0, rugiu = true, ultimaPresenca = agora, saltoAte = 0, passeioApos = agora + 2, temido = temido,
 		}
 	end
 
@@ -1224335,6 +1224700,8 @@ function Combate.iniciar(
 		if golpe == RIPOSTA then extra += bonus(jogador, "RipostaExtra") end
 		if arco then extra += bonus(jogador, "ArcoExtra") end
 		local dano = status.dano * golpe.forca * (1 + extra / 100)
+		-- Cada evolução da classe multiplica tudo um pouco.
+		dano *= 1 + Catalogo.graus[math.clamp(bonus(jogador, "Grau"), 1, #Catalogo.graus)].dano / 100
 		if critico then dano *= 1.5 + bonus(jogador, "CriticoForca") / 100 end
 		dano = math.round(dano * 10) / 10
 		-- O dono da casa se rende com um fio de vida.
@@ -1224346,6 +1224713,9 @@ function Combate.iniciar(
 			controle:FireClient(jogador, "Golpe sem efeito")
 			return false
 		end
+		-- Quem apanhou de longe espera o jogador chegar antes de se curar.
+		atual.ultimaPresenca = os.clock()
+		if atual.humanoide.Health <= 0 and ESPECIAIS[golpe.nome] then atual.finalDe = jogador end
 		-- Habilidades que devolvem vida a quem dá o golpe final, com ou sem missão.
 		local cura = bonus(jogador, "CuraVitoria")
 		if cura > 0 and atual.humanoide.Health <= 0 then
@@ -1224362,7 +1224732,7 @@ function Combate.iniciar(
 			}
 		end
 		local pesado = golpe == PESADO or golpe == RIPOSTA
-		local forte = pesado or golpe == TIRO_FORTE or golpe == FEITICO_FORTE or golpe.nome == "Martelo" or golpe.nome == "Investida" or golpe.nome == BOLA.nome
+		local forte = pesado or golpe == TIRO_FORTE or golpe == FEITICO_FORTE or golpe.nome == "Martelo" or (ESPECIAIS[golpe.nome] and golpe.nome ~= CHUVA.nome)
 		if atual.humanoide.Health > 0 and not rendeu then
 			-- O golpe pesado e a riposta interrompem o ataque rápido. O forte continua.
 			if pesado and atual.atacando and not atual.golpeForte then
@@ -1224428,6 +1224798,134 @@ function Combate.iniciar(
 	end
 
 
+	-- SEGUNDO GOLPE: o que a primeira evolução ensina. O pedido já passou por classe, arma, espera e fôlego.
+	local function segundoGolpe(jogador: Player, estado: Lutador, raiz: BasePart, classe: any, status: any, item: unknown, frente: Vector3, direcaoPedida: unknown, agora: number)
+		local regra = classe.segundo
+		local numeroDoGrau = math.clamp(bonus(jogador, "Grau"), 1, #Catalogo.graus)
+		local grau = Catalogo.graus[numeroDoGrau]
+		jogador:SetAttribute("SegundoAte", workspace:GetServerTimeNow() + regra.espera)
+		local function lutando(): BasePart?
+			local _, corpo = vivo(jogador.Character)
+			return if corpo and lutadores[jogador] == estado and jogador.Character == estado.personagem and jogador:GetAttribute("ArmaItem") == item
+				and jogador:GetAttribute("Classe") == classe.id then corpo else nil
+		end
+		local marcos = if classe.id == "guerreiro" then QUEBRA elseif classe.id == "arqueiro" then PERFURANTE else RAIOS
+		local golpe = { nome = marcos.nome, forca = regra.forca * grau.golpe }
+		estado.proximaAcao = agora + marcos.duracao
+		if classe.id == "guerreiro" then
+			local raio = regra.raio * grau.raio
+			animar(estado.personagem, marcos.nome, marcos.contato, marcos.duracao, function()
+				local corpo = lutando()
+				if not corpo then return end
+				local onde = corpo.Position
+				controle:FireAllClients("Segundo", estado.personagem, classe.id, { grau = numeroDoGrau, raio = raio })
+				for _, alvo in naArea(jogador, onde, onde, raio, 5) do
+					if ferir(jogador, estado, status, golpe, false, alvo.zona, alvo.atual, onde, true) then derrubar(alvo.zona, alvo.atual, onde, regra.queda) end
+				end
+			end, { grau = numeroDoGrau })
+			return
+		end
+		estado.mira = pontoValido(direcaoPedida, raiz.Position)
+		-- "perto" divide o território com o jogador. Os outros só apanham por tabela, depois de um alvo de perto:
+		-- os inimigos ficam espalhados, e é esse o ganho do golpe. O chefe nunca apanha de fora da arena.
+		local function valendo(corpo: BasePart): { { zona: Zona, atual: Inimigo, perto: boolean } }
+			local lista, corpos = {}, {}
+			for _, outra in zonas do
+				if outra.inimigo then table.insert(corpos, outra.inimigo.modelo) end
+			end
+			for _, outro in lutadores do table.insert(corpos, outro.personagem) end
+			for _, zona in zonas do
+				local atual = zona.inimigo
+				if atual and atual.humanoide.Health > 0 and atual.modelo.Parent and podeFerir(jogador, zona)
+					and emCombate(zona, atual.raiz.Position, zona.raio + 1) and emVista(corpo, atual.raiz, corpos) then
+					local perto = emCombate(zona, corpo.Position, zona.raio)
+					if perto or zona.tipo ~= "chefe" then table.insert(lista, { zona = zona, atual = atual, perto = perto }) end
+				end
+			end
+			return lista
+		end
+		animar(estado.personagem, marcos.nome, marcos.contato, marcos.duracao, function()
+			local corpo = lutando()
+			if not corpo then return end
+			local saida, direcao = linhaDeTiro(estado, corpo)
+			local marcosDaProva = marcosDe[jogador]
+			if classe.id == "arqueiro" then
+				-- Atravessa gente, mas para na parede.
+				local corpos: { Instance } = {}
+				for _, outro in lutadores do table.insert(corpos, outro.personagem) end
+				for _, outra in zonas do
+					if outra.inimigo then table.insert(corpos, outra.inimigo.modelo) end
+				end
+				local batida = workspace:Raycast(saida, direcao * regra.alcance, parametros(corpos))
+				local longe = if batida then batida.Distance else regra.alcance
+				local largura = regra.largura * grau.raio
+				controle:FireAllClients("Segundo", estado.personagem, classe.id, { grau = numeroDoGrau, de = saida, ate = saida + direcao * longe })
+				if marcosDaProva then
+					local _, aoChegar = marcosDaProva:naLinha(saida, direcao, longe)
+					if aoChegar then aoChegar() end
+				end
+				local naLinha, valeu = {}, false
+				for _, alvo in valendo(corpo) do
+					local ate = alvo.atual.raiz.Position - saida
+					local avanco = ate:Dot(direcao)
+					local folga = if alvo.zona.tipo == "chefe" then largura + 1 else largura
+					if avanco > 0 and avanco <= longe + 1 and (ate - direcao * avanco).Magnitude <= folga then
+						table.insert(naLinha, alvo)
+						valeu = valeu or alvo.perto
+					end
+				end
+				if not valeu then
+					if #naLinha > 0 then controle:FireClient(jogador, "Longe demais • aproxime-se para acertar") end
+					return
+				end
+				for _, alvo in naLinha do ferir(jogador, estado, status, golpe, true, alvo.zona, alvo.atual, saida, true) end
+				return
+			end
+			-- Raios: começa em quem está na mira, ou no mais perto pela frente, e salta para o vizinho mais próximo.
+			local livres = valendo(corpo)
+			local _, primeiro = naMira(jogador, saida, direcao, status.alcance)
+			local pontos: { Vector3 }, atingidos = {}, {}
+			local onde = corpo.Position
+			for salto = 1, regra.saltos do
+				local melhor, perto = nil, if salto == 1 then status.alcance else regra.salto * grau.raio
+				for n, alvo in livres do
+					local posicao = alvo.atual.raiz.Position
+					local d = (posicao - onde).Magnitude
+					if salto == 1 then
+						if not alvo.perto then continue end
+						if alvo.atual == primeiro then d = 0 elseif not deFrente(corpo, posicao, 0.3) then continue end
+					end
+					if d <= perto then melhor, perto = n, d end
+				end
+				if not melhor then break end
+				local alvo = table.remove(livres, melhor)
+				onde = (alvo :: any).atual.raiz.Position
+				table.insert(atingidos, alvo)
+				table.insert(pontos, onde)
+			end
+			if #pontos == 0 then
+				-- Sem ninguém por perto, o raio cai onde a mira aponta. Na prova, acende o que houver ali.
+				local batida = workspace:Raycast(saida, direcao * status.alcance, parametros({ estado.personagem }))
+				local queda = if batida then batida.Position else saida + direcao * status.alcance
+				table.insert(pontos, queda)
+				if marcosDaProva then
+					marcosDaProva:noCirculo(queda, 5)
+				else
+					controle:FireClient(jogador, "Ninguém por perto • aproxime-se para acertar")
+					jogador:SetAttribute("SegundoAte", workspace:GetServerTimeNow() + 3)
+				end
+			end
+			controle:FireAllClients("Segundo", estado.personagem, classe.id, { grau = numeroDoGrau, de = saida, pontos = pontos, passo = PASSO_DO_RAIO })
+			for n, alvo in atingidos :: { any } do
+				task.delay((n - 1) * PASSO_DO_RAIO, function()
+					if lutando() and alvo.zona.inimigo == alvo.atual and alvo.atual.humanoide.Health > 0 then
+						ferir(jogador, estado, status, golpe, false, alvo.zona, alvo.atual, saida, true)
+					end
+				end)
+			end
+		end, { alto = false })
+	end
+
 	controle.OnServerEvent:Connect(function(jogador: Player, pedido: unknown, direcaoPedida: unknown, frentePedida: unknown)
 		-- Enquanto a corda está puxada, o cliente atualiza para onde aponta.
 		if pedido == "Mirar" then
@@ -1224440,7 +1224938,7 @@ function Combate.iniciar(
 			arqueiro.mira = pontoValido(direcaoPedida, corpo.Position)
 			return
 		end
-		if pedido ~= "Atacar" and pedido ~= "Defender" and pedido ~= "Esquivar" and pedido ~= "Pesado" and pedido ~= "Rolar" and pedido ~= "Especial" then
+		if pedido ~= "Atacar" and pedido ~= "Defender" and pedido ~= "Esquivar" and pedido ~= "Pesado" and pedido ~= "Rolar" and pedido ~= "Especial" and pedido ~= "Segundo" then
 			return
 		end
 		if not jogador:GetAttribute("ArmaInicial") then return end
@@ -1224461,7 +1224959,7 @@ function Combate.iniciar(
 		end
 
 		-- Com a arma guardada, o primeiro pedido de luta só a puxa.
-		if pedido == "Atacar" or pedido == "Pesado" or pedido == "Defender" or pedido == "Especial" then
+		if pedido == "Atacar" or pedido == "Pesado" or pedido == "Defender" or pedido == "Especial" or pedido == "Segundo" then
 			estado.sacadaAte = agora + SACADA
 			if estado.personagem:GetAttribute("ModoArma") then
 				ajustarArma(jogador, estado, agora)
@@ -1224478,15 +1224976,17 @@ function Combate.iniciar(
 		local longe = Catalogo.deLonge(arma)
 		local riposta = pedido == "Atacar" and agora < estado.ripostaAte and not longe
 		local classe = Catalogo.classe(jogador:GetAttribute("Classe"))
-		if pedido == "Especial" then
-			if not classe then return end
+		local daClasse = if not classe then nil elseif pedido == "Especial" then classe.golpe elseif pedido == "Segundo" then classe.segundo else nil
+		if pedido == "Especial" or pedido == "Segundo" then
+			if not classe or not daClasse then return end
+			if pedido == "Segundo" and bonus(jogador, "Grau") < Catalogo.grauDoSegundo then return end
 			if not Catalogo.serveNaClasse(classe.id, arma) then
-				controle:FireClient(jogador, classe.golpe.falta)
+				controle:FireClient(jogador, daClasse.falta)
 				return
 			end
-			if workspace:GetServerTimeNow() < bonus(jogador, "EspecialAte") then return end
+			if workspace:GetServerTimeNow() < bonus(jogador, pedido .. "Ate") then return end
 		end
-		local custo = if pedido == "Especial" and classe then classe.golpe.folego elseif pedido == "Pesado" then 26 elseif pedido == "Rolar" then 28 - bonus(jogador, "EsquivaFolego")
+		local custo = if daClasse then daClasse.folego elseif pedido == "Pesado" then 26 elseif pedido == "Rolar" then 28 - bonus(jogador, "EsquivaFolego")
 			elseif pedido == "Esquivar" then 20 - bonus(jogador, "EsquivaFolego")
 			elseif pedido == "Defender" then 14 - bonus(jogador, "GuardaFolego")
 			else status.folego
@@ -1224644,6 +1225144,8 @@ function Combate.iniciar(
 					end
 				end, { alto = not bola })
 			end
+		elseif pedido == "Segundo" and classe then
+			segundoGolpe(jogador, estado, raiz, classe, status, item, frente, direcaoPedida, agora)
 		else
 			local golpe = PESADO
 			if arco then
@@ -1224777,7 +1225279,7 @@ function Combate.iniciar(
 		end
 		if not atingido then return end
 
-		local dano = math.max(1, math.round(ataque.dano * Catalogo.inimigos[zona.tipo].forca) - (if lerDefesa then lerDefesa(alvo) else 0))
+		local dano = math.max(1, math.round(ataque.dano * Catalogo.inimigos[zona.tipo].forca * (if atual.temido then Catalogo.temido.forca else 1)) - (if lerDefesa then lerDefesa(alvo) else 0))
 		local bloqueou = agora < estado.guardaAte and deFrente(raiz, atual.raiz.Position)
 		local longe = Catalogo.deLonge(alvo:GetAttribute("Arma"))
 		if bloqueou and not estado.aparou and not ataque.forte and not longe and agora - (estado.guardaAte - GUARDA) <= APARO then
@@ -1225418,7 +1225920,7 @@ local progresso = Progresso.iniciar(prompt, equipamento, carga, bau)
 local combate = Combate.iniciar(controle, encontro, bandidos, progresso.derrotar, progresso.defesa, progresso.podeContribuir, chefe, bichos)
 Lugares.iniciar(rede, progresso.premiar, function(personagem, pose, contato, duracao)
 	controle:FireAllClients("Pose", personagem, pose, workspace:GetServerTimeNow(), contato, duracao)
-end, progresso.cobrar, combate.enfrentar, progresso.trocarClasse, progresso.perfil, progresso.reter, combate.provar, progresso.graduar)
+end, progresso.cobrar, combate.enfrentar, progresso.trocarClasse, progresso.perfil, progresso.reter, combate.provar, progresso.graduar, progresso.contar)
 local ferreiro = ilha:FindFirstChild("Ferreiro", true)
 if ferreiro and ferreiro:IsA("Model") then Forja.iniciar(rede, ferreiro, progresso.juntar) end
 local moldeDoBau, esconderijos = modelos:FindFirstChild("Baú perdido"), ilha:FindFirstChild("Esconderijos")
@@ -1225450,7 +1225952,20 @@ Clima.iniciar()
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[-- Só o servidor conclui a missão, após confirmar a participação do jogador.
 local T = {}
-local XP_POR_NIVEL = 100
+-- Do nível n para o seguinte custa 100 + 12 por nível já ganho: começa rápido e pesa aos poucos.
+local BASE, AUMENTO = 100, 12
+local function xpAte(nivel)
+    local n = nivel - 1
+    return n * BASE + AUMENTO * n * (n - 1) / 2
+end
+local function nivelDe(xp)
+    local a, b = AUMENTO / 2, BASE - AUMENTO / 2
+    local nivel = 1 + math.floor((math.sqrt(b * b + 4 * a * xp) - b) / (2 * a))
+    -- A raiz pode errar por um fio na virada do nível.
+    while xpAte(nivel + 1) <= xp do nivel = nivel + 1 end
+    while nivel > 1 and xpAte(nivel) > xp do nivel = nivel - 1 end
+    return nivel
+end
 T.ilhas = {
     {nome="Ponta da Vigília", chefe="O Vigia de Bronze", xp=100},
     {nome="Charcos de Ferro", chefe="A Barqueira Cega", xp=150},
@@ -1225461,10 +1225976,15 @@ function T.novo()
 end
 function T.adicionarXP(p, ganho)
     p.xp=p.xp+ganho
-    p.nivel=1+math.floor(p.xp/XP_POR_NIVEL)
+    p.nivel=nivelDe(p.xp)
 end
 function T.limitesXP(nivel)
-    return (nivel - 1) * XP_POR_NIVEL, nivel * XP_POR_NIVEL
+    return xpAte(nivel), xpAte(nivel + 1)
+end
+-- Perfil do tempo em que todo nível custava 100: mantém o nível e a parte já andada do seguinte.
+function T.converterXP(antigo)
+    local nivel = 1 + math.floor(antigo / 100)
+    return xpAte(nivel) + math.floor((antigo % 100) / 100 * (xpAte(nivel + 1) - xpAte(nivel)))
 end
 function T.concluir(p, ilha, chefe)
     if type(ilha)~="number" or ilha~=ilha then return false end
@@ -1225580,17 +1226100,76 @@ end
 
 -- Vitória que não conta para a ronda: sempre rende experiência e moedas.
 -- Antes de entregar a ronda, gente armada vale a mesma experiência dos bandidos dela.
-function Missao.vencer(perfil: Perfil, inimigo: string, sortear: () -> number)
+-- "temido" é o inimigo raro: mesmo lugar, prêmio multiplicado.
+function Missao.vencer(perfil: Perfil, inimigo: string, sortear: () -> number, temido: boolean?)
 	local ficha = Catalogo.inimigos[inimigo]
 	local patrulha = perfil.missoes.vigilia == "Concluida"
-	Travessias.adicionarXP(perfil.progresso, if patrulha or ficha.bicho then ficha.xp else math.min(ficha.xp, RONDA.vitoria.xp))
+	local xp = if patrulha or ficha.bicho then ficha.xp else math.min(ficha.xp, RONDA.vitoria.xp)
+	Travessias.adicionarXP(perfil.progresso, xp * (if temido then Catalogo.temido.xp else 1))
 	if ficha.moedas then
 		local menor, maior = ficha.moedas[1], ficha.moedas[2]
-		perfil.saldos.moedas += menor + math.floor(sortear() * (maior - menor + 1))
+		perfil.saldos.moedas += (menor + math.floor(sortear() * (maior - menor + 1))) * (if temido then Catalogo.temido.moedas else 1)
 	end
 	if not patrulha then return end
 	if inimigo == "guarda" then Missao.derrotarGuarda(perfil) end
 	if inimigo == "chefe" then Missao.derrotarChefe(perfil) end
+end
+
+-- PEDIDOS DO VIGIA: depois da primeira missão há sempre um em curso. Cumprido, paga na hora e dá lugar a outro.
+local REGRA = Catalogo.regraDosPedidos
+-- Cresce com o custo do nível, para valer a pena do começo ao fim.
+function Missao.premioDoPedido(perfil: Perfil): (number, number)
+	local regra = Catalogo.pedido(perfil.pedido.id)
+	if not regra then return 0, 0 end
+	local nivel = perfil.progresso.nivel
+	local inicio, fim = Travessias.limitesXP(nivel)
+	return math.round(regra.valor * (50 + 0.3 * (fim - inicio)) / 5) * 5, math.round(regra.valor * (15 + math.min(nivel, 100)))
+end
+
+local function trocar(perfil: Perfil, agora: number, sortear: () -> number)
+	local atual, serve = perfil.pedido, {}
+	for _, p in Catalogo.pedidos do
+		if p.id == atual.id or p.id == atual.anterior or perfil.progresso.nivel < p.nivel
+			or (p.espera and (perfil.esperas[p.espera] or 0) > agora) then continue end
+		table.insert(serve, p)
+	end
+	local novo = serve[1 + math.floor(sortear() * #serve)] or Catalogo.pedidos[1]
+	atual.anterior, atual.id, atual.feitos = atual.id, novo.id, 0
+end
+
+function Missao.garantirPedido(perfil: Perfil, agora: number, sortear: () -> number)
+	if perfil.missoes.vigilia == "Concluida" and perfil.classe and not perfil.pedido.id then trocar(perfil, agora, sortear) end
+end
+
+-- Troca pedida em conversa com o vigia.
+function Missao.trocarPedido(perfil: Perfil, agora: number, sortear: () -> number): boolean
+	if not perfil.pedido.id or (perfil.esperas.TrocarPedido or 0) > agora then return false end
+	perfil.esperas.TrocarPedido = agora + REGRA.troca
+	trocar(perfil, agora, sortear)
+	return true
+end
+
+-- Soma um feito. Devolve o que foi pago quando o pedido se completa.
+export type Pago = { titulo: string, xp: number, moedas: number, arma: string? }
+function Missao.contarPedido(perfil: Perfil, feito: string, agora: number, sortear: () -> number): Pago?
+	local atual = perfil.pedido
+	local regra = Catalogo.pedido(atual.id)
+	if not regra or regra.id ~= feito then return nil end
+	atual.feitos += 1
+	if atual.feitos < regra.alvo then return nil end
+	local xp, moedas = Missao.premioDoPedido(perfil)
+	local pago: Pago = { titulo = regra.titulo, xp = xp, moedas = moedas }
+	Travessias.adicionarXP(perfil.progresso, xp)
+	perfil.saldos.moedas += moedas
+	atual.cumpridos += 1
+	local classe = Catalogo.classe(perfil.classe)
+	if classe and atual.cumpridos % REGRA.bonus == 0 then
+		local id = Catalogo.armasRaras[classe.arma]
+		perfil.inventario[id] = (perfil.inventario[id] or 0) + 1
+		pago.arma = id
+	end
+	trocar(perfil, agora, sortear)
+	return pago
 end
 
 -- SEGUNDA MISSÃO: vencer os guardas, recolher a carga e voltar.
@@ -1225745,10 +1226324,10 @@ end
 
 -- Arma que cai de um inimigo vencido, ou nil. Usa o mesmo tipo de sorteio do baú.
 local SAQUES = Catalogo.saques
-function Missao.sortearSaque(perfil: Perfil, inimigo: string, sortear: () -> number): string?
+function Missao.sortearSaque(perfil: Perfil, inimigo: string, sortear: () -> number, temido: boolean?): string?
 	local chance = SAQUES.chance[inimigo]
 	if not chance or not perfil.armaInicial then return nil end
-	if sortear() >= chance and perfil.semSaque + 1 < SAQUES.garantia then
+	if not temido and sortear() >= chance and perfil.semSaque + 1 < SAQUES.garantia then
 		perfil.semSaque += 1
 		return nil
 	end
@@ -1225873,7 +1226452,7 @@ local Progresso = {}
 -- O jogador pode se mexer um pouco enquanto lê a conversa.
 local FOLGA_DA_CONVERSA = 4
 -- Esperas que a luta e os lugares deixam em atributos do jogador. Vão e voltam com o perfil.
-local TEMPOS = { "EspecialAte", "DescansadoAte", "AbencoadoAte" }
+local TEMPOS = { "EspecialAte", "SegundoAte", "DescansadoAte", "AbencoadoAte" }
 
 local function montarBotas(personagem: Model, equipadas: boolean)
 	local anterior = personagem:FindFirstChild("Botas da Vigília")
@@ -1225947,6 +1226526,10 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local aparencia = Instance.new("RemoteEvent")
 	aparencia.Name = "Aparencia"
 	aparencia.Parent = equipamento.Parent
+	-- Só do servidor para o cliente: o pedido do vigia que acabou de ser pago.
+	local pedidoPago = Instance.new("RemoteEvent")
+	pedidoPago.Name = "PedidoPago"
+	pedidoPago.Parent = equipamento.Parent
 	local dados = Random.new()
 	local function sortear(): number
 		return dados:NextInteger(0, 999999) / 1000000
@@ -1225967,6 +1226550,15 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local raizVigia = vigia:WaitForChild("HumanoidRootPart") :: BasePart
 
 	local function publicar(jogador: Player, perfil: Missao.Perfil)
+		-- Antes dos saldos: subir de nível pode render moedas, giro e arma.
+		Evolucao.creditar(perfil)
+		Missao.garantirPedido(perfil, workspace:GetServerTimeNow(), sortear)
+		jogador:SetAttribute("Pedido", perfil.pedido.id)
+		jogador:SetAttribute("PedidoFeitos", perfil.pedido.feitos)
+		jogador:SetAttribute("PedidosCumpridos", perfil.pedido.cumpridos)
+		local pedidoXP, pedidoMoedas = Missao.premioDoPedido(perfil)
+		jogador:SetAttribute("PedidoXP", pedidoXP)
+		jogador:SetAttribute("PedidoMoedas", pedidoMoedas)
 		local xpInicioNivel, xpProximoNivel = Travessias.limitesXP(perfil.progresso.nivel)
 		jogador:SetAttribute("XP", perfil.progresso.xp)
 		jogador:SetAttribute("Nivel", perfil.progresso.nivel)
@@ -1226010,9 +1226602,19 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		-- Experiência total que abre a próxima prova de grau. Nada no último grau.
 		local proximo = Catalogo.graus[PerfilPersonagem.grau(perfil) + 1]
 		jogador:SetAttribute("XPDaProva", if proximo then (Travessias.limitesXP(proximo.nivel)) else nil)
+		jogador:SetAttribute("XPDoGrauAtual", (Travessias.limitesXP(Catalogo.graus[PerfilPersonagem.grau(perfil)].nivel)))
 		jogador:SetAttribute("FaltaEpico", Catalogo.baus.chefe.garantia - perfil.chefe.semEpico)
 		jogador:SetAttribute("BausDoChefe", perfil.chefe.baus)
 		for campo, id in perfil.aparencia do jogador:SetAttribute("Ap_" .. campo, id) end
+	end
+
+	-- Um feito que pode valer para o pedido do vigia. Devolve o que foi pago, se ele se completou.
+	local function contar(jogador: Player, perfil: Missao.Perfil, feito: string): Missao.Pago?
+		local pago = Missao.contarPedido(perfil, feito, workspace:GetServerTimeNow(), sortear)
+		if not pago then return nil end
+		-- Sai depois dos saldos, para a festa já anunciar o pedido seguinte.
+		task.defer(function() if jogador.Parent then pedidoPago:FireClient(jogador, pago) end end)
+		return pago
 	end
 
 	-- Aparência antes da raça: as orelhas usam o tom de pele já escolhido.
@@ -1226135,6 +1226737,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		Aceitar = Missao.aceitar, Entregar = Missao.entregar,
 		AceitarCarga = Missao.aceitarCarga, EntregarCarga = Missao.entregarCarga,
 		AceitarChefe = Missao.aceitarChefe, EntregarChefe = Missao.entregarChefe,
+		TrocarPedido = function(perfil) return Missao.trocarPedido(perfil, workspace:GetServerTimeNow(), sortear) end,
 	}
 	-- A janela de conversa abre no cliente. Aceitar e entregar só valem ao lado do vigia.
 	conversa.OnServerEvent:Connect(function(jogador: Player, resposta: unknown)
@@ -1226291,14 +1226894,29 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			local perfil = perfis[jogador]
 			return perfil ~= nil and perfil.armaInicial ~= nil
 		end,
-		derrotar = function(jogador: Player, tipo: string, onde: Vector3)
+		-- "como" diz se o inimigo era temido e se caiu com um golpe especial deste jogador.
+		-- Devolve só o que a luta rendeu: o pedido pago tem a própria festa.
+		derrotar = function(jogador: Player, tipo: string, onde: Vector3, como: { temido: boolean, especial: boolean }): (number, number)
 			local perfil = perfis[jogador]
-			if not perfil then return end
+			if not perfil then return 0, 0 end
+			local xp, moedas = perfil.progresso.xp, perfil.saldos.moedas
 			-- Só bandido conta para a ronda, e ela paga o próprio prêmio. Bicho não larga arma.
-			if tipo ~= "bandido" or not Missao.derrotar(perfil) then Missao.vencer(perfil, tipo, sortear) end
-			local arma = Missao.sortearSaque(perfil, tipo, sortear)
+			local daRonda = tipo == "bandido" and Missao.derrotar(perfil)
+			if not daRonda or como.temido then Missao.vencer(perfil, tipo, sortear, como.temido) end
+			xp, moedas = perfil.progresso.xp - xp, perfil.saldos.moedas - moedas
+			local arma = Missao.sortearSaque(perfil, tipo, sortear, como.temido)
+			-- Uma vitória vale para um pedido só, mesmo que o seguinte peça o mesmo inimigo.
+			if not contar(jogador, perfil, tipo) and como.especial then contar(jogador, perfil, "especial") end
 			publicar(jogador, perfil)
 			if arma then saqueDaLuta:FireClient(jogador, arma, onde) end
+			return xp, moedas
+		end,
+		-- Feito de fora da luta: peixe fisgado, serviço na bigorna.
+		contar = function(jogador: Player, feito: string)
+			local perfil = perfis[jogador]
+			if not perfil then return end
+			contar(jogador, perfil, feito)
+			publicar(jogador, perfil)
 		end,
 		-- Troca feita na forja. O pedido já passou pela conferência de lugar.
 		juntar = function(jogador: Player, ids: { string }): (string?, string?)
@@ -1226418,6 +1227036,9 @@ export type Dados = {
 	aparencia: { [string]: string }, -- uma opção de cada lista de Catalogo.aparencia
 	esperas: { [string]: number }, -- até quando cada coisa descansa, na hora do servidor
 	cardume: number, -- peixes já tirados do cardume atual
+	premiado: number, -- último nível com o prêmio extra já entregue
+	-- Pedido em curso, quanto já foi feito, qual foi o anterior e quantos já foram cumpridos.
+	pedido: { id: string?, feitos: number, anterior: string?, cumpridos: number },
 	desconhecidos: { [string]: number }, -- itens que esta versão do catálogo não tem. Voltam quando ele os tiver.
 }
 
@@ -1226440,11 +1227061,14 @@ function PerfilPersonagem.novo(): Dados
 		aparencia = Catalogo.aparenciaInicial(),
 		esperas = {},
 		cardume = 0,
+		premiado = 1,
+		pedido = { feitos = 0, cumpridos = 0 },
 		desconhecidos = {},
 	}
 end
 
 -- SALVAMENTO
+local ESCALA_DE_XP = 2 -- sem esta marca, o perfil é do tempo em que todo nível custava 100
 -- Cópia pronta para gravar. "retidas" são moedas em disputa: quem sai no meio de uma briga por furto não as leva.
 function PerfilPersonagem.guardar(dados: Dados, agora: number, retidas: number?): { [string]: any }
 	local esperas, vitorias = {}, {}
@@ -1226459,7 +1227083,8 @@ function PerfilPersonagem.guardar(dados: Dados, agora: number, retidas: number?)
 		habilidades = table.clone(dados.habilidades),
 		moedas = math.max(0, dados.saldos.moedas - (retidas or 0)), diamantes = dados.saldos.diamantes,
 		inventario = table.clone(dados.inventario), desconhecidos = table.clone(dados.desconhecidos),
-		armaInicial = dados.armaInicial, classe = dados.classe, raca = dados.raca, graus = table.clone(dados.graus), escalaDeGraus = #Catalogo.graus,
+		armaInicial = dados.armaInicial, classe = dados.classe, raca = dados.raca, graus = table.clone(dados.graus),
+		escalaDeXP = ESCALA_DE_XP, premiado = dados.premiado, pedido = table.clone(dados.pedido),
 		equipamentos = table.clone(dados.equipamentos),
 		missoes = table.clone(dados.missoes), chefe = table.clone(dados.chefe),
 		semSaque = dados.semSaque, giros = dados.giros, redefinicoes = dados.redefinicoes,
@@ -1226493,18 +1227118,24 @@ function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
 	for _, ilha in tabela(g.vitorias) do
 		if Travessias.ilhas[ilha] then p.progresso.vitorias[ilha] = true end
 	end
-	Travessias.adicionarXP(p.progresso, inteiro(g.xp, 0))
+	local xp = inteiro(g.xp, 0)
+	Travessias.adicionarXP(p.progresso, if g.escalaDeXP == ESCALA_DE_XP then xp else Travessias.converterXP(xp))
+	p.premiado = math.clamp(inteiro(g.premiado, 1), 1, p.progresso.nivel)
 
-	local ganhos = p.progresso.nivel - 1
-	local livres = ganhos * Catalogo.porNivel.atributos
+	local livres, livresDaArvore = Catalogo.pontosAte(p.progresso.nivel)
 	local gastos = tabela(g.atributos)
 	for _, a in Catalogo.atributos do
 		local pontos = inteiro(gastos[a[1]], 0, a[5])
 		if pontos > 0 then p.atributos[a[1]] = pontos end
 		livres -= pontos
 	end
-	p.pontos.atributos = math.max(0, livres)
-	livres = ganhos * Catalogo.porNivel.habilidades
+	-- Gastou mais do que o nível dá, porque a regra mudou: devolve tudo para distribuir de novo.
+	if livres < 0 then
+		table.clear(p.atributos)
+		livres = (Catalogo.pontosAte(p.progresso.nivel))
+	end
+	p.pontos.atributos = livres
+	livres = livresDaArvore
 	local aprendidas = tabela(g.habilidades)
 	for _, h in Catalogo.habilidades do
 		if aprendidas[h.id] == true then
@@ -1226512,7 +1227143,11 @@ function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
 			livres -= h.custo
 		end
 	end
-	p.pontos.habilidades = math.max(0, livres)
+	if livres < 0 then
+		table.clear(p.habilidades)
+		livres = livresDaArvore
+	end
+	p.pontos.habilidades = livres
 	p.pontos.nivelCreditado = p.progresso.nivel
 
 	p.saldos.moedas, p.saldos.diamantes = inteiro(g.moedas, 0), inteiro(g.diamantes, 0)
@@ -1226541,11 +1227176,10 @@ function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
 		if Catalogo.deLonge(Catalogo.itens[p.equipamentos.arma].tipo) then p.equipamentos.escudo = nil end
 	end
 
-	-- Antes eram três graus: o segundo era o do nível 10 e o terceiro, o do nível 20.
-	local antigos = g.escalaDeGraus == nil
+	-- Evolução pede nível: a ganha quando ela custava menos volta a ser disputada.
 	for id, grau in tabela(g.graus) do
 		local valor = inteiro(grau, 1, #Catalogo.graus)
-		if antigos and valor > 1 then valor = if valor == 2 then 3 else 5 end
+		while valor > 1 and p.progresso.nivel < Catalogo.graus[valor].nivel do valor -= 1 end
 		if Catalogo.classe(id) and valor > 1 then p.graus[id] = valor end
 	end
 
@@ -1226555,6 +1227189,12 @@ function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
 	end
 	missoes.bandidos = inteiro(fases.bandidos, 0, Catalogo.missoes.vigilia.alvo)
 	missoes.guardas = inteiro(fases.guardas, 0, Catalogo.missoes.carga.alvo)
+	local pedido = tabela(g.pedido)
+	local regra = Catalogo.pedido(pedido.id)
+	p.pedido = {
+		id = if regra then regra.id else nil, feitos = if regra then inteiro(pedido.feitos, 0, regra.alvo - 1) else 0,
+		anterior = if Catalogo.pedido(pedido.anterior) then pedido.anterior else nil, cumpridos = inteiro(pedido.cumpridos, 0),
+	}
 	local chefe = tabela(g.chefe)
 	p.chefe = { baus = inteiro(chefe.baus, 0), abertos = inteiro(chefe.abertos, 0), semEpico = inteiro(chefe.semEpico, 0) }
 	p.semSaque = inteiro(g.semSaque, 0)
@@ -1226682,11 +1227322,29 @@ local E = {}
 
 function E.creditar(p: Dados)
 	local saldo = p.pontos
-	local niveis = p.progresso.nivel - saldo.nivelCreditado
-	if niveis <= 0 then return end
-	saldo.atributos += niveis * C.porNivel.atributos
-	saldo.habilidades += niveis * C.porNivel.habilidades
-	saldo.nivelCreditado = p.progresso.nivel
+	local nivel = p.progresso.nivel
+	if nivel > saldo.nivelCreditado then
+		local atributos, habilidades = C.pontosAte(nivel)
+		local antes, antesDaArvore = C.pontosAte(saldo.nivelCreditado)
+		saldo.atributos += atributos - antes
+		saldo.habilidades += habilidades - antesDaArvore
+		saldo.nivelCreditado = nivel
+	end
+	-- Prêmios dos níveis marcados. Sem classe ainda não dá para saber a arma.
+	local classe = C.classe(p.classe)
+	if not classe then return end
+	while p.premiado < nivel do
+		p.premiado += 1
+		local premio = C.premioDoNivel(p.premiado)
+		if not premio then continue end
+		p.saldos.moedas += premio.moedas
+		p.giros += premio.giros or 0
+		p.redefinicoes += premio.redefinicoes or 0
+		if premio.arma then
+			local id = C.armasRaras[classe.arma]
+			p.inventario[id] = (p.inventario[id] or 0) + 1
+		end
+	end
 end
 
 function E.gastar(p: Dados, tipo: unknown, id: unknown): boolean
@@ -1227625,7 +1228283,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 	cobrar: (Player, number) -> number, lutar: Casas.Luta, trocarClasse: (Player, unknown) -> (boolean, string?),
 	perfilDe: (Player) -> Perfil?, reter: (Player, number) -> (),
 	provar: (Player, Model, Vector3, { [string]: any }, ({ [string]: any }) -> (), (boolean, string?) -> ()) -> boolean,
-	graduar: (Player, string, number) -> boolean)
+	graduar: (Player, string, number) -> boolean, contar: (Player, string) -> ())
 	local aviso = Instance.new("RemoteEvent")
 	aviso.Name = "Lugar"
 	aviso.Parent = rede
@@ -1227639,7 +1228297,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 	local perdeuEm: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any -- dá a vez a quem espera
 	local sorte = Random.new()
 	local casas = Casas.iniciar(aviso, premiar, cobrar, lutar, reter)
-	local pesca = Pesca.iniciar(aviso, premiar, sorte)
+	local pesca = Pesca.iniciar(aviso, premiar, sorte, contar)
 	local estados: { [Player]: Estado } = {}
 
 	-- Quanto falta para usar de novo. Zero quando já pode.
@@ -1227721,6 +1228379,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 			aviso:FireAllClients("Martelada", prompt, { golpe = golpe, golpes = REGRAS.bigorna.golpes })
 			if golpe >= REGRAS.bigorna.golpes and premiar(jogador, REGRAS.bigorna.moedas) then
 				aviso:FireClient(jogador, "Pagamento", prompt, { moedas = REGRAS.bigorna.moedas })
+				contar(jogador, "bigorna")
 			end
 		end)
 	end
@@ -1228549,7 +1229208,7 @@ function Pesca.julgar(agora: number, morde: number): Puxada
 	return if agora <= morde + REGRAS.janela then "Pegou" else "Tarde"
 end
 
-function Pesca.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean, sorte: Random)
+function Pesca.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean, sorte: Random, contar: (Player, string) -> ())
 	local linhas: { [ProximityPrompt]: Linha } = {}
 
 	local function soltar(linha: Linha, motivo: string, dados: { [string]: any }?)
@@ -1228586,6 +1229245,7 @@ function Pesca.iniciar(aviso: RemoteEvent, premiar: (Player, number) -> boolean,
 			local acabou = perfil.cardume >= REGRAS.cardume
 			if acabou then perfil.cardume, perfil.esperas.Pescar = 0, workspace:GetServerTimeNow() + REGRAS.espera end
 			local pagou = premiar(jogador, REGRAS.peixes[n].moedas)
+			contar(jogador, "peixe")
 			soltar(linha, "Pegou", { peixe = n, moedas = if pagou then REGRAS.peixes[n].moedas else 0, acabou = acabou })
 			return nil, nil
 		end
@@ -1228680,7 +1229340,9 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Salvamento = {}
-Salvamento.VERSAO = 1 -- formato do envelope abaixo
+-- Subir quando um servidor antigo não puder regravar o perfil novo sem estragar: ele passa a recusar a leitura.
+-- 2: curva de XP nova, prêmios de nível e pedidos.
+Salvamento.VERSAO = 2
 Salvamento.TRAVA = 300 -- segundos até outro servidor poder assumir um perfil abandonado
 Salvamento.INTERVALO = 90 -- segundos entre gravações durante o jogo
 local REPETIR = 15 -- depois de uma gravação que falhou
@@ -1228921,15 +1229583,15 @@ return Salvamento
 local Insignias = {}
 local GRUPO = "Insígnias do grau"
 local v, rgb = Vector3.new, Color3.fromRGB
-type Metal = { placa: Color3, friso: Color3, couro: boolean? }
+type Metal = { placa: Color3, friso: Color3 }
 local METAIS: { [number]: Metal } = {
-	[2] = { placa = rgb(92, 58, 36), friso = rgb(156, 104, 58), couro = true },
-	[3] = { placa = rgb(104, 114, 126), friso = rgb(176, 186, 196) },
+	[2] = { placa = rgb(104, 114, 126), friso = rgb(176, 186, 196) },
+	[3] = { placa = rgb(78, 84, 96), friso = rgb(184, 142, 84) },
 	[4] = { placa = rgb(58, 62, 72), friso = rgb(150, 158, 170) },
 	[5] = { placa = rgb(190, 128, 40), friso = rgb(250, 208, 112) },
 }
 local CORES: { [string]: Color3 } = { guerreiro = rgb(255, 120, 60), arqueiro = rgb(112, 226, 110), mago = rgb(110, 160, 255) }
--- Pano da capa dos dois últimos graus, escuro e na cor da classe.
+-- Pano da capa, da segunda evolução em diante: escuro e na cor da classe.
 local PANOS: { [string]: Color3 } = { guerreiro = rgb(112, 26, 24), arqueiro = rgb(28, 62, 36), mago = rgb(38, 36, 96) }
 
 local FAIXAS = { 2.7, 3.05, 2.85, 3.15, 2.75 }
@@ -1228973,7 +1229635,7 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 	local tronco = personagem:FindFirstChild("UpperTorso") or personagem:FindFirstChild("Torso")
 	if not metal or not cor or not tronco or not tronco:IsA("BasePart") then Insignias.ajustarTraje(personagem) return end
 	local mestre = grau >= 5
-	local material = if metal.couro then Enum.Material.Leather else Enum.Material.Metal
+	local material = Enum.Material.Metal
 	local grupo = Instance.new("Model")
 	grupo.Name = GRUPO
 	for lado, nome in { [-1] = "Left", [1] = "Right" } :: { [number]: string } do
@@ -1228982,7 +1229644,7 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 		local a = braco.Size
 		local topo = a.Y / 2
 		-- Duas placas que descem pelo braço, cada uma com a borda clara por baixo.
-		for n = 0, if metal.couro then 0 else 1 do
+		for n = 0, 1 do
 			local larga, alta = 1 - n * 0.09, 0.92 - n * 0.16
 			local pose = CFrame.new(lado * (0.06 + n * 0.05), topo - 0.06 - n * 0.3, 0) * CFrame.Angles(0, 0, math.rad(lado * -(10 + n * 5)))
 			peca(grupo, braco, "Friso", v((a.X + 0.44) * larga, alta * 0.8, (a.Z + 0.48) * larga), pose * CFrame.new(0, -0.14, 0), metal.friso, material)
@@ -1228995,7 +1229657,7 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 		end
 	end
 	local pano = PANOS[classe or ""]
-	if grau >= 4 and pano then
+	if grau >= 3 and pano then
 		-- Capa por cima da do traje, que guarda a cor escolhida pelo jogador. Faixas de alturas diferentes dão as dobras.
 		local t = tronco.Size
 		local costas = CFrame.new(0, t.Y / 2, t.Z / 2 + 0.38) * CFrame.Angles(math.rad(-11), 0, 0)
@@ -1229010,7 +1229672,7 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 		local selo = costas * CFrame.new(0, -1.15, 0.13) * CFrame.Angles(0, 0, math.rad(45))
 		reta(peca(grupo, tronco, "Selo", v(0.66, 0.66, 0.06), selo, metal.friso, Enum.Material.Metal))
 		reta(peca(grupo, tronco, "Luz do selo", v(0.4, 0.4, 0.1), selo, cor, Enum.Material.Neon))
-		if not mestre then
+		if grau == 4 then
 			-- Gola de pele: tufos compridos, um por cima do outro, dos ombros às costas.
 			for fileira = 0, 1 do
 				for n = -6, 6 do
@@ -1229026,7 +1229688,6 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 	end
 	grupo.Parent = personagem
 	Insignias.ajustarTraje(personagem)
-	if metal.couro then return end
 	local faiscas = Instance.new("ParticleEmitter")
 	faiscas.Texture, faiscas.Color = "rbxasset://textures/particles/sparkles_main.dds", ColorSequence.new(metal.friso, cor)
 	faiscas.LightEmission, faiscas.LightInfluence, faiscas.Rate = 1, 0, if mestre then 12 elseif grau == 4 then 8 else 5

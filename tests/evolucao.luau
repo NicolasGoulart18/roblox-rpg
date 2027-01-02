@@ -13,7 +13,7 @@ return function(rpg)
 	assert(not E.gastar(p, "Atributo", "Moedas"))
 	for i = 1, 3 do assert(E.gastar(p, "Atributo", "Vitalidade")) end
 	assert(not E.gastar(p, "Atributo", "Vitalidade") and E.bonus(p).Vida == 24)
-	T.adicionarXP(p.progresso, 7000)
+	T.adicionarXP(p.progresso, 70000)
 	E.creditar(p)
 	for _, a in C.atributos do
 		local antes = E.bonus(p)[a[3]]
@@ -51,7 +51,7 @@ return function(rpg)
 	-- Gastos de fôlego nunca zeram.
 	assert(E.bonus(p).GuardaFolego < 14 and E.bonus(p).EsquivaFolego < 20)
 	local q = require(rpg.PerfilPersonagem).novo()
-	T.adicionarXP(q.progresso, 2200)
+	T.adicionarXP(q.progresso, 70000)
 	E.creditar(q)
 	for _, a in C.atributos do
 		if not a[5] then continue end
@@ -61,5 +61,37 @@ return function(rpg)
 	assert(E.bonus(q).Passo == 2 and E.bonus(q).CriticoExtra == 72)
 	for _, id in { "g1", "g5", "g6", "g2", "g8", "g9", "e1", "e2", "e6", "e3", "e8" } do assert(E.gastar(q, "Habilidade", id)) end
 	assert(E.bonus(q).Passo == 4 and C.corrida.base + E.bonus(q).Passo == C.corrida.teto and E.bonus(q).CriticoExtra == 80)
+	-- Curva: cada nível custa mais que o anterior, e nível e limites sempre concordam.
+	local custo = 0
+	for nivel = 1, 400 do
+		local inicio, fim = T.limitesXP(nivel)
+		assert(fim - inicio > custo)
+		custo = fim - inicio
+		local r = T.novo()
+		T.adicionarXP(r, inicio)
+		assert(r.nivel == nivel)
+		T.adicionarXP(r, custo - 1)
+		assert(r.nivel == nivel)
+		T.adicionarXP(r, 1)
+		assert(r.nivel == nivel + 1)
+	end
+	-- Todo nível dá pelo menos um ponto, e nunca mais habilidade do que a árvore cabe.
+	for nivel = 2, 400 do
+		local a, h = C.pontosAte(nivel)
+		local b, i = C.pontosAte(nivel - 1)
+		assert(a >= b and h >= i and a + h > b + i and h <= total)
+	end
+	-- Prêmios dos níveis: pagos uma vez, e só depois da classe escolhida.
+	local P = require(rpg.PerfilPersonagem)
+	local z = P.novo()
+	local giros, refazer = z.giros, z.redefinicoes
+	T.adicionarXP(z.progresso, (T.limitesXP(30)))
+	E.creditar(z)
+	assert(z.saldos.moedas == 0 and z.premiado == 1 and z.pontos.habilidades == 29)
+	assert(P.escolherClasse(z, "mago"))
+	E.creditar(z)
+	E.creditar(z)
+	assert(z.saldos.moedas == 590 and z.giros == giros + 2 and z.redefinicoes == refazer + 1 and z.inventario.cajado_saque == 1 and z.premiado == 30)
+	assert(C.premioDoNivel(30) == nil and C.premioDoNivel(40) and C.proximoPremio(1) == 5 and C.proximoPremio(25) == 40)
 	return true
 end

@@ -7,5 +7,5 @@ for i,z in ipairs(T.ilhas) do
     assert(not T.concluir(p,i,z.chefe))
     assert(p.liberadas==math.min(i+1,3))
 end
-assert(p.xp==500 and p.nivel==6 and not T.novo().vitorias[1])
+assert(p.xp==500 and p.nivel==5 and not T.novo().vitorias[1])
 print("Travessias OK")

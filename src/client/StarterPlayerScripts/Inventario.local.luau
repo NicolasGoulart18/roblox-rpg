@@ -531,7 +531,8 @@ local function atualizar()
 		["Fôlego"] = tostring(100 + numero("FolegoExtra")),
 		-- Mesma conta do servidor: a arma e a porcentagem de Força, habilidades e bênção da fonte.
 		Dano = if status then Catalogo.numero(status.dano * (1 + (numero("DanoExtra") + bencao
-			+ (if arma and Catalogo.itens[arma].tipo == "Arco" then numero("ArcoExtra") else 0)) / 100)) else "0",
+			+ (if arma and Catalogo.itens[arma].tipo == "Arco" then numero("ArcoExtra") else 0)) / 100)
+			* (1 + Catalogo.graus[math.max(1, numero("Grau"))].dano / 100)) else "0",
 		Velocidade = if status then Catalogo.numero(status.velocidade) .. " /s" else "0",
 		Defesa = tostring(numero("Defesa")),
 		["Crítico"] = numero("CriticoExtra") .. "%",
@@ -946,7 +947,7 @@ atalho.Pressed:Connect(function()
 end)
 atalho.Parent, contexto.Parent = contexto, script
 
-for _, nome in { "ArmaItem", "EscudoItem", "Estoque", "BotasEquipadas", "PeitoralItem", "CapaceteItem", "CalcasItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "ArcoExtra", "CriticoExtra", "FolegoExtra", "AbencoadoAte" } do
+for _, nome in { "ArmaItem", "EscudoItem", "Estoque", "BotasEquipadas", "PeitoralItem", "CapaceteItem", "CalcasItem", "Nivel", "XP", "XPProximoNivel", "Moedas", "Defesa", "DanoExtra", "Grau", "ArcoExtra", "CriticoExtra", "FolegoExtra", "AbencoadoAte" } do
 	jogador:GetAttributeChangedSignal(nome):Connect(atualizar)
 end
 -- O fim da bênção não muda atributo nenhum: a ficha se refaz na hora em que ela acaba.

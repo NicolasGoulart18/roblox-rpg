@@ -618,9 +618,14 @@ local function barra(instancia: Instance)
 	nome.Text = string.format("%s • Nível %d", humanoide.DisplayName, nivel)
 	local function comparar()
 		local diferenca = nivel - (tonumber(jogador:GetAttribute("Nivel")) or 1)
-		nome.TextColor3 = if diferenca >= 3 then Color3.fromRGB(255, 132, 112)
+		nome.TextColor3 = if instancia:GetAttribute("Temido") then Color3.fromRGB(255, 190, 40) elseif diferenca >= 3 then Color3.fromRGB(255, 132, 112)
 			elseif diferenca > 0 then Color3.fromRGB(255, 196, 92)
 			else Color3.fromRGB(253, 238, 210)
+	end
+	-- O temido tem nome em ouro vivo, aparece de mais longe e chega com um aviso grave.
+	if instancia:GetAttribute("Temido") then
+		placa.MaxDistance = 90
+		Efeitos.som("Alerta", cabeca.Position, 0.6)
 	end
 	comparar()
 	local escuta = jogador:GetAttributeChangedSignal("Nivel"):Connect(comparar)

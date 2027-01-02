@@ -103,8 +103,15 @@ local function piscar()
 		TweenService:Create(texto, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { TextColor3 = cor, TextTransparency = 0 }):Play()
 	end
 end
+-- Sempre à vista: quanto falta para a próxima evolução da classe.
+local classe = Hud.texto(missao, "Classe", "", Enum.Font.GrenzeGotisch, 18, rgb(255, 196, 96))
+classe.TextXAlignment, classe.LayoutOrder = Enum.TextXAlignment.Right, 6
+local rumo, rumoCheio = Pecas.barra(missao, "CaminhoDaClasse", rgb(232, 146, 60))
+rumo.LayoutOrder = 7
 local marcas: { Frame } = {}
-for n = 1, math.max(RONDA.alvo, CARGA.alvo, CHEFE.alvo) do
+local maiorAlvo = math.max(RONDA.alvo, CARGA.alvo, CHEFE.alvo)
+for _, p in Catalogo.pedidos do maiorAlvo = math.max(maiorAlvo, p.alvo) end
+for n = 1, maiorAlvo do
 	local m = losango(marcador, UDim2.new(), 9, C.fundo)
 	m.Name = "Marca" .. n
 	Pecas.traco(m, C.ouro, 1.3)
@@ -203,6 +210,7 @@ local function arrumar()
 	por(missao, direita - largura, if aoLado then y else y + bussola + (if compacto then 24 else 30), largura, 0)
 	titulo.Size, objetivo.Size, marcador.Size = px(largura, cabeca), px(largura, 0), px(largura, 16)
 	depois.Size, depois.TextSize, caminho.Size = px(largura, 0), if compacto then 11 else 13, px(largura, if compacto then 5 else 7)
+	classe.Size, classe.TextSize, rumo.Size = px(largura, if compacto then 18 else 24), if compacto then 15 else 19, px(largura, if compacto then 5 else 8)
 	titulo.TextSize, objetivo.TextSize = if compacto then 19 else 25, if compacto then 12 else 14
 	for n, m in marcas do m.Position = UDim2.new(1, -6 - (#marcas - n) * 18, 0.5, 0) end
 
@@ -212,6 +220,12 @@ local function arrumar()
 	conversar.Position = if tam.X < 560 then UDim2.new(0.5, 0, 1, -262) elseif tam.Y < 480 then UDim2.new(0, math.min(tam.X / 2 + 55, tam.X - 259) - vaoLivre / 2, 1, -30) else UDim2.fromScale(0.5, if toque then 0.6 else 0.76)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrumar)
+-- Na tela baixa, a festa da conquista ocupa a mesma faixa do painel da missão.
+local function darLugar()
+	missao.Visible = not (playerGui:GetAttribute("FestaAberta") and gui.AbsoluteSize.Y < 480)
+end
+playerGui:GetAttributeChangedSignal("FestaAberta"):Connect(darLugar)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(darLugar)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotular)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(arrumar)
 
@@ -327,10 +341,17 @@ local function apresentar()
 	diamantes.Visible, iconeDiamante.Visible = numero("Diamantes", 0) > 0, numero("Diamantes", 0) > 0
 	rolar()
 	local f = Objetivo.ler()
-	if objetivo.Text ~= "" and f.titulo .. f.depois ~= titulo.Text .. depois.Text then piscar() end
+	if objetivo.Text ~= "" and f.titulo .. f.texto ~= titulo.Text .. objetivo.Text then piscar() end
 	titulo.Text, objetivo.Text, depois.Text = f.titulo, f.texto, f.depois
 	caminho.Visible, marcador.Visible = f.medida ~= nil, f.emCurso
 	if f.medida then TweenService:Create(caminhoCheio, TweenInfo.new(0.5, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(f.medida, 1) }):Play() end
+	local evolucao = Objetivo.evolucao()
+	classe.Visible, rumo.Visible = evolucao ~= nil, evolucao ~= nil
+	if evolucao then
+		classe.Text = if evolucao.pronta then evolucao.nome .. ": prova aberta!" else string.format("%s: nível %d de %d", evolucao.nome, evolucao.nivel, evolucao.alvo)
+		classe.TextColor3 = if evolucao.pronta then rgb(255, 236, 170) else rgb(255, 196, 96)
+		TweenService:Create(rumoCheio, TweenInfo.new(0.5, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(evolucao.medida, 1) }):Play()
+	end
 	-- As marcas encostam na direita, qualquer que seja a quantidade.
 	for n, m in marcas do
 		local vez = n - (#marcas - f.alvo)

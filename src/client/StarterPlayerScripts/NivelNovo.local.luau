@@ -9,6 +9,7 @@ local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
+local Objetivo = require(script.Parent:WaitForChild("Objetivo"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
@@ -27,7 +28,7 @@ tela.Enabled = false
 
 local base = quadro(tela, "Base", cores.couro)
 base.BackgroundTransparency, base.AnchorPoint = 1, Vector2.new(0.5, 0)
-base.Position, base.Size = UDim2.fromScale(0.5, 0.03), px(680, 350)
+base.Position, base.Size = UDim2.fromScale(0.5, 0.03), px(760, 410)
 local escala = Instance.new("UIScale")
 escala.Parent = base
 
@@ -76,8 +77,10 @@ end
 local numero = texto("Numero", 54, 92, 90, Enum.Font.GrenzeGotisch, CLARO)
 local chamada = texto("Chamada", 184, 62, 62, Enum.Font.GrenzeGotisch, OURO)
 local pontos = texto("Pontos", 246, 36, 29, Enum.Font.Merriweather, CLARO)
+local extra = texto("Extra", 280, 30, 21, Enum.Font.Merriweather, CLARO)
+local classe = texto("Classe", 308, 36, 30, Enum.Font.GrenzeGotisch, rgb(255, 170, 84))
 local gastar = Pecas.botaoVinho(base, "Gastar", "Usar pontos")
-gastar.AnchorPoint, gastar.Position, gastar.Size, gastar.ZIndex = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 292), px(240, 48), 3
+gastar.AnchorPoint, gastar.Position, gastar.Size, gastar.ZIndex = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 352), px(240, 48), 3
 gastar.TextSize = 27
 -- Reflexo que passa pelas letras.
 local reflexo = Instance.new("UIGradient")
@@ -146,10 +149,28 @@ local function festejar(antes: number, agora: number)
 	vez += 1
 	local minha = vez
 	local ganhos = agora - antes
-	local atributos, habilidades = ganhos * Catalogo.porNivel.atributos, ganhos * Catalogo.porNivel.habilidades
+	local atributos, habilidades = Catalogo.pontosAte(agora)
+	local atributosAntes, habilidadesAntes = Catalogo.pontosAte(antes)
+	atributos, habilidades = atributos - atributosAntes, habilidades - habilidadesAntes
 	numero.Text = tostring(antes)
 	chamada.Text = if ganhos > 1 then string.format("Você subiu %d níveis!", ganhos) else "Você subiu de nível!"
-	pontos.Text = string.format("+%d de atributo   ·   +%d de habilidade", atributos, habilidades)
+	local partes = {}
+	if atributos > 0 then table.insert(partes, string.format("+%d de atributo", atributos)) end
+	if habilidades > 0 then table.insert(partes, string.format("+%d de habilidade", habilidades)) end
+	pontos.Text = table.concat(partes, "   ·   ")
+	-- O prêmio deste nível, ou o que vem a seguir, e o caminho até a próxima evolução.
+	local ganho: string? = nil
+	for n = antes + 1, agora do
+		local premio = Catalogo.premioDoNivel(n)
+		if premio then ganho = string.format("Prêmio do nível %d: %s", n, Catalogo.textoDoPremio(premio, jogador:GetAttribute("Classe"))) end
+	end
+	local evolucao = Objetivo.evolucao()
+	local alvo, dela = Catalogo.proximoPremio(agora)
+	extra.Text = ganho or if evolucao and alvo >= evolucao.alvo then "" else string.format("No nível %d: %s", alvo, Catalogo.textoDoPremio(dela, jogador:GetAttribute("Classe")))
+	extra.TextColor3 = if ganho then rgb(150, 236, 190) else CLARO
+	local falta = if evolucao then evolucao.alvo - agora else 0
+	classe.Text = if not evolucao then "" elseif falta <= 0 then string.format("A prova de %s está aberta!", evolucao.nome)
+		else string.format("%s %d %s para virar %s", if falta == 1 then "Falta" else "Faltam", falta, if falta == 1 then "nível" else "níveis", evolucao.nome)
 	local teclado = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	gastar.Text = if teclado then Pecas.comTecla("Usar pontos", "T", 15) else "Usar pontos"
 	ajustar()
