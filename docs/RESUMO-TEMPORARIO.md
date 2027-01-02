@@ -11,7 +11,7 @@ Leia este arquivo primeiro ao voltar. Os detalhes estão no [estado atual](estad
 ## Esperando a resposta do proprietário
 
 1. **Telas novas:** carregamento, raça com roleta, festa da classe e loja.
-2. **Itens e preços da loja, em Robux:** Refazer a árvore 39, Arma em brasa 59, Capa do Farol 79, Segunda raça 99, 5 giros de raça 99, Traje de Corsário 149, Apoiador 199, Cavalo 249. São proposta da Sabrina.
+2. **Itens e preços da loja, em Robux:** Refazer a árvore 39, Arma em brasa 59, Capa do Farol 79, Segunda raça 99, 5 giros de raça 99, Traje de Corsário 149, Apoiador 199, Cavalo 249. São proposta da Sabrina. Ele confirmou que a loja é em Robux, nunca em moedas do jogo; a tela já diz isso.
 3. **Menu e configurações** (commit `489d802`): ele viu e pediu as mudanças que viraram as telas novas. Falta o aceite final.
 4. **Nova progressão** (commit `caead6f`): evoluções nos níveis 30, 100, 200 e 350, segundo golpe e pedidos do vigia. Falta ele jogar e aceitar.
 5. **Juntar na master:** só com autorização dele, pedida na hora.
@@ -28,7 +28,7 @@ Sons, controle, movimento reduzido, celular de verdade, internet lenta, lugar pu
 
 ## Cuidados ao retomar
 
-- Conferir branch, status e remoto, e se o Script Sync continua ligado, com uma edição pequena. O [guia do mapa](../game/README.md) explica como retomar se estiver pausado.
+- Conferir branch, status e remoto, e religar o Script Sync, que não voltou ao reabrir o mapa. A última edição da loja foi copiada pelo MCP. O [guia do mapa](../game/README.md) explica como retomar se estiver pausado.
 - `ReplicatedFirst.Carregamento` não é sincronizado. Copiar o texto pelo MCP depois de editar o arquivo.
 - As salas de cartas e da raça ficam logo acima do mapa, entre 260 e 350 de altura. Não construir nada ali. Longe do jogador, as luzes demoram segundos para acender.
 - Para testar com progresso no mapa local, usar o atributo `PerfilDeTeste` do `ServerStorage` e limpar antes de salvar.

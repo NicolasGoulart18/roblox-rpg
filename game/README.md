@@ -41,7 +41,7 @@ Os 13 modelos do Quaternius ficam em `ServerStorage/Kit` do [acervo](#acervo). A
 
 ## Script Sync na Alpha
 
-O [registro da etapa 02](../docs/historico.md) registra o teste dos três vínculos no mapa principal. A edição do disco funcionou com os vínculos abertos. Fechar e reabrir o mapa desfez os vínculos em 31/12/2026, mas não em 02/01/2027. Confira com uma edição pequena. Se precisar, refaça os três em **Sincronização de script → Sincronizar com…**, escolhendo `src/server` para `RPG`, `src/shared` para `ReplicatedStorage` e `src/client` para `StarterPlayerScripts`.
+O [registro da etapa 02](../docs/historico.md) registra o teste dos três vínculos no mapa principal. A edição do disco funcionou com os vínculos abertos. Fechar e reabrir o mapa às vezes desfaz os vínculos: aconteceu em 31/12/2026 e de novo depois da pausa de 02/01/2027. Confira com uma edição pequena. Se precisar, refaça os três em **Sincronização de script → Sincronizar com…**, escolhendo `src/server` para `RPG`, `src/shared` para `ReplicatedStorage` e `src/client` para `StarterPlayerScripts`.
 
 | Serviço ou pasta do Studio | Diretório criado pelo Studio | Instâncias em 02/01/2027 |
 | --- | --- | --- |

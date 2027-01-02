@@ -16,7 +16,8 @@ local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local px, dim, rgb = UDim2.fromOffset, UDim2.new, Color3.fromRGB
 local MEIO = Vector2.new(0.5, 0.5)
 local ABERTA = "LojaAberta" -- atributo lido pelas outras telas
-local ROBUX = utf8.char(0xE002)
+-- O preço diz "Robux" por extenso e é branco. O dourado fica para as moedas do jogo.
+local function emRobux(preco: number): string return utf8.char(0xE002) .. " " .. preco .. " Robux" end
 local BRASA: Brilhos.Tom = { claro = rgb(255, 236, 190), cor = rgb(255, 128, 40), fundo = rgb(210, 40, 14) }
 type Item = { id: string, nome: string, preco: number, mostra: string?, figura: number?, frase: string }
 
@@ -53,10 +54,11 @@ local figura = Instance.new("ImageLabel")
 figura.Name, figura.BackgroundTransparency, figura.Image, figura.Size, figura.Parent = "Imagem", 1, Catalogo.itensDaLoja, UDim2.fromScale(4, 1), janela
 
 local titulo = Anuncio.escrever(gui, "Titulo", "Loja do Mercador", Anuncio.GOTICA, 54, rgb(255, 224, 160))
+local aviso = Anuncio.escrever(gui, "Aviso", "Aqui se paga com Robux, não com moedas", Anuncio.LETRA, 18, rgb(255, 255, 255))
 local nome = Anuncio.escrever(gui, "Nome", "", Anuncio.GOTICA, 46, rgb(255, 232, 186))
 local frase = Anuncio.escrever(gui, "Frase", "", Anuncio.LETRA, 18, rgb(236, 216, 184))
 local dica = Anuncio.escrever(gui, "Dica", "Arraste para girar", Anuncio.LETRA, 15, rgb(226, 208, 182))
-for _, t in { titulo, nome, frase } do t.TextXAlignment, t.ZIndex = Enum.TextXAlignment.Left, 3 end
+for _, t in { titulo, aviso, nome, frase } do t.TextXAlignment, t.ZIndex = Enum.TextXAlignment.Left, 3 end
 frase.TextWrapped, frase.TextYAlignment, dica.ZIndex = true, Enum.TextYAlignment.Top, 3
 
 local function fechar() playerGui:SetAttribute(ABERTA, false) end
@@ -93,7 +95,7 @@ for n, item: Item in Catalogo.loja do
 	placa.Position, placa.Size = UDim2.fromScale(p[1] / 1325, y.placa[1] / 1037), UDim2.fromScale((p[2] - p[1]) / 1325, (y.placa[2] - y.placa[1]) / 1037)
 	placa.Parent = armario
 	local t = Anuncio.escrever(placa, "Nome", item.nome, Anuncio.GOTICA, 20, rgb(255, 228, 168))
-	local v = Anuncio.escrever(placa, "Preco", ROBUX .. " " .. item.preco, Anuncio.LETRA, 15, rgb(250, 206, 116))
+	local v = Anuncio.escrever(placa, "Preco", emRobux(item.preco), Anuncio.LETRA, 15, rgb(255, 255, 255))
 	vagas[n] = { botao = b, moldura = moldura, luz = luz, nome = t, preco = v }
 	b.Activated:Connect(function() escolher(n) end)
 	b.SelectionGained:Connect(function() escolher(n) end)
@@ -213,9 +215,12 @@ arrumar = function()
 		sair.botao.Size = px(112, sair.botao.Size.Y.Offset)
 		sair.botao.Position = px(margem + livre - 112 - (if emPe then margem * 2 else 4), 0)
 	else
-		sair.botao.Position = px(margem, titulo.Position.Y.Offset + titulo.Size.Y.Offset + 4)
+		sair.botao.Position = px(margem, titulo.Position.Y.Offset + titulo.Size.Y.Offset + math.max(13, 20 * s) * 1.4 + 6)
 	end
 	if emPe then titulo.TextSize = 30 end
+	aviso.Text = if emPe then "Preços em Robux" else "Aqui se paga com Robux, não com moedas"
+	aviso.TextSize = math.max(13, 20 * s)
+	aviso.Position, aviso.Size = px(margem, titulo.Position.Y.Offset + titulo.Size.Y.Offset), px(livre, aviso.TextSize * 1.4)
 	-- Texto e botão ficam embaixo à esquerda ou, em pé, logo acima do armário.
 	local lBotao = comprar.medir(if emPe then 50 elseif baixa then 46 else 88 * s)
 	local aBotao = comprar.botao.Size.Y.Offset
@@ -266,7 +271,7 @@ escolher = function(n: number)
 	end
 	if not mudou then return end
 	nome.Text, frase.Text = item.nome, item.frase
-	comprar.dizer("Em breve", ROBUX .. " " .. item.preco)
+	comprar.dizer("Em breve", emRobux(item.preco))
 	comprar.ligar(false)
 	expor(item)
 	arrumar()

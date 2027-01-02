@@ -119923,6 +119923,50 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543b5</UniqueId>
 							</Properties>
 						</Item>
+						<Item class="Weld" referent="RBX5E9DE4E5EDE8459480674898E3BB262F">
+							<Properties>
+								<CoordinateFrame name="C0">
+									<X>0</X>
+									<Y>0.5</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<CoordinateFrame name="C1">
+									<X>0.000131189823</X>
+									<Y>4.27267218</Y>
+									<Z>0.0654237717</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="Enabled">true</bool>
+								<Ref name="Part0">RBXB77558170D6747F4B2EBE0EBD9773CAF</Ref>
+								<Ref name="Part1">RBXF50B15AAD035480CA03259E73D7BEFC9</Ref>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">HeadWeld</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d000003ef</UniqueId>
+							</Properties>
+						</Item>
 					</Item>
 					<Item class="BodyColors" referent="RBX58EBAC8186034527AA6815DBB1813670">
 						<Properties>
@@ -120341,6 +120385,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543ab</UniqueId>
 								</Properties>
 							</Item>
+							<Item class="RigidConstraint" referent="RBX34D8122A52E041319BDF9627656CEC4E">
+								<Properties>
+									<Ref name="Attachment0">RBXF8B9F9E84D654389BBF5AEDE955FF51A</Ref>
+									<Ref name="Attachment1">RBX6C36F879D1404D109B5C9BCC5DCD67D8</Ref>
+									<int name="Color">194</int>
+									<bool name="Enabled">true</bool>
+									<bool name="Visible">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">AccessoryRigidConstraint</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d000003e5</UniqueId>
+								</Properties>
+							</Item>
 						</Item>
 					</Item>
 					<Item class="Accessory" referent="RBXB84745C8393A4FA789DB6941BD96EED7">
@@ -120677,6 +120739,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<int64 name="SourceAssetId">-1</int64>
 									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543ac</UniqueId>
+								</Properties>
+							</Item>
+							<Item class="RigidConstraint" referent="RBX016A31BB80964EA2A0ACB5420E52C4EF">
+								<Properties>
+									<Ref name="Attachment0">RBX60842FC6241F43048FFD2F220EA92DD2</Ref>
+									<Ref name="Attachment1">RBX4C3F8BCA04BB4764B1D58DE15957EDFA</Ref>
+									<int name="Color">194</int>
+									<bool name="Enabled">true</bool>
+									<bool name="Visible">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">AccessoryRigidConstraint</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d000003e6</UniqueId>
 								</Properties>
 							</Item>
 						</Item>
@@ -121510,6 +121590,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543ae</UniqueId>
 								</Properties>
 							</Item>
+							<Item class="RigidConstraint" referent="RBX4FF96AAFEB244D269094B8E76BF534CE">
+								<Properties>
+									<Ref name="Attachment0">RBX3A921DF419714A139F8CBCC7F9802EAB</Ref>
+									<Ref name="Attachment1">RBXE22CC742DCC449C8BD8CAB494F046A5D</Ref>
+									<int name="Color">194</int>
+									<bool name="Enabled">true</bool>
+									<bool name="Visible">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">AccessoryRigidConstraint</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d000003e8</UniqueId>
+								</Properties>
+							</Item>
 						</Item>
 					</Item>
 					<Item class="Accessory" referent="RBX99CD232A81A541DA90592BA5B8D12056">
@@ -121962,6 +122060,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543af</UniqueId>
 								</Properties>
 							</Item>
+							<Item class="RigidConstraint" referent="RBXADA2E51A0C87434985C0706F7B7DAE0A">
+								<Properties>
+									<Ref name="Attachment0">RBX4B48CD713BFB4542AA6D072E98B796CA</Ref>
+									<Ref name="Attachment1">RBXB68CA483A2B54297BAF5755082F8E6CD</Ref>
+									<int name="Color">194</int>
+									<bool name="Enabled">true</bool>
+									<bool name="Visible">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">AccessoryRigidConstraint</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d000003e9</UniqueId>
+								</Properties>
+							</Item>
 						</Item>
 					</Item>
 					<Item class="Accessory" referent="RBX073DF750A8D04C0A8AEE7F97D7712279">
@@ -122412,6 +122528,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<int64 name="SourceAssetId">-1</int64>
 									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543b0</UniqueId>
+								</Properties>
+							</Item>
+							<Item class="RigidConstraint" referent="RBXBDB7AF2F334E4B7186BD48C5F57B8EDF">
+								<Properties>
+									<Ref name="Attachment0">RBXC42B84860B1448819F0B67A7A0E173FD</Ref>
+									<Ref name="Attachment1">RBX7AB698C5FC2F4951A4AB57674F993D8F</Ref>
+									<int name="Color">194</int>
+									<bool name="Enabled">true</bool>
+									<bool name="Visible">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">AccessoryRigidConstraint</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d000003ea</UniqueId>
 								</Properties>
 							</Item>
 						</Item>
@@ -137515,6 +137649,50 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543c3</UniqueId>
 								</Properties>
 							</Item>
+							<Item class="Weld" referent="RBX2B9B567CB6214494B51E41932B84EE5C">
+								<Properties>
+									<CoordinateFrame name="C0">
+										<X>0</X>
+										<Y>0.5</Y>
+										<Z>0</Z>
+										<R00>1</R00>
+										<R01>0</R01>
+										<R02>0</R02>
+										<R10>0</R10>
+										<R11>1</R11>
+										<R12>0</R12>
+										<R20>0</R20>
+										<R21>0</R21>
+										<R22>1</R22>
+									</CoordinateFrame>
+									<CoordinateFrame name="C1">
+										<X>0.000131189823</X>
+										<Y>4.27267218</Y>
+										<Z>0.0654237717</Z>
+										<R00>1</R00>
+										<R01>0</R01>
+										<R02>0</R02>
+										<R10>0</R10>
+										<R11>1</R11>
+										<R12>0</R12>
+										<R20>0</R20>
+										<R21>0</R21>
+										<R22>1</R22>
+									</CoordinateFrame>
+									<bool name="Enabled">true</bool>
+									<Ref name="Part0">RBX8F9C90B206844CF6A5F3D1E39B5B40E0</Ref>
+									<Ref name="Part1">RBXE248AD41C4C74F09BBE89403D22DD9EA</Ref>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">HeadWeld</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d000003fd</UniqueId>
+								</Properties>
+							</Item>
 						</Item>
 						<Item class="BodyColors" referent="RBXD7C52DFD21164E19A0C18C0DB419ACEA">
 							<Properties>
@@ -138009,6 +138187,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543b9</UniqueId>
 									</Properties>
 								</Item>
+								<Item class="RigidConstraint" referent="RBX9D7DE57B6E964FB2B113ABA4042169BB">
+									<Properties>
+										<Ref name="Attachment0">RBX4FF87E84EEB44403AFB8DFDCAF4E02C4</Ref>
+										<Ref name="Attachment1">RBXBA0AAA7BBBCA4D9297F40EF99F46A91F</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d000003f3</UniqueId>
+									</Properties>
+								</Item>
 							</Item>
 						</Item>
 						<Item class="Accessory" referent="RBX2C988B1365CF48C4A8C35D49D98BCE91">
@@ -138459,6 +138655,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<int64 name="SourceAssetId">-1</int64>
 										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543ba</UniqueId>
+									</Properties>
+								</Item>
+								<Item class="RigidConstraint" referent="RBX0BDD9D7D83C94AA187AFD8B3CB16F725">
+									<Properties>
+										<Ref name="Attachment0">RBX8C4FC908D5E640FFB171CB20250458AD</Ref>
+										<Ref name="Attachment1">RBXD8FD0CCAED344A068A23B6C98AD30BB6</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d000003f4</UniqueId>
 									</Properties>
 								</Item>
 							</Item>
@@ -139216,6 +139430,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543bc</UniqueId>
 									</Properties>
 								</Item>
+								<Item class="RigidConstraint" referent="RBXA5E52C9FADB84FDEBD4B9F97E2BA9749">
+									<Properties>
+										<Ref name="Attachment0">RBX7AD17FE2EA6D4358BC0671D32EB049AD</Ref>
+										<Ref name="Attachment1">RBX50391E39AEED43878FBDABC6DA2D433D</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d000003f6</UniqueId>
+									</Properties>
+								</Item>
 							</Item>
 						</Item>
 						<Item class="Accessory" referent="RBXD8899DFDB09246BDB5ED75CD5D4F1E95">
@@ -139552,6 +139784,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<int64 name="SourceAssetId">-1</int64>
 										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543bd</UniqueId>
+									</Properties>
+								</Item>
+								<Item class="RigidConstraint" referent="RBXC12E637E10DF4CFAB179585815D9DEAC">
+									<Properties>
+										<Ref name="Attachment0">RBX417A669C86114231AA87CB05F63D50A6</Ref>
+										<Ref name="Attachment1">RBX5417BDEB30A645A3BBE99AE1737EC7BD</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d000003f7</UniqueId>
 									</Properties>
 								</Item>
 							</Item>
@@ -140004,6 +140254,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<int64 name="SourceAssetId">-1</int64>
 										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543be</UniqueId>
+									</Properties>
+								</Item>
+								<Item class="RigidConstraint" referent="RBX71186695ACB2419B9DCBAE6C6D6ED5D3">
+									<Properties>
+										<Ref name="Attachment0">RBXFE11DD9CB7954FAAA19B14910A9CC383</Ref>
+										<Ref name="Attachment1">RBX5BCBDFE90C7E494CBFDC921E784E8C49</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d000003f8</UniqueId>
 									</Properties>
 								</Item>
 							</Item>
@@ -155202,6 +155470,50 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543d2</UniqueId>
 								</Properties>
 							</Item>
+							<Item class="Weld" referent="RBX164E4EDCC0C34EC89A4D2F7F61D2425F">
+								<Properties>
+									<CoordinateFrame name="C0">
+										<X>0</X>
+										<Y>0.5</Y>
+										<Z>0</Z>
+										<R00>1</R00>
+										<R01>0</R01>
+										<R02>0</R02>
+										<R10>0</R10>
+										<R11>1</R11>
+										<R12>0</R12>
+										<R20>0</R20>
+										<R21>0</R21>
+										<R22>1</R22>
+									</CoordinateFrame>
+									<CoordinateFrame name="C1">
+										<X>0.000131189823</X>
+										<Y>4.27267218</Y>
+										<Z>0.0654237717</Z>
+										<R00>1</R00>
+										<R01>0</R01>
+										<R02>0</R02>
+										<R10>0</R10>
+										<R11>1</R11>
+										<R12>0</R12>
+										<R20>0</R20>
+										<R21>0</R21>
+										<R22>1</R22>
+									</CoordinateFrame>
+									<bool name="Enabled">true</bool>
+									<Ref name="Part0">RBX6837F8CFC8C948A5B0389E50B2C3A583</Ref>
+									<Ref name="Part1">RBX1267FB164E8448F99D825F31753735E2</Ref>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">HeadWeld</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d0000040c</UniqueId>
+								</Properties>
+							</Item>
 						</Item>
 						<Item class="BodyColors" referent="RBXF7CBB7DE5E2746919D31708616736FA3">
 							<Properties>
@@ -155696,6 +156008,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543c7</UniqueId>
 									</Properties>
 								</Item>
+								<Item class="RigidConstraint" referent="RBXE839DCF615DB4A79B910BD18BFD5F480">
+									<Properties>
+										<Ref name="Attachment0">RBXCA5749D980194CAA8037E7FDB32526E8</Ref>
+										<Ref name="Attachment1">RBX889B340BB3464559A945FF010AA93FBA</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000401</UniqueId>
+									</Properties>
+								</Item>
 							</Item>
 						</Item>
 						<Item class="Accessory" referent="RBXC544A07FF90845158EB35D710D199F9B">
@@ -156146,6 +156476,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<int64 name="SourceAssetId">-1</int64>
 										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543c8</UniqueId>
+									</Properties>
+								</Item>
+								<Item class="RigidConstraint" referent="RBX1AE7A99EA39943688408CF0036052552">
+									<Properties>
+										<Ref name="Attachment0">RBXE91B787E89E244AAA9BB54D74867C7A5</Ref>
+										<Ref name="Attachment1">RBXD076ADB871C74D209958CC1A4AC51987</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000402</UniqueId>
 									</Properties>
 								</Item>
 							</Item>
@@ -156903,6 +157251,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543ca</UniqueId>
 									</Properties>
 								</Item>
+								<Item class="RigidConstraint" referent="RBX315ACD8B823B48738B749C79DA572B9E">
+									<Properties>
+										<Ref name="Attachment0">RBX37253EA3C5974BA3BDD23E36C255E7A1</Ref>
+										<Ref name="Attachment1">RBX0243BDA3DB1C4085AF369BA7457AD42F</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000404</UniqueId>
+									</Properties>
+								</Item>
 							</Item>
 						</Item>
 						<Item class="Accessory" referent="RBXD133CBA51DB1459393DDE47B4520BCF4">
@@ -157225,6 +157591,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<int64 name="SourceAssetId">-1</int64>
 										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543cb</UniqueId>
+									</Properties>
+								</Item>
+								<Item class="RigidConstraint" referent="RBX3696630D02244534B6078B04985CDE4E">
+									<Properties>
+										<Ref name="Attachment0">RBX62D65DB19F5147F28E51467208F5F69C</Ref>
+										<Ref name="Attachment1">RBX83DC4CB250F348648C1C3B0BF73D2738</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000405</UniqueId>
 									</Properties>
 								</Item>
 							</Item>
@@ -157679,6 +158063,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543cc</UniqueId>
 									</Properties>
 								</Item>
+								<Item class="RigidConstraint" referent="RBXAD03EB3AE14B41738C78A43B79EE0935">
+									<Properties>
+										<Ref name="Attachment0">RBX80E2387434074A1E80297232DD5D83EC</Ref>
+										<Ref name="Attachment1">RBX68298F41E9704893AEED71CF1B770D5E</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000406</UniqueId>
+									</Properties>
+								</Item>
 							</Item>
 						</Item>
 						<Item class="Accessory" referent="RBXCAC0CE5B564F4BF7965E5EA1C9A5D0D7">
@@ -158129,6 +158531,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<int64 name="SourceAssetId">-1</int64>
 										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543cd</UniqueId>
+									</Properties>
+								</Item>
+								<Item class="RigidConstraint" referent="RBXAD5FFC3CC9824CB3B5B08671B17C34AD">
+									<Properties>
+										<Ref name="Attachment0">RBX8F1F7872108940A28C82E18DEC65B37D</Ref>
+										<Ref name="Attachment1">RBX68298F41E9704893AEED71CF1B770D5E</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000407</UniqueId>
 									</Properties>
 								</Item>
 							</Item>
@@ -173201,6 +173621,50 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543e1</UniqueId>
 								</Properties>
 							</Item>
+							<Item class="Weld" referent="RBX32BC121BF37F4E2183C5B3E0A4605479">
+								<Properties>
+									<CoordinateFrame name="C0">
+										<X>0</X>
+										<Y>0.5</Y>
+										<Z>0</Z>
+										<R00>1</R00>
+										<R01>0</R01>
+										<R02>0</R02>
+										<R10>0</R10>
+										<R11>1</R11>
+										<R12>0</R12>
+										<R20>0</R20>
+										<R21>0</R21>
+										<R22>1</R22>
+									</CoordinateFrame>
+									<CoordinateFrame name="C1">
+										<X>0.000131189823</X>
+										<Y>4.27267218</Y>
+										<Z>0.0654237717</Z>
+										<R00>1</R00>
+										<R01>0</R01>
+										<R02>0</R02>
+										<R10>0</R10>
+										<R11>1</R11>
+										<R12>0</R12>
+										<R20>0</R20>
+										<R21>0</R21>
+										<R22>1</R22>
+									</CoordinateFrame>
+									<bool name="Enabled">true</bool>
+									<Ref name="Part0">RBXF3231AD25E06475597DDD34579B5A72D</Ref>
+									<Ref name="Part1">RBXA63D469A37A44335BAAE0E893B72D5D9</Ref>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">HeadWeld</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d0000041b</UniqueId>
+								</Properties>
+							</Item>
 						</Item>
 						<Item class="BodyColors" referent="RBX462682BDD8B045A181BCD76E611D1315">
 							<Properties>
@@ -173695,6 +174159,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543d7</UniqueId>
 									</Properties>
 								</Item>
+								<Item class="RigidConstraint" referent="RBX5BB695EA4EE146D59BDE32C81EB9C9EB">
+									<Properties>
+										<Ref name="Attachment0">RBX73087CA9DD1344768F2FA99B0D07F0A0</Ref>
+										<Ref name="Attachment1">RBX84E1C1A55AAD47B89A416C82826EDB1C</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000411</UniqueId>
+									</Properties>
+								</Item>
 							</Item>
 						</Item>
 						<Item class="Accessory" referent="RBX793BD50C976C4794855CBFF68837AB5C">
@@ -174145,6 +174627,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<int64 name="SourceAssetId">-1</int64>
 										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543d8</UniqueId>
+									</Properties>
+								</Item>
+								<Item class="RigidConstraint" referent="RBX445E6197474E4DF0AABAD2277A4578DE">
+									<Properties>
+										<Ref name="Attachment0">RBX60BA1A0C97FB4219A7E216E950C867C4</Ref>
+										<Ref name="Attachment1">RBXF6C3438838FC47689029510460124EF5</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000412</UniqueId>
 									</Properties>
 								</Item>
 							</Item>
@@ -174978,6 +175478,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543da</UniqueId>
 									</Properties>
 								</Item>
+								<Item class="RigidConstraint" referent="RBX7647C24DF9AA4F2D8DE318011B8D3B7F">
+									<Properties>
+										<Ref name="Attachment0">RBXB7F3F9480BF942A5BEF8311A378B5EEE</Ref>
+										<Ref name="Attachment1">RBX7A06C87D6D6944AC8230A8C1AF59B9C3</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000414</UniqueId>
+									</Properties>
+								</Item>
 							</Item>
 						</Item>
 						<Item class="Accessory" referent="RBXFA26848FF096442C913A7968256FB883">
@@ -175352,6 +175870,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<int64 name="SourceAssetId">-1</int64>
 										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543db</UniqueId>
+									</Properties>
+								</Item>
+								<Item class="RigidConstraint" referent="RBX77608C0AFC3342BD9B4E8E498BA0F85B">
+									<Properties>
+										<Ref name="Attachment0">RBX3981E92D311B4F139BAE701F30A8E6D6</Ref>
+										<Ref name="Attachment1">RBX452B5FE70FCC4DDBBC04FC8C291DDF03</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000415</UniqueId>
 									</Properties>
 								</Item>
 							</Item>
@@ -175804,6 +176340,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<int64 name="SourceAssetId">-1</int64>
 										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543dc</UniqueId>
+									</Properties>
+								</Item>
+								<Item class="RigidConstraint" referent="RBX75223C68C5704E88BE9A8F0A4F6EF6E5">
+									<Properties>
+										<Ref name="Attachment0">RBXB892319D8F2C4C77A67C519E437DC613</Ref>
+										<Ref name="Attachment1">RBX7F6E2C0632A744C6ABA417564E244A40</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000416</UniqueId>
 									</Properties>
 								</Item>
 							</Item>
@@ -216643,6 +217197,50 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543ef</UniqueId>
 								</Properties>
 							</Item>
+							<Item class="Weld" referent="RBX25605E77AFA04A36A79A17F0D9B26B6B">
+								<Properties>
+									<CoordinateFrame name="C0">
+										<X>0</X>
+										<Y>0.5</Y>
+										<Z>0</Z>
+										<R00>1</R00>
+										<R01>0</R01>
+										<R02>0</R02>
+										<R10>0</R10>
+										<R11>1</R11>
+										<R12>0</R12>
+										<R20>0</R20>
+										<R21>0</R21>
+										<R22>1</R22>
+									</CoordinateFrame>
+									<CoordinateFrame name="C1">
+										<X>0.000131189823</X>
+										<Y>4.27267218</Y>
+										<Z>0.0654237717</Z>
+										<R00>1</R00>
+										<R01>0</R01>
+										<R02>0</R02>
+										<R10>0</R10>
+										<R11>1</R11>
+										<R12>0</R12>
+										<R20>0</R20>
+										<R21>0</R21>
+										<R22>1</R22>
+									</CoordinateFrame>
+									<bool name="Enabled">true</bool>
+									<Ref name="Part0">RBX9A3940BCEEBB44D9A5904A1188EB7B43</Ref>
+									<Ref name="Part1">RBX9884E3ACEC1447A39A6C083E41200EB8</Ref>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">HeadWeld</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000429</UniqueId>
+								</Properties>
+							</Item>
 						</Item>
 						<Item class="BodyColors" referent="RBX13568535D6AA4DEEB18F362490435343">
 							<Properties>
@@ -217137,6 +217735,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543e5</UniqueId>
 									</Properties>
 								</Item>
+								<Item class="RigidConstraint" referent="RBX872F44AC0FFB405E9EDD1F338A2878C1">
+									<Properties>
+										<Ref name="Attachment0">RBX65CABBAEAE45439CB38A252D7CAAD396</Ref>
+										<Ref name="Attachment1">RBXEBC19D961520471CBB64E15280CE20E2</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d0000041f</UniqueId>
+									</Properties>
+								</Item>
 							</Item>
 						</Item>
 						<Item class="Accessory" referent="RBX46002A3A278644D3AF59C4A0B6020A23">
@@ -217511,6 +218127,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<int64 name="SourceAssetId">-1</int64>
 										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543e6</UniqueId>
+									</Properties>
+								</Item>
+								<Item class="RigidConstraint" referent="RBX155992E808FB45A48B9B604C1AFBF1EF">
+									<Properties>
+										<Ref name="Attachment0">RBXCE3A9717000B4786A335F4C25050A714</Ref>
+										<Ref name="Attachment1">RBX85AC425859194D8BBFAEBB014B8F6178</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000420</UniqueId>
 									</Properties>
 								</Item>
 							</Item>
@@ -218344,6 +218978,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543e8</UniqueId>
 									</Properties>
 								</Item>
+								<Item class="RigidConstraint" referent="RBX7FF87E4C02C2416B8AB6BECF2C824205">
+									<Properties>
+										<Ref name="Attachment0">RBX58C8A5D3579541EE96E7F871A83FFD4B</Ref>
+										<Ref name="Attachment1">RBXB9E7D5332A2A4B4BB4521806605412CF</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000422</UniqueId>
+									</Properties>
+								</Item>
 							</Item>
 						</Item>
 						<Item class="Accessory" referent="RBX0F85B1B1CACD4A778740DC4A0964715D">
@@ -218796,6 +219448,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543e9</UniqueId>
 									</Properties>
 								</Item>
+								<Item class="RigidConstraint" referent="RBXC83BDAA0C5E94647AE629CE3BBC443A5">
+									<Properties>
+										<Ref name="Attachment0">RBX1BA48C85F0444BFA9EFE0BFDEE5B8064</Ref>
+										<Ref name="Attachment1">RBX5E1CD2F36F0044EA9E48B95E7E85C070</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000423</UniqueId>
+									</Properties>
+								</Item>
 							</Item>
 						</Item>
 						<Item class="Accessory" referent="RBXCDE6E6A1BBA44DD3A7F7D5C015E841B7">
@@ -219246,6 +219916,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 										<int64 name="SourceAssetId">-1</int64>
 										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 										<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543ea</UniqueId>
+									</Properties>
+								</Item>
+								<Item class="RigidConstraint" referent="RBX99417E30B82242F4B41B8BC7214905DA">
+									<Properties>
+										<Ref name="Attachment0">RBX3B831510CF1944D99E46AB42D9E0E7AC</Ref>
+										<Ref name="Attachment1">RBX2D169A8A923E4CA1A3F05D226FAFFAD4</Ref>
+										<int name="Color">194</int>
+										<bool name="Enabled">true</bool>
+										<bool name="Visible">false</bool>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">AccessoryRigidConstraint</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000424</UniqueId>
 									</Properties>
 								</Item>
 							</Item>
@@ -281682,6 +282370,50 @@ YTI4ZGFmOTMw]]></BinaryString>
 							<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543fe</UniqueId>
 						</Properties>
 					</Item>
+					<Item class="Weld" referent="RBX7DD5D80D0F5E424CAB6EE1887152684B">
+						<Properties>
+							<CoordinateFrame name="C0">
+								<X>0</X>
+								<Y>0.5</Y>
+								<Z>0</Z>
+								<R00>1</R00>
+								<R01>0</R01>
+								<R02>0</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>0</R20>
+								<R21>0</R21>
+								<R22>1</R22>
+							</CoordinateFrame>
+							<CoordinateFrame name="C1">
+								<X>0.000131189823</X>
+								<Y>4.27267218</Y>
+								<Z>0.0654237717</Z>
+								<R00>1</R00>
+								<R01>0</R01>
+								<R02>0</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>0</R20>
+								<R21>0</R21>
+								<R22>1</R22>
+							</CoordinateFrame>
+							<bool name="Enabled">true</bool>
+							<Ref name="Part0">RBXD1477505E53B452E8AE75FB38C57B437</Ref>
+							<Ref name="Part1">RBX3BE75A1BF5044D8B8065FD6CEF8FAF5B</Ref>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">HeadWeld</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000438</UniqueId>
+						</Properties>
+					</Item>
 				</Item>
 				<Item class="BodyColors" referent="RBX603FF039C5E94A2D8E6790054C3E58D2">
 					<Properties>
@@ -282064,6 +282796,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<int64 name="SourceAssetId">-1</int64>
 								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 								<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543f3</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="RigidConstraint" referent="RBX1B07B28C15CC4E5C9D0B86D570520547">
+							<Properties>
+								<Ref name="Attachment0">RBX368F4356032F4897A6074617BCCA67E0</Ref>
+								<Ref name="Attachment1">RBX50A7A624F88C4356A182D50E06DD5888</Ref>
+								<int name="Color">194</int>
+								<bool name="Enabled">true</bool>
+								<bool name="Visible">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">AccessoryRigidConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d0000042d</UniqueId>
 							</Properties>
 						</Item>
 					</Item>
@@ -282458,6 +283208,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<int64 name="SourceAssetId">-1</int64>
 								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 								<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543f4</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="RigidConstraint" referent="RBXDDBCF9571D5C4254A1A496128D99E643">
+							<Properties>
+								<Ref name="Attachment0">RBX8812D8864D4142D2B96064A38733A8F5</Ref>
+								<Ref name="Attachment1">RBX0AA490F2B5D6455CAA0714A04DAED054</Ref>
+								<int name="Color">194</int>
+								<bool name="Enabled">true</bool>
+								<bool name="Visible">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">AccessoryRigidConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d0000042e</UniqueId>
 							</Properties>
 						</Item>
 					</Item>
@@ -283309,6 +284077,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543f6</UniqueId>
 							</Properties>
 						</Item>
+						<Item class="RigidConstraint" referent="RBX334E2DCF6D82435D883428287983CA7C">
+							<Properties>
+								<Ref name="Attachment0">RBXCEB860D49CC14FA79889C95F3146A97C</Ref>
+								<Ref name="Attachment1">RBXE0A42D4C3ABC416A809CF299EAD10F3F</Ref>
+								<int name="Color">194</int>
+								<bool name="Enabled">true</bool>
+								<bool name="Visible">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">AccessoryRigidConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000430</UniqueId>
+							</Properties>
+						</Item>
 					</Item>
 				</Item>
 				<Item class="Accessory" referent="RBX0425F97E2139499582D1B25937924836">
@@ -283777,6 +284563,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<int64 name="SourceAssetId">-1</int64>
 								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 								<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543f7</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="RigidConstraint" referent="RBXA221CCC544564B6F8CF432721191C404">
+							<Properties>
+								<Ref name="Attachment0">RBX9DD21B489C29445C99475BF267DF8E36</Ref>
+								<Ref name="Attachment1">RBXE0A42D4C3ABC416A809CF299EAD10F3F</Ref>
+								<int name="Color">194</int>
+								<bool name="Enabled">true</bool>
+								<bool name="Visible">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">AccessoryRigidConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000431</UniqueId>
 							</Properties>
 						</Item>
 					</Item>
@@ -284249,6 +285053,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543f8</UniqueId>
 							</Properties>
 						</Item>
+						<Item class="RigidConstraint" referent="RBXF15E78DA0D2B430AB7E0A21112263936">
+							<Properties>
+								<Ref name="Attachment0">RBXDF973EFA8A544D49AA92888FC7E3B161</Ref>
+								<Ref name="Attachment1">RBX542C3A417D204FA0A897EA0EE1F92237</Ref>
+								<int name="Color">194</int>
+								<bool name="Enabled">true</bool>
+								<bool name="Visible">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">AccessoryRigidConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000432</UniqueId>
+							</Properties>
+						</Item>
 					</Item>
 				</Item>
 				<Item class="Accessory" referent="RBX546BEA19E2DB4F83825F62DBE5901F3D">
@@ -284717,6 +285539,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<int64 name="SourceAssetId">-1</int64>
 								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 								<UniqueId name="UniqueId">19a890e43cc05c470b49a14f000543f9</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="RigidConstraint" referent="RBXADE55E46861E49DA8541BCEC7397AB69">
+							<Properties>
+								<Ref name="Attachment0">RBXC4DEF306C4FC41F2A472F75F22C46024</Ref>
+								<Ref name="Attachment1">RBXDF812B46F8704CA1B8DE95A1E107A759</Ref>
+								<int name="Color">194</int>
+								<bool name="Enabled">true</bool>
+								<bool name="Visible">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">AccessoryRigidConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000433</UniqueId>
 							</Properties>
 						</Item>
 					</Item>
@@ -968235,6 +969075,50 @@ YTI4ZGFmOTMw]]></BinaryString>
 								<UniqueId name="UniqueId">19a890e43cc05c470b49a14f0005440d</UniqueId>
 							</Properties>
 						</Item>
+						<Item class="Weld" referent="RBX81AE5D06D8A04620A33D6F16F29EEBBA">
+							<Properties>
+								<CoordinateFrame name="C0">
+									<X>0</X>
+									<Y>0.5</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<CoordinateFrame name="C1">
+									<X>0.000131189823</X>
+									<Y>4.27267218</Y>
+									<Z>0.0654237717</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="Enabled">true</bool>
+								<Ref name="Part0">RBX54B18E310B0D4F5BA8568343EE79B31B</Ref>
+								<Ref name="Part1">RBX7F4BECDFAB2247EC93803B16B42F6D2F</Ref>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">HeadWeld</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000447</UniqueId>
+							</Properties>
+						</Item>
 					</Item>
 					<Item class="BodyColors" referent="RBX5A88E3A389A74C14B51056D13647E8E7">
 						<Properties>
@@ -968684,6 +969568,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f00054403</UniqueId>
 								</Properties>
 							</Item>
+							<Item class="RigidConstraint" referent="RBX0C3CA2E7824D424F98EEAD556BB920E8">
+								<Properties>
+									<Ref name="Attachment0">RBX68B8B84F2CEA459BB35487BF5A9112C8</Ref>
+									<Ref name="Attachment1">RBX9E9F593BC2C549769E403A29273E1DF5</Ref>
+									<int name="Color">194</int>
+									<bool name="Enabled">true</bool>
+									<bool name="Visible">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">AccessoryRigidConstraint</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d0000043d</UniqueId>
+								</Properties>
+							</Item>
 						</Item>
 					</Item>
 					<Item class="Accessory" referent="RBX7FBE72F2B00645859721A86E70DE6DE7">
@@ -969058,6 +969960,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<int64 name="SourceAssetId">-1</int64>
 									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f00054404</UniqueId>
+								</Properties>
+							</Item>
+							<Item class="RigidConstraint" referent="RBX4957D06540D34836BAE52E2D5C4AE5E8">
+								<Properties>
+									<Ref name="Attachment0">RBX8D1E89431FE840C390797925AE5C12DB</Ref>
+									<Ref name="Attachment1">RBX78BF7D325B8C425F8E836185FF78B901</Ref>
+									<int name="Color">194</int>
+									<bool name="Enabled">true</bool>
+									<bool name="Visible">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">AccessoryRigidConstraint</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d0000043e</UniqueId>
 								</Properties>
 							</Item>
 						</Item>
@@ -969891,6 +970811,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f00054406</UniqueId>
 								</Properties>
 							</Item>
+							<Item class="RigidConstraint" referent="RBX7B995C483D5A41E99A4DAA4644EB2145">
+								<Properties>
+									<Ref name="Attachment0">RBX996DE3F9D23D4F5C821474A89BC9E169</Ref>
+									<Ref name="Attachment1">RBXAAA67F39AAC0456E8A1EE2C96CC9AB34</Ref>
+									<int name="Color">194</int>
+									<bool name="Enabled">true</bool>
+									<bool name="Visible">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">AccessoryRigidConstraint</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000440</UniqueId>
+								</Properties>
+							</Item>
 						</Item>
 					</Item>
 					<Item class="Accessory" referent="RBX9BA8EC481F0848839C834AE627BC5D4A">
@@ -970343,6 +971281,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f00054407</UniqueId>
 								</Properties>
 							</Item>
+							<Item class="RigidConstraint" referent="RBXC947032195F74C00AEB7CE10F19D5825">
+								<Properties>
+									<Ref name="Attachment0">RBX0CE90AF7B1B64E0392B897005C6AC9E7</Ref>
+									<Ref name="Attachment1">RBXDEFFBB970EAB46EBB89CD5BA7975EA8A</Ref>
+									<int name="Color">194</int>
+									<bool name="Enabled">true</bool>
+									<bool name="Visible">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">AccessoryRigidConstraint</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000441</UniqueId>
+								</Properties>
+							</Item>
 						</Item>
 					</Item>
 					<Item class="Accessory" referent="RBXDA922A7215D94B09B6052FC97457419A">
@@ -970793,6 +971749,24 @@ YTI4ZGFmOTMw]]></BinaryString>
 									<int64 name="SourceAssetId">-1</int64>
 									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 									<UniqueId name="UniqueId">19a890e43cc05c470b49a14f00054408</UniqueId>
+								</Properties>
+							</Item>
+							<Item class="RigidConstraint" referent="RBXD88749FD760B41A0BE97C54CA0A20FDF">
+								<Properties>
+									<Ref name="Attachment0">RBX445F228A92984FF5B4D7CD2E971360EC</Ref>
+									<Ref name="Attachment1">RBX58BDD200E5DC44F1BA2BAA16F9323D84</Ref>
+									<int name="Color">194</int>
+									<bool name="Enabled">true</bool>
+									<bool name="Visible">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">AccessoryRigidConstraint</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">4419a51ef1fb1c670b4aa18d00000442</UniqueId>
 								</Properties>
 							</Item>
 						</Item>
@@ -1223973,7 +1224947,8 @@ local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local px, dim, rgb = UDim2.fromOffset, UDim2.new, Color3.fromRGB
 local MEIO = Vector2.new(0.5, 0.5)
 local ABERTA = "LojaAberta" -- atributo lido pelas outras telas
-local ROBUX = utf8.char(0xE002)
+-- O preço diz "Robux" por extenso e é branco. O dourado fica para as moedas do jogo.
+local function emRobux(preco: number): string return utf8.char(0xE002) .. " " .. preco .. " Robux" end
 local BRASA: Brilhos.Tom = { claro = rgb(255, 236, 190), cor = rgb(255, 128, 40), fundo = rgb(210, 40, 14) }
 type Item = { id: string, nome: string, preco: number, mostra: string?, figura: number?, frase: string }
 
@@ -1224010,10 +1224985,11 @@ local figura = Instance.new("ImageLabel")
 figura.Name, figura.BackgroundTransparency, figura.Image, figura.Size, figura.Parent = "Imagem", 1, Catalogo.itensDaLoja, UDim2.fromScale(4, 1), janela
 
 local titulo = Anuncio.escrever(gui, "Titulo", "Loja do Mercador", Anuncio.GOTICA, 54, rgb(255, 224, 160))
+local aviso = Anuncio.escrever(gui, "Aviso", "Aqui se paga com Robux, não com moedas", Anuncio.LETRA, 18, rgb(255, 255, 255))
 local nome = Anuncio.escrever(gui, "Nome", "", Anuncio.GOTICA, 46, rgb(255, 232, 186))
 local frase = Anuncio.escrever(gui, "Frase", "", Anuncio.LETRA, 18, rgb(236, 216, 184))
 local dica = Anuncio.escrever(gui, "Dica", "Arraste para girar", Anuncio.LETRA, 15, rgb(226, 208, 182))
-for _, t in { titulo, nome, frase } do t.TextXAlignment, t.ZIndex = Enum.TextXAlignment.Left, 3 end
+for _, t in { titulo, aviso, nome, frase } do t.TextXAlignment, t.ZIndex = Enum.TextXAlignment.Left, 3 end
 frase.TextWrapped, frase.TextYAlignment, dica.ZIndex = true, Enum.TextYAlignment.Top, 3
 
 local function fechar() playerGui:SetAttribute(ABERTA, false) end
@@ -1224050,7 +1225026,7 @@ for n, item: Item in Catalogo.loja do
 	placa.Position, placa.Size = UDim2.fromScale(p[1] / 1325, y.placa[1] / 1037), UDim2.fromScale((p[2] - p[1]) / 1325, (y.placa[2] - y.placa[1]) / 1037)
 	placa.Parent = armario
 	local t = Anuncio.escrever(placa, "Nome", item.nome, Anuncio.GOTICA, 20, rgb(255, 228, 168))
-	local v = Anuncio.escrever(placa, "Preco", ROBUX .. " " .. item.preco, Anuncio.LETRA, 15, rgb(250, 206, 116))
+	local v = Anuncio.escrever(placa, "Preco", emRobux(item.preco), Anuncio.LETRA, 15, rgb(255, 255, 255))
 	vagas[n] = { botao = b, moldura = moldura, luz = luz, nome = t, preco = v }
 	b.Activated:Connect(function() escolher(n) end)
 	b.SelectionGained:Connect(function() escolher(n) end)
@@ -1224170,9 +1225146,12 @@ arrumar = function()
 		sair.botao.Size = px(112, sair.botao.Size.Y.Offset)
 		sair.botao.Position = px(margem + livre - 112 - (if emPe then margem * 2 else 4), 0)
 	else
-		sair.botao.Position = px(margem, titulo.Position.Y.Offset + titulo.Size.Y.Offset + 4)
+		sair.botao.Position = px(margem, titulo.Position.Y.Offset + titulo.Size.Y.Offset + math.max(13, 20 * s) * 1.4 + 6)
 	end
 	if emPe then titulo.TextSize = 30 end
+	aviso.Text = if emPe then "Preços em Robux" else "Aqui se paga com Robux, não com moedas"
+	aviso.TextSize = math.max(13, 20 * s)
+	aviso.Position, aviso.Size = px(margem, titulo.Position.Y.Offset + titulo.Size.Y.Offset), px(livre, aviso.TextSize * 1.4)
 	-- Texto e botão ficam embaixo à esquerda ou, em pé, logo acima do armário.
 	local lBotao = comprar.medir(if emPe then 50 elseif baixa then 46 else 88 * s)
 	local aBotao = comprar.botao.Size.Y.Offset
@@ -1224223,7 +1225202,7 @@ escolher = function(n: number)
 	end
 	if not mudou then return end
 	nome.Text, frase.Text = item.nome, item.frase
-	comprar.dizer("Em breve", ROBUX .. " " .. item.preco)
+	comprar.dizer("Em breve", emRobux(item.preco))
 	comprar.ligar(false)
 	expor(item)
 	arrumar()
@@ -1224879,6 +1225858,21 @@ end)
 			<int64 name="SourceAssetId">-1</int64>
 			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 			<UniqueId name="UniqueId">606b9a6d3e9d5c6a0b40151e000003b8</UniqueId>
+		</Properties>
+	</Item>
+	<Item class="ServiceVisibilityService" referent="RBXD304B339189E4569B57383C8D1374791">
+		<Properties>
+			<BinaryString name="HiddenServices">AAAAAA==</BinaryString>
+			<BinaryString name="VisibleServices">AAAAAA==</BinaryString>
+			<BinaryString name="AttributesSerialize"></BinaryString>
+			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+			<bool name="DefinesCapabilities">false</bool>
+			<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+			<string name="Name">ServiceVisibilityService</string>
+			<BinaryString name="SerializedOverrides"></BinaryString>
+			<int64 name="SourceAssetId">-1</int64>
+			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+			<UniqueId name="UniqueId">606b9a6d3e9d5c6a0b40151e000003c5</UniqueId>
 		</Properties>
 	</Item>
 	<Item class="LuaWebService" referent="RBXED30B19DCC4F43729C825CF314F94768">
@@ -1303390,21 +1304384,6 @@ return Marcos
 				</Item>
 			</Item>
 		</Item>
-	</Item>
-	<Item class="ServiceVisibilityService" referent="RBXD304B339189E4569B57383C8D1374791">
-		<Properties>
-			<BinaryString name="HiddenServices">AAAAAA==</BinaryString>
-			<BinaryString name="VisibleServices">AAAAAA==</BinaryString>
-			<BinaryString name="AttributesSerialize"></BinaryString>
-			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-			<bool name="DefinesCapabilities">false</bool>
-			<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
-			<string name="Name">ServiceVisibilityService</string>
-			<BinaryString name="SerializedOverrides"></BinaryString>
-			<int64 name="SourceAssetId">-1</int64>
-			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-			<UniqueId name="UniqueId">606b9a6d3e9d5c6a0b40151e000003c5</UniqueId>
-		</Properties>
 	</Item>
 	<Item class="VideoService" referent="RBXDD32102D3B424EC5BAD94981F1E61680">
 		<Properties>
