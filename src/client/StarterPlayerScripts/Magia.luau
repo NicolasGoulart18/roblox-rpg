@@ -14,6 +14,12 @@ local CHAMA = "rbxasset://textures/particles/fire_main.dds"
 local FUMACA = "rbxasset://textures/particles/smoke_main.dds"
 local LONGE = 220
 local FOGO: Brilhos.Tom = { claro = Color3.fromRGB(255, 214, 120), cor = Color3.fromRGB(255, 112, 26), fundo = Color3.fromRGB(176, 30, 8) }
+-- O fogo muda de cor com o grau: laranja, dourado e azul.
+local FOGOS: { Brilhos.Tom } = {
+	FOGO,
+	{ claro = Color3.fromRGB(255, 246, 190), cor = Color3.fromRGB(255, 176, 40), fundo = Color3.fromRGB(226, 74, 10) },
+	{ claro = Color3.fromRGB(214, 244, 255), cor = Color3.fromRGB(64, 156, 255), fundo = Color3.fromRGB(52, 40, 214) },
+}
 
 local pasta = Instance.new("Folder")
 pasta.Name = "Magias"
@@ -61,7 +67,7 @@ end
 -- Núcleo claro com halo, luz e, no fogo, chamas que ficam para trás.
 local function criar(tom: Brilhos.Tom, raio: number, fogo: boolean): Part
 	local p = Instance.new("Part")
-	p.Name, p.Shape, p.Material, p.Color = "Magia", Enum.PartType.Ball, Enum.Material.Neon, if fogo then Color3.fromRGB(255, 168, 62) else tom.claro:Lerp(tom.cor, 0.25)
+	p.Name, p.Shape, p.Material, p.Color = "Magia", Enum.PartType.Ball, Enum.Material.Neon, if fogo then tom.claro:Lerp(tom.cor, 0.5) else tom.claro:Lerp(tom.cor, 0.25)
 	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
 	p.Size = Vector3.one * raio * 2
 	local halo = emissor(p, BRILHO, ColorSequence.new(tom.cor), 34)
@@ -104,7 +110,7 @@ function Magia.carregar(personagem: Model, nome: string, fim: number, vale: () -
 	local ponta = cristalDe(personagem)
 	if not ponta or not perto(ponta.WorldPosition) then return end
 	local fogo = nome == "BolaDeFogo"
-	local tom = if fogo then FOGO else tomDe(personagem)
+	local tom = if fogo then FOGOS[personagem:GetAttribute("Grau")] or FOGO else tomDe(personagem)
 	local raio = if fogo then 1.15 elseif nome == "FeiticoForte" then 0.55 else 0.34
 	local p = criar(tom, 0.1, fogo)
 	local halo, chamas, casca = p:FindFirstChild("Halo") :: ParticleEmitter, p:FindFirstChild("Chamas") :: ParticleEmitter?, p:FindFirstChild("Casca") :: ParticleEmitter?
@@ -188,13 +194,13 @@ function Magia.lancar(personagem: Model, destino: Vector3, dados: Voo)
 end
 
 -- Chamas, fumaça e mancha no chão onde a bola caiu.
-local function explodir(centro: Vector3, raio: number)
+local function explodir(centro: Vector3, raio: number, fogo: Brilhos.Tom)
 	local meio = centro + Vector3.new(0, 1.2, 0)
 	local base = Instance.new("Part")
 	base.Anchored, base.CanCollide, base.CanTouch, base.CanQuery, base.Transparency = true, false, false, false, 1
 	base.Size, base.Position, base.Parent = Vector3.new(raio * 0.9, 0.4, raio * 0.9), meio, pasta
 	Debris:AddItem(base, 5)
-	local cores = degrade(FOGO)
+	local cores = degrade(fogo)
 	local estouro = emissor(base, CHAMA, cores, 0)
 	estouro.LightEmission, estouro.Brightness = 0.85, 1.6
 	estouro.Lifetime, estouro.Speed, estouro.Drag = NumberRange.new(0.35, 0.75), NumberRange.new(raio * 1.6, raio * 3.4), 4.5
@@ -225,10 +231,10 @@ local function explodir(centro: Vector3, raio: number)
 	mancha.Parent = pasta
 	TweenService:Create(mancha, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.8), { Transparency = 1 }):Play()
 	Debris:AddItem(mancha, 3.2)
-	Brilhos.aneis(centro + Vector3.new(0, 0.3, 0), FOGO, raio * 2, 2)
-	Brilhos.centelhas(meio, FOGO, 60, 1.15)
-	Brilhos.halo(meio, FOGO, raio * 1.9, 0.35)
-	Brilhos.lampada(meio, FOGO.cor, 30, 2.6, 0.7)
+	Brilhos.aneis(centro + Vector3.new(0, 0.3, 0), fogo, raio * 2, 2)
+	Brilhos.centelhas(meio, fogo, 60, 1.15)
+	Brilhos.halo(meio, fogo, raio * 1.9, 0.35)
+	Brilhos.lampada(meio, fogo.cor, 30, 2.6, 0.7)
 	Efeitos.poeira(meio, 12, 1.8)
 	Efeitos.som("Explosao", meio, 1)
 	Efeitos.som("Quebra", meio, 0.6, 0.8)
@@ -238,18 +244,20 @@ local function explodir(centro: Vector3, raio: number)
 	if longe < 70 then Efeitos.tremer(0.75 * (1 - longe / 90)) end
 end
 
-function Magia.bola(personagem: Model, centro: Vector3, dados: { tempo: number, raio: number })
+function Magia.bola(personagem: Model, centro: Vector3, dados: { tempo: number, raio: number, grau: number? })
 	local saida = saidaDe(personagem)
 	if not saida or not perto(centro) then return end
 	saida += Vector3.new(0, 0.6, 0)
-	local p = criar(FOGO, 1.15, true)
-	p.Size = Vector3.one * 1.5
-	cauda(p, FOGO, 1, 0.3)
+	local grau = dados.grau or 1
+	local fogo = FOGOS[grau] or FOGO
+	local p = criar(fogo, 1.15 + 0.25 * (grau - 1), true)
+	p.Size = Vector3.one * (1.5 + 0.3 * (grau - 1))
+	cauda(p, fogo, 1, 0.3)
 	Efeitos.som("Chama", saida, 0.9)
 	Efeitos.tremer(0.16)
 	percorrer(p, saida, centro + Vector3.new(0, 0.6, 0), dados.tempo, math.min(3.5, (centro - saida).Magnitude * 0.09), function()
 		apagar(p)
-		explodir(centro, dados.raio)
+		explodir(centro, dados.raio, fogo)
 	end)
 end
 

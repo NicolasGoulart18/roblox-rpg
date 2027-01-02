@@ -8,6 +8,8 @@ local TweenService = game:GetService("TweenService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Boneco = require(script.Parent:WaitForChild("Boneco"))
+local Aparencia = require(ReplicatedStorage:WaitForChild("Aparencia"))
+local CorpoDaRaca = require(ReplicatedStorage:WaitForChild("CorpoDaRaca"))
 
 local jogador = Players.LocalPlayer
 local pedido = ReplicatedStorage:WaitForChild("Vigilia"):WaitForChild("Evolucao")
@@ -25,6 +27,7 @@ local TOM = {
 }
 local FESTA = { Comum = 1, Raro = 2, ["Épico"] = 3, ["Lendário"] = 4 }
 local CARTA, VAO, FILA, ALVO = 128, 10, 34, 30
+local PASSEIO = 2.8 -- segundos que cada raça fica na prévia de quem ainda não girou
 
 -- "festa" traz as funções da tela Evoluir: faiscar, tilintar, pular, tocar, comparar e aoMudar.
 return function(pai, festa)
@@ -59,6 +62,10 @@ return function(pai, festa)
 		local ponta = Pecas.losango(ponteiro, UDim2.fromScale(0.5, y), 13, cores.ouro)
 		ponta.ZIndex = 6
 	end
+	local legenda = escrever(palco, "Legenda", "", LETRA, rgb(240, 224, 194))
+	legenda.AnchorPoint, legenda.Position, legenda.Size = Vector2.new(0.5, 1), dim(0.5, 0, 1, -10), dim(1, -20, 0, 24)
+	legenda.TextSize, legenda.TextXAlignment, legenda.ZIndex = 17, CENTRO, 5
+	legenda.TextStrokeColor3, legenda.TextStrokeTransparency = rgb(18, 10, 8), 0.3
 	local clarao = quadro(palco, "Clarao", rgb(255, 255, 255))
 	clarao.Size, clarao.BackgroundTransparency, clarao.ZIndex = UDim2.fromScale(1, 1), 1, 9
 
@@ -85,12 +92,14 @@ return function(pai, festa)
 	local frase = linha("Frase", 16, cores.tintaFraca)
 	local bonus = linha("Bonus", 17, cores.tinta)
 	local cabeca = linha("Chances", 16, cores.tintaFraca)
-	cabeca.Text = "Chances de cada giro"
+	cabeca.Text = "Toque em uma raça para ver. Ao lado, a chance de cada giro."
 	local tabela = {}
 	for _, r in Catalogo.racas do
 		posicao += 1
-		local fundo = quadro(rolo, r.id, rgb(150, 104, 52))
-		fundo.LayoutOrder, fundo.Size = posicao, dim(1, -8, 0, 21)
+		local fundo = Instance.new("TextButton")
+		fundo.Name, fundo.Text, fundo.AutoButtonColor, fundo.BorderSizePixel = r.id, "", false, 0
+		fundo.BackgroundColor3, fundo.Parent = rgb(150, 104, 52), rolo
+		fundo.LayoutOrder, fundo.Size = posicao, dim(1, -8, 0, 29)
 		local a = escrever(fundo, "Nome", r.nome, LETRA, TOM[r.raridade].tinta)
 		a.TextSize, a.TextXAlignment, a.Position, a.Size = 15, Enum.TextXAlignment.Left, px(8, 0), dim(0.7, -8, 1, 0)
 		local b = escrever(fundo, "Chance", r.chance .. "%", LETRA, TOM[r.raridade].tinta)
@@ -103,15 +112,43 @@ return function(pai, festa)
 	local function giros() return tonumber(jogador:GetAttribute("Giros")) or 0 end
 	local mostrada = jogador:GetAttribute("Raca")
 	local confirmar, pedidoEm = false, -9
+	-- Raça em prévia. Sem raça ainda, as oito passam sozinhas até o jogador tocar em uma.
+	local vendo: string?, tocou, proxima = nil, false, 0
 	local boneco, nascido = nil, 0
 
 	-- AVATAR
 	local function retratar()
 		if boneco then boneco:Destroy() end
 		boneco, nascido = Boneco.copiar(mundo), os.clock()
+		if not boneco or not vendo or vendo == mostrada then return end
+		local escolha = Catalogo.aparenciaInicial()
+		for _, campo in Catalogo.camposAparencia do escolha[campo] = jogador:GetAttribute("Ap_" .. campo) or escolha[campo] end
+		Aparencia.vestir(boneco, escolha, vendo)
+		CorpoDaRaca.vestir(boneco, vendo)
+	end
+	local function ver(id: string?)
+		vendo, confirmar = id, false
+		retratar()
+		Tela.atualizar()
+	end
+	for id, fundo in tabela do
+		fundo.Activated:Connect(function()
+			if Tela.girando then return end
+			tocou = true
+			festa.tocar("Toque")
+			ver(id)
+		end)
 	end
 	RunService.PreRender:Connect(function()
 		if not palco.Visible or not boneco or not vista.Visible or vista.AbsoluteSize.Y < 1 then return end
+		if not mostrada and not tocou and not Tela.girando and os.clock() >= proxima then
+			proxima = os.clock() + PASSEIO
+			local agora = 0
+			for n, r in Catalogo.racas do
+				if r.id == vendo then agora = n end
+			end
+			ver(Catalogo.racas[agora % #Catalogo.racas + 1].id)
+		end
 		local t = os.clock() - nascido
 		-- Entra dando uma volta e depois balança, para mostrar orelhas, chifres e rabo.
 		local volta = if GuiService.ReducedMotionEnabled then 0.35 else math.exp(-t * 2.2) * -7 + math.sin(t * 0.7) * 1.15
@@ -121,9 +158,12 @@ return function(pai, festa)
 
 	-- ESTADO
 	function Tela.atualizar()
-		local r = Catalogo.raca(mostrada)
+		local id = vendo or mostrada
+		local r = Catalogo.raca(id)
+		local previa = r ~= nil and id ~= mostrada
 		local tom = TOM[r and r.raridade or "Comum"]
-		nivel.Text = if r then r.raridade else "Sem raça ainda"
+		nivel.Text = if r and previa then string.format("%s · %d%% de chance", r.raridade, r.chance) elseif r then r.raridade .. " · sua raça" else "Sem raça ainda"
+		legenda.Text = if Tela.girando then "" elseif r and previa then "Prévia: " .. r.nome elseif r then "Você é " .. string.lower(r.nome) else ""
 		nivel.TextColor3 = tom.tinta
 		nome.Text = if r then r.nome else "Quem é você?"
 		frase.Text = if r then r.frase else string.format("Você tem %d giros. Cada um sorteia uma raça, com visual e bônus próprios.", giros())
@@ -136,11 +176,11 @@ return function(pai, festa)
 			table.sort(textos)
 		end
 		bonus.Text, bonus.Visible = table.concat(textos, "\n"), r ~= nil
-		for id, fundo in tabela do fundo.BackgroundTransparency = if id == mostrada then 0.55 else 1 end
+		for nomeDela, fundo in tabela do fundo.BackgroundTransparency = if nomeDela == id then 0.55 else 0.9 end
 		halo.ImageColor3 = tom.claro
 		local resta = giros()
 		girar.Text = if Tela.girando then "Girando…" elseif resta < 1 then "Mais giros em breve"
-			elseif confirmar and r then "Trocar " .. r.nome .. "?" else string.format("Girar (%d)", resta)
+			elseif confirmar then "Trocar " .. Catalogo.raca(mostrada).nome .. "?" else string.format("Girar (%d)", resta)
 		-- O servidor recusa giros com menos de 2 segundos entre eles.
 		local ativo = resta > 0 and not Tela.girando and os.clock() - pedidoEm > 2.2
 		girar.Interactable, girar.Selectable = ativo, ativo or resta < 1
@@ -150,7 +190,7 @@ return function(pai, festa)
 	function Tela.mostrar()
 		confirmar = false
 		if not Tela.girando then
-			mostrada = jogador:GetAttribute("Raca")
+			mostrada, vendo, tocou, proxima = jogador:GetAttribute("Raca"), nil, false, 0
 			trilho.Visible, ponteiro.Visible = false, false
 			retratar()
 		end
@@ -188,7 +228,7 @@ return function(pai, festa)
 
 	local function revelar(r)
 		local peso = FESTA[r.raridade]
-		mostrada = r.id
+		mostrada, vendo = r.id, nil
 		Tela.girando = false
 		if not palco.Visible then return end -- fechou no meio do giro
 		retratar()
@@ -265,6 +305,7 @@ return function(pai, festa)
 		-- Trocar uma raça boa pede um segundo toque.
 		local r = Catalogo.raca(mostrada)
 		if r and FESTA[r.raridade] > 1 and not confirmar then
+			if vendo then ver(nil) end
 			confirmar = true
 			Tela.atualizar()
 			return

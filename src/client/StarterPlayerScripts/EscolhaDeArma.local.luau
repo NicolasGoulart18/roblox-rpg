@@ -38,9 +38,34 @@ cortina.ZIndex = 20
 cortina.Parent = tela
 tela.Parent = playerGui
 
+-- Aparência e raça vêm antes do mapa. Elas abrem por cima desta tela, uma depois da outra.
+local function criarPersonagem()
+	if jogador:GetAttribute("Raca") or (tonumber(jogador:GetAttribute("Giros")) or 0) < 1 then return end
+	-- A prévia copia o corpo: espera ele chegar vestido.
+	local limite = os.clock() + 8
+	while os.clock() < limite and not (jogador.Character and jogador.Character:FindFirstChild("Traje da costa") and jogador:HasAppearanceLoaded()) do
+		task.wait(0.1)
+	end
+	tela.DisplayOrder = 5
+	-- Ninguém anda às cegas, nem quem renascer no meio.
+	local function prender(corpo: Model?, preso: boolean)
+		local raiz = corpo and corpo:WaitForChild("HumanoidRootPart", 5)
+		if raiz and raiz:IsA("BasePart") then raiz.Anchored = preso end
+	end
+	prender(jogador.Character, true)
+	local renasceu = jogador.CharacterAdded:Connect(function(corpo) prender(corpo, playerGui:GetAttribute("Criacao") ~= nil) end)
+	playerGui:SetAttribute("Criacao", "Aparencia")
+	while playerGui:GetAttribute("Criacao") do playerGui:GetAttributeChangedSignal("Criacao"):Wait() end
+	renasceu:Disconnect()
+	prender(jogador.Character, false)
+	tela.DisplayOrder = 50
+end
+
 -- Quem volta ao jogo vai direto para o mapa. A cortina espera o chão ser desenhado.
 local function concluir()
 	if not game:IsLoaded() then game.Loaded:Wait() end
+	criarPersonagem()
+	cortina.BackgroundTransparency = 0
 	task.wait(1.2)
 	playerGui:SetAttribute("EscolhaConcluida", true)
 	local t = TweenService:Create(cortina, TweenInfo.new(0.7, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 })
@@ -495,15 +520,23 @@ local function cair(transparencia: number, tempo: number)
 	t.Completed:Wait()
 end
 
-local function voltarAoJogo()
+-- As cartas saem e a sala fica, como fundo da aparência e da raça.
+local function guardarCartas()
 	RunService:UnbindFromRenderStep("CartasDaVigilia")
-	apagar()
-	GuiService.TouchControlsEnabled = toqueAntes
 	GuiService.SelectedObject = nil
-	cena:Destroy()
+	for _, carta in cartas do
+		carta.modelo:Destroy()
+		carta.arma:Destroy()
+	end
 	for _, item in tela:GetChildren() do
 		if item ~= cortina then item:Destroy() end
 	end
+end
+
+local function voltarAoJogo()
+	apagar()
+	GuiService.TouchControlsEnabled = toqueAntes
+	cena:Destroy()
 	local camera = workspace.CurrentCamera
 	local personagem = jogador.Character
 	local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
@@ -545,6 +578,10 @@ confirmar.Activated:Connect(function()
 	end
 	task.wait(1.9)
 	cair(0, 0.45)
+	guardarCartas()
+	cair(1, 0.3)
+	criarPersonagem()
+	cair(0, 0.35)
 	voltarAoJogo()
 	-- A câmera volta ao mapa com a tela ainda preta, para o chão ser desenhado antes de aparecer.
 	task.wait(1.2)

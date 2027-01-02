@@ -293,6 +293,22 @@ for atributo, missao in { MissaoVigilia = Catalogo.missoes.vigilia, MissaoCarga 
 		antes = agora
 	end)
 end
+-- Prova do santuário vencida. Cada classe guarda o próprio grau, então trocar de classe não faz festa.
+for _, classe in Catalogo.classes do
+	local atributo = "Grau_" .. classe.id
+	local antes = tonumber(jogador:GetAttribute(atributo)) or 1
+	jogador:GetAttributeChangedSignal(atributo):Connect(function()
+		local agora = tonumber(jogador:GetAttribute(atributo)) or 1
+		if agora > antes then
+			local regra = Catalogo.graus[agora]
+			juntar({
+				chamada = "NOVO GRAU", titulo = classe.nome .. " " .. regra.nome, xp = 0, moedas = regra.prova.moedas, grande = true,
+				recado = string.format("%s mais forte. Agora: %s.", classe.golpe.nome, Catalogo.vantagem(classe, agora)),
+			})
+		end
+		antes = agora
+	end)
+end
 local baus = tonumber(jogador:GetAttribute("BausDoChefe")) or 0
 jogador:GetAttributeChangedSignal("BausDoChefe"):Connect(function()
 	local agora = tonumber(jogador:GetAttribute("BausDoChefe")) or 0

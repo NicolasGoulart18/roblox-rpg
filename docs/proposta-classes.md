@@ -5,7 +5,7 @@ Proposta da Sabrina, 31/12/2026. **As raças foram feitas por sorteio, a pedido 
 ## O que o jogador faz ao entrar
 
 1. **Aparência (feita):** monta o personagem e o vê em 3D. Hoje a tela abre logo depois da escolha da arma.
-2. **Raça:** usa os 5 giros grátis. Hoje a tela abre logo depois da aparência.
+2. **Raça:** usa os 5 giros grátis. A tela abre logo depois da aparência, antes do mapa, com prévia de cada raça.
 3. **Classe (feita):** as cartas de arma viraram cartas de classe. Hoje são a primeira tela.
 
 Aparência e classe são escolha livre nesta proposta. Na mesma tela medieval das cartas, sem história nem texto longo.

@@ -1,5 +1,5 @@
 --!strict
--- Confirmação da troca de classe no santuário. Mostra o que muda e o preço.
+-- Confirmação da troca de classe e da prova de grau no santuário. Mostra o que muda e o preço.
 -- Só envia o pedido: o servidor confere lugar, luta, classe e moedas.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -75,7 +75,7 @@ function Janela.fechar()
 	playerGui:SetAttribute(OCUPADA, false)
 end
 
-function Janela.abrir(id: string, ponto: BasePart, confirmar: (string) -> ())
+function Janela.abrir(id: string, ponto: BasePart, confirmar: (string) -> (), grau: number?)
 	local classe = Catalogo.classe(id)
 	local corpo = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
 	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
@@ -86,7 +86,19 @@ function Janela.abrir(id: string, ponto: BasePart, confirmar: (string) -> ())
 	linhas[1].Text = classe.vantagem
 	linhas[2].Text = string.format("<b>%s:</b> %s", classe.golpe.nome, classe.golpe.texto)
 	linhas[3].Text = "Nível, pontos, habilidades e itens continuam seus."
+	if grau then
+		local regra, antes = Catalogo.graus[grau], Catalogo.graus[grau - 1]
+		titulo.Text = "Prova de " .. regra.nome
+		linhas[1].Text = string.format("Vença %d ondas de guardiões em %d segundos.", #regra.prova.ondas, regra.prova.tempo)
+		linhas[2].Text = string.format("<b>Prêmio:</b> golpe especial %d%% mais forte, %s, armadura de %s e %d moedas.",
+			math.round((regra.golpe / antes.golpe - 1) * 100), Catalogo.vantagem(classe, grau), string.lower(regra.nome), regra.prova.moedas)
+		linhas[3].Text = "Cair ou sair do santuário encerra a prova. Tentar de novo é de graça."
+	end
 	local function contar()
+		if grau then
+			trocar.Text, trocar.Interactable, trocar.BackgroundTransparency = "Começar a prova", true, 0
+			return
+		end
 		local falta = Catalogo.trocaDeClasse - (tonumber(jogador:GetAttribute("Moedas")) or 0)
 		trocar.Text = if falta > 0 then "Faltam " .. falta .. " moedas" else "Trocar por " .. Catalogo.trocaDeClasse .. " moedas"
 		trocar.Interactable, trocar.BackgroundTransparency = falta <= 0, if falta > 0 then 0.45 else 0

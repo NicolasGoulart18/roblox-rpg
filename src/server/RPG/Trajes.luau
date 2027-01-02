@@ -166,6 +166,12 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 	local anterior = modelo:FindFirstChild(traje.Name)
 	if anterior then anterior:Destroy() end
 	traje.Parent = modelo
+	-- A ombreira de Veterano ou Mestre já cobre a do traje.
+	if modelo:FindFirstChild("Insígnias do grau") then
+		for _, p in traje:GetChildren() do
+			if p:IsA("BasePart") and (p.Name == "Espaldeira" or p.Name == "Debrum") then p.Transparency = 1 end
+		end
+	end
 	if papel == "Jogador" then Aparencia.pintarRoupa(modelo) end
 end
 

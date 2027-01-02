@@ -23,7 +23,9 @@ type Uso = (jogador: Player, estado: Estado, personagem: Model, humanoide: Human
 
 function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, animar: (Model, string, number, number) -> (),
 	cobrar: (Player, number) -> number, lutar: Casas.Luta, trocarClasse: (Player, unknown) -> (boolean, string?),
-	perfilDe: (Player) -> Perfil?, reter: (Player, number) -> ())
+	perfilDe: (Player) -> Perfil?, reter: (Player, number) -> (),
+	provar: (Player, Model, Vector3, { [string]: any }, (number, number) -> (), (boolean, string?) -> ()) -> boolean,
+	graduar: (Player, string, number) -> boolean)
 	local aviso = Instance.new("RemoteEvent")
 	aviso.Name = "Lugar"
 	aviso.Parent = rede
@@ -32,6 +34,9 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 	pedidoDeClasse.Name = "Classe"
 	pedidoDeClasse.Parent = rede
 	local pedestais: { [string]: ProximityPrompt } = {}
+	local fonte: BasePart? = nil
+	local provando: Player? = nil -- o santuário recebe uma prova por vez
+	local perdeuEm: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any -- dá a vez a quem espera
 	local sorte = Random.new()
 	local casas = Casas.iniciar(aviso, premiar, cobrar, lutar, reter)
 	local pesca = Pesca.iniciar(aviso, premiar, sorte)
@@ -135,11 +140,29 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		aviso:FireClient(jogador, "Espelho", prompt)
 	end
 
+	-- No pedestal da própria classe fica a prova do próximo grau. Devolve o motivo quando não há prova.
+	local function provaDe(jogador: Player, perfil: Perfil): (number?, string?, number?)
+		local grau, motivo = PerfilPersonagem.proximoGrau(perfil)
+		if not grau then
+			local regra = Catalogo.graus[PerfilPersonagem.grau(perfil) + 1]
+			return nil, motivo, if regra then regra.nivel else nil
+		end
+		if provando then return nil, "ProvaOcupada", nil end
+		local espera = (perdeuEm[jogador] or -99) + 8 - os.clock()
+		if espera > 0 then return nil, "ProvaDescanso", math.ceil(espera) end
+		return grau, nil, nil
+	end
+
 	-- Só abre a janela. Quem troca e cobra é o pedido confirmado, mais abaixo.
 	function USOS.Classe(jogador, estado, _, humanoide, _, prompt)
 		if humanoide.Sit then return end
 		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
-		if jogador:GetAttribute("Classe") == prompt:GetAttribute("Classe") then recusar(jogador, prompt, "MesmaClasse") return end
+		if provando == jogador then return end
+		if jogador:GetAttribute("Classe") == prompt:GetAttribute("Classe") then
+			local grau, motivo, nivel = provaDe(jogador, estado.perfil)
+			if grau then aviso:FireClient(jogador, "Prova", prompt, { grau = grau }) else recusar(jogador, prompt, motivo or "MesmaClasse", nivel) end
+			return
+		end
 		aviso:FireClient(jogador, "Classe", prompt, { classe = prompt:GetAttribute("Classe") })
 	end
 
@@ -165,7 +188,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		local resta = (tonumber(jogador:GetAttribute("AbencoadoAte")) or 0) - workspace:GetServerTimeNow()
 		if resta > 0 then recusar(jogador, prompt, "Fonte", resta) return end
 		if humanoide.Sit then return end
-		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
+		if emLuta(estado) or provando == jogador then recusar(jogador, prompt, "Luta") return end
 		estado.ocupadoAte = os.clock() + 1
 		jogador:SetAttribute("AbencoadoAte", workspace:GetServerTimeNow() + REGRAS.fonte.dura)
 		humanoide.Health = humanoide.MaxHealth
@@ -208,6 +231,7 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		end
 		local classe = prompt:GetAttribute("Classe")
 		if typeof(classe) == "string" and Catalogo.classe(classe) then pedestais[classe] = prompt end
+		if uso == USOS.Fonte then fonte = parte end
 		if parte:IsA("Seat") then
 			parte:GetPropertyChangedSignal("Occupant"):Connect(function() prompt.Enabled = parte.Occupant == nil end)
 		end
@@ -225,6 +249,31 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		end)
 	end
 
+	local function comecarProva(jogador: Player, perfil: Perfil, prompt: ProximityPrompt)
+		local grau, motivo, nivel = provaDe(jogador, perfil)
+		local classe, centro = perfil.classe, fonte
+		if not grau or not classe or not centro then recusar(jogador, prompt, motivo or "MesmaClasse", nivel) return end
+		local lugar = centro:FindFirstAncestor("Santuário da Vigília")
+		if not lugar or not lugar:IsA("Model") then return end
+		local regra = Catalogo.graus[grau].prova
+		-- O meio do pátio é o da água. O ponto de beber fica na beira.
+		local agua = lugar:FindFirstChild("Água")
+		local meio = if agua and agua:IsA("BasePart") then Vector3.new(agua.Position.X, centro.Position.Y, agua.Position.Z) else centro.Position
+		provando = jogador
+		local comecou = provar(jogador, lugar, meio, regra, function(onda, resta)
+			aviso:FireClient(jogador, "OndaDaProva", prompt, { onda = onda, ondas = #regra.ondas, resta = resta, grau = grau })
+		end, function(venceu, porque)
+			provando = nil
+			if venceu and graduar(jogador, classe, grau) then
+				aviso:FireClient(jogador, "GrauNovo", prompt, { classe = classe, grau = grau, moedas = regra.moedas })
+			elseif jogador.Parent then
+				perdeuEm[jogador] = os.clock()
+				aviso:FireClient(jogador, "ProvaPerdida", prompt, { motivo = porque })
+			end
+		end)
+		if not comecou then provando = nil end
+	end
+
 	pedidoDeClasse.OnServerEvent:Connect(function(jogador: Player, id: unknown)
 		local prompt = if typeof(id) == "string" then pedestais[id] else nil
 		local parte = prompt and prompt.Parent
@@ -236,6 +285,12 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 			or (raiz.Position - parte.Position).Magnitude > prompt.MaxActivationDistance + FOLGA then return end
 		estado.ocupadoAte = os.clock() + 1
 		if emLuta(estado) then recusar(jogador, prompt, "Luta") return end
+		if provando == jogador then return end
+		local perfil = perfilDe(jogador)
+		if perfil and perfil.classe == id then
+			comecarProva(jogador, perfil, prompt)
+			return
+		end
 		local ferido = estado.feridoEm
 		local trocou, motivo = trocarClasse(jogador, id)
 		-- A vida máxima pode baixar com a troca. Isso não conta como briga.

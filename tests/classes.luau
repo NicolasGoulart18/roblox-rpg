@@ -66,5 +66,23 @@ return function(RPG)
 	assert(Perfil.trocarClasse(m, "guerreiro") and m.equipamentos.arma == "espada_enferrujada" and m.equipamentos.escudo == "escudo_velho")
 	m.inventario.cajado_mestre = 1
 	assert(Perfil.trocarClasse(m, "mago") and m.equipamentos.arma == "cajado_mestre" and m.equipamentos.escudo == nil and m.inventario.escudo_velho == 1)
+
+	-- Graus: por classe, só com nível, um de cada vez, e a vantagem cresce junto.
+	local g = Perfil.novo()
+	assert(Perfil.grau(g) == 1 and Perfil.proximoGrau(g) == nil, "Sem classe não há prova")
+	assert(Perfil.escolherClasse(g, "guerreiro"))
+	local nada, falta = Perfil.proximoGrau(g)
+	assert(nada == nil and falta == "FaltaNivel" and not Perfil.graduar(g, "guerreiro", 2) and g.saldos.moedas == 0)
+	g.progresso.nivel = Catalogo.graus[2].nivel
+	assert(Perfil.proximoGrau(g) == 2 and not Perfil.graduar(g, "mago", 2) and not Perfil.graduar(g, "guerreiro", 3))
+	assert(Perfil.graduar(g, "guerreiro", 2) and Perfil.grau(g) == 2 and g.saldos.moedas == Catalogo.graus[2].prova.moedas)
+	assert(not Perfil.graduar(g, "guerreiro", 2) and g.saldos.moedas == Catalogo.graus[2].prova.moedas, "A prova paga uma vez")
+	assert(Evolucao.bonus(g).Vida - base.Vida == 20 and Catalogo.vantagem(Catalogo.classe("guerreiro"), 2):find("20"))
+	g.progresso.nivel = Catalogo.graus[3].nivel
+	g.saldos.moedas = PRECO
+	assert(Perfil.trocarClasse(g, "mago") and Perfil.grau(g) == 1 and g.graus.guerreiro == 2, "Cada classe tem o próprio grau")
+	assert(Perfil.graduar(g, "mago", 2) and Perfil.graduar(g, "mago", 3))
+	local fim, maximo = Perfil.proximoGrau(g)
+	assert(fim == nil and maximo == "GrauMaximo" and Evolucao.bonus(g).RegenExtra - base.RegenExtra == 6)
 	return true
 end

@@ -48,6 +48,17 @@ local function premio(entrega: { xp: number, moedas: number, item: string? }): s
 	return "Prêmio: " .. table.concat(partes, ", ")
 end
 
+-- Grau que já pode ser disputado no santuário. A missão em andamento vem antes.
+function Objetivo.prova(): number?
+	local meta = numero("XPDaProva", 0)
+	if meta <= 0 or numero("XP", 0) < meta or jogador:GetAttribute("MissaoVigilia") ~= "Concluida" then return nil end
+	for _, nome in { "MissaoCarga", "MissaoChefe" } do
+		local fase = jogador:GetAttribute(nome)
+		if fase == "EmCurso" or fase == "ParaRecolher" or fase == "ParaEntregar" then return nil end
+	end
+	return numero("Grau", 1) + 1
+end
+
 function Objetivo.ler(): Ficha
 	local etapa, ficha, vencidos = "ronda", RONDA :: any, numero("BandidosVencidos", 0)
 	local fase = jogador:GetAttribute("MissaoVigilia")
@@ -78,6 +89,12 @@ function Objetivo.ler(): Ficha
 		f.depois = "Libera a missão: " .. ficha.titulo
 		f.medida = if meta > 0 then math.clamp(xp / meta, 0, 1) else nil
 	end
+	local grau = Objetivo.prova()
+	if grau then
+		f.titulo = "Prova de " .. Catalogo.graus[grau].nome
+		f.texto = "Vá ao santuário e use o pedestal da sua classe."
+		f.depois, f.medida = "Golpe especial mais forte e armadura de " .. string.lower(Catalogo.graus[grau].nome), nil
+	end
 	-- Um baú esperando vem antes de tudo, mas as marcas da missão continuam.
 	if numero("BausDoChefe", 0) > 0 then
 		f.texto, f.depois, f.medida = "Abra o baú do chefe, ao lado do trono.", "Pode sair uma arma rara ou épica", nil
@@ -88,7 +105,7 @@ end
 -- Tudo o que pode mudar a resposta.
 Objetivo.atributos = {
 	"XP", "Nivel", "XPDoServico", "FaltaEpico", "MissaoVigilia", "BandidosVencidos", "MissaoCarga", "GuardasVencidos",
-	"MissaoChefe", "BausDoChefe",
+	"MissaoChefe", "BausDoChefe", "XPDaProva", "Grau",
 }
 
 return Objetivo

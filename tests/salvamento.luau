@@ -33,6 +33,7 @@ return function(rpg, C)
 	p.chefe = { baus = 2, abertos = 5, semEpico = 4 }
 	p.progresso.vitorias[1], p.progresso.liberadas = true, 2
 	p.esperas = { Bigorna = 500 }
+	p.graus = { arqueiro = 2, mago = 3 }
 	p.desconhecidos = { espada_do_futuro = 2 }
 	p.aparencia.cabelo = "Coque"
 	igual(p, viaJson(p, 100), "cheio")
@@ -45,12 +46,14 @@ return function(rpg, C)
 		moedas = -5, diamantes = "9", inventario = { sabre_bandido = -1, espada_do_futuro = 1, [3] = 2 }, equipamentos = { arma = "sabre_bandido", Botas = "botas_couro" },
 		classe = "guerreiro", armaInicial = "Espada", missoes = { vigilia = "ParaRecolher", carga = 4, bandidos = 99 },
 		giros = math.huge, raca = "fada", aparencia = { cabelo = "Azul", pele = "clara" }, esperas = { Bigorna = math.huge, [1] = 9 }, cardume = 50,
+		graus = { guerreiro = 99, mago = 0 / 0, bruxa = 2, arqueiro = "2", [1] = 3 },
 	}, 10)
 	assert(ruim.progresso.xp == 0 and ruim.progresso.nivel == 1 and ruim.progresso.liberadas == #T.ilhas and not ruim.progresso.vitorias[9])
 	assert(ruim.pontos.atributos == 0 and ruim.pontos.habilidades == 0 and not ruim.habilidades.nada and not ruim.atributos.Fama)
 	assert(ruim.saldos.moedas == 0 and ruim.saldos.diamantes == 0 and ruim.desconhecidos.espada_do_futuro == 1)
 	assert(ruim.equipamentos.arma == C.iniciais.Espada.arma and not ruim.equipamentos.Botas, "Só equipa o que tem")
 	assert(ruim.missoes.vigilia == "Disponivel" and ruim.missoes.carga == "Disponivel" and ruim.missoes.bandidos == C.missoes.vigilia.alvo)
+	assert(ruim.graus.bruxa == nil and ruim.graus[1] == nil and (ruim.graus.mago or 1) == 1 and (ruim.graus.guerreiro or 1) <= #C.graus)
 	assert(ruim.raca == nil and ruim.aparencia.cabelo == "avatar" and ruim.aparencia.pele == "clara")
 	assert(ruim.esperas.Bigorna == 10 + 86400 and ruim.cardume == C.lugares.pesca.cardume - 1)
 	local semClasse = P.restaurar({ armaInicial = "Espada", inventario = { [C.iniciais.Espada.arma] = 3 } }, 0)

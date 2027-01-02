@@ -123,6 +123,13 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	Pescar = function(s) return "O cardume se foi", "Os peixes voltam em " .. quanto(s) .. "." end,
 	VaraOcupada = function() return "Vara ocupada", "Alguém já está pescando aqui. Tente outra." end,
 	MesmaClasse = function() return "Este já é o seu caminho", "Escolha outro pedestal para mudar de classe." end,
+	FaltaNivel = function(n)
+		local grau = (tonumber(jogador:GetAttribute("Grau")) or 1) + 1
+		return "Ainda não", string.format("A prova de %s abre no nível %d.", Catalogo.graus[grau].nome, n)
+	end,
+	ProvaDescanso = function(s) return "Recupere o fôlego", "A prova abre de novo em " .. quanto(s) .. "." end,
+	GrauMaximo = function() return "Você já é Mestre", "Este caminho não tem mais o que ensinar." end,
+	ProvaOcupada = function() return "Prova em andamento", "Outro aventureiro está lutando aqui. Espere a vez." end,
 	SemMoedas = function() return "Faltam moedas", "A troca de classe custa " .. Catalogo.trocaDeClasse .. " moedas." end,
 	Escondido = function(s) return "Mãos cheias", "Você já abriu muitos baús. Espere " .. quanto(s) .. "." end,
 	Bau = function(s) return "Baú vazio", "Volte em " .. quanto(s) .. "." end,
@@ -205,6 +212,81 @@ end
 
 function ACOES.Classe(ponto, _, dados)
 	Janela.abrir(dados.classe, ponto, function(id) pedirClasse:FireServer(id) end)
+end
+
+function ACOES.Prova(ponto, _, dados)
+	local classe = jogador:GetAttribute("Classe")
+	if typeof(classe) == "string" then Janela.abrir(classe, ponto, function(id) pedirClasse:FireServer(id) end, dados.grau) end
+end
+
+-- Placar da prova: onda e tempo que resta.
+local placar = escrever(tela, "Placar", "", Enum.Font.GrenzeGotisch, OURO.claro)
+placar.AnchorPoint, placar.Position, placar.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.2), px(320, 34)
+placar.TextXAlignment, placar.TextStrokeTransparency, placar.Visible = Enum.TextXAlignment.Center, 0.2, false
+local provaAte, ondaAtual, ondas = 0, 0, 0
+-- No meio da luta os avisos de "Beber" e "Seguir" só atrapalham.
+local function avisosDoSantuario(ligados: boolean)
+	for _, prompt in CollectionService:GetTagged("UsoVigilia") do
+		if prompt:IsA("ProximityPrompt") and prompt:FindFirstAncestor("Santuário da Vigília") then prompt.Enabled = ligados end
+	end
+end
+local function fecharPlacar()
+	placar.Visible = false
+	avisosDoSantuario(true)
+end
+local function contarProva()
+	placar.Visible = true
+	while placar.Visible do
+		local resta = math.max(0, math.ceil(provaAte - os.clock()))
+		placar.TextSize = if tela.AbsoluteSize.X < 620 or tela.AbsoluteSize.Y < 480 then 22 else 30
+		placar.Text = string.format("Onda %d de %d  ·  %d:%02d", ondaAtual, ondas, resta // 60, resta % 60)
+		task.wait(0.2)
+	end
+end
+
+function ACOES.OndaDaProva(ponto, _, dados)
+	local primeira = dados.onda == 1
+	ondaAtual, ondas = dados.onda, dados.ondas
+	provaAte = os.clock() + dados.resta
+	avisosDoSantuario(false)
+	if not placar.Visible then task.spawn(contarProva) end
+	local onde = meuCorpo() or ponto.Position
+	Efeitos.som("Alerta", onde, if dados.onda == dados.ondas then 0.6 else 0.8)
+	Efeitos.tremer(if dados.onda == dados.ondas then 0.5 else 0.25)
+	if dados.onda == dados.ondas then recado("Última onda!", "O guardião ancião despertou.")
+	elseif primeira then recado("A prova começou!", "As estátuas do santuário acordaram.")
+	else recado("Onda " .. dados.onda, "Mais guardiões se levantam.") end
+end
+
+local DERROTAS: { [string]: string } = {
+	Caiu = "Você caiu. Recupere o fôlego e tente de novo.",
+	Saiu = "Você saiu do santuário. Tente de novo quando quiser.",
+	Tempo = "O tempo acabou. Tente de novo quando quiser.",
+}
+function ACOES.ProvaPerdida(ponto, _, dados)
+	Efeitos.som("Bloqueio", meuCorpo() or ponto.Position, 0.6)
+	recado("A prova não foi vencida", DERROTAS[dados.motivo or ""] or "Tente de novo quando quiser.")
+end
+
+-- A faixa com o prêmio é de Conquistas. Aqui fica a luz.
+function ACOES.GrauNovo(ponto, _, dados)
+	caixa.Visible = false -- a faixa do prêmio fica sozinha
+	local onde = meuCorpo() or ponto.Position
+	local pes, tom, mestre = onde - Vector3.new(0, 2.8, 0), Brilhos.graus[dados.grau], dados.grau >= 3
+	for n = 1, if mestre then 3 else 1 do
+		local volta = n * 2 * math.pi / 3
+		Brilhos.relampago(pes + Vector3.new(math.cos(volta) * 9, 36, math.sin(volta) * 9), pes, tom, 0.18, 3)
+	end
+	Brilhos.clarao(tom, 0.5, 0.7)
+	Brilhos.coluna(pes, tom, if mestre then 40 else 28, if mestre then 6 else 4.4, 3.2)
+	Brilhos.espirais(pes, tom, if mestre then 5 else 3, 2.4, 6, 2.8)
+	Brilhos.aneis(pes, tom, if mestre then 18 else 12, 4, 3.2)
+	Brilhos.centelhas(onde, tom, if mestre then 110 else 70, 1.1, 2)
+	Brilhos.lampada(onde, tom.cor, 26, 2, 3)
+	Efeitos.som("Raio", onde)
+	Efeitos.som("Sininhos", onde)
+	task.delay(0.35, Efeitos.som, "Tchim", onde, 0.9)
+	Efeitos.tremer(0.5)
 end
 
 function ACOES.ClasseTrocada(ponto, _, dados)
@@ -401,9 +483,27 @@ local function acompanhar(personagem: Model)
 	trocar(false)
 end
 jogador.CharacterAdded:Connect(acompanhar)
+
+-- O pedestal da própria classe chama para a prova do próximo grau.
+local function nomearPedestais()
+	local grau = (tonumber(jogador:GetAttribute("Grau")) or 1) + 1
+	local regra = Catalogo.graus[grau]
+	for _, prompt in CollectionService:GetTagged("UsoVigilia") do
+		local classe = Catalogo.classe(prompt:GetAttribute("Classe"))
+		if classe and prompt:IsA("ProximityPrompt") then
+			local minha = jogador:GetAttribute("Classe") == classe.id
+			prompt.ActionText = if not minha then "Seguir como " .. string.lower(classe.nome) elseif regra then "Prova de " .. regra.nome else "Você já é Mestre"
+		end
+	end
+end
+for _, nome in { "Classe", "Grau" } do jogador:GetAttributeChangedSignal(nome):Connect(nomearPedestais) end
+CollectionService:GetInstanceAddedSignal("UsoVigilia"):Connect(function() task.defer(nomearPedestais) end)
+nomearPedestais()
 if jogador.Character then task.spawn(acompanhar, jogador.Character) end
 
 aviso.OnClientEvent:Connect(function(acao: string, prompt: Instance?, dados: any)
+	-- O fim da prova vale mesmo com o santuário já fora deste aparelho.
+	if acao == "GrauNovo" or acao == "ProvaPerdida" then fecharPlacar() end
 	local fazer = ACOES[acao]
 	local ponto = prompt and prompt.Parent
 	-- O lugar pode não estar carregado neste aparelho.

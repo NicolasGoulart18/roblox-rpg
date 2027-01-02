@@ -13,6 +13,11 @@ local C = {
 		-- "passeio" é o passo sem alvo e "corrida", o passo atrás do jogador.
 		slime = { nome = "Slime", nivel = 1, vida = 22, forca = 1, xp = 6, moedas = { 1, 1 }, retorno = 45, passeio = 4, bicho = { corrida = 10 } },
 		lobo = { nome = "Lobo", nivel = 2, vida = 34, forca = 1, xp = 12, moedas = { 1, 2 }, retorno = 60, passeio = 6, bicho = { corrida = 18 } },
+		-- Só nas provas do santuário. Valem o grau, e não XP nem moedas.
+		guardiao = { nome = "Guardião de pedra", nivel = 10, vida = 75, forca = 1.4, xp = 0, retorno = 0 },
+		guardiao_forte = { nome = "Guardião de pedra", nivel = 20, vida = 150, forca = 1.7, xp = 0, retorno = 0 },
+		guardiao_anciao = { nome = "Guardião ancião", nivel = 12, vida = 190, forca = 1.6, xp = 0, retorno = 0, escala = 1.3 },
+		guardiao_mestre = { nome = "Guardião ancião", nivel = 22, vida = 420, forca = 2.3, xp = 0, retorno = 0, escala = 1.45 },
 		-- Dono de casa, só contra quem ele flagrou. Não morre, não dá XP e não larga nada.
 		morador = { nome = "Dono da casa", nivel = 2, vida = 40, forca = 0.8, xp = 0, retorno = 0 },
 	},
@@ -357,6 +362,23 @@ local classePorId = {}
 for _, c in C.classes do classePorId[c.id] = c end
 function C.classe(id)
 	return if typeof(id) == "string" then classePorId[id] else nil
+end
+-- Graus de cada classe. "golpe" multiplica o dano do golpe especial; "raio", a área dele; "vantagem", o bônus da classe.
+-- Para subir é preciso o nível e vencer a prova no pedestal da classe: as ondas vêm uma depois da outra, dentro do "tempo".
+C.graus = {
+	{ nome = "Aprendiz", nivel = 1, golpe = 1, raio = 1, vantagem = 1 },
+	{
+		nome = "Veterano", nivel = 10, golpe = 1.3, raio = 1.15, vantagem = 2,
+		prova = { tempo = 150, moedas = 100, ondas = { { "guardiao" }, { "guardiao", "guardiao" }, { "guardiao_anciao" } } },
+	},
+	{
+		nome = "Mestre", nivel = 20, golpe = 1.7, raio = 1.3, vantagem = 3,
+		prova = { tempo = 210, moedas = 300, ondas = { { "guardiao_forte", "guardiao_forte" }, { "guardiao_forte", "guardiao_forte" }, { "guardiao_mestre" } } },
+	},
+}
+-- A vantagem da classe como o jogador lê, já no grau pedido.
+function C.vantagem(classe, grau)
+	return (string.gsub(classe.vantagem, "%d+", function(n) return tostring(tonumber(n) * C.graus[grau].vantagem) end))
 end
 -- O guerreiro luta com qualquer arma de perto.
 function C.serveNaClasse(id, tipo)

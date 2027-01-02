@@ -22,6 +22,7 @@ export type Dados = {
 	chefe: { baus: number, abertos: number, semEpico: number },
 	semSaque: number, -- vitórias seguidas sem cair arma
 	classe: string?, -- nada até a escolha das cartas
+	graus: { [string]: number }, -- grau em cada classe, de 2 em diante. Quem falta é Aprendiz
 	raca: string?, -- nada até o primeiro giro
 	giros: number,
 	redefinicoes: number, -- quantas vezes ainda pode refazer a árvore
@@ -44,6 +45,7 @@ function PerfilPersonagem.novo(): Dados
 		missoes = { vigilia = "Disponivel", bandidos = 0, carga = "Disponivel", guardas = 0, chefe = "Disponivel" },
 		chefe = { baus = 0, abertos = 0, semEpico = 0 },
 		semSaque = 0,
+		graus = {},
 		giros = Catalogo.giros,
 		redefinicoes = Catalogo.redefinicoes,
 		aparencia = Catalogo.aparenciaInicial(),
@@ -68,7 +70,7 @@ function PerfilPersonagem.guardar(dados: Dados, agora: number, retidas: number?)
 		habilidades = table.clone(dados.habilidades),
 		moedas = math.max(0, dados.saldos.moedas - (retidas or 0)), diamantes = dados.saldos.diamantes,
 		inventario = table.clone(dados.inventario), desconhecidos = table.clone(dados.desconhecidos),
-		armaInicial = dados.armaInicial, classe = dados.classe, raca = dados.raca,
+		armaInicial = dados.armaInicial, classe = dados.classe, raca = dados.raca, graus = table.clone(dados.graus),
 		equipamentos = table.clone(dados.equipamentos),
 		missoes = table.clone(dados.missoes), chefe = table.clone(dados.chefe),
 		semSaque = dados.semSaque, giros = dados.giros, redefinicoes = dados.redefinicoes,
@@ -150,6 +152,11 @@ function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
 		if Catalogo.deLonge(Catalogo.itens[p.equipamentos.arma].tipo) then p.equipamentos.escudo = nil end
 	end
 
+	for id, grau in tabela(g.graus) do
+		local valor = inteiro(grau, 1, #Catalogo.graus)
+		if Catalogo.classe(id) and valor > 1 then p.graus[id] = valor end
+	end
+
 	local missoes, fases = p.missoes :: any, tabela(g.missoes)
 	for nome, aceitas in FASES do
 		if aceitas[fases[nome]] then missoes[nome] = fases[nome] end
@@ -194,6 +201,29 @@ function PerfilPersonagem.escolherClasse(dados: Dados, id: unknown): boolean
 	local classe = Catalogo.classe(id)
 	if dados.classe or not classe or not PerfilPersonagem.escolherArma(dados, classe.arma) then return false end
 	dados.classe = classe.id
+	return true
+end
+
+-- Grau na classe atual.
+function PerfilPersonagem.grau(dados: Dados): number
+	return if dados.classe then dados.graus[dados.classe] or 1 else 1
+end
+
+-- O grau que a próxima prova dá. Sem prova possível, devolve o motivo.
+function PerfilPersonagem.proximoGrau(dados: Dados): (number?, string?)
+	if not dados.classe then return nil, nil end
+	local proximo = PerfilPersonagem.grau(dados) + 1
+	local regra = Catalogo.graus[proximo]
+	if not regra then return nil, "GrauMaximo" end
+	if dados.progresso.nivel < regra.nivel then return nil, "FaltaNivel" end
+	return proximo, nil
+end
+
+-- Prova vencida: sobe um grau na classe em que ela começou e paga uma vez.
+function PerfilPersonagem.graduar(dados: Dados, classe: string, grau: number): boolean
+	if dados.classe ~= classe or PerfilPersonagem.proximoGrau(dados) ~= grau then return false end
+	dados.graus[classe] = grau
+	dados.saldos.moedas += Catalogo.graus[grau].prova.moedas
 	return true
 end
 

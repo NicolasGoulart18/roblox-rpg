@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Hud = require(script.Parent:WaitForChild("PecasDoHud"))
+local Objetivo = require(script.Parent:WaitForChild("Objetivo"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
@@ -28,6 +29,7 @@ local LUGARES: { [string]: { nome: string, caminho: { string }, posicao: Vector3
 	campo = { nome = "Guardas do acampamento", caminho = { "Terras do Estuário", "Acampamento dos saqueadores", "Ponto do saqueador" }, posicao = Vector3.new(42, 68, -311) },
 	carga = { nome = "Carga da vila", caminho = { "Acampamento dos bandidos", "Carga da vila", "Colisor" }, posicao = Vector3.new(9.5, 66, -309) },
 	chefe = { nome = "Chefe dos bandidos", caminho = { "Arena do chefe", "Ponto do chefe" }, posicao = Vector3.new(-113, 66, -327) },
+	prova = { nome = "Santuário", caminho = { "Santuário da Vigília" }, posicao = Vector3.new(-299, 62, -155) },
 	bau = { nome = "Baú do chefe", caminho = { "Arena do chefe", "Baú do chefe", "Colisor" }, posicao = Vector3.new(-107, 64, -341) },
 }
 -- Nome do lugar em que nascem os inimigos de cada destino.
@@ -36,6 +38,7 @@ local MORADA: { [string]: string } = { costa = "Costa do Saqueador", campo = "Ac
 local function qualLugar(): string
 	local baus = jogador:GetAttribute("BausDoChefe")
 	if typeof(baus) == "number" and baus > 0 then return "bau" end
+	if Objetivo.prova() then return "prova" end
 	local nivel = jogador:GetAttribute("Nivel") or 1
 	local ronda, carga, chefe = jogador:GetAttribute("MissaoVigilia"), jogador:GetAttribute("MissaoCarga"), jogador:GetAttribute("MissaoChefe")
 	if ronda ~= "Concluida" then return if ronda == "EmCurso" then "costa" else "vigia" end
@@ -327,7 +330,7 @@ local function chamar()
 	TweenService:Create(batida, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 2, true), { Scale = 1.14 }):Play()
 	task.delay(8, function() disco:SetAttribute("Ensinar", nil) end)
 end
-for _, nome in { "MissaoVigilia", "MissaoCarga", "MissaoChefe", "BausDoChefe", "Nivel" } do
+for _, nome in { "MissaoVigilia", "MissaoCarga", "MissaoChefe", "BausDoChefe", "Nivel", "XPDaProva" } do
 	jogador:GetAttributeChangedSignal(nome):Connect(chamar)
 end
 

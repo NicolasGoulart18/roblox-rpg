@@ -659,6 +659,11 @@ local function barra(instancia: Instance)
 	placa.Destroying:Once(function()
 		for _, c in { mudou, sumiu, saida, mudouDeLugar } do c:Disconnect() end
 	end)
+	-- O guardião da prova se levanta da pedra.
+	if instancia.Name == "Guardião" then
+		Efeitos.poeira(cabeca.Position - Vector3.new(0, 3, 0), 20, 2.2)
+		Efeitos.som("Quebra", cabeca.Position, 0.7)
+	end
 end
 CollectionService:GetInstanceAddedSignal("InimigoVigilia"):Connect(function(i) task.spawn(barra, i) end)
 for _, inimigo in CollectionService:GetTagged("InimigoVigilia") do task.spawn(barra, inimigo) end

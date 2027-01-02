@@ -13,6 +13,7 @@ local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 local Postura = require(script.Parent:WaitForChild("PosturaCombate"))
 local Chefe = require(script.Parent:WaitForChild("PosturaChefe"))
+local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
 local Bichos = require(script.Parent:WaitForChild("Bichos"))
 local MiraDoArco = require(script.Parent:WaitForChild("MiraDoArco"))
 local Magia = require(script.Parent:WaitForChild("Magia"))
@@ -712,7 +713,22 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 					end)
 				end
 				task.delay(math.max(0, inicio + contato - workspace:GetServerTimeNow()), function()
-					if rig.acao == canal then Efeitos.fenda(raiz.Position + raiz.CFrame.LookVector * 2, raiz.CFrame.LookVector) end
+					if rig.acao ~= canal then return end
+					local frente = raiz.CFrame.LookVector
+					Efeitos.fenda(raiz.Position + frente * 2, frente)
+					-- Veterano e Mestre abrem a pedra para os lados, com luz.
+					local grau = dados and dados.grau or 1
+					local tom = Brilhos.graus[grau]
+					if not tom then return end
+					local meio = raiz.Position + frente * 2 - Vector3.new(0, 2.6, 0)
+					for volta = 1, if grau >= 3 then 5 else 2 do
+						local giro = CFrame.Angles(0, math.rad(if grau >= 3 then volta * 60 else volta * 120 - 180), 0)
+						Efeitos.fenda(raiz.Position + giro * frente * 2, giro * frente)
+					end
+					Brilhos.aneis(meio, tom, if grau >= 3 then 20 else 15, grau)
+					Brilhos.centelhas(meio, tom, grau * 28, 1)
+					Brilhos.lampada(meio, tom.cor, 22, 2.2, 0.6)
+					if grau >= 3 then Brilhos.coluna(meio, tom, 16, 4, 0.9) end
 				end)
 			elseif nome == "Pesado" or nome == "Esmagar" then
 				task.delay(math.max(0, inicio + contato + 0.06 - workspace:GetServerTimeNow()), function()

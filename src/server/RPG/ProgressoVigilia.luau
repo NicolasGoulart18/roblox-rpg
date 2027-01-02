@@ -7,6 +7,7 @@ local Missao = require(script.Parent.MissaoVigilia)
 local Travessias = require(script.Parent.Travessias)
 local Evolucao = require(script.Parent.Evolucao)
 local Racas = require(script.Parent.Racas)
+local Insignias = require(script.Parent.Insignias)
 local Aparencia = require(game:GetService("ReplicatedStorage"):WaitForChild("Aparencia"))
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
@@ -148,6 +149,9 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		local missoes = perfil.missoes
 		local servico = if missoes.carga == "Disponivel" then Catalogo.missoes.carga elseif missoes.chefe == "Disponivel" then Catalogo.missoes.chefe else nil
 		jogador:SetAttribute("XPDoServico", if servico then (Travessias.limitesXP(servico.nivel)) else nil)
+		-- Experiência total que abre a próxima prova de grau. Nada no último grau.
+		local proximo = Catalogo.graus[PerfilPersonagem.grau(perfil) + 1]
+		jogador:SetAttribute("XPDaProva", if proximo then (Travessias.limitesXP(proximo.nivel)) else nil)
 		jogador:SetAttribute("FaltaEpico", Catalogo.baus.chefe.garantia - perfil.chefe.semEpico)
 		jogador:SetAttribute("BausDoChefe", perfil.chefe.baus)
 		for campo, id in perfil.aparencia do jogador:SetAttribute("Ap_" .. campo, id) end
@@ -171,6 +175,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		Trajes.capacete(personagem, perfil.equipamentos.Capacete)
 		Trajes.calcas(personagem, perfil.equipamentos["Calças"])
 		Trajes.carregar(personagem, if perfil.missoes.carga == "ParaEntregar" then carga else nil)
+		Insignias.vestir(personagem, perfil.classe, PerfilPersonagem.grau(perfil))
 		Aparencia.esconder(personagem, perfil.aparencia)
 	end
 
@@ -453,8 +458,17 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 			if trocou then
 				publicar(jogador, perfil)
 				vestirArmas(jogador, personagem)
+				Insignias.vestir(personagem, perfil.classe, PerfilPersonagem.grau(perfil))
 			end
 			return trocou, motivo
+		end,
+		-- Prova vencida no santuário. Confere de novo classe e nível antes de subir.
+		graduar = function(jogador: Player, classe: string, grau: number): boolean
+			local perfil, personagem = perfis[jogador], jogador.Character
+			if not perfil or not PerfilPersonagem.graduar(perfil, classe, grau) then return false end
+			publicar(jogador, perfil)
+			if personagem then Insignias.vestir(personagem, classe, grau) end
+			return true
 		end,
 		-- Moedas achadas ou ganhas nos lugares do mapa. O valor já vem decidido do servidor.
 		premiar = function(jogador: Player, moedas: number): boolean

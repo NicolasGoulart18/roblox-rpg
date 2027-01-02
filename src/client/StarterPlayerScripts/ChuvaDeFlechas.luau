@@ -6,6 +6,7 @@ local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 
 local Chuva = {}
@@ -14,9 +15,9 @@ local origem = (molde:GetAttribute("Origem") :: CFrame):Inverse()
 local POR_ONDA, QUEDA, ALTO = 13, 0.24, 26
 local LONGE = 220
 
-type Dados = { raio: number, demora: number, ondas: number, intervalo: number }
+type Dados = { raio: number, demora: number, ondas: number, intervalo: number, grau: number? }
 
-local function largar(chao: Vector3, rumo: Vector3, vida: number)
+local function largar(chao: Vector3, rumo: Vector3, vida: number, tom: Brilhos.Tom?)
 	local flecha = molde:Clone()
 	local haste = flecha.PrimaryPart :: BasePart
 	for _, parte in flecha:GetDescendants() do
@@ -31,7 +32,8 @@ local function largar(chao: Vector3, rumo: Vector3, vida: number)
 	local fita = Instance.new("Trail")
 	fita.Attachment0, fita.Attachment1 = a, b
 	fita.Lifetime, fita.MinLength, fita.FaceCamera, fita.LightEmission = 0.14, 0.05, true, 0.5
-	fita.Color = ColorSequence.new(Color3.fromRGB(255, 244, 220))
+	fita.Color = if tom then ColorSequence.new(tom.claro, tom.cor) else ColorSequence.new(Color3.fromRGB(255, 244, 220))
+	if tom then fita.Lifetime = 0.24 end
 	fita.Transparency = NumberSequence.new(0.35, 1)
 	fita.Parent = haste
 	-- A ponta fica 2,8 studs à frente do encaixe e entra um pouco na terra.
@@ -52,10 +54,13 @@ local function largar(chao: Vector3, rumo: Vector3, vida: number)
 end
 
 function Chuva.cair(arqueiro: Model, centro: Vector3, dados: Dados)
+	local grau = dados.grau or 1
+	local tom = Brilhos.graus[grau]
+	local porOnda = POR_ONDA + (grau - 1) * 6
 	local camera = workspace.CurrentCamera
 	if not camera or (camera.CFrame.Position - centro).Magnitude > LONGE then return end
 	Efeitos.marcar(arqueiro, CFrame.new(centro + Vector3.new(0, 2, 0)), workspace:GetServerTimeNow(), dados.demora, {
-		alcance = dados.raio, angulo = 180, forte = false, cor = Color3.fromRGB(150, 214, 255),
+		alcance = dados.raio, angulo = 180, forte = false, cor = if tom then tom.cor else Color3.fromRGB(150, 214, 255),
 	})
 	local ignorar: { Instance } = {}
 	for _, p in Players:GetPlayers() do
@@ -73,19 +78,24 @@ function Chuva.cair(arqueiro: Model, centro: Vector3, dados: Dados)
 		local chega = dados.demora + onda * dados.intervalo
 		task.delay(chega - QUEDA, function()
 			Efeitos.som("Flecha", centro + Vector3.new(0, 4, 0), 1.1, 0.9)
-			for n = 1, POR_ONDA do
-				local volta = (n + math.random()) / POR_ONDA * 2 * math.pi
+			for n = 1, porOnda do
+				local volta = (n + math.random()) / porOnda * 2 * math.pi
 				local longe = dados.raio * math.sqrt(math.random())
 				local p = centro + Vector3.new(math.cos(volta) * longe, 0, math.sin(volta) * longe)
 				local chao = workspace:Raycast(p + Vector3.new(0, 5, 0), Vector3.new(0, -12, 0), filtro)
 				-- Cada flecha chega um pouco antes ou depois, para soar como chuva.
-				if chao then task.delay(math.random() * 0.1, largar, chao.Position, rumo, 2.4 + math.random() * 0.8) end
+				if chao then task.delay(math.random() * 0.1, largar, chao.Position, rumo, 2.4 + math.random() * 0.8, tom) end
 			end
 		end)
 		task.delay(chega, function()
 			for _ = 1, 3 do
 				local p = centro + Vector3.new(math.random() * 2 - 1, 0, math.random() * 2 - 1) * dados.raio * 0.7
 				Efeitos.poeira(p + Vector3.new(0, 1.5, 0), 4, 0.9)
+			end
+			if tom then
+				Brilhos.aneis(centro + Vector3.new(0, 0.3, 0), tom, dados.raio * 2, grau - 1)
+				Brilhos.centelhas(centro + Vector3.new(0, 0.5, 0), tom, grau * 14, 0.9)
+				Brilhos.lampada(centro + Vector3.new(0, 2, 0), tom.cor, 20, 1.6, 0.35)
 			end
 			Efeitos.som("Cravar", centro, 1, 1)
 			Efeitos.som("Cravar", centro, 0.8, 0.7)

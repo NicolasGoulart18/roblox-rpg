@@ -5,11 +5,23 @@
 ## Agora (01/01/2027)
 
 - **Pronto e aprovado:** mapa, três missões, chefe, baús, forja, árvore, raças, aparência, três classes, HUD, bússola e salvamento. Situação por etapa no [plano](PLANO-ALPHA-EXECUCAO.md).
-- **Próximo passo:** o proprietário jogar a [Entrega A](#entrega-a-objetivo-moedas-e-festas-01012027-sabrina). Depois do aceite, Entrega B: graus de classe, já aprovados por ele. Ordem completa na [proposta de conteúdo](proposta-conteudo.md).
-- **Master:** recebeu todo o trabalho até `fad6364` em 01/01/2027, com autorização do proprietário. A Entrega A ainda não foi juntada.
+- **Próximo passo:** o proprietário jogar a [Entrega B](#entrega-b-graus-de-classe-e-entrada-01012027-sabrina). Depois do aceite, Entrega C. Ordem completa na [proposta de conteúdo](proposta-conteudo.md).
+- **Master:** recebeu todo o trabalho até `fad6364` em 01/01/2027, com autorização do proprietário. As Entregas A e B ainda não foram juntadas.
 - **Decisões paradas do proprietário:** nome do jogo; venda de giros, hoje proibida a menores de 18 no Brasil; Força sem teto, que derruba o chefe em um golpe muito acima do nível 20; arqueiro que circula o chefe quase sem risco.
 - **Nunca testado:** dois jogadores nas classes, chefe, baús, furto e salvamento; internet lenta; sessão inteira cronometrada.
 - Entregas anteriores ao HUD e ao salvamento ficam no [histórico](historico.md).
+
+## Entrega B: graus de classe e entrada (01/01/2027, Sabrina)
+
+- **Entrada, pedido do proprietário:** classe, aparência e raça aparecem antes do mapa. O corpo fica preso até o fim, mesmo se renascer.
+- **Raça:** antes do primeiro giro, a tela mostra uma prévia de cada raça, que passa sozinha ou por toque. O visual das raças foi para `CorpoDaRaca.luau`.
+- **Redefinir** não cobre mais os outros botões da árvore.
+- **Graus por classe:** Aprendiz, Veterano (nível 10) e Mestre (nível 20). Prova em três ondas no pedestal da própria classe, uma pessoa por vez, com 150 e 210 s. Prêmio pago uma vez por classe: 100 e 300 moedas, vantagem da classe em dobro e em triplo, golpe especial 1,3 e 1,7 vez mais forte, área maior, ombreiras e brilho que os outros veem (`Insignias.luau`). Números são proposta da Sabrina.
+- Os graus ficam salvos no perfil. Perfil antigo começa como Aprendiz.
+- Passou em Play: entrada no computador e no iPhone simulado em pé; em deitado, até a tela da raça; provas de Veterano e Mestre vencidas; prova perdida por queda e por saída; golpe novo das três classes; troca de classe; doze testes automáticos. Na prova de Mestre, os guardiões foram derrubados pelo teste, não em luta.
+- Revisor (subagente, só leitura): um defeito grave, corrigido. O soco do guardião feria quem só passava pelo santuário. Também corrigidos: guardião jogado para fora contava como vencido, cura da fonte durante a prova, placar preso, personagem solto ao renascer na entrada, e agora há 8 s de espera entre tentativas. Quem sobe alto demais não fere o guardião.
+- Conferido depois das correções: guardião fora do pátio volta sem contar vitória, golpe de cima não fere, fonte recusada na prova, prova nova recusada logo após a derrota e prova perdida por tempo.
+- Não testados: a correção do soco, que precisa de dois jogadores; a prova de Mestre em luta de verdade, com a força do guardião reduzida de 2 para 1,7 no fim; dificuldade com uma pessoa jogando; celular de verdade e internet lenta.
 
 ## Entrega A: objetivo, moedas e festas (01/01/2027, Sabrina)
 

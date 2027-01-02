@@ -61,7 +61,8 @@ function E.bonus(p: Dados): { [string]: number }
 	end
 	local classe = C.classe(p.classe)
 	if classe then
-		for efeito, valor in classe.bonus do b[efeito] += valor end
+		local vezes = C.graus[Perfil.grau(p)].vantagem
+		for efeito, valor in classe.bonus do b[efeito] += valor * vezes end
 	end
 	b.Passo = math.min(C.corrida.teto - C.corrida.base, b.Passo)
 	b.CriticoExtra = math.min(C.efeitos.CriticoExtra.teto, b.CriticoExtra)
@@ -73,6 +74,8 @@ function E.publicar(j: Player, p: Dados)
 	j:SetAttribute("PontosAtributo", p.pontos.atributos)
 	j:SetAttribute("PontosHabilidade", p.pontos.habilidades)
 	j:SetAttribute("Classe", p.classe)
+	j:SetAttribute("Grau", Perfil.grau(p))
+	for _, c in C.classes do j:SetAttribute("Grau_"..c.id, p.graus[c.id] or 1) end
 	j:SetAttribute("Raca", p.raca)
 	j:SetAttribute("Giros", p.giros)
 	j:SetAttribute("Redefinicoes", p.redefinicoes)

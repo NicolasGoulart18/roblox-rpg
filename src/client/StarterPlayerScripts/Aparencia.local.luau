@@ -24,6 +24,7 @@ local cores, quadro, traco, escrever = Pecas.cores, Pecas.quadro, Pecas.traco, P
 local GOTICA, LETRA = Enum.Font.GrenzeGotisch, Enum.Font.Merriweather
 local MEIO = Vector2.new(0.5, 0.5)
 local ABERTA = "AparenciaAberta" -- atributo lido pelas outras telas
+local CRIACAO = "Criacao" -- em que tela da criação o jogador novo está
 local DOURADO = { claro = rgb(255, 244, 214), cor = rgb(255, 214, 130), fundo = rgb(150, 90, 30) }
 local LINHAS = {
 	{ campo = "cabelo", titulo = "Cabelo" },
@@ -238,12 +239,12 @@ local function fecharTela()
 	restaurar()
 	restaurar = nil
 	playerGui:SetAttribute(ABERTA, false)
-	playerGui:SetAttribute("AparenciaVista", true)
+	if playerGui:GetAttribute(CRIACAO) == "Aparencia" then playerGui:SetAttribute(CRIACAO, "Raca") end
 end
 
 local function livre(): Humanoid?
 	local corpo = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
-	if not corpo or corpo.Health <= 0 or not playerGui:GetAttribute("EscolhaConcluida") or playerGui:GetAttribute("EvolucaoAberta")
+	if not corpo or corpo.Health <= 0 or not (playerGui:GetAttribute("EscolhaConcluida") or playerGui:GetAttribute(CRIACAO) == "Aparencia") or playerGui:GetAttribute("EvolucaoAberta")
 		or playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("ConversaAberta") then return nil end
 	return corpo
 end
@@ -314,7 +315,9 @@ pronto.Activated:Connect(function()
 	saindo = true
 	pedido:FireServer(table.clone(escolha))
 	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
-	if raiz then Efeitos.som("Tchim", raiz.Position, 1.15, 0.8) end
+	-- Na criação a câmera está na sala, longe do corpo.
+	local ouvido = if playerGui:GetAttribute(CRIACAO) then workspace.CurrentCamera.CFrame * Vector3.new(0, 0, -4) elseif raiz then raiz.Position else nil
+	if ouvido then Efeitos.som("Tchim", ouvido, 1.15, 0.8) end
 	Pecas.faiscar(palco, UDim2.fromScale(0.5, 0.45), rgb(255, 214, 130), 18, 150)
 	task.wait(0.55)
 	fecharTela()
@@ -334,13 +337,15 @@ playerGui:GetAttributeChangedSignal(ABERTA):Connect(function()
 	local quer = playerGui:GetAttribute(ABERTA) == true
 	if quer and not restaurar then abrirTela() elseif not quer then fecharTela() end
 end)
--- Primeira entrada: logo depois da arma. Com outra tela aberta, espera a vez.
-playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(function()
-	task.wait(1)
-	while not restaurar and not livre() and not jogador:GetAttribute("Raca") do task.wait(0.5) end
-	if not jogador:GetAttribute("Raca") then abrirTela() end
-	if not restaurar then playerGui:SetAttribute("AparenciaVista", true) end
-end)
+-- Primeira entrada: logo depois da classe, antes de o mapa aparecer. Com o corpo ainda chegando, tenta de novo.
+local function aoCriar()
+	while playerGui:GetAttribute(CRIACAO) == "Aparencia" and not restaurar do
+		abrirTela()
+		if not restaurar then task.wait(0.3) end
+	end
+end
+playerGui:GetAttributeChangedSignal(CRIACAO):Connect(aoCriar)
+task.defer(aoCriar)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
 tocar = Sala.sonoplastia(gui)
 gui.Parent = playerGui
