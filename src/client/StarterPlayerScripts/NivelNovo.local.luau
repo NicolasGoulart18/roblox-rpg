@@ -102,7 +102,8 @@ local function salpicar()
 end
 
 local function ajustar()
-	local tam = tela.AbsoluteSize
+	-- A tela desligada guarda a medida antiga. A da câmera está sempre certa.
+	local tam = workspace.CurrentCamera.ViewportSize
 	base:SetAttribute("Tamanho", if tam.X < 620 or tam.Y < 480 then 0.52 else 1)
 end
 tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
@@ -130,7 +131,8 @@ local function iluminar()
 end
 
 local function ocupada(): boolean
-	return playerGui:GetAttribute("ConversaAberta") == true or playerGui:GetAttribute("MochilaVigiliaAberta") == true
+	-- A festa da missão ou do chefe vem primeiro.
+	return playerGui:GetAttribute("FestaAberta") == true or playerGui:GetAttribute("ConversaAberta") == true or playerGui:GetAttribute("MochilaVigiliaAberta") == true
 		or playerGui:GetAttribute("EvolucaoAberta") == true or playerGui:GetAttribute("AparenciaAberta") == true or playerGui:GetAttribute("EscolhaConcluida") ~= true
 end
 

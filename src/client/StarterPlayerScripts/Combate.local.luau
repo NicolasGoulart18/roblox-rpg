@@ -269,8 +269,12 @@ for indice, acao in {
 end
 contexto.Parent = script
 task.spawn(function()
-	while not acoes.Visible or not gui.Enabled do task.wait(0.5) end
-	task.wait(25)
+	-- Conta só o tempo com os botões na tela. As cartas, a aparência e a raça não gastam a dica.
+	local visto = 0
+	while visto < 25 do
+		local passou = task.wait(0.5)
+		if acoes.Visible and gui.Enabled and playerGui:GetAttribute("EscolhaConcluida") == true and playerGui:GetAttribute("AparenciaAberta") ~= true then visto += passou end
+	end
 	for _, botao in botoes do botao:SetAttribute("Ensinar", nil) end
 end)
 

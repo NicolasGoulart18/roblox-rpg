@@ -669,12 +669,10 @@ function Combate.iniciar(
 			local corpo = vivo(estado.personagem)
 			if corpo then corpo.Health = math.min(corpo.MaxHealth, corpo.Health + cura) end
 		end
-		-- A primeira ronda exige os bandidos da costa. O campo só vale para patrulhas.
+		-- Toda vitória rende. O que cada uma paga é decidido no perfil.
 		local patrulha = emPatrulha(jogador)
 		local antes = atual.contribuicoes[jogador]
-		-- Bicho vale XP para qualquer um, com ou sem missão.
-		if not morador and (Catalogo.inimigos[zona.tipo].bicho or ((zona.localidade == encontro or patrulha)
-			and (not podeContribuir or podeContribuir(jogador)))) then
+		if not morador and (not podeContribuir or podeContribuir(jogador)) then
 			atual.contribuicoes[jogador] = {
 				personagem = estado.personagem, patrulha = patrulha,
 				dano = (if antes then antes.dano else 0) + vidaAntes - math.max(0, atual.humanoide.Health),

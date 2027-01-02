@@ -15,12 +15,12 @@ Este é o plano operacional único. A visão de longo prazo permanece no GDD. O 
 | 05-C Classes e personalização | Pronta: três classes, oito raças por giro e aparência livre |
 | 06 Interface | Pronta e aprovada. Não há menu de entrada |
 | 07 Animações | Feita de outro jeito: os golpes são poses calculadas em código, e o resultado foi aprovado |
-| 08 Inimigos e feedback | Falta o arqueiro inimigo |
+| 08 Inimigos e feedback | Pronta. O arqueiro bandido fica no posto do leste. A dificuldade do posto espera o proprietário |
 | 09 Salvamento | Pronto e aprovado, com módulo próprio (`Salvamento.luau`) no lugar do ProfileStore. Falta testar com dois servidores reais |
-| 10 Conteúdo | Três de quatro missões, baús e chefe prontos. [Proposta](proposta-conteudo.md) à espera do proprietário |
+| 10 Conteúdo | Três de quatro missões, baús e chefe prontos. [Proposta](proposta-conteudo.md) aprovada em três entregas; a A está feita |
 | 11 Teste com convidados | Não começou |
 
-Todo o trabalho desde a etapa 05 está em `etapa/05-porto-vila`. A `master` segue em `c6664a8`, de 30/12/2026, à espera da decisão do proprietário sobre integrar.
+Todo o trabalho desde a etapa 05 está em `etapa/05-porto-vila`. A `master` recebeu esse trabalho em 01/01/2027; cada nova integração precisa do aval do proprietário.
 
 ## 1. Objetivo e escopo
 

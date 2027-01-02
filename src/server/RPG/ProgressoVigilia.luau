@@ -144,6 +144,11 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		jogador:SetAttribute("GuardasVencidos", perfil.missoes.guardas)
 		jogador:SetAttribute("MissaoCarga", perfil.missoes.carga)
 		jogador:SetAttribute("MissaoChefe", perfil.missoes.chefe)
+		-- Experiência total que libera o próximo serviço do vigia. Nada quando não falta nível.
+		local missoes = perfil.missoes
+		local servico = if missoes.carga == "Disponivel" then Catalogo.missoes.carga elseif missoes.chefe == "Disponivel" then Catalogo.missoes.chefe else nil
+		jogador:SetAttribute("XPDoServico", if servico then (Travessias.limitesXP(servico.nivel)) else nil)
+		jogador:SetAttribute("FaltaEpico", Catalogo.baus.chefe.garantia - perfil.chefe.semEpico)
 		jogador:SetAttribute("BausDoChefe", perfil.chefe.baus)
 		for campo, id in perfil.aparencia do jogador:SetAttribute("Ap_" .. campo, id) end
 	end
@@ -419,24 +424,15 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	end)
 
 	return {
-		emMissao = function(jogador: Player): boolean
+		podeContribuir = function(jogador: Player): boolean
 			local perfil = perfis[jogador]
-			return perfil ~= nil and (perfil.missoes.vigilia == "EmCurso" or perfil.missoes.vigilia == "Concluida")
+			return perfil ~= nil and perfil.armaInicial ~= nil
 		end,
 		derrotar = function(jogador: Player, tipo: string, onde: Vector3)
 			local perfil = perfis[jogador]
 			if not perfil then return end
-			if Catalogo.inimigos[tipo].bicho then
-				-- Só o XP do bicho. Não conta como bandido nem passa pelo sorteio de saque.
-				Travessias.adicionarXP(perfil.progresso, Catalogo.inimigos[tipo].xp)
-				publicar(jogador, perfil)
-				return
-			end
-			if perfil.missoes.vigilia == "Concluida" then
-				Travessias.adicionarXP(perfil.progresso, Catalogo.inimigos[tipo].xp)
-				if tipo == "guarda" then Missao.derrotarGuarda(perfil) end
-				if tipo == "chefe" then Missao.derrotarChefe(perfil) end
-			elseif not Missao.derrotar(perfil) then return end
+			-- Só bandido conta para a ronda, e ela paga o próprio prêmio. Bicho não larga arma.
+			if tipo ~= "bandido" or not Missao.derrotar(perfil) then Missao.vencer(perfil, tipo, sortear) end
 			local arma = Missao.sortearSaque(perfil, tipo, sortear)
 			publicar(jogador, perfil)
 			if arma then saqueDaLuta:FireClient(jogador, arma, onde) end

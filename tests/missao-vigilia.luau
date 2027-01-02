@@ -82,6 +82,21 @@ return function(Missao, Travessias)
 	assert(Missao.equipar(c, botas, true) and Missao.defesa(c) == 9 and Missao.equipar(c, botas, false))
 	assert(not Missao.equipar(c, "espada_enferrujada", true) and Missao.equipar(c, "colete_couro", false) and Missao.defesa(c) == 0)
 
+	-- Toda vitória rende moedas, com ou sem missão. Antes da ronda, a experiência é a dela.
+	local v = Missao.novo()
+	local pouco, muito = function() return 0 end, function() return 0.999999 end
+	Missao.vencer(v, "bandido", pouco)
+	assert(v.saldos.moedas == 1 and v.progresso.xp == 20 and v.missoes.bandidos == 0 and v.missoes.vigilia == "Disponivel")
+	Missao.vencer(v, "chefe", muito)
+	assert(v.saldos.moedas == 16 and v.progresso.xp == 40 and v.chefe.baus == 0, "Chefe antes da ronda não dá baú")
+	Missao.vencer(v, "lobo", muito)
+	assert(v.saldos.moedas == 18 and v.progresso.xp == 52)
+	v.missoes.vigilia, v.missoes.carga = "Concluida", "EmCurso"
+	Missao.vencer(v, "guarda", muito)
+	assert(v.saldos.moedas == 23 and v.progresso.xp == 122 and v.missoes.guardas == 1)
+	Missao.vencer(v, "chefe", pouco)
+	assert(v.saldos.moedas == 33 and v.progresso.xp == 322 and v.chefe.baus == 1)
+
 	Travessias.adicionarXP(a.progresso, 100)
 	assert(a.progresso.nivel == 4 and a.progresso.xp == 300)
 	xpInicioNivel, xpProximoNivel = Travessias.limitesXP(a.progresso.nivel)

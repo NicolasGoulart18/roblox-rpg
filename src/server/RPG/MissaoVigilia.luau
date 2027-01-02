@@ -49,6 +49,21 @@ function Missao.derrotar(perfil: Perfil): boolean
 	return true
 end
 
+-- Vitória que não conta para a ronda: sempre rende experiência e moedas.
+-- Antes de entregar a ronda, gente armada vale a mesma experiência dos bandidos dela.
+function Missao.vencer(perfil: Perfil, inimigo: string, sortear: () -> number)
+	local ficha = Catalogo.inimigos[inimigo]
+	local patrulha = perfil.missoes.vigilia == "Concluida"
+	Travessias.adicionarXP(perfil.progresso, if patrulha or ficha.bicho then ficha.xp else math.min(ficha.xp, RONDA.vitoria.xp))
+	if ficha.moedas then
+		local menor, maior = ficha.moedas[1], ficha.moedas[2]
+		perfil.saldos.moedas += menor + math.floor(sortear() * (maior - menor + 1))
+	end
+	if not patrulha then return end
+	if inimigo == "guarda" then Missao.derrotarGuarda(perfil) end
+	if inimigo == "chefe" then Missao.derrotarChefe(perfil) end
+end
+
 -- SEGUNDA MISSÃO: vencer os guardas, recolher a carga e voltar.
 function Missao.aceitarCarga(perfil: Perfil): boolean
 	local missoes = perfil.missoes

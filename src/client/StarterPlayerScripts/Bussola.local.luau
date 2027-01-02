@@ -318,7 +318,11 @@ local function chamar()
 	local primeira = lugarAntes == ""
 	vezDaRota += 1
 	lugarAntes, trilha, trilhaAte, proximaConta = agora, {}, nil, 0
-	if primeira then return end
+	if primeira then
+		-- Quem está começando já entra com o caminho até o vigia no chão.
+		if jogador:GetAttribute("MissaoVigilia") ~= "Disponivel" then return end
+		if not ligada then alternar() end
+	end
 	if not ligada then disco:SetAttribute("Ensinar", true) end
 	TweenService:Create(batida, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 2, true), { Scale = 1.14 }):Play()
 	task.delay(8, function() disco:SetAttribute("Ensinar", nil) end)

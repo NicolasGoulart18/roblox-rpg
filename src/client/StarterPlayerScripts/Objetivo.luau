@@ -1,0 +1,94 @@
+--!strict
+-- O que fazer agora e o que isso traz. Lê só o que o servidor publica.
+-- Usado pelo painel do jogador e pela festa de conquista.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
+
+local jogador = Players.LocalPlayer
+local RONDA, CARGA, CHEFE = Catalogo.missoes.vigilia, Catalogo.missoes.carga, Catalogo.missoes.chefe
+
+local Objetivo = {}
+-- "depois" é o motivo: o prêmio da missão ou o que ela libera. "medida" vai de 0 a 1 enquanto falta nível.
+export type Ficha = {
+	titulo: string, texto: string, depois: string, medida: number?, emCurso: boolean, alvo: number, vencidos: number,
+}
+
+local TEXTOS: { [string]: { [string]: string } } = {
+	ronda = {
+		Disponivel = "Fale com o vigia junto ao cais.",
+		EmCurso = "Siga as pedras a oeste e vença os bandidos.",
+		ParaEntregar = "Volte ao vigia e receba sua recompensa.",
+	},
+	carga = {
+		Disponivel = "O vigia tem um serviço novo para você.",
+		EmCurso = "Vença os guardas do acampamento, além das ruínas.",
+		ParaRecolher = "Pegue o caixote da vila, perto da carroça.",
+		ParaEntregar = "Leve a carga de volta ao vigia.",
+	},
+	chefe = {
+		Disponivel = "O vigia quer falar sobre o chefe dos bandidos.",
+		EmCurso = "Vença o chefe na ruína de pedra, a oeste do acampamento.",
+		ParaEntregar = "Conte ao vigia que o chefe caiu.",
+		Concluida = string.format("O chefe volta em %d segundos. Cada vitória vale um baú.", Catalogo.inimigos.chefe.retorno),
+	},
+}
+
+local function numero(nome: string, padrao: number): number
+	local n = jogador:GetAttribute(nome)
+	return if typeof(n) == "number" then n else padrao
+end
+
+-- Primeiro a peça, que é o que mais chama.
+local function premio(entrega: { xp: number, moedas: number, item: string? }): string
+	local partes = {}
+	if entrega.item then table.insert(partes, Catalogo.itens[entrega.item].nome) end
+	table.insert(partes, entrega.xp .. " XP")
+	table.insert(partes, entrega.moedas .. " moedas")
+	return "Prêmio: " .. table.concat(partes, ", ")
+end
+
+function Objetivo.ler(): Ficha
+	local etapa, ficha, vencidos = "ronda", RONDA :: any, numero("BandidosVencidos", 0)
+	local fase = jogador:GetAttribute("MissaoVigilia")
+	if fase == "Concluida" then
+		etapa, ficha, vencidos = "carga", CARGA, numero("GuardasVencidos", 0)
+		fase = jogador:GetAttribute("MissaoCarga")
+		if fase == "Concluida" then
+			fase = jogador:GetAttribute("MissaoChefe")
+			etapa, ficha, vencidos = "chefe", CHEFE, if fase == "ParaEntregar" then 1 else 0
+		end
+	end
+	if typeof(fase) ~= "string" then fase = "Disponivel" end
+	local emCurso = fase ~= "Disponivel" and fase ~= "Concluida"
+	local f: Ficha = {
+		titulo = if emCurso then ficha.titulo else "Uma conversa no cais",
+		texto = TEXTOS[etapa][fase :: string] or "", depois = premio(ficha.entrega),
+		emCurso = emCurso, alvo = ficha.alvo, vencidos = vencidos,
+	}
+	if fase == "Concluida" then
+		f.titulo = "Patrulha da costa"
+		local falta = numero("FaltaEpico", 0)
+		f.depois = if falta > 1 then string.format("Peça épica certa em até %d baús", falta) else "O próximo baú traz uma peça épica"
+	elseif etapa ~= "ronda" and fase == "Disponivel" and numero("Nivel", 1) < ficha.nivel then
+		local meta, xp = numero("XPDoServico", 0), numero("XP", 0)
+		f.titulo = "Patrulha da costa"
+		f.texto = string.format("Faltam %d XP para o nível %d. Vença %s.", math.max(0, meta - xp), ficha.nivel,
+			if etapa == "carga" then "bandidos na costa" else "guardas no acampamento ou no posto")
+		f.depois = "Libera a missão: " .. ficha.titulo
+		f.medida = if meta > 0 then math.clamp(xp / meta, 0, 1) else nil
+	end
+	-- Um baú esperando vem antes de tudo, mas as marcas da missão continuam.
+	if numero("BausDoChefe", 0) > 0 then
+		f.texto, f.depois, f.medida = "Abra o baú do chefe, ao lado do trono.", "Pode sair uma arma rara ou épica", nil
+	end
+	return f
+end
+
+-- Tudo o que pode mudar a resposta.
+Objetivo.atributos = {
+	"XP", "Nivel", "XPDoServico", "FaltaEpico", "MissaoVigilia", "BandidosVencidos", "MissaoCarga", "GuardasVencidos",
+	"MissaoChefe", "BausDoChefe",
+}
+
+return Objetivo

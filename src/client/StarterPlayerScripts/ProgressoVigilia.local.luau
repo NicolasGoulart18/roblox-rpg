@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Hud = require(script.Parent:WaitForChild("PecasDoHud"))
+local Objetivo = require(script.Parent:WaitForChild("Objetivo"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
@@ -18,6 +19,7 @@ local px, rgb = UDim2.fromOffset, Color3.fromRGB
 local losango = Pecas.losango
 local C = Hud.cores
 local RONDA, CARGA, CHEFE = Catalogo.missoes.vigilia, Catalogo.missoes.carga, Catalogo.missoes.chefe
+local JADE = Color3.fromRGB(150, 226, 184)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "ProgressoVigilia"
@@ -65,11 +67,17 @@ local iconeDiamante = losango(estado, UDim2.new(), 9, rgb(96, 188, 206))
 iconeDiamante.Name = "Diamante"
 Pecas.traco(iconeDiamante, rgb(206, 240, 246), 1)
 local diamantes = Hud.texto(estado, "Diamantes", "0", Enum.Font.GothamBold, 13, rgb(176, 228, 238))
+-- Quanto falta para o nível, em número. Os diamantes só aparecem para quem tiver algum.
+local experiencia = Hud.texto(estado, "Experiencia", "", Enum.Font.GothamBold, 13, JADE)
+experiencia.TextXAlignment = Enum.TextXAlignment.Left
 moedas.TextXAlignment, diamantes.TextXAlignment = Enum.TextXAlignment.Left, Enum.TextXAlignment.Left
 
 -- MISSÃO: só texto, encostado à direita, sob a bússola.
 local missao = Pecas.quadro(gui, "Missao", C.fundo)
-missao.BackgroundTransparency = 1
+-- Um véu escuro que some para a esquerda, para ler o texto sobre as folhas.
+missao.BackgroundTransparency, missao.AutomaticSize = 0.3, Enum.AutomaticSize.Y
+local veu = Instance.new("UIGradient")
+veu.Transparency, veu.Parent = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 0.25), NumberSequenceKeypoint.new(1, 0) }), missao
 local titulo = Hud.texto(missao, "Titulo", RONDA.titulo, Enum.Font.GrenzeGotisch, 23, C.ouro)
 local objetivo = Hud.texto(missao, "Objetivo", "", Enum.Font.Merriweather, 14, C.creme)
 titulo.TextXAlignment, objetivo.TextXAlignment = Enum.TextXAlignment.Right, Enum.TextXAlignment.Right
@@ -82,6 +90,19 @@ titulo.LayoutOrder, objetivo.LayoutOrder = 1, 2
 -- Um losango por inimigo. Cada vitória pinta o seu.
 local marcador = Pecas.quadro(missao, "Marcas", C.fundo)
 marcador.BackgroundTransparency, marcador.LayoutOrder = 1, 3
+-- O caminho até o nível pedido e, por último, o que se ganha com isso.
+local caminho, caminhoCheio = Pecas.barra(missao, "CaminhoDoNivel", JADE)
+caminho.LayoutOrder, caminho.Visible = 4, false
+local depois = Hud.texto(missao, "Depois", "", Enum.Font.Merriweather, 13, JADE)
+depois.TextXAlignment, depois.TextYAlignment = Enum.TextXAlignment.Right, Enum.TextYAlignment.Top
+depois.TextWrapped, depois.AutomaticSize, depois.LayoutOrder = true, Enum.AutomaticSize.Y, 5
+-- Objetivo novo: o texto acende e volta à cor normal.
+local function piscar()
+	for texto, cor in { [titulo] = C.ouro, [objetivo] = C.creme, [depois] = JADE } :: { [TextLabel]: Color3 } do
+		texto.TextColor3, texto.TextTransparency = rgb(255, 255, 255), 0.7
+		TweenService:Create(texto, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { TextColor3 = cor, TextTransparency = 0 }):Play()
+	end
+end
 local marcas: { Frame } = {}
 for n = 1, math.max(RONDA.alvo, CARGA.alvo, CHEFE.alvo) do
 	local m = losango(marcador, UDim2.new(), 9, C.fundo)
@@ -163,9 +184,10 @@ local function arrumar()
 	local lado = if compacto then 12 else 15
 	por(iconeMoeda, xBarra, yBolsa, lado, lado)
 	por(moedas, xBarra + lado + 5, yBolsa, 54, lado)
-	iconeDiamante.Position, iconeDiamante.Size = px(xBarra + lado + 68, yBolsa + lado / 2), px(lado * 0.58, lado * 0.58)
-	por(diamantes, xBarra + lado + 79, yBolsa, 54, lado)
-	moedas.TextSize, diamantes.TextSize = if compacto then 11 else 13, if compacto then 11 else 13
+	por(experiencia, xBarra + lado + 56, yBolsa, 96, lado)
+	iconeDiamante.Position, iconeDiamante.Size = px(xBarra + lado + 158, yBolsa + lado / 2), px(lado * 0.58, lado * 0.58)
+	por(diamantes, xBarra + lado + 169, yBolsa, 54, lado)
+	moedas.TextSize, diamantes.TextSize, experiencia.TextSize = if compacto then 11 else 13, if compacto then 11 else 13, if compacto then 11 else 13
 
 	local lBotao = if toque or compacto then 44 else 42
 	local yBotao = y + gema + (if compacto then 10 else 16)
@@ -178,8 +200,9 @@ local function arrumar()
 	local largura = if aoLado then 210 elseif compacto then math.min(170, tam.X - 200) else 270
 	local direita = tam.X - (if compacto then 12 else 20) - (if aoLado then bussola + 14 else 0)
 	local cabeca = if compacto then 20 else 26
-	por(missao, direita - largura, if aoLado then y else y + bussola + (if compacto then 24 else 30), largura, cabeca + 62)
+	por(missao, direita - largura, if aoLado then y else y + bussola + (if compacto then 24 else 30), largura, 0)
 	titulo.Size, objetivo.Size, marcador.Size = px(largura, cabeca), px(largura, 0), px(largura, 16)
+	depois.Size, depois.TextSize, caminho.Size = px(largura, 0), if compacto then 11 else 13, px(largura, if compacto then 5 else 7)
 	titulo.TextSize, objetivo.TextSize = if compacto then 19 else 25, if compacto then 12 else 14
 	for n, m in marcas do m.Position = UDim2.new(1, -6 - (#marcas - n) * 18, 0.5, 0) end
 
@@ -232,28 +255,6 @@ local function numero(nome: string, padrao: number): number
 	return if typeof(n) == "number" then n else padrao
 end
 
-local OBJETIVOS: { [string]: string } = {
-	Disponivel = "Fale com o vigia junto ao cais.",
-	EmCurso = "Siga as pedras a oeste e vença os bandidos.",
-	ParaEntregar = "Volte ao vigia e receba sua recompensa.",
-}
-local OBJETIVOS_CARGA: { [string]: string } = {
-	Disponivel = "O vigia tem um serviço novo para você.",
-	EmCurso = "Vença os guardas do acampamento, além das ruínas.",
-	ParaRecolher = "Pegue o caixote da vila, perto da carroça.",
-	ParaEntregar = "Leve a carga de volta ao vigia.",
-}
-local OBJETIVOS_CHEFE: { [string]: string } = {
-	Disponivel = "O vigia quer falar sobre o chefe dos bandidos.",
-	EmCurso = "Vença o chefe na ruína de pedra, a oeste do acampamento.",
-	ParaEntregar = "Conte ao vigia que o chefe caiu.",
-	Concluida = string.format("O chefe volta em %d segundos. Cada vitória vale um baú.", Catalogo.inimigos.chefe.retorno),
-}
-local function treino(nivelPedido: number): string
-	return string.format("Chegue ao nível %d e fale com o vigia. Bandido vale %d de XP; guarda, %d.",
-		nivelPedido, Catalogo.inimigos.bandido.xp, Catalogo.inimigos.guarda.xp)
-end
-
 -- A carga só chama a atenção de quem já pode levá-la, e some para quem a levou.
 local function mostrarCarga(modelo: Instance)
 	local fase = jogador:GetAttribute("MissaoCarga")
@@ -276,42 +277,71 @@ local function mostrarCarga(modelo: Instance)
 	(brilho :: Highlight).Enabled = fase == "ParaRecolher"
 end
 CollectionService:GetInstanceAddedSignal("CargaDaVila"):Connect(function(modelo) task.defer(mostrarCarga, modelo) end)
-local function apresentar()
-	nivel.Text = tostring(numero("Nivel", 1))
-	moedas.Text, diamantes.Text = tostring(numero("Moedas", 0)), tostring(numero("Diamantes", 0))
+
+-- Moedas e experiência sobem contando até o valor novo. O que veio do progresso salvo aparece direto.
+-- Durante a festa da missão, esperam as fichas chegarem.
+local mostrado = { Moedas = 0, XP = 0 }
+local rolando, chegou = false, false
+local pulso = Instance.new("UIScale")
+pulso.Parent = moedas
+local function escreverSaldos()
 	local inicio, proximo = numero("XPInicioNivel", 0), numero("XPProximoNivel", 0)
-	if proximo > inicio then
-		encherXP((numero("XP", 0) - inicio) / (proximo - inicio))
-	else
-		encherXP(1)
+	local faixa, xp = math.max(1, proximo - inicio), math.round(mostrado.XP)
+	-- Enquanto a conta sobe, o medalhão mostra o nível daquele ponto, e não o final.
+	local atras = math.max(0, math.ceil((inicio - xp) / faixa))
+	local ganho = xp - inicio + atras * faixa
+	moedas.Text, nivel.Text = tostring(math.round(mostrado.Moedas)), tostring(math.max(1, numero("Nivel", 1) - atras))
+	experiencia.Text = string.format("%d / %d XP", ganho, faixa)
+	encherXP(ganho / faixa)
+end
+local function rolar()
+	if not chegou then
+		chegou = jogador:GetAttribute("PerfilPronto") == true
+		mostrado.Moedas, mostrado.XP = numero("Moedas", 0), numero("XP", 0)
+		escreverSaldos()
+		return
 	end
-	local fase = jogador:GetAttribute("MissaoVigilia")
-	local ficha, vencidos = RONDA, numero("BandidosVencidos", 0)
-	local textos = OBJETIVOS
-	if fase == "Concluida" then
-		ficha, vencidos, textos = CARGA, numero("GuardasVencidos", 0), OBJETIVOS_CARGA
-		fase = jogador:GetAttribute("MissaoCarga")
-		if fase == "Concluida" then
-			ficha, textos = CHEFE, OBJETIVOS_CHEFE
-			fase = jogador:GetAttribute("MissaoChefe")
-			vencidos = if fase == "ParaEntregar" then 1 else 0
+	if rolando then return end
+	rolando = true
+	task.spawn(function()
+		while true do
+			while not gui.Enabled or playerGui:GetAttribute("SaldoPreso") == true do task.wait(0.1) end
+			local faltaMoedas, faltaXP = numero("Moedas", 0) - mostrado.Moedas, numero("XP", 0) - mostrado.XP
+			if faltaMoedas == 0 and faltaXP == 0 then break end
+			if faltaMoedas > 0 then pulso.Scale = 1.25 end
+			local deMoedas, deXP, inicio = mostrado.Moedas, mostrado.XP, os.clock()
+			repeat
+				local t = math.min(1, (os.clock() - inicio) / 0.6)
+				mostrado.Moedas, mostrado.XP = deMoedas + faltaMoedas * t, deXP + faltaXP * t
+				pulso.Scale = math.max(1, 1.25 - 0.25 * t) -- volta ao tamanho junto com a conta
+				escreverSaldos()
+				task.wait()
+			until t >= 1
 		end
-	end
-	local treinando = ficha ~= RONDA and fase == "Disponivel" and numero("Nivel", 1) < ficha.nivel
-	local baus = numero("BausDoChefe", 0)
-	local emCurso = fase ~= nil and fase ~= "Disponivel" and fase ~= "Concluida"
-	objetivo.Text = if baus > 0 then "Abra o baú do chefe, ao lado do trono." elseif treinando then treino(ficha.nivel) else textos[if typeof(fase) == "string" then fase else "Disponivel"] or ""
-	titulo.Text = if emCurso then ficha.titulo elseif treinando or fase == "Concluida" then "Patrulha da costa" else "Uma conversa no cais"
+		rolando = false
+		escreverSaldos()
+	end)
+end
+local function apresentar()
+	diamantes.Text = tostring(numero("Diamantes", 0))
+	diamantes.Visible, iconeDiamante.Visible = numero("Diamantes", 0) > 0, numero("Diamantes", 0) > 0
+	rolar()
+	local f = Objetivo.ler()
+	if objetivo.Text ~= "" and f.titulo .. f.depois ~= titulo.Text .. depois.Text then piscar() end
+	titulo.Text, objetivo.Text, depois.Text = f.titulo, f.texto, f.depois
+	caminho.Visible, marcador.Visible = f.medida ~= nil, f.emCurso
+	if f.medida then TweenService:Create(caminhoCheio, TweenInfo.new(0.5, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(f.medida, 1) }):Play() end
 	-- As marcas encostam na direita, qualquer que seja a quantidade.
 	for n, m in marcas do
-		local vez = n - (#marcas - ficha.alvo)
-		m.Visible = emCurso and vez >= 1
-		m.BackgroundColor3 = if vez <= vencidos then rgb(206, 52, 42) else C.fundo
+		local vez = n - (#marcas - f.alvo)
+		m.Visible = f.emCurso and vez >= 1
+		m.BackgroundColor3 = if vez <= f.vencidos then rgb(206, 52, 42) else C.fundo
 	end
 	for _, modelo in CollectionService:GetTagged("CargaDaVila") do mostrarCarga(modelo) end
 	rotular()
 end
-for _, nome in { "XP", "Nivel", "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "MissaoVigilia", "BandidosVencidos", "MissaoCarga", "MissaoChefe", "BausDoChefe", "GuardasVencidos", "PontosAtributo", "PontosHabilidade" } do
+for _, nome in Objetivo.atributos do jogador:GetAttributeChangedSignal(nome):Connect(apresentar) end
+for _, nome in { "XPInicioNivel", "XPProximoNivel", "Moedas", "Diamantes", "PerfilPronto", "PontosAtributo", "PontosHabilidade" } do
 	jogador:GetAttributeChangedSignal(nome):Connect(apresentar)
 end
 

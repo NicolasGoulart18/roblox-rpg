@@ -2,17 +2,17 @@
 local C = {
 	porNivel = { atributos = 3, habilidades = 1 },
 	-- Cada tipo de inimigo. A força multiplica o dano dos golpes. O XP vale depois da primeira missão.
-	-- Retorno: segundos até outro ocupar o lugar.
+	-- Retorno: segundos até outro ocupar o lugar. Moedas: menor e maior valor de cada vitória.
 	inimigos = {
-		bandido = { nome = "Bandido", nivel = 1, vida = 30, forca = 1, xp = 45, retorno = 9 },
-		guarda = { nome = "Guarda", nivel = 5, vida = 70, forca = 1.6, xp = 70, retorno = 25 },
+		bandido = { nome = "Bandido", nivel = 1, vida = 30, forca = 1, xp = 45, moedas = { 1, 3 }, retorno = 9 },
+		guarda = { nome = "Guarda", nivel = 5, vida = 70, forca = 1.6, xp = 70, moedas = { 3, 5 }, retorno = 25 },
 		-- Atira de longe e recua de quem chega perto.
-		arqueiro = { nome = "Arqueiro bandido", nivel = 6, vida = 48, forca = 1.5, xp = 75, retorno = 50 },
-		chefe = { nome = "Chefe dos bandidos", nivel = 10, vida = 260, forca = 1.9, xp = 200, retorno = 60, participacao = 0.1 },
-		-- Bichos da mata. Dão pouco XP desde o começo, não contam para a missão e não largam moedas nem armas.
+		arqueiro = { nome = "Arqueiro bandido", nivel = 6, vida = 48, forca = 1.5, xp = 75, moedas = { 3, 5 }, retorno = 50 },
+		chefe = { nome = "Chefe dos bandidos", nivel = 10, vida = 260, forca = 1.9, xp = 200, moedas = { 10, 15 }, retorno = 60, participacao = 0.1 },
+		-- Bichos da mata. Dão pouco XP desde o começo, não contam para a missão e não largam armas.
 		-- "passeio" é o passo sem alvo e "corrida", o passo atrás do jogador.
-		slime = { nome = "Slime", nivel = 1, vida = 22, forca = 1, xp = 6, retorno = 45, passeio = 4, bicho = { corrida = 10 } },
-		lobo = { nome = "Lobo", nivel = 2, vida = 34, forca = 1, xp = 12, retorno = 60, passeio = 6, bicho = { corrida = 18 } },
+		slime = { nome = "Slime", nivel = 1, vida = 22, forca = 1, xp = 6, moedas = { 1, 1 }, retorno = 45, passeio = 4, bicho = { corrida = 10 } },
+		lobo = { nome = "Lobo", nivel = 2, vida = 34, forca = 1, xp = 12, moedas = { 1, 2 }, retorno = 60, passeio = 6, bicho = { corrida = 18 } },
 		-- Dono de casa, só contra quem ele flagrou. Não morre, não dá XP e não larga nada.
 		morador = { nome = "Dono da casa", nivel = 2, vida = 40, forca = 0.8, xp = 0, retorno = 0 },
 	},

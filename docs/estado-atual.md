@@ -5,11 +5,22 @@
 ## Agora (01/01/2027)
 
 - **Pronto e aprovado:** mapa, três missões, chefe, baús, forja, árvore, raças, aparência, três classes, HUD, bússola e salvamento. Situação por etapa no [plano](PLANO-ALPHA-EXECUCAO.md).
-- **Próximo passo:** o proprietário jogar a luta do [posto do leste](#posto-do-leste-01012027-sabrina) e decidir a [proposta de conteúdo](proposta-conteudo.md), refeita em quatro levas depois da [análise geral](analise-projeto.md). Nada dela pode começar antes do aval.
-- **Master:** em 01/01/2027 o proprietário mandou juntar todo o trabalho da etapa na `master`, sem resumir commits. O trabalho segue neste branch. Ele ainda vai jogar a luta do posto; erros serão corrigidos depois.
+- **Próximo passo:** o proprietário jogar a [Entrega A](#entrega-a-objetivo-moedas-e-festas-01012027-sabrina). Depois do aceite, Entrega B: graus de classe, já aprovados por ele. Ordem completa na [proposta de conteúdo](proposta-conteudo.md).
+- **Master:** recebeu todo o trabalho até `fad6364` em 01/01/2027, com autorização do proprietário. A Entrega A ainda não foi juntada.
 - **Decisões paradas do proprietário:** nome do jogo; venda de giros, hoje proibida a menores de 18 no Brasil; Força sem teto, que derruba o chefe em um golpe muito acima do nível 20; arqueiro que circula o chefe quase sem risco.
 - **Nunca testado:** dois jogadores nas classes, chefe, baús, furto e salvamento; internet lenta; sessão inteira cronometrada.
 - Entregas anteriores ao HUD e ao salvamento ficam no [histórico](historico.md).
+
+## Entrega A: objetivo, moedas e festas (01/01/2027, Sabrina)
+
+- Pedido do proprietário: ligar missão, nível, pontos e classe, para a pessoa querer continuar. Ele aprovou a proposta em três entregas (A, B e C).
+- **Objetivo sempre na tela** (`Objetivo.luau`): o que fazer, o motivo (prêmio ou missão que libera) e, quando falta nível, o XP que falta com uma barra. Depois do chefe, mostra em quantos baús o épico é certo. O jogador novo já entra com o caminho até o vigia no chão.
+- **Moeda em toda vitória**, com ou sem missão: slime 1, lobo 1 a 2, bandido 1 a 3, guarda e arqueiro 3 a 5, chefe 10 a 15. Antes de entregar a ronda, gente armada paga 20 de XP e não conta missão nem baú. Guardas e arqueiro também podem largar arma nessa fase. Valores são proposta da Sabrina. Na ronda, o bandido segue pagando 5.
+- **Festas** (`Conquistas.local.luau`): missão cumprida, com moedas e XP voando até o painel e botão Equipar (tecla Y); chefe vencido, com raios e aviso do baú. A festa de nível espera a vez.
+- **Painel:** XP em número, moedas contando e diamantes escondidos enquanto forem zero. Os nomes dos botões de luta só começam a contar o tempo depois das telas de entrada.
+- Passou em Play: doze testes automáticos; entrega da ronda e da carga; colete vestido pela tecla; chefe, baú e nível em ordem; bandidos antes da missão; computador e iPhone simulado em pé e deitado; console limpo.
+- Revisor (subagente, só leitura): sem falha grave. Corrigidos: saldo salvo contado como ganho na entrada e medalhão adiantado em relação à conta. Também corrigido: a festa de nível saía grande demais no celular.
+- Não testados: dois jogadores, celular e controle de verdade, internet lenta e abrir outra tela no meio da festa.
 
 ## Posto do leste (01/01/2027, Sabrina)
 

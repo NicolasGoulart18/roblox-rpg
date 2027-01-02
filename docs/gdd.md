@@ -43,6 +43,8 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Chefe dos bandidos:** ataque especial de soco no chão em área maior e com mais dano. Sorteio de item por vitória: 50% comum, 10% raro e 2% épico. Regras aprovadas pelo proprietário em 31/12/2026: item garantido na primeira vitória, épico garantido na 60ª vitória sem épico, repetido vira moedas, e XP e baú só para quem tirar pelo menos 10% da vida do chefe.
 - **Sacar e guardar armas** na cintura e nas costas: ideia do proprietário, pausada por ele.
 - **Ordem combinada:** cartas, vigia com missão e interface, inventário, bosque e chefe. Cumprida em 31/12/2026.
+- **Graus de classe (aprovado em 01/01/2027):** Aprendiz, Veterano no nível 10 e Mestre no nível 20, com prova no santuário. Nomes e níveis são proposta da Sabrina.
+- **Outras ilhas (ideia do proprietário, 01/01/2027, sem autorização para construir):** ilhas ligadas entre si, cada uma com tema próprio, como uma ilha dos demônios, novos chefes e novos personagens, para o jogo não acabar perto do nível 10.
 - **Nome do jogo:** a definir pelo proprietário. O nome antigo foi descartado por ele em 31/12/2026.
 
 ## Direção aprovada em 30/12/2026
