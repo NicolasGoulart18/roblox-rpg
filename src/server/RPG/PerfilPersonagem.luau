@@ -22,7 +22,7 @@ export type Dados = {
 	chefe: { baus: number, abertos: number, semEpico: number },
 	semSaque: number, -- vitórias seguidas sem cair arma
 	classe: string?, -- nada até a escolha das cartas
-	graus: { [string]: number }, -- grau em cada classe, de 2 em diante. Quem falta é Aprendiz
+	graus: { [string]: number }, -- grau em cada classe, de 2 em diante. Quem falta está no primeiro
 	raca: string?, -- nada até o primeiro giro
 	giros: number,
 	redefinicoes: number, -- quantas vezes ainda pode refazer a árvore
@@ -70,7 +70,7 @@ function PerfilPersonagem.guardar(dados: Dados, agora: number, retidas: number?)
 		habilidades = table.clone(dados.habilidades),
 		moedas = math.max(0, dados.saldos.moedas - (retidas or 0)), diamantes = dados.saldos.diamantes,
 		inventario = table.clone(dados.inventario), desconhecidos = table.clone(dados.desconhecidos),
-		armaInicial = dados.armaInicial, classe = dados.classe, raca = dados.raca, graus = table.clone(dados.graus),
+		armaInicial = dados.armaInicial, classe = dados.classe, raca = dados.raca, graus = table.clone(dados.graus), escalaDeGraus = #Catalogo.graus,
 		equipamentos = table.clone(dados.equipamentos),
 		missoes = table.clone(dados.missoes), chefe = table.clone(dados.chefe),
 		semSaque = dados.semSaque, giros = dados.giros, redefinicoes = dados.redefinicoes,
@@ -152,8 +152,11 @@ function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
 		if Catalogo.deLonge(Catalogo.itens[p.equipamentos.arma].tipo) then p.equipamentos.escudo = nil end
 	end
 
+	-- Antes eram três graus: o segundo era o do nível 10 e o terceiro, o do nível 20.
+	local antigos = g.escalaDeGraus == nil
 	for id, grau in tabela(g.graus) do
 		local valor = inteiro(grau, 1, #Catalogo.graus)
+		if antigos and valor > 1 then valor = if valor == 2 then 3 else 5 end
 		if Catalogo.classe(id) and valor > 1 then p.graus[id] = valor end
 	end
 
@@ -223,7 +226,7 @@ end
 function PerfilPersonagem.graduar(dados: Dados, classe: string, grau: number): boolean
 	if dados.classe ~= classe or PerfilPersonagem.proximoGrau(dados) ~= grau then return false end
 	dados.graus[classe] = grau
-	dados.saldos.moedas += Catalogo.graus[grau].prova.moedas
+	dados.saldos.moedas += Catalogo.graus[grau].moedas
 	return true
 end
 

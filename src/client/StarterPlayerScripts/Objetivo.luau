@@ -91,9 +91,9 @@ function Objetivo.ler(): Ficha
 	end
 	local grau = Objetivo.prova()
 	if grau then
-		f.titulo = "Prova de " .. Catalogo.graus[grau].nome
+		f.titulo = "Prova: " .. Catalogo.nomeDoGrau(jogador:GetAttribute("Classe"), grau)
 		f.texto = "Vá ao santuário e use o pedestal da sua classe."
-		f.depois, f.medida = "Golpe especial mais forte e armadura de " .. string.lower(Catalogo.graus[grau].nome), nil
+		f.depois, f.medida = "Golpe especial mais forte e " .. Catalogo.graus[grau].visual, nil
 	end
 	-- Um baú esperando vem antes de tudo, mas as marcas da missão continuam.
 	if numero("BausDoChefe", 0) > 0 then

@@ -5,11 +5,30 @@
 ## Agora (01/01/2027)
 
 - **Pronto e aprovado:** mapa, três missões, chefe, baús, forja, árvore, raças, aparência, três classes, HUD, bússola e salvamento. Situação por etapa no [plano](PLANO-ALPHA-EXECUCAO.md).
-- **Próximo passo:** o proprietário jogar a [Entrega B](#entrega-b-graus-de-classe-e-entrada-01012027-sabrina). Depois do aceite, Entrega C. Ordem completa na [proposta de conteúdo](proposta-conteudo.md).
+- **Próximo passo:** o proprietário jogar a Entrega B, agora com [cinco graus](#cinco-graus-de-classe-01012027-sabrina). Depois do aceite, Entrega C. Ordem completa na [proposta de conteúdo](proposta-conteudo.md).
 - **Master:** recebeu todo o trabalho até `fad6364` em 01/01/2027, com autorização do proprietário. As Entregas A e B ainda não foram juntadas.
 - **Decisões paradas do proprietário:** nome do jogo; venda de giros, hoje proibida a menores de 18 no Brasil; Força sem teto, que derruba o chefe em um golpe muito acima do nível 20; arqueiro que circula o chefe quase sem risco.
 - **Nunca testado:** dois jogadores nas classes, chefe, baús, furto e salvamento; internet lenta; sessão inteira cronometrada.
 - Entregas anteriores ao HUD e ao salvamento ficam no [histórico](historico.md).
+
+## Cinco graus de classe (01/01/2027, Sabrina)
+
+- Pedido do proprietário: mais graus antes dos atuais, com nomes no estilo sombrio, escolhido por ele. Substitui os três graus descritos na Entrega B, abaixo.
+
+| Nível | Guerreiro | Arqueiro | Mago | Prova | Visual |
+|---|---|---|---|---|---|
+| 1 | Lâmina Cega | Mão Trêmula | Faísca | nenhuma | traje comum |
+| 5 | Lâmina de Ferro | Passo Leve | Brasa | dois guardiões rachados, um de cada vez, 90 s | ombreiras de couro |
+| 10 | Quebra-Escudos | Flecha Negra | Chama Viva | três ondas, 150 s | ombreiras de aço |
+| 15 | Punho de Aço | Sombra da Mata | Tempestade | uma por classe | capa nova com gola de pele |
+| 20 | Lobo de Guerra | Morte Silenciosa | Senhor das Chamas | três ondas, 210 s | armadura dourada |
+
+- **Provas do nível 15:** o guerreiro defende a fonte em três ondas, 180 s; o arqueiro acerta 15 alvos em 45 s; o mago mantém 6 tochas acesas ao mesmo tempo, em 45 s. Alvos e tochas ficam em `Marcos.luau` e usam como molde os do posto e da arena. Nenhum asset novo.
+- Prêmios: 50, 100, 200 e 300 moedas, vantagem da classe 1,5 a 3 vezes, golpe especial 1,15 a 1,7 vez. Números são proposta da Sabrina.
+- **Perfil salvo:** quem tinha três graus vai para o grau do mesmo nível, uma vez só. Ao publicar, encerrar os servidores antigos: um servidor antigo regrava sem a marca da escala, e o grau seria convertido de novo.
+- Passou em Play: doze testes automáticos; prova do nível 5 vencida em luta por um robô; alvos e tochas vencidos com tiros de verdade; fonte quebrada; guardião ferido larga a fonte; ficar longe não pausa o cerco; conversão do perfil antigo; janela, placar e festa no iPhone simulado deitado; console limpo.
+- Revisor (subagente, só leitura): sem falha grave. Corrigidos: tocha em cima de pedestal, cerco que parava com o jogador longe, arma de outra classe valendo na prova e tempo ausente na janela.
+- Não testados: a defesa da fonte vencida em luta (o teste derrubou os guardiões), a recusa da arma de outra classe no meio da prova, mira por toque nos alvos, dificuldade com uma pessoa jogando, dois jogadores e celular de verdade.
 
 ## Entrega B: graus de classe e entrada (01/01/2027, Sabrina)
 

@@ -69,8 +69,20 @@ local function calcular(personagem: Model, raiz: BasePart)
 			end
 		end
 	end
+	-- Alvos e tochas das provas, só os deste jogador.
+	local marcado: Vector3? = nil
+	for _, marco in CollectionService:GetTagged("MarcoDaProva") do
+		local meio = marco:GetAttribute("Meio")
+		if typeof(meio) ~= "Vector3" or not marco:IsA("Model") or not marco.PrimaryPart or marco:GetAttribute("Dono") ~= jogador.UserId then continue end
+		local ate = meio - raio.Origin
+		local avanco = ate:Dot(raio.Direction)
+		local fora = (ate - raio.Direction * avanco).Magnitude
+		if avanco > 0 and avanco < limite + 1 and fora < (if comMouse() then 1.9 else 3.4) and fora < menor then
+			melhor, menor, marcado = marco.PrimaryPart, fora, meio
+		end
+	end
 	alvoAtual = melhor
-	pontoAtual = if melhor then melhor.Position + Vector3.new(0, 0.3, 0)
+	pontoAtual = if marcado then marcado elseif melhor then melhor.Position + Vector3.new(0, 0.3, 0)
 		elseif batida then batida.Position
 		else raio.Origin + raio.Direction * LONGE
 	-- Entre a câmera e o arqueiro não há o que mirar.

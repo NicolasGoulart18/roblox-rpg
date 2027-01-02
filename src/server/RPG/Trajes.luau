@@ -2,6 +2,7 @@
 -- Oficina da Vigília. Cada detalhe segue um único membro, sem unir articulações.
 local Aparencia = require(game:GetService("ReplicatedStorage"):WaitForChild("Aparencia"))
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
+local Insignias = require(script.Parent.Insignias)
 local Trajes = {}
 type Papel = "Jogador" | "Cavaleiro" | "Comerciante" | "Habitante"
 local v, cf, rgb = Vector3.new, CFrame.new, Color3.fromRGB
@@ -166,12 +167,7 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 	local anterior = modelo:FindFirstChild(traje.Name)
 	if anterior then anterior:Destroy() end
 	traje.Parent = modelo
-	-- A ombreira de Veterano ou Mestre já cobre a do traje.
-	if modelo:FindFirstChild("Insígnias do grau") then
-		for _, p in traje:GetChildren() do
-			if p:IsA("BasePart") and (p.Name == "Espaldeira" or p.Name == "Debrum") then p.Transparency = 1 end
-		end
-	end
+	Insignias.ajustarTraje(modelo)
 	if papel == "Jogador" then Aparencia.pintarRoupa(modelo) end
 end
 

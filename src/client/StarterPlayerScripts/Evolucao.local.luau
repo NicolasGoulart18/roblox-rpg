@@ -416,7 +416,7 @@ atualizar = function()
 	for nome, b in abas do b.BackgroundColor3 = if nome == aba then cores.vinho else cores.madeira end
 	local classe = Catalogo.classe(jogador:GetAttribute("Classe"))
 	local grau = numero("Grau")
-	nivel.Text = (if classe and livro.Size.X.Offset >= 900 then (if grau > 1 then Catalogo.graus[grau].nome else classe.nome) .. " · " else "") .. "Nível " .. math.max(1, numero("Nivel"))
+	nivel.Text = (if classe and livro.Size.X.Offset >= 900 then Catalogo.nomeDoGrau(classe.id, math.max(1, grau)) .. " · " else "") .. "Nível " .. math.max(1, numero("Nivel"))
 	local criando = playerGui:GetAttribute(CRIACAO) ~= nil
 	for _, b in abas do b.Visible = not criando end
 	nivel.Visible = not criando and livro.Size.X.Offset >= 880

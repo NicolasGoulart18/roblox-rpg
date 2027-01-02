@@ -56,7 +56,7 @@ end
 function Chuva.cair(arqueiro: Model, centro: Vector3, dados: Dados)
 	local grau = dados.grau or 1
 	local tom = Brilhos.graus[grau]
-	local porOnda = POR_ONDA + (grau - 1) * 6
+	local porOnda = POR_ONDA + (grau - 1) * 3
 	local camera = workspace.CurrentCamera
 	if not camera or (camera.CFrame.Position - centro).Magnitude > LONGE then return end
 	Efeitos.marcar(arqueiro, CFrame.new(centro + Vector3.new(0, 2, 0)), workspace:GetServerTimeNow(), dados.demora, {
@@ -93,8 +93,9 @@ function Chuva.cair(arqueiro: Model, centro: Vector3, dados: Dados)
 				Efeitos.poeira(p + Vector3.new(0, 1.5, 0), 4, 0.9)
 			end
 			if tom then
-				Brilhos.aneis(centro + Vector3.new(0, 0.3, 0), tom, dados.raio * 2, grau - 1)
-				Brilhos.centelhas(centro + Vector3.new(0, 0.5, 0), tom, grau * 14, 0.9)
+				Brilhos.aneis(centro + Vector3.new(0, 0.3, 0), tom, dados.raio * 2, math.ceil((grau - 1) / 2))
+				Brilhos.centelhas(centro + Vector3.new(0, 0.5, 0), tom, 14 + grau * 6, 0.9)
+				if grau >= 4 and onda == 0 then Brilhos.relampago(centro + Vector3.new(0, 34, 0), centro, tom, 0.16, 2) end
 				Brilhos.lampada(centro + Vector3.new(0, 2, 0), tom.cor, 20, 1.6, 0.35)
 			end
 			Efeitos.som("Cravar", centro, 1, 1)

@@ -81,10 +81,12 @@ for i = 1, 14 do CAMADAS[i] = { 1 - (i - 1) / 14 * 0.92, 0.975 - 0.0032 * i } en
 local CORPO = #CAMADAS
 table.insert(CAMADAS, { 0.13, 0.6 })
 table.insert(CAMADAS, { 0.055, 0.1 })
--- Cor de cada grau de classe, de Veterano em diante.
+-- Cor de cada grau de classe, do segundo em diante: cobre, aço, rubi e ouro.
 Brilhos.graus = {
-	[2] = { claro = Color3.fromRGB(232, 246, 255), cor = Color3.fromRGB(128, 190, 255), fundo = Color3.fromRGB(44, 84, 190) },
-	[3] = { claro = Color3.fromRGB(255, 248, 220), cor = Color3.fromRGB(255, 196, 76), fundo = Color3.fromRGB(206, 104, 20) },
+	[2] = { claro = Color3.fromRGB(255, 232, 210), cor = Color3.fromRGB(232, 146, 84), fundo = Color3.fromRGB(150, 66, 28) },
+	[3] = { claro = Color3.fromRGB(232, 246, 255), cor = Color3.fromRGB(128, 190, 255), fundo = Color3.fromRGB(44, 84, 190) },
+	[4] = { claro = Color3.fromRGB(255, 220, 224), cor = Color3.fromRGB(255, 78, 96), fundo = Color3.fromRGB(160, 16, 52) },
+	[5] = { claro = Color3.fromRGB(255, 248, 220), cor = Color3.fromRGB(255, 196, 76), fundo = Color3.fromRGB(206, 104, 20) },
 } :: { [number]: Tom }
 
 function Brilhos.coluna(posicao: Vector3, tom: Tom, altura: number, largura: number, tempo: number)

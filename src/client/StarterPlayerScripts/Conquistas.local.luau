@@ -302,7 +302,7 @@ for _, classe in Catalogo.classes do
 		if agora > antes then
 			local regra = Catalogo.graus[agora]
 			juntar({
-				chamada = "NOVO GRAU", titulo = classe.nome .. " " .. regra.nome, xp = 0, moedas = regra.prova.moedas, grande = true,
+				chamada = "NOVO GRAU", titulo = Catalogo.nomeDoGrau(classe.id, agora), xp = 0, moedas = regra.moedas, grande = true,
 				recado = string.format("%s mais forte. Agora: %s.", classe.golpe.nome, Catalogo.vantagem(classe, agora)),
 			})
 		end

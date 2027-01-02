@@ -716,19 +716,20 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 					if rig.acao ~= canal then return end
 					local frente = raiz.CFrame.LookVector
 					Efeitos.fenda(raiz.Position + frente * 2, frente)
-					-- Veterano e Mestre abrem a pedra para os lados, com luz.
+					-- Cada grau abre mais a pedra para os lados, com luz.
 					local grau = dados and dados.grau or 1
 					local tom = Brilhos.graus[grau]
 					if not tom then return end
 					local meio = raiz.Position + frente * 2 - Vector3.new(0, 2.6, 0)
-					for volta = 1, if grau >= 3 then 5 else 2 do
-						local giro = CFrame.Angles(0, math.rad(if grau >= 3 then volta * 60 else volta * 120 - 180), 0)
+					for volta = 1, if grau >= 4 then 5 elseif grau == 3 then 2 else 0 do
+						local giro = CFrame.Angles(0, math.rad(if grau >= 4 then volta * 60 else volta * 120 - 180), 0)
 						Efeitos.fenda(raiz.Position + giro * frente * 2, giro * frente)
 					end
-					Brilhos.aneis(meio, tom, if grau >= 3 then 20 else 15, grau)
-					Brilhos.centelhas(meio, tom, grau * 28, 1)
+					Brilhos.aneis(meio, tom, if grau >= 4 then 20 else 15, math.ceil(grau / 2))
+					Brilhos.centelhas(meio, tom, 20 + grau * 13, 1)
 					Brilhos.lampada(meio, tom.cor, 22, 2.2, 0.6)
-					if grau >= 3 then Brilhos.coluna(meio, tom, 16, 4, 0.9) end
+					if grau >= 4 then Brilhos.relampago(meio + Vector3.new(0, 34, 0), meio, tom, 0.16, 2) end
+					if grau >= 5 then Brilhos.coluna(meio, tom, 16, 4, 0.9) end
 				end)
 			elseif nome == "Pesado" or nome == "Esmagar" then
 				task.delay(math.max(0, inicio + contato + 0.06 - workspace:GetServerTimeNow()), function()

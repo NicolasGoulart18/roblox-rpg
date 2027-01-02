@@ -125,10 +125,11 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	MesmaClasse = function() return "Este já é o seu caminho", "Escolha outro pedestal para mudar de classe." end,
 	FaltaNivel = function(n)
 		local grau = (tonumber(jogador:GetAttribute("Grau")) or 1) + 1
-		return "Ainda não", string.format("A prova de %s abre no nível %d.", Catalogo.graus[grau].nome, n)
+		return "Ainda não", string.format("A prova de %s abre no nível %d.", Catalogo.nomeDoGrau(jogador:GetAttribute("Classe"), grau), n)
 	end,
 	ProvaDescanso = function(s) return "Recupere o fôlego", "A prova abre de novo em " .. quanto(s) .. "." end,
-	GrauMaximo = function() return "Você já é Mestre", "Este caminho não tem mais o que ensinar." end,
+	ArmaDaProva = function() return "Arma errada", "Esta prova pede a arma da sua classe." end,
+	GrauMaximo = function() return "Você chegou ao topo", "Este caminho não tem mais o que ensinar." end,
 	ProvaOcupada = function() return "Prova em andamento", "Outro aventureiro está lutando aqui. Espere a vez." end,
 	SemMoedas = function() return "Faltam moedas", "A troca de classe custa " .. Catalogo.trocaDeClasse .. " moedas." end,
 	Escondido = function(s) return "Mãos cheias", "Você já abriu muitos baús. Espere " .. quanto(s) .. "." end,
@@ -223,7 +224,7 @@ end
 local placar = escrever(tela, "Placar", "", Enum.Font.GrenzeGotisch, OURO.claro)
 placar.AnchorPoint, placar.Position, placar.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.2), px(320, 34)
 placar.TextXAlignment, placar.TextStrokeTransparency, placar.Visible = Enum.TextXAlignment.Center, 0.2, false
-local provaAte, ondaAtual, ondas = 0, 0, 0
+local provaAte, andamento = 0, ""
 -- No meio da luta os avisos de "Beber" e "Seguir" só atrapalham.
 local function avisosDoSantuario(ligados: boolean)
 	for _, prompt in CollectionService:GetTagged("UsoVigilia") do
@@ -232,35 +233,66 @@ local function avisosDoSantuario(ligados: boolean)
 end
 local function fecharPlacar()
 	placar.Visible = false
+	placar:SetAttribute("Comecou", nil)
 	avisosDoSantuario(true)
 end
 local function contarProva()
 	placar.Visible = true
 	while placar.Visible do
 		local resta = math.max(0, math.ceil(provaAte - os.clock()))
+		-- Em tela baixa o aviso ocupa o meio, então o placar sobe.
+		placar.Position = if tela.AbsoluteSize.Y < 480 then UDim2.new(0.5, 0, 0, -24) else UDim2.fromScale(0.5, 0.2)
 		placar.TextSize = if tela.AbsoluteSize.X < 620 or tela.AbsoluteSize.Y < 480 then 22 else 30
-		placar.Text = string.format("Onda %d de %d  ·  %d:%02d", ondaAtual, ondas, resta // 60, resta % 60)
+		placar.Text = string.format("%s  ·  %d:%02d", andamento, resta // 60, resta % 60)
 		task.wait(0.2)
 	end
 end
 
-function ACOES.OndaDaProva(ponto, _, dados)
-	local primeira = dados.onda == 1
-	ondaAtual, ondas = dados.onda, dados.ondas
+local ondaDaProva = 0
+local CHAMADAS: { [string]: string } = {
+	Fonte = "Não deixe quebrarem a fonte!", Alvos = "Acerte os alvos antes que sumam.", Tochas = "Acenda todas antes que se apaguem.",
+}
+function ACOES.PassoDaProva(ponto, _, dados)
 	provaAte = os.clock() + dados.resta
 	avisosDoSantuario(false)
-	if not placar.Visible then task.spawn(contarProva) end
 	local onde = meuCorpo() or ponto.Position
-	Efeitos.som("Alerta", onde, if dados.onda == dados.ondas then 0.6 else 0.8)
-	Efeitos.tremer(if dados.onda == dados.ondas then 0.5 else 0.25)
-	if dados.onda == dados.ondas then recado("Última onda!", "O guardião ancião despertou.")
-	elseif primeira then recado("A prova começou!", "As estátuas do santuário acordaram.")
+	if dados.total then
+		andamento = string.format("%s %d de %d", dados.tipo, dados.feito, dados.total)
+	else
+		if dados.onda then ondaDaProva = dados.onda end
+		andamento = string.format("Onda %d de %d", ondaDaProva, dados.ondas)
+		if dados.fonte then andamento = string.format("Fonte %d%%  ·  %s", dados.fonte, andamento) end
+	end
+	if not placar.Visible then task.spawn(contarProva) end
+	-- Cada acerto responde na hora: luz no lugar e um tom mais alto.
+	if typeof(dados.onde) == "Vector3" then
+		local tom = Brilhos.graus[dados.grau]
+		Brilhos.centelhas(dados.onde, tom, 34, 0.9)
+		Brilhos.halo(dados.onde, tom, 5, 0.5)
+		Brilhos.lampada(dados.onde, tom.cor, 16, 1.8, 0.4)
+		Efeitos.som("Tchim", dados.onde, 0.8 + 0.5 * dados.feito / dados.total)
+		return
+	end
+	if dados.pancada then
+		Efeitos.som("Bloqueio", ponto.Position, 0.6)
+		Efeitos.poeira(ponto.Position, 6, 1)
+		Efeitos.tremer(0.12)
+		return
+	end
+	if dados.total and placar:GetAttribute("Comecou") then return end -- uma tocha se apagou
+	placar:SetAttribute("Comecou", true)
+	local ultima = dados.onda ~= nil and dados.ondas > 1 and dados.onda == dados.ondas
+	Efeitos.som("Alerta", onde, if ultima then 0.6 else 0.8)
+	Efeitos.tremer(if ultima then 0.5 else 0.25)
+	if ultima then recado("Última onda!", if dados.fonte then "A fonte ainda precisa de você." elseif dados.grau == 2 then "Falta só mais um guardião." else "O guardião ancião despertou.")
+	elseif (dados.onda or 1) == 1 then recado("A prova começou!", CHAMADAS[dados.tipo or ""] or "As estátuas do santuário acordaram.")
 	else recado("Onda " .. dados.onda, "Mais guardiões se levantam.") end
 end
 
 local DERROTAS: { [string]: string } = {
 	Caiu = "Você caiu. Recupere o fôlego e tente de novo.",
 	Saiu = "Você saiu do santuário. Tente de novo quando quiser.",
+	Fonte = "Os guardiões quebraram a fonte. Atraia todos logo no começo.",
 	Tempo = "O tempo acabou. Tente de novo quando quiser.",
 }
 function ACOES.ProvaPerdida(ponto, _, dados)
@@ -272,7 +304,7 @@ end
 function ACOES.GrauNovo(ponto, _, dados)
 	caixa.Visible = false -- a faixa do prêmio fica sozinha
 	local onde = meuCorpo() or ponto.Position
-	local pes, tom, mestre = onde - Vector3.new(0, 2.8, 0), Brilhos.graus[dados.grau], dados.grau >= 3
+	local pes, tom, mestre = onde - Vector3.new(0, 2.8, 0), Brilhos.graus[dados.grau], dados.grau >= 4
 	for n = 1, if mestre then 3 else 1 do
 		local volta = n * 2 * math.pi / 3
 		Brilhos.relampago(pes + Vector3.new(math.cos(volta) * 9, 36, math.sin(volta) * 9), pes, tom, 0.18, 3)
@@ -492,7 +524,7 @@ local function nomearPedestais()
 		local classe = Catalogo.classe(prompt:GetAttribute("Classe"))
 		if classe and prompt:IsA("ProximityPrompt") then
 			local minha = jogador:GetAttribute("Classe") == classe.id
-			prompt.ActionText = if not minha then "Seguir como " .. string.lower(classe.nome) elseif regra then "Prova de " .. regra.nome else "Você já é Mestre"
+			prompt.ActionText = if not minha then "Seguir como " .. string.lower(classe.nome) elseif regra then "Prova: " .. Catalogo.nomeDoGrau(classe.id, grau) else Catalogo.nomeDoGrau(classe.id, grau - 1)
 		end
 	end
 end

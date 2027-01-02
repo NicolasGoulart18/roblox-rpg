@@ -37,6 +37,12 @@ return function(rpg, C)
 	p.desconhecidos = { espada_do_futuro = 2 }
 	p.aparencia.cabelo = "Coque"
 	igual(p, viaJson(p, 100), "cheio")
+	-- Gravado quando havia três graus: cada um vai para o grau do mesmo nível. A segunda leitura não muda nada.
+	local antigo = P.guardar(p, 0)
+	antigo.escalaDeGraus = nil
+	local convertido = P.restaurar(antigo, 0)
+	assert(convertido.graus.arqueiro == 3 and convertido.graus.mago == 5 and convertido.graus.guerreiro == nil)
+	assert(viaJson(convertido, 0).graus.arqueiro == 3)
 	assert(next(viaJson(p, 501).esperas) == nil, "Espera vencida não volta")
 	assert(P.guardar(p, 0, 50).moedas == 27 and P.guardar(p, 0, 500).moedas == 0 and p.saldos.moedas == 77)
 

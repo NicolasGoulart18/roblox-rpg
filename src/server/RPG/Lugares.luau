@@ -24,7 +24,7 @@ type Uso = (jogador: Player, estado: Estado, personagem: Model, humanoide: Human
 function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, animar: (Model, string, number, number) -> (),
 	cobrar: (Player, number) -> number, lutar: Casas.Luta, trocarClasse: (Player, unknown) -> (boolean, string?),
 	perfilDe: (Player) -> Perfil?, reter: (Player, number) -> (),
-	provar: (Player, Model, Vector3, { [string]: any }, (number, number) -> (), (boolean, string?) -> ()) -> boolean,
+	provar: (Player, Model, Vector3, { [string]: any }, ({ [string]: any }) -> (), (boolean, string?) -> ()) -> boolean,
 	graduar: (Player, string, number) -> boolean)
 	local aviso = Instance.new("RemoteEvent")
 	aviso.Name = "Lugar"
@@ -255,17 +255,21 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		if not grau or not classe or not centro then recusar(jogador, prompt, motivo or "MesmaClasse", nivel) return end
 		local lugar = centro:FindFirstAncestor("Santuário da Vigília")
 		if not lugar or not lugar:IsA("Model") then return end
-		local regra = Catalogo.graus[grau].prova
+		local regra, moedas = Catalogo.provaDoGrau(classe, grau), Catalogo.graus[grau].moedas
+		if not regra then return end
+		-- Alvo e tocha só contam para quem atira.
+		if regra.total and not Catalogo.serveNaClasse(classe, jogador:GetAttribute("Arma")) then recusar(jogador, prompt, "ArmaDaProva") return end
 		-- O meio do pátio é o da água. O ponto de beber fica na beira.
 		local agua = lugar:FindFirstChild("Água")
 		local meio = if agua and agua:IsA("BasePart") then Vector3.new(agua.Position.X, centro.Position.Y, agua.Position.Z) else centro.Position
 		provando = jogador
-		local comecou = provar(jogador, lugar, meio, regra, function(onda, resta)
-			aviso:FireClient(jogador, "OndaDaProva", prompt, { onda = onda, ondas = #regra.ondas, resta = resta, grau = grau })
+		local comecou = provar(jogador, lugar, meio, regra, function(passo)
+			passo.grau, passo.ondas, passo.total, passo.tipo = grau, if regra.ondas then #regra.ondas else nil, regra.total, regra.tipo
+			aviso:FireClient(jogador, "PassoDaProva", prompt, passo)
 		end, function(venceu, porque)
 			provando = nil
 			if venceu and graduar(jogador, classe, grau) then
-				aviso:FireClient(jogador, "GrauNovo", prompt, { classe = classe, grau = grau, moedas = regra.moedas })
+				aviso:FireClient(jogador, "GrauNovo", prompt, { classe = classe, grau = grau, moedas = moedas })
 			elseif jogador.Parent then
 				perdeuEm[jogador] = os.clock()
 				aviso:FireClient(jogador, "ProvaPerdida", prompt, { motivo = porque })

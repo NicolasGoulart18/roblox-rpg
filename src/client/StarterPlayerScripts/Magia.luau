@@ -14,10 +14,12 @@ local CHAMA = "rbxasset://textures/particles/fire_main.dds"
 local FUMACA = "rbxasset://textures/particles/smoke_main.dds"
 local LONGE = 220
 local FOGO: Brilhos.Tom = { claro = Color3.fromRGB(255, 214, 120), cor = Color3.fromRGB(255, 112, 26), fundo = Color3.fromRGB(176, 30, 8) }
--- O fogo muda de cor com o grau: laranja, dourado e azul.
+-- O fogo muda de cor com o grau: laranja, vermelho, dourado, violeta e azul.
 local FOGOS: { Brilhos.Tom } = {
 	FOGO,
+	{ claro = Color3.fromRGB(255, 190, 120), cor = Color3.fromRGB(255, 72, 24), fundo = Color3.fromRGB(190, 16, 10) },
 	{ claro = Color3.fromRGB(255, 246, 190), cor = Color3.fromRGB(255, 176, 40), fundo = Color3.fromRGB(226, 74, 10) },
+	{ claro = Color3.fromRGB(244, 220, 255), cor = Color3.fromRGB(184, 84, 255), fundo = Color3.fromRGB(84, 20, 190) },
 	{ claro = Color3.fromRGB(214, 244, 255), cor = Color3.fromRGB(64, 156, 255), fundo = Color3.fromRGB(52, 40, 214) },
 }
 
@@ -250,14 +252,15 @@ function Magia.bola(personagem: Model, centro: Vector3, dados: { tempo: number, 
 	saida += Vector3.new(0, 0.6, 0)
 	local grau = dados.grau or 1
 	local fogo = FOGOS[grau] or FOGO
-	local p = criar(fogo, 1.15 + 0.25 * (grau - 1), true)
-	p.Size = Vector3.one * (1.5 + 0.3 * (grau - 1))
+	local p = criar(fogo, 1.15 + 0.125 * (grau - 1), true)
+	p.Size = Vector3.one * (1.5 + 0.15 * (grau - 1))
 	cauda(p, fogo, 1, 0.3)
 	Efeitos.som("Chama", saida, 0.9)
 	Efeitos.tremer(0.16)
 	percorrer(p, saida, centro + Vector3.new(0, 0.6, 0), dados.tempo, math.min(3.5, (centro - saida).Magnitude * 0.09), function()
 		apagar(p)
 		explodir(centro, dados.raio, fogo)
+		if grau >= 4 then Brilhos.relampago(centro + Vector3.new(0, 34, 0), centro, fogo, 0.16, 2) end
 	end)
 end
 

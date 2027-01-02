@@ -75,13 +75,23 @@ return function(RPG)
 	assert(nada == nil and falta == "FaltaNivel" and not Perfil.graduar(g, "guerreiro", 2) and g.saldos.moedas == 0)
 	g.progresso.nivel = Catalogo.graus[2].nivel
 	assert(Perfil.proximoGrau(g) == 2 and not Perfil.graduar(g, "mago", 2) and not Perfil.graduar(g, "guerreiro", 3))
-	assert(Perfil.graduar(g, "guerreiro", 2) and Perfil.grau(g) == 2 and g.saldos.moedas == Catalogo.graus[2].prova.moedas)
-	assert(not Perfil.graduar(g, "guerreiro", 2) and g.saldos.moedas == Catalogo.graus[2].prova.moedas, "A prova paga uma vez")
-	assert(Evolucao.bonus(g).Vida - base.Vida == 20 and Catalogo.vantagem(Catalogo.classe("guerreiro"), 2):find("20"))
-	g.progresso.nivel = Catalogo.graus[3].nivel
+	assert(Perfil.graduar(g, "guerreiro", 2) and Perfil.grau(g) == 2 and g.saldos.moedas == Catalogo.graus[2].moedas)
+	assert(not Perfil.graduar(g, "guerreiro", 2) and g.saldos.moedas == Catalogo.graus[2].moedas, "A prova paga uma vez")
+	assert(Evolucao.bonus(g).Vida - base.Vida == 15 and Catalogo.vantagem(Catalogo.classe("guerreiro"), 2):find("15"))
+	g.progresso.nivel = Catalogo.graus[#Catalogo.graus].nivel
 	g.saldos.moedas = PRECO
 	assert(Perfil.trocarClasse(g, "mago") and Perfil.grau(g) == 1 and g.graus.guerreiro == 2, "Cada classe tem o próprio grau")
-	assert(Perfil.graduar(g, "mago", 2) and Perfil.graduar(g, "mago", 3))
+	for n = 2, #Catalogo.graus do assert(Perfil.graduar(g, "mago", n)) end
+	-- Todo grau tem nome nas três classes, e todo grau depois do primeiro tem prova e visual.
+	for _, c in Catalogo.classes do
+		assert(#Catalogo.nomesDosGraus[c.id] == #Catalogo.graus)
+		for n = 2, #Catalogo.graus do
+			local prova = Catalogo.provaDoGrau(c.id, n)
+			assert(prova and prova.tempo > 0 and Catalogo.graus[n].visual and Catalogo.graus[n].moedas > 0 and (prova.total or #prova.ondas > 0))
+			for _, onda in prova.ondas or {} do for _, tipo in onda do assert(Catalogo.inimigos[tipo]) end end
+		end
+	end
+	assert(Catalogo.vantagem(Catalogo.classe("arqueiro"), 2):find("7,5"))
 	local fim, maximo = Perfil.proximoGrau(g)
 	assert(fim == nil and maximo == "GrauMaximo" and Evolucao.bonus(g).RegenExtra - base.RegenExtra == 6)
 	return true

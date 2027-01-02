@@ -88,10 +88,15 @@ function Janela.abrir(id: string, ponto: BasePart, confirmar: (string) -> (), gr
 	linhas[3].Text = "Nível, pontos, habilidades e itens continuam seus."
 	if grau then
 		local regra, antes = Catalogo.graus[grau], Catalogo.graus[grau - 1]
-		titulo.Text = "Prova de " .. regra.nome
-		linhas[1].Text = string.format("Vença %d ondas de guardiões em %d segundos.", #regra.prova.ondas, regra.prova.tempo)
-		linhas[2].Text = string.format("<b>Prêmio:</b> golpe especial %d%% mais forte, %s, armadura de %s e %d moedas.",
-			math.round((regra.golpe / antes.golpe - 1) * 100), Catalogo.vantagem(classe, grau), string.lower(regra.nome), regra.prova.moedas)
+		local prova = Catalogo.provaDoGrau(id, grau)
+		titulo.Text = "Prova: " .. Catalogo.nomeDoGrau(id, grau)
+		linhas[1].Text = if prova.tipo == "Fonte" then string.format("Defenda a fonte e vença %d ondas em %d segundos. Ferido, o guardião larga a fonte e vem atrás de você.", #prova.ondas, prova.tempo)
+			elseif prova.tipo == "Alvos" then string.format("Acerte %d alvos em %d segundos. Cada um some depois de %d segundos.", prova.total, prova.tempo, prova.dura)
+			elseif prova.tipo == "Tochas" then string.format("Acenda %d tochas com magia e mantenha todas acesas ao mesmo tempo. Você tem %d segundos.", prova.total, prova.tempo)
+			elseif grau == 2 then string.format("Vença %d guardiões rachados, um de cada vez, em %d segundos.", #prova.ondas, prova.tempo)
+			else string.format("Vença %d ondas de guardiões em %d segundos.", #prova.ondas, prova.tempo)
+		linhas[2].Text = string.format("<b>Prêmio:</b> golpe especial %d%% mais forte, %s, %s e %d moedas.",
+			math.round((regra.golpe / antes.golpe - 1) * 100), Catalogo.vantagem(classe, grau), regra.visual, regra.moedas)
 		linhas[3].Text = "Cair ou sair do santuário encerra a prova. Tentar de novo é de graça."
 	end
 	local function contar()

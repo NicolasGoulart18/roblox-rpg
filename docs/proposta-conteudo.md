@@ -7,7 +7,7 @@ Proposta da Sabrina, de 01/01/2027, refeita depois da [análise geral](analise-p
 Ele pediu mais ligação entre missão, nível, pontos e classe, e aprovou começar por estas três entregas. Cada uma tem o próprio aceite. As levas abaixo continuam como lista de ideias para depois.
 
 - **Entrega A, feita:** objetivo sempre na tela, moeda em toda vitória e festa de missão e de chefe.
-- **Entrega B, feita, à espera do aceite:** três graus de classe, Aprendiz, Veterano (nível 10) e Mestre (nível 20). Para subir, uma prova no santuário. Cada grau traz visual novo, golpe mais forte e brilho que os outros veem.
+- **Entrega B, feita, à espera do aceite:** cinco graus por classe, nos níveis 1, 5, 10, 15 e 20. Para subir, uma prova no santuário. Cada grau traz visual novo, golpe mais forte e brilho que os outros veem.
 - **Entrega C:** pedidos do vigia, inimigo raro e pontos com o antes e o depois.
 - Depois da B, a entrada do jogo mostra a versão forte da classe.
 

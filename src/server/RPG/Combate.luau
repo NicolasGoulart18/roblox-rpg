@@ -3,6 +3,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Trajes = require(script.Parent.Trajes)
 local Caminho = require(script.Parent.Caminho)
+local Marcos = require(script.Parent.Marcos)
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local Combate = {}
@@ -79,6 +80,7 @@ local SEQUENCIAS: { [string]: { Ataque } } = {
 	lobo = { ATAQUES.Mordida, ATAQUES.Mordida, ATAQUES.Bote },
 	slime = { ATAQUES.Pulo, ATAQUES.Pulo, ATAQUES.Esborracho },
 	morador = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
+	guardiao_menor = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 	guardiao = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 	guardiao_forte = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 	guardiao_anciao = { ATAQUES.Rapido, ATAQUES.Forte, ATAQUES.Rapido, ATAQUES.Soco },
@@ -100,6 +102,7 @@ local PRAZO_DA_BRIGA = 75 -- segundos; depois disso o ladrão perde
 local RAIO_DA_PROVA, FUGA_DA_PROVA = 24, 30
 local RAIO_DA_FONTE = 6 -- a bacia mais o corpo do guardião
 local ALTO_DEMAIS = 6
+local PANCADA_NA_FONTE = 2.2 -- segundos entre as pancadas de cada guardião na fonte
 local DESCANSO_DA_PROVA = 2.2 -- segundos entre uma onda e outra
 local RUGIDO = { contato = 0.55, duracao = 1.7 }
 
@@ -157,6 +160,7 @@ type Zona = {
 	novoApos: number,
 	briga: Briga?, -- só nas casas: quem o dono flagrou
 	dono: Player?, -- só nas provas: os guardiões existem na luta para um jogador
+	cerco: (() -> ())?, -- na prova da fonte: o que cada pancada nela faz
 	grupo: boolean?, -- divide as vagas de ataque com os vizinhos do mesmo lugar
 }
 
@@ -370,6 +374,9 @@ function Combate.iniciar(
 		end
 		return zona, alvo
 	end
+
+	-- Alvos e tochas da prova em curso, para quem luta de longe.
+	local marcosDe: { [Player]: Marcos.Marcos } = {}
 
 	-- De onde sai a flecha ou a magia e para onde vai. Consome a mira pedida pelo cliente.
 	local function linhaDeTiro(estado: Lutador, corpo: BasePart): (Vector3, Vector3)
@@ -964,6 +971,10 @@ function Combate.iniciar(
 					end
 					local chao = workspace:Raycast(centro + Vector3.new(0, 1, 0), Vector3.new(0, -60, 0), filtro)
 					if chao then centro = chao.Position end
+					local function marcar()
+						local marcos = marcosDe[jogador]
+						if marcos and lutando() then marcos:noCirculo(centro, raio) end
+					end
 					-- De fora do território ninguém fere. Avisa e devolve quase toda a espera.
 					local valeu = true
 					for _, outra in zonas do
@@ -983,6 +994,7 @@ function Combate.iniciar(
 						controle:FireAllClients("BolaDeFogo", estado.personagem, centro, { tempo = tempo, raio = raio, grau = numeroDoGrau })
 						if not valeu then return end
 						task.delay(tempo, function()
+							marcar()
 							local agoraCorpo = lutando()
 							if not agoraCorpo then return end
 							for _, ferido in naArea(jogador, agoraCorpo.Position, centro + Vector3.new(0, 3, 0), raio, 6) do
@@ -997,6 +1009,7 @@ function Combate.iniciar(
 					if not valeu then return end
 					for onda = 0, regra.ondas - 1 do
 						task.delay(regra.demora + onda * regra.intervalo, function()
+							marcar()
 							local agoraCorpo = lutando()
 							if not agoraCorpo then return end
 							for _, ferido in naArea(jogador, agoraCorpo.Position, centro + Vector3.new(0, 3, 0), raio, 6) do
@@ -1054,7 +1067,12 @@ function Combate.iniciar(
 					and emCombate(zona, atual.raiz.Position, zona.raio + 1) and emVista(raizContato, atual.raiz)
 				local destino = saida + direcao * (if arco then 90 else alcance + 15)
 				local cravar = false
-				if noAlvo and atual then
+				local marcos = marcosDe[jogador]
+				local marco, aoChegar: (() -> ())? = nil, nil
+				if marcos and not noAlvo and classe and Catalogo.serveNaClasse(classe.id, arma) then marco, aoChegar = marcos:naLinha(saida, direcao, alcance) end
+				if marco then
+					destino = marco
+				elseif noAlvo and atual then
 					destino = atual.raiz.Position + Vector3.new(0, 0.5, 0)
 				else
 					local batida = workspace:Raycast(saida, destino - saida, parametros({ estado.personagem }))
@@ -1073,6 +1091,12 @@ function Combate.iniciar(
 					tempo = tempo, cravar = cravar, alvo = if noAlvo and atual then atual.modelo else nil,
 					magia = not arco, forte = golpe == FEITICO_FORTE,
 				})
+				if aoChegar then
+					local chegar = aoChegar
+					task.delay(tempo, function()
+						if lutando() then chegar() end
+					end)
+				end
 				if noAlvo and atual then
 					task.delay(tempo, function()
 						local raizChegada = lutando()
@@ -1288,6 +1312,26 @@ function Combate.iniciar(
 			return
 		end
 
+		-- Na prova da fonte, o guardião inteiro só quer a fonte, mesmo com o jogador longe. Ferido, ele se vira para o jogador.
+		local cerco = zona.cerco
+		if cerco and not atual.atacando and atual.humanoide.Health >= atual.humanoide.MaxHealth then
+			local meio = zona.centro.Position
+			local fora = horizontal(atual.raiz.Position - meio)
+			if fora.Magnitude > RAIO_DA_FONTE + 1.6 then
+				atual.humanoide:MoveTo(Vector3.new(meio.X, atual.raiz.Position.Y, meio.Z) + fora.Unit * (RAIO_DA_FONTE + 0.4))
+				return
+			end
+			atual.humanoide:MoveTo(atual.raiz.Position)
+			if fora.Magnitude > 0.1 then atual.raiz.CFrame = atual.raiz.CFrame:Lerp(CFrame.lookAlong(atual.raiz.Position, -fora), 0.5) end
+			if agora >= atual.proximoGolpe then
+				atual.proximoGolpe = agora + PANCADA_NA_FONTE
+				local pancada = ATAQUES.Rapido
+				animar(atual.modelo, pancada.nome, pancada.aviso, pancada.aviso + pancada.recuperacao, function()
+					if zona.inimigo == atual and atual.modelo.Parent and atual.humanoide.Health >= atual.humanoide.MaxHealth then cerco() end
+				end)
+			end
+			return
+		end
 		local alvo: Player? = nil
 		local raizAlvo: BasePart? = nil
 		local maisPerto = math.huge
@@ -1454,9 +1498,24 @@ function Combate.iniciar(
 	-- PROVAS
 	type Prova = {
 		jogador: Player, personagem: Model, lugar: Model, centro: Vector3, regra: { [string]: any }, onda: number, proxima: number?,
-		ate: number, zonas: { Zona }, aoOnda: (number, number) -> (), aoFim: (boolean, string?) -> (),
+		ate: number, zonas: { Zona }, fonte: number?, marcos: Marcos.Marcos?,
+		aoPasso: ({ [string]: any }) -> (), aoFim: (boolean, string?) -> (),
 	}
 	local provas: { [Player]: Prova } = {}
+
+	local function contarPasso(prova: Prova, dados: { [string]: any })
+		dados.resta, dados.fonte = prova.ate - os.clock(), prova.fonte
+		prova.aoPasso(dados)
+	end
+
+	-- Alvos do posto e braseiros da arena servem de molde.
+	local function moldeDe(tipo: string): Model?
+		local lugar = ilha and ilha:FindFirstChild(if tipo == "Alvos" then "Posto do leste" else "Arena do chefe")
+		for _, d in if lugar then lugar:GetDescendants() else {} do
+			if d:IsA("Model") and d.Name == (if tipo == "Alvos" then "Alvo" else "Braseiro") then return d end
+		end
+		return nil
+	end
 
 	local function chamarOnda(prova: Prova, agora: number)
 		prova.onda, prova.proxima = prova.onda + 1, nil
@@ -1468,7 +1527,7 @@ function Combate.iniciar(
 		local filtro = parametros({ prova.personagem })
 		for n, tipo in quem do
 			-- Surgem dos dois lados do jogador, entre a fonte e os pedestais, sempre sobre o piso.
-			local volta = base + (if n % 2 == 1 then 1.5 else -1.5)
+			local volta = base + (if n == 3 then math.pi elseif n % 2 == 1 then 1.5 else -1.5)
 			local ponto = prova.centro + Vector3.new(math.sin(volta), 0, math.cos(volta)) * 8.5
 			local chao = workspace:Raycast(ponto + Vector3.new(0, 2, 0), Vector3.new(0, -12, 0), filtro)
 			local onde = (if chao then chao.Position else ponto - Vector3.new(0, 2.4, 0)) + Vector3.new(0, 3 * ((Catalogo.inimigos[tipo] :: any).escala or 1), 0)
@@ -1476,14 +1535,23 @@ function Combate.iniciar(
 				tipo = tipo, localidade = prova.lugar, centro = CFrame.new(prova.centro), raio = RAIO_DA_PROVA, altura = ALTURA_COMUM,
 				casa = CFrame.lookAt(onde, Vector3.new(prova.centro.X, onde.Y, prova.centro.Z)), novoApos = agora + 0.5 * n, dono = prova.jogador, grupo = true,
 			}
+			if prova.fonte then
+				zona.cerco = function()
+					if provas[prova.jogador] ~= prova or not prova.fonte then return end
+					prova.fonte = math.max(0, prova.fonte - prova.regra.dano)
+					contarPasso(prova, { pancada = true })
+				end
+			end
 			table.insert(prova.zonas, zona)
 			table.insert(zonas, zona)
 		end
-		prova.aoOnda(prova.onda, prova.ate - agora)
+		contarPasso(prova, { onda = prova.onda })
 	end
 
 	local function encerrarProva(prova: Prova, venceu: boolean, motivo: string?)
 		provas[prova.jogador] = nil
+		marcosDe[prova.jogador] = nil
+		if prova.marcos then prova.marcos:fim() end
 		for _, zona in prova.zonas do
 			local n = table.find(zonas, zona)
 			if n then table.remove(zonas, n) end
@@ -1500,6 +1568,16 @@ function Combate.iniciar(
 		local _, raiz = vivo(prova.personagem)
 		if not prova.jogador.Parent or not raiz or prova.jogador.Character ~= prova.personagem then return encerrarProva(prova, false, "Caiu") end
 		if horizontal(raiz.Position - prova.centro).Magnitude > FUGA_DA_PROVA then return encerrarProva(prova, false, "Saiu") end
+		local marcos = prova.marcos
+		if marcos then
+			-- Sem inimigo por perto a arma voltaria às costas.
+			local estado = lutadores[prova.jogador]
+			if estado then estado.sacadaAte = agora + SACADA end
+			if marcos:atualizar(agora, raiz.Position) then return encerrarProva(prova, true) end
+			if agora >= prova.ate then encerrarProva(prova, false, "Tempo") end
+			return
+		end
+		if prova.fonte and prova.fonte <= 0 then return encerrarProva(prova, false, "Fonte") end
 		if prova.proxima then
 			if agora >= prova.proxima then chamarOnda(prova, agora) end
 			return
@@ -1553,13 +1631,26 @@ function Combate.iniciar(
 	-- Uma briga por dono. O mesmo boneco do mapa vira adversário só de quem ele flagrou.
 	local moradores: { [Model]: Zona } = {}
 	return {
-		provar = function(jogador: Player, lugar: Model, centro: Vector3, regra: { [string]: any }, aoOnda: (number, number) -> (), aoFim: (boolean, string?) -> ()): boolean
+		provar = function(jogador: Player, lugar: Model, centro: Vector3, regra: { [string]: any }, aoPasso: ({ [string]: any }) -> (), aoFim: (boolean, string?) -> ()): boolean
 			local _, raiz = vivo(jogador.Character)
 			if provas[jogador] or not raiz or horizontal(raiz.Position - centro).Magnitude > RAIO_DA_PROVA then return false end
-			provas[jogador] = {
+			local prova: Prova = {
 				jogador = jogador, personagem = jogador.Character :: Model, lugar = lugar, centro = centro, regra = regra, onda = 0,
-				proxima = os.clock() + 1.6, ate = os.clock() + regra.tempo, zonas = {}, aoOnda = aoOnda, aoFim = aoFim,
+				proxima = os.clock() + 1.6, ate = os.clock() + regra.tempo, zonas = {}, aoPasso = aoPasso, aoFim = aoFim,
+				fonte = regra.fonte,
 			}
+			if regra.total then
+				local molde = moldeDe(regra.tipo)
+				local marcos = if molde then Marcos.novo(jogador, lugar, centro, regra :: any, molde, function(feito, onde)
+					contarPasso(prova, { feito = feito, onde = onde })
+				end) else nil
+				if not marcos then
+					warn("Prova sem espaço ou sem molde: " .. regra.tipo)
+					return false
+				end
+				prova.marcos, marcosDe[jogador] = marcos, marcos
+			end
+			provas[jogador] = prova
 			return true
 		end,
 		enfrentar = function(dono: Model, centro: CFrame, jogador: Player, aoFim: ("venceu" | "perdeu") -> ()): boolean

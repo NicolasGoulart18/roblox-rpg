@@ -132,9 +132,9 @@
 		<Item class="Camera" referent="RBX4095C50384F54112B0A60850EB9C04BD">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>399.935455</X>
-					<Y>85.4993668</Y>
-					<Z>-35.8294067</Z>
+					<X>376.878693</X>
+					<Y>94.1392746</Y>
+					<Z>-18.6906204</Z>
 					<R00>-0.941428244</R00>
 					<R01>-0.0299675968</R01>
 					<R02>0.335879177</R02>
@@ -150,9 +150,9 @@
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>399.263763</X>
-					<Y>85.3216476</Y>
-					<Z>-33.9541855</Z>
+					<X>376.207001</X>
+					<Y>93.9615555</Y>
+					<Z>-16.8153992</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -1207393,19 +1207393,20 @@ local function receberPose(modelo: Model?, nome: string, inicio: number, contato
 					if rig.acao ~= canal then return end
 					local frente = raiz.CFrame.LookVector
 					Efeitos.fenda(raiz.Position + frente * 2, frente)
-					-- Veterano e Mestre abrem a pedra para os lados, com luz.
+					-- Cada grau abre mais a pedra para os lados, com luz.
 					local grau = dados and dados.grau or 1
 					local tom = Brilhos.graus[grau]
 					if not tom then return end
 					local meio = raiz.Position + frente * 2 - Vector3.new(0, 2.6, 0)
-					for volta = 1, if grau >= 3 then 5 else 2 do
-						local giro = CFrame.Angles(0, math.rad(if grau >= 3 then volta * 60 else volta * 120 - 180), 0)
+					for volta = 1, if grau >= 4 then 5 elseif grau == 3 then 2 else 0 do
+						local giro = CFrame.Angles(0, math.rad(if grau >= 4 then volta * 60 else volta * 120 - 180), 0)
 						Efeitos.fenda(raiz.Position + giro * frente * 2, giro * frente)
 					end
-					Brilhos.aneis(meio, tom, if grau >= 3 then 20 else 15, grau)
-					Brilhos.centelhas(meio, tom, grau * 28, 1)
+					Brilhos.aneis(meio, tom, if grau >= 4 then 20 else 15, math.ceil(grau / 2))
+					Brilhos.centelhas(meio, tom, 20 + grau * 13, 1)
 					Brilhos.lampada(meio, tom.cor, 22, 2.2, 0.6)
-					if grau >= 3 then Brilhos.coluna(meio, tom, 16, 4, 0.9) end
+					if grau >= 4 then Brilhos.relampago(meio + Vector3.new(0, 34, 0), meio, tom, 0.16, 2) end
+					if grau >= 5 then Brilhos.coluna(meio, tom, 16, 4, 0.9) end
 				end)
 			elseif nome == "Pesado" or nome == "Esmagar" then
 				task.delay(math.max(0, inicio + contato + 0.06 - workspace:GetServerTimeNow()), function()
@@ -1208678,7 +1208679,7 @@ atualizar = function()
 	for nome, b in abas do b.BackgroundColor3 = if nome == aba then cores.vinho else cores.madeira end
 	local classe = Catalogo.classe(jogador:GetAttribute("Classe"))
 	local grau = numero("Grau")
-	nivel.Text = (if classe and livro.Size.X.Offset >= 900 then (if grau > 1 then Catalogo.graus[grau].nome else classe.nome) .. " · " else "") .. "Nível " .. math.max(1, numero("Nivel"))
+	nivel.Text = (if classe and livro.Size.X.Offset >= 900 then Catalogo.nomeDoGrau(classe.id, math.max(1, grau)) .. " · " else "") .. "Nível " .. math.max(1, numero("Nivel"))
 	local criando = playerGui:GetAttribute(CRIACAO) ~= nil
 	for _, b in abas do b.Visible = not criando end
 	nivel.Visible = not criando and livro.Size.X.Offset >= 880
@@ -1213295,10 +1213296,12 @@ for i = 1, 14 do CAMADAS[i] = { 1 - (i - 1) / 14 * 0.92, 0.975 - 0.0032 * i } en
 local CORPO = #CAMADAS
 table.insert(CAMADAS, { 0.13, 0.6 })
 table.insert(CAMADAS, { 0.055, 0.1 })
--- Cor de cada grau de classe, de Veterano em diante.
+-- Cor de cada grau de classe, do segundo em diante: cobre, aço, rubi e ouro.
 Brilhos.graus = {
-	[2] = { claro = Color3.fromRGB(232, 246, 255), cor = Color3.fromRGB(128, 190, 255), fundo = Color3.fromRGB(44, 84, 190) },
-	[3] = { claro = Color3.fromRGB(255, 248, 220), cor = Color3.fromRGB(255, 196, 76), fundo = Color3.fromRGB(206, 104, 20) },
+	[2] = { claro = Color3.fromRGB(255, 232, 210), cor = Color3.fromRGB(232, 146, 84), fundo = Color3.fromRGB(150, 66, 28) },
+	[3] = { claro = Color3.fromRGB(232, 246, 255), cor = Color3.fromRGB(128, 190, 255), fundo = Color3.fromRGB(44, 84, 190) },
+	[4] = { claro = Color3.fromRGB(255, 220, 224), cor = Color3.fromRGB(255, 78, 96), fundo = Color3.fromRGB(160, 16, 52) },
+	[5] = { claro = Color3.fromRGB(255, 248, 220), cor = Color3.fromRGB(255, 196, 76), fundo = Color3.fromRGB(206, 104, 20) },
 } :: { [number]: Tom }
 
 function Brilhos.coluna(posicao: Vector3, tom: Tom, altura: number, largura: number, tempo: number)
@@ -1213676,10 +1213679,11 @@ local RECUSAS: { [string]: (number) -> (string, string) } = {
 	MesmaClasse = function() return "Este já é o seu caminho", "Escolha outro pedestal para mudar de classe." end,
 	FaltaNivel = function(n)
 		local grau = (tonumber(jogador:GetAttribute("Grau")) or 1) + 1
-		return "Ainda não", string.format("A prova de %s abre no nível %d.", Catalogo.graus[grau].nome, n)
+		return "Ainda não", string.format("A prova de %s abre no nível %d.", Catalogo.nomeDoGrau(jogador:GetAttribute("Classe"), grau), n)
 	end,
 	ProvaDescanso = function(s) return "Recupere o fôlego", "A prova abre de novo em " .. quanto(s) .. "." end,
-	GrauMaximo = function() return "Você já é Mestre", "Este caminho não tem mais o que ensinar." end,
+	ArmaDaProva = function() return "Arma errada", "Esta prova pede a arma da sua classe." end,
+	GrauMaximo = function() return "Você chegou ao topo", "Este caminho não tem mais o que ensinar." end,
 	ProvaOcupada = function() return "Prova em andamento", "Outro aventureiro está lutando aqui. Espere a vez." end,
 	SemMoedas = function() return "Faltam moedas", "A troca de classe custa " .. Catalogo.trocaDeClasse .. " moedas." end,
 	Escondido = function(s) return "Mãos cheias", "Você já abriu muitos baús. Espere " .. quanto(s) .. "." end,
@@ -1213774,7 +1213778,7 @@ end
 local placar = escrever(tela, "Placar", "", Enum.Font.GrenzeGotisch, OURO.claro)
 placar.AnchorPoint, placar.Position, placar.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.2), px(320, 34)
 placar.TextXAlignment, placar.TextStrokeTransparency, placar.Visible = Enum.TextXAlignment.Center, 0.2, false
-local provaAte, ondaAtual, ondas = 0, 0, 0
+local provaAte, andamento = 0, ""
 -- No meio da luta os avisos de "Beber" e "Seguir" só atrapalham.
 local function avisosDoSantuario(ligados: boolean)
 	for _, prompt in CollectionService:GetTagged("UsoVigilia") do
@@ -1213783,35 +1213787,66 @@ local function avisosDoSantuario(ligados: boolean)
 end
 local function fecharPlacar()
 	placar.Visible = false
+	placar:SetAttribute("Comecou", nil)
 	avisosDoSantuario(true)
 end
 local function contarProva()
 	placar.Visible = true
 	while placar.Visible do
 		local resta = math.max(0, math.ceil(provaAte - os.clock()))
+		-- Em tela baixa o aviso ocupa o meio, então o placar sobe.
+		placar.Position = if tela.AbsoluteSize.Y < 480 then UDim2.new(0.5, 0, 0, -24) else UDim2.fromScale(0.5, 0.2)
 		placar.TextSize = if tela.AbsoluteSize.X < 620 or tela.AbsoluteSize.Y < 480 then 22 else 30
-		placar.Text = string.format("Onda %d de %d  ·  %d:%02d", ondaAtual, ondas, resta // 60, resta % 60)
+		placar.Text = string.format("%s  ·  %d:%02d", andamento, resta // 60, resta % 60)
 		task.wait(0.2)
 	end
 end
 
-function ACOES.OndaDaProva(ponto, _, dados)
-	local primeira = dados.onda == 1
-	ondaAtual, ondas = dados.onda, dados.ondas
+local ondaDaProva = 0
+local CHAMADAS: { [string]: string } = {
+	Fonte = "Não deixe quebrarem a fonte!", Alvos = "Acerte os alvos antes que sumam.", Tochas = "Acenda todas antes que se apaguem.",
+}
+function ACOES.PassoDaProva(ponto, _, dados)
 	provaAte = os.clock() + dados.resta
 	avisosDoSantuario(false)
-	if not placar.Visible then task.spawn(contarProva) end
 	local onde = meuCorpo() or ponto.Position
-	Efeitos.som("Alerta", onde, if dados.onda == dados.ondas then 0.6 else 0.8)
-	Efeitos.tremer(if dados.onda == dados.ondas then 0.5 else 0.25)
-	if dados.onda == dados.ondas then recado("Última onda!", "O guardião ancião despertou.")
-	elseif primeira then recado("A prova começou!", "As estátuas do santuário acordaram.")
+	if dados.total then
+		andamento = string.format("%s %d de %d", dados.tipo, dados.feito, dados.total)
+	else
+		if dados.onda then ondaDaProva = dados.onda end
+		andamento = string.format("Onda %d de %d", ondaDaProva, dados.ondas)
+		if dados.fonte then andamento = string.format("Fonte %d%%  ·  %s", dados.fonte, andamento) end
+	end
+	if not placar.Visible then task.spawn(contarProva) end
+	-- Cada acerto responde na hora: luz no lugar e um tom mais alto.
+	if typeof(dados.onde) == "Vector3" then
+		local tom = Brilhos.graus[dados.grau]
+		Brilhos.centelhas(dados.onde, tom, 34, 0.9)
+		Brilhos.halo(dados.onde, tom, 5, 0.5)
+		Brilhos.lampada(dados.onde, tom.cor, 16, 1.8, 0.4)
+		Efeitos.som("Tchim", dados.onde, 0.8 + 0.5 * dados.feito / dados.total)
+		return
+	end
+	if dados.pancada then
+		Efeitos.som("Bloqueio", ponto.Position, 0.6)
+		Efeitos.poeira(ponto.Position, 6, 1)
+		Efeitos.tremer(0.12)
+		return
+	end
+	if dados.total and placar:GetAttribute("Comecou") then return end -- uma tocha se apagou
+	placar:SetAttribute("Comecou", true)
+	local ultima = dados.onda ~= nil and dados.ondas > 1 and dados.onda == dados.ondas
+	Efeitos.som("Alerta", onde, if ultima then 0.6 else 0.8)
+	Efeitos.tremer(if ultima then 0.5 else 0.25)
+	if ultima then recado("Última onda!", if dados.fonte then "A fonte ainda precisa de você." elseif dados.grau == 2 then "Falta só mais um guardião." else "O guardião ancião despertou.")
+	elseif (dados.onda or 1) == 1 then recado("A prova começou!", CHAMADAS[dados.tipo or ""] or "As estátuas do santuário acordaram.")
 	else recado("Onda " .. dados.onda, "Mais guardiões se levantam.") end
 end
 
 local DERROTAS: { [string]: string } = {
 	Caiu = "Você caiu. Recupere o fôlego e tente de novo.",
 	Saiu = "Você saiu do santuário. Tente de novo quando quiser.",
+	Fonte = "Os guardiões quebraram a fonte. Atraia todos logo no começo.",
 	Tempo = "O tempo acabou. Tente de novo quando quiser.",
 }
 function ACOES.ProvaPerdida(ponto, _, dados)
@@ -1213823,7 +1213858,7 @@ end
 function ACOES.GrauNovo(ponto, _, dados)
 	caixa.Visible = false -- a faixa do prêmio fica sozinha
 	local onde = meuCorpo() or ponto.Position
-	local pes, tom, mestre = onde - Vector3.new(0, 2.8, 0), Brilhos.graus[dados.grau], dados.grau >= 3
+	local pes, tom, mestre = onde - Vector3.new(0, 2.8, 0), Brilhos.graus[dados.grau], dados.grau >= 4
 	for n = 1, if mestre then 3 else 1 do
 		local volta = n * 2 * math.pi / 3
 		Brilhos.relampago(pes + Vector3.new(math.cos(volta) * 9, 36, math.sin(volta) * 9), pes, tom, 0.18, 3)
@@ -1214043,7 +1214078,7 @@ local function nomearPedestais()
 		local classe = Catalogo.classe(prompt:GetAttribute("Classe"))
 		if classe and prompt:IsA("ProximityPrompt") then
 			local minha = jogador:GetAttribute("Classe") == classe.id
-			prompt.ActionText = if not minha then "Seguir como " .. string.lower(classe.nome) elseif regra then "Prova de " .. regra.nome else "Você já é Mestre"
+			prompt.ActionText = if not minha then "Seguir como " .. string.lower(classe.nome) elseif regra then "Prova: " .. Catalogo.nomeDoGrau(classe.id, grau) else Catalogo.nomeDoGrau(classe.id, grau - 1)
 		end
 	end
 end
@@ -1216234,8 +1216269,20 @@ local function calcular(personagem: Model, raiz: BasePart)
 			end
 		end
 	end
+	-- Alvos e tochas das provas, só os deste jogador.
+	local marcado: Vector3? = nil
+	for _, marco in CollectionService:GetTagged("MarcoDaProva") do
+		local meio = marco:GetAttribute("Meio")
+		if typeof(meio) ~= "Vector3" or not marco:IsA("Model") or not marco.PrimaryPart or marco:GetAttribute("Dono") ~= jogador.UserId then continue end
+		local ate = meio - raio.Origin
+		local avanco = ate:Dot(raio.Direction)
+		local fora = (ate - raio.Direction * avanco).Magnitude
+		if avanco > 0 and avanco < limite + 1 and fora < (if comMouse() then 1.9 else 3.4) and fora < menor then
+			melhor, menor, marcado = marco.PrimaryPart, fora, meio
+		end
+	end
 	alvoAtual = melhor
-	pontoAtual = if melhor then melhor.Position + Vector3.new(0, 0.3, 0)
+	pontoAtual = if marcado then marcado elseif melhor then melhor.Position + Vector3.new(0, 0.3, 0)
 		elseif batida then batida.Position
 		else raio.Origin + raio.Direction * LONGE
 	-- Entre a câmera e o arqueiro não há o que mirar.
@@ -1217771,7 +1217818,7 @@ end
 function Chuva.cair(arqueiro: Model, centro: Vector3, dados: Dados)
 	local grau = dados.grau or 1
 	local tom = Brilhos.graus[grau]
-	local porOnda = POR_ONDA + (grau - 1) * 6
+	local porOnda = POR_ONDA + (grau - 1) * 3
 	local camera = workspace.CurrentCamera
 	if not camera or (camera.CFrame.Position - centro).Magnitude > LONGE then return end
 	Efeitos.marcar(arqueiro, CFrame.new(centro + Vector3.new(0, 2, 0)), workspace:GetServerTimeNow(), dados.demora, {
@@ -1217808,8 +1217855,9 @@ function Chuva.cair(arqueiro: Model, centro: Vector3, dados: Dados)
 				Efeitos.poeira(p + Vector3.new(0, 1.5, 0), 4, 0.9)
 			end
 			if tom then
-				Brilhos.aneis(centro + Vector3.new(0, 0.3, 0), tom, dados.raio * 2, grau - 1)
-				Brilhos.centelhas(centro + Vector3.new(0, 0.5, 0), tom, grau * 14, 0.9)
+				Brilhos.aneis(centro + Vector3.new(0, 0.3, 0), tom, dados.raio * 2, math.ceil((grau - 1) / 2))
+				Brilhos.centelhas(centro + Vector3.new(0, 0.5, 0), tom, 14 + grau * 6, 0.9)
+				if grau >= 4 and onda == 0 then Brilhos.relampago(centro + Vector3.new(0, 34, 0), centro, tom, 0.16, 2) end
 				Brilhos.lampada(centro + Vector3.new(0, 2, 0), tom.cor, 20, 1.6, 0.35)
 			end
 			Efeitos.som("Cravar", centro, 1, 1)
@@ -1217926,10 +1217974,15 @@ function Janela.abrir(id: string, ponto: BasePart, confirmar: (string) -> (), gr
 	linhas[3].Text = "Nível, pontos, habilidades e itens continuam seus."
 	if grau then
 		local regra, antes = Catalogo.graus[grau], Catalogo.graus[grau - 1]
-		titulo.Text = "Prova de " .. regra.nome
-		linhas[1].Text = string.format("Vença %d ondas de guardiões em %d segundos.", #regra.prova.ondas, regra.prova.tempo)
-		linhas[2].Text = string.format("<b>Prêmio:</b> golpe especial %d%% mais forte, %s, armadura de %s e %d moedas.",
-			math.round((regra.golpe / antes.golpe - 1) * 100), Catalogo.vantagem(classe, grau), string.lower(regra.nome), regra.prova.moedas)
+		local prova = Catalogo.provaDoGrau(id, grau)
+		titulo.Text = "Prova: " .. Catalogo.nomeDoGrau(id, grau)
+		linhas[1].Text = if prova.tipo == "Fonte" then string.format("Defenda a fonte e vença %d ondas em %d segundos. Ferido, o guardião larga a fonte e vem atrás de você.", #prova.ondas, prova.tempo)
+			elseif prova.tipo == "Alvos" then string.format("Acerte %d alvos em %d segundos. Cada um some depois de %d segundos.", prova.total, prova.tempo, prova.dura)
+			elseif prova.tipo == "Tochas" then string.format("Acenda %d tochas com magia e mantenha todas acesas ao mesmo tempo. Você tem %d segundos.", prova.total, prova.tempo)
+			elseif grau == 2 then string.format("Vença %d guardiões rachados, um de cada vez, em %d segundos.", #prova.ondas, prova.tempo)
+			else string.format("Vença %d ondas de guardiões em %d segundos.", #prova.ondas, prova.tempo)
+		linhas[2].Text = string.format("<b>Prêmio:</b> golpe especial %d%% mais forte, %s, %s e %d moedas.",
+			math.round((regra.golpe / antes.golpe - 1) * 100), Catalogo.vantagem(classe, grau), regra.visual, regra.moedas)
 		linhas[3].Text = "Cair ou sair do santuário encerra a prova. Tentar de novo é de graça."
 	end
 	local function contar()
@@ -1218167,10 +1218220,12 @@ local CHAMA = "rbxasset://textures/particles/fire_main.dds"
 local FUMACA = "rbxasset://textures/particles/smoke_main.dds"
 local LONGE = 220
 local FOGO: Brilhos.Tom = { claro = Color3.fromRGB(255, 214, 120), cor = Color3.fromRGB(255, 112, 26), fundo = Color3.fromRGB(176, 30, 8) }
--- O fogo muda de cor com o grau: laranja, dourado e azul.
+-- O fogo muda de cor com o grau: laranja, vermelho, dourado, violeta e azul.
 local FOGOS: { Brilhos.Tom } = {
 	FOGO,
+	{ claro = Color3.fromRGB(255, 190, 120), cor = Color3.fromRGB(255, 72, 24), fundo = Color3.fromRGB(190, 16, 10) },
 	{ claro = Color3.fromRGB(255, 246, 190), cor = Color3.fromRGB(255, 176, 40), fundo = Color3.fromRGB(226, 74, 10) },
+	{ claro = Color3.fromRGB(244, 220, 255), cor = Color3.fromRGB(184, 84, 255), fundo = Color3.fromRGB(84, 20, 190) },
 	{ claro = Color3.fromRGB(214, 244, 255), cor = Color3.fromRGB(64, 156, 255), fundo = Color3.fromRGB(52, 40, 214) },
 }
 
@@ -1218403,14 +1218458,15 @@ function Magia.bola(personagem: Model, centro: Vector3, dados: { tempo: number, 
 	saida += Vector3.new(0, 0.6, 0)
 	local grau = dados.grau or 1
 	local fogo = FOGOS[grau] or FOGO
-	local p = criar(fogo, 1.15 + 0.25 * (grau - 1), true)
-	p.Size = Vector3.one * (1.5 + 0.3 * (grau - 1))
+	local p = criar(fogo, 1.15 + 0.125 * (grau - 1), true)
+	p.Size = Vector3.one * (1.5 + 0.15 * (grau - 1))
 	cauda(p, fogo, 1, 0.3)
 	Efeitos.som("Chama", saida, 0.9)
 	Efeitos.tremer(0.16)
 	percorrer(p, saida, centro + Vector3.new(0, 0.6, 0), dados.tempo, math.min(3.5, (centro - saida).Magnitude * 0.09), function()
 		apagar(p)
 		explodir(centro, dados.raio, fogo)
+		if grau >= 4 then Brilhos.relampago(centro + Vector3.new(0, 34, 0), centro, fogo, 0.16, 2) end
 	end)
 end
 
@@ -1219220,9 +1219276,9 @@ function Objetivo.ler(): Ficha
 	end
 	local grau = Objetivo.prova()
 	if grau then
-		f.titulo = "Prova de " .. Catalogo.graus[grau].nome
+		f.titulo = "Prova: " .. Catalogo.nomeDoGrau(jogador:GetAttribute("Classe"), grau)
 		f.texto = "Vá ao santuário e use o pedestal da sua classe."
-		f.depois, f.medida = "Golpe especial mais forte e armadura de " .. string.lower(Catalogo.graus[grau].nome), nil
+		f.depois, f.medida = "Golpe especial mais forte e " .. Catalogo.graus[grau].visual, nil
 	end
 	-- Um baú esperando vem antes de tudo, mas as marcas da missão continuam.
 	if numero("BausDoChefe", 0) > 0 then
@@ -1219557,7 +1219613,7 @@ for _, classe in Catalogo.classes do
 		if agora > antes then
 			local regra = Catalogo.graus[agora]
 			juntar({
-				chamada = "NOVO GRAU", titulo = classe.nome .. " " .. regra.nome, xp = 0, moedas = regra.prova.moedas, grande = true,
+				chamada = "NOVO GRAU", titulo = Catalogo.nomeDoGrau(classe.id, agora), xp = 0, moedas = regra.moedas, grande = true,
 				recado = string.format("%s mais forte. Agora: %s.", classe.golpe.nome, Catalogo.vantagem(classe, agora)),
 			})
 		end
@@ -1220217,6 +1220273,7 @@ local C = {
 		slime = { nome = "Slime", nivel = 1, vida = 22, forca = 1, xp = 6, moedas = { 1, 1 }, retorno = 45, passeio = 4, bicho = { corrida = 10 } },
 		lobo = { nome = "Lobo", nivel = 2, vida = 34, forca = 1, xp = 12, moedas = { 1, 2 }, retorno = 60, passeio = 6, bicho = { corrida = 18 } },
 		-- Só nas provas do santuário. Valem o grau, e não XP nem moedas.
+		guardiao_menor = { nome = "Guardião rachado", nivel = 5, vida = 34, forca = 0.65, xp = 0, retorno = 0, escala = 0.9 },
 		guardiao = { nome = "Guardião de pedra", nivel = 10, vida = 75, forca = 1.4, xp = 0, retorno = 0 },
 		guardiao_forte = { nome = "Guardião de pedra", nivel = 20, vida = 150, forca = 1.7, xp = 0, retorno = 0 },
 		guardiao_anciao = { nome = "Guardião ancião", nivel = 12, vida = 190, forca = 1.6, xp = 0, retorno = 0, escala = 1.3 },
@@ -1220567,21 +1220624,50 @@ function C.classe(id)
 	return if typeof(id) == "string" then classePorId[id] else nil
 end
 -- Graus de cada classe. "golpe" multiplica o dano do golpe especial; "raio", a área dele; "vantagem", o bônus da classe.
--- Para subir é preciso o nível e vencer a prova no pedestal da classe: as ondas vêm uma depois da outra, dentro do "tempo".
+-- Para subir é preciso o nível e vencer a prova no pedestal da classe, dentro do "tempo". "moedas" paga uma vez por classe.
+-- "tipo" muda a prova: nada são ondas de guardiões; Fonte, ondas que atacam a fonte; Alvos e Tochas pedem pontaria.
 C.graus = {
-	{ nome = "Aprendiz", nivel = 1, golpe = 1, raio = 1, vantagem = 1 },
+	{ nivel = 1, golpe = 1, raio = 1, vantagem = 1 },
 	{
-		nome = "Veterano", nivel = 10, golpe = 1.3, raio = 1.15, vantagem = 2,
-		prova = { tempo = 150, moedas = 100, ondas = { { "guardiao" }, { "guardiao", "guardiao" }, { "guardiao_anciao" } } },
+		nivel = 5, golpe = 1.15, raio = 1.07, vantagem = 1.5, visual = "ombreiras de couro", moedas = 50,
+		prova = { tempo = 90, ondas = { { "guardiao_menor" }, { "guardiao_menor" } } },
 	},
 	{
-		nome = "Mestre", nivel = 20, golpe = 1.7, raio = 1.3, vantagem = 3,
-		prova = { tempo = 210, moedas = 300, ondas = { { "guardiao_forte", "guardiao_forte" }, { "guardiao_forte", "guardiao_forte" }, { "guardiao_mestre" } } },
+		nivel = 10, golpe = 1.3, raio = 1.15, vantagem = 2, visual = "ombreiras de aço", moedas = 100,
+		prova = { tempo = 150, ondas = { { "guardiao" }, { "guardiao", "guardiao" }, { "guardiao_anciao" } } },
+	},
+	{
+		nivel = 15, golpe = 1.5, raio = 1.22, vantagem = 2.5, visual = "capa de pele", moedas = 200,
+		porClasse = {
+			-- "fonte" é quanto ela aguenta; "dano", quanto cada guardião tira a cada pancada.
+			guerreiro = { tipo = "Fonte", tempo = 180, fonte = 100, dano = 4, ondas = { { "guardiao", "guardiao" }, { "guardiao", "guardiao" }, { "guardiao", "guardiao", "guardiao" } } },
+			-- "total" a acertar; "juntos", quantos de cada vez; "dura", segundos até sumir.
+			arqueiro = { tipo = "Alvos", tempo = 45, total = 15, juntos = 2, dura = 4 },
+			-- Todas acesas ao mesmo tempo. Cada uma se apaga depois de "dura".
+			mago = { tipo = "Tochas", tempo = 45, total = 6, dura = 14 },
+		},
+	},
+	{
+		nivel = 20, golpe = 1.7, raio = 1.3, vantagem = 3, visual = "armadura dourada", moedas = 300,
+		prova = { tempo = 210, ondas = { { "guardiao_forte", "guardiao_forte" }, { "guardiao_forte", "guardiao_forte" }, { "guardiao_mestre" } } },
 	},
 }
+C.nomesDosGraus = {
+	guerreiro = { "Lâmina Cega", "Lâmina de Ferro", "Quebra-Escudos", "Punho de Aço", "Lobo de Guerra" },
+	arqueiro = { "Mão Trêmula", "Passo Leve", "Flecha Negra", "Sombra da Mata", "Morte Silenciosa" },
+	mago = { "Faísca", "Brasa", "Chama Viva", "Tempestade", "Senhor das Chamas" },
+}
+function C.nomeDoGrau(id, grau)
+	local nomes = C.nomesDosGraus[id or ""]
+	return if nomes then nomes[math.clamp(grau, 1, #nomes)] else ""
+end
+function C.provaDoGrau(id, grau)
+	local regra = C.graus[grau]
+	return if regra then regra.prova or (regra.porClasse and regra.porClasse[id or ""]) else nil
+end
 -- A vantagem da classe como o jogador lê, já no grau pedido.
 function C.vantagem(classe, grau)
-	return (string.gsub(classe.vantagem, "%d+", function(n) return tostring(tonumber(n) * C.graus[grau].vantagem) end))
+	return (string.gsub(classe.vantagem, "%d+", function(n) return C.numero(tonumber(n) * C.graus[grau].vantagem) end))
 end
 -- O guerreiro luta com qualquer arma de perto.
 function C.serveNaClasse(id, tipo)
@@ -1223542,6 +1223628,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Trajes = require(script.Parent.Trajes)
 local Caminho = require(script.Parent.Caminho)
+local Marcos = require(script.Parent.Marcos)
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
 
 local Combate = {}
@@ -1223618,6 +1223705,7 @@ local SEQUENCIAS: { [string]: { Ataque } } = {
 	lobo = { ATAQUES.Mordida, ATAQUES.Mordida, ATAQUES.Bote },
 	slime = { ATAQUES.Pulo, ATAQUES.Pulo, ATAQUES.Esborracho },
 	morador = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
+	guardiao_menor = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 	guardiao = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 	guardiao_forte = { ATAQUES.Rapido, ATAQUES.Rapido, ATAQUES.Forte },
 	guardiao_anciao = { ATAQUES.Rapido, ATAQUES.Forte, ATAQUES.Rapido, ATAQUES.Soco },
@@ -1223639,6 +1223727,7 @@ local PRAZO_DA_BRIGA = 75 -- segundos; depois disso o ladrão perde
 local RAIO_DA_PROVA, FUGA_DA_PROVA = 24, 30
 local RAIO_DA_FONTE = 6 -- a bacia mais o corpo do guardião
 local ALTO_DEMAIS = 6
+local PANCADA_NA_FONTE = 2.2 -- segundos entre as pancadas de cada guardião na fonte
 local DESCANSO_DA_PROVA = 2.2 -- segundos entre uma onda e outra
 local RUGIDO = { contato = 0.55, duracao = 1.7 }
 
@@ -1223696,6 +1223785,7 @@ type Zona = {
 	novoApos: number,
 	briga: Briga?, -- só nas casas: quem o dono flagrou
 	dono: Player?, -- só nas provas: os guardiões existem na luta para um jogador
+	cerco: (() -> ())?, -- na prova da fonte: o que cada pancada nela faz
 	grupo: boolean?, -- divide as vagas de ataque com os vizinhos do mesmo lugar
 }
 
@@ -1223909,6 +1223999,9 @@ function Combate.iniciar(
 		end
 		return zona, alvo
 	end
+
+	-- Alvos e tochas da prova em curso, para quem luta de longe.
+	local marcosDe: { [Player]: Marcos.Marcos } = {}
 
 	-- De onde sai a flecha ou a magia e para onde vai. Consome a mira pedida pelo cliente.
 	local function linhaDeTiro(estado: Lutador, corpo: BasePart): (Vector3, Vector3)
@@ -1224503,6 +1224596,10 @@ function Combate.iniciar(
 					end
 					local chao = workspace:Raycast(centro + Vector3.new(0, 1, 0), Vector3.new(0, -60, 0), filtro)
 					if chao then centro = chao.Position end
+					local function marcar()
+						local marcos = marcosDe[jogador]
+						if marcos and lutando() then marcos:noCirculo(centro, raio) end
+					end
 					-- De fora do território ninguém fere. Avisa e devolve quase toda a espera.
 					local valeu = true
 					for _, outra in zonas do
@@ -1224522,6 +1224619,7 @@ function Combate.iniciar(
 						controle:FireAllClients("BolaDeFogo", estado.personagem, centro, { tempo = tempo, raio = raio, grau = numeroDoGrau })
 						if not valeu then return end
 						task.delay(tempo, function()
+							marcar()
 							local agoraCorpo = lutando()
 							if not agoraCorpo then return end
 							for _, ferido in naArea(jogador, agoraCorpo.Position, centro + Vector3.new(0, 3, 0), raio, 6) do
@@ -1224536,6 +1224634,7 @@ function Combate.iniciar(
 					if not valeu then return end
 					for onda = 0, regra.ondas - 1 do
 						task.delay(regra.demora + onda * regra.intervalo, function()
+							marcar()
 							local agoraCorpo = lutando()
 							if not agoraCorpo then return end
 							for _, ferido in naArea(jogador, agoraCorpo.Position, centro + Vector3.new(0, 3, 0), raio, 6) do
@@ -1224593,7 +1224692,12 @@ function Combate.iniciar(
 					and emCombate(zona, atual.raiz.Position, zona.raio + 1) and emVista(raizContato, atual.raiz)
 				local destino = saida + direcao * (if arco then 90 else alcance + 15)
 				local cravar = false
-				if noAlvo and atual then
+				local marcos = marcosDe[jogador]
+				local marco, aoChegar: (() -> ())? = nil, nil
+				if marcos and not noAlvo and classe and Catalogo.serveNaClasse(classe.id, arma) then marco, aoChegar = marcos:naLinha(saida, direcao, alcance) end
+				if marco then
+					destino = marco
+				elseif noAlvo and atual then
 					destino = atual.raiz.Position + Vector3.new(0, 0.5, 0)
 				else
 					local batida = workspace:Raycast(saida, destino - saida, parametros({ estado.personagem }))
@@ -1224612,6 +1224716,12 @@ function Combate.iniciar(
 					tempo = tempo, cravar = cravar, alvo = if noAlvo and atual then atual.modelo else nil,
 					magia = not arco, forte = golpe == FEITICO_FORTE,
 				})
+				if aoChegar then
+					local chegar = aoChegar
+					task.delay(tempo, function()
+						if lutando() then chegar() end
+					end)
+				end
 				if noAlvo and atual then
 					task.delay(tempo, function()
 						local raizChegada = lutando()
@@ -1224827,6 +1224937,26 @@ function Combate.iniciar(
 			return
 		end
 
+		-- Na prova da fonte, o guardião inteiro só quer a fonte, mesmo com o jogador longe. Ferido, ele se vira para o jogador.
+		local cerco = zona.cerco
+		if cerco and not atual.atacando and atual.humanoide.Health >= atual.humanoide.MaxHealth then
+			local meio = zona.centro.Position
+			local fora = horizontal(atual.raiz.Position - meio)
+			if fora.Magnitude > RAIO_DA_FONTE + 1.6 then
+				atual.humanoide:MoveTo(Vector3.new(meio.X, atual.raiz.Position.Y, meio.Z) + fora.Unit * (RAIO_DA_FONTE + 0.4))
+				return
+			end
+			atual.humanoide:MoveTo(atual.raiz.Position)
+			if fora.Magnitude > 0.1 then atual.raiz.CFrame = atual.raiz.CFrame:Lerp(CFrame.lookAlong(atual.raiz.Position, -fora), 0.5) end
+			if agora >= atual.proximoGolpe then
+				atual.proximoGolpe = agora + PANCADA_NA_FONTE
+				local pancada = ATAQUES.Rapido
+				animar(atual.modelo, pancada.nome, pancada.aviso, pancada.aviso + pancada.recuperacao, function()
+					if zona.inimigo == atual and atual.modelo.Parent and atual.humanoide.Health >= atual.humanoide.MaxHealth then cerco() end
+				end)
+			end
+			return
+		end
 		local alvo: Player? = nil
 		local raizAlvo: BasePart? = nil
 		local maisPerto = math.huge
@@ -1224993,9 +1225123,24 @@ function Combate.iniciar(
 	-- PROVAS
 	type Prova = {
 		jogador: Player, personagem: Model, lugar: Model, centro: Vector3, regra: { [string]: any }, onda: number, proxima: number?,
-		ate: number, zonas: { Zona }, aoOnda: (number, number) -> (), aoFim: (boolean, string?) -> (),
+		ate: number, zonas: { Zona }, fonte: number?, marcos: Marcos.Marcos?,
+		aoPasso: ({ [string]: any }) -> (), aoFim: (boolean, string?) -> (),
 	}
 	local provas: { [Player]: Prova } = {}
+
+	local function contarPasso(prova: Prova, dados: { [string]: any })
+		dados.resta, dados.fonte = prova.ate - os.clock(), prova.fonte
+		prova.aoPasso(dados)
+	end
+
+	-- Alvos do posto e braseiros da arena servem de molde.
+	local function moldeDe(tipo: string): Model?
+		local lugar = ilha and ilha:FindFirstChild(if tipo == "Alvos" then "Posto do leste" else "Arena do chefe")
+		for _, d in if lugar then lugar:GetDescendants() else {} do
+			if d:IsA("Model") and d.Name == (if tipo == "Alvos" then "Alvo" else "Braseiro") then return d end
+		end
+		return nil
+	end
 
 	local function chamarOnda(prova: Prova, agora: number)
 		prova.onda, prova.proxima = prova.onda + 1, nil
@@ -1225007,7 +1225152,7 @@ function Combate.iniciar(
 		local filtro = parametros({ prova.personagem })
 		for n, tipo in quem do
 			-- Surgem dos dois lados do jogador, entre a fonte e os pedestais, sempre sobre o piso.
-			local volta = base + (if n % 2 == 1 then 1.5 else -1.5)
+			local volta = base + (if n == 3 then math.pi elseif n % 2 == 1 then 1.5 else -1.5)
 			local ponto = prova.centro + Vector3.new(math.sin(volta), 0, math.cos(volta)) * 8.5
 			local chao = workspace:Raycast(ponto + Vector3.new(0, 2, 0), Vector3.new(0, -12, 0), filtro)
 			local onde = (if chao then chao.Position else ponto - Vector3.new(0, 2.4, 0)) + Vector3.new(0, 3 * ((Catalogo.inimigos[tipo] :: any).escala or 1), 0)
@@ -1225015,14 +1225160,23 @@ function Combate.iniciar(
 				tipo = tipo, localidade = prova.lugar, centro = CFrame.new(prova.centro), raio = RAIO_DA_PROVA, altura = ALTURA_COMUM,
 				casa = CFrame.lookAt(onde, Vector3.new(prova.centro.X, onde.Y, prova.centro.Z)), novoApos = agora + 0.5 * n, dono = prova.jogador, grupo = true,
 			}
+			if prova.fonte then
+				zona.cerco = function()
+					if provas[prova.jogador] ~= prova or not prova.fonte then return end
+					prova.fonte = math.max(0, prova.fonte - prova.regra.dano)
+					contarPasso(prova, { pancada = true })
+				end
+			end
 			table.insert(prova.zonas, zona)
 			table.insert(zonas, zona)
 		end
-		prova.aoOnda(prova.onda, prova.ate - agora)
+		contarPasso(prova, { onda = prova.onda })
 	end
 
 	local function encerrarProva(prova: Prova, venceu: boolean, motivo: string?)
 		provas[prova.jogador] = nil
+		marcosDe[prova.jogador] = nil
+		if prova.marcos then prova.marcos:fim() end
 		for _, zona in prova.zonas do
 			local n = table.find(zonas, zona)
 			if n then table.remove(zonas, n) end
@@ -1225039,6 +1225193,16 @@ function Combate.iniciar(
 		local _, raiz = vivo(prova.personagem)
 		if not prova.jogador.Parent or not raiz or prova.jogador.Character ~= prova.personagem then return encerrarProva(prova, false, "Caiu") end
 		if horizontal(raiz.Position - prova.centro).Magnitude > FUGA_DA_PROVA then return encerrarProva(prova, false, "Saiu") end
+		local marcos = prova.marcos
+		if marcos then
+			-- Sem inimigo por perto a arma voltaria às costas.
+			local estado = lutadores[prova.jogador]
+			if estado then estado.sacadaAte = agora + SACADA end
+			if marcos:atualizar(agora, raiz.Position) then return encerrarProva(prova, true) end
+			if agora >= prova.ate then encerrarProva(prova, false, "Tempo") end
+			return
+		end
+		if prova.fonte and prova.fonte <= 0 then return encerrarProva(prova, false, "Fonte") end
 		if prova.proxima then
 			if agora >= prova.proxima then chamarOnda(prova, agora) end
 			return
@@ -1225092,13 +1225256,26 @@ function Combate.iniciar(
 	-- Uma briga por dono. O mesmo boneco do mapa vira adversário só de quem ele flagrou.
 	local moradores: { [Model]: Zona } = {}
 	return {
-		provar = function(jogador: Player, lugar: Model, centro: Vector3, regra: { [string]: any }, aoOnda: (number, number) -> (), aoFim: (boolean, string?) -> ()): boolean
+		provar = function(jogador: Player, lugar: Model, centro: Vector3, regra: { [string]: any }, aoPasso: ({ [string]: any }) -> (), aoFim: (boolean, string?) -> ()): boolean
 			local _, raiz = vivo(jogador.Character)
 			if provas[jogador] or not raiz or horizontal(raiz.Position - centro).Magnitude > RAIO_DA_PROVA then return false end
-			provas[jogador] = {
+			local prova: Prova = {
 				jogador = jogador, personagem = jogador.Character :: Model, lugar = lugar, centro = centro, regra = regra, onda = 0,
-				proxima = os.clock() + 1.6, ate = os.clock() + regra.tempo, zonas = {}, aoOnda = aoOnda, aoFim = aoFim,
+				proxima = os.clock() + 1.6, ate = os.clock() + regra.tempo, zonas = {}, aoPasso = aoPasso, aoFim = aoFim,
+				fonte = regra.fonte,
 			}
+			if regra.total then
+				local molde = moldeDe(regra.tipo)
+				local marcos = if molde then Marcos.novo(jogador, lugar, centro, regra :: any, molde, function(feito, onde)
+					contarPasso(prova, { feito = feito, onde = onde })
+				end) else nil
+				if not marcos then
+					warn("Prova sem espaço ou sem molde: " .. regra.tipo)
+					return false
+				end
+				prova.marcos, marcosDe[jogador] = marcos, marcos
+			end
+			provas[jogador] = prova
 			return true
 		end,
 		enfrentar = function(dono: Model, centro: CFrame, jogador: Player, aoFim: ("venceu" | "perdeu") -> ()): boolean
@@ -1226234,7 +1226411,7 @@ export type Dados = {
 	chefe: { baus: number, abertos: number, semEpico: number },
 	semSaque: number, -- vitórias seguidas sem cair arma
 	classe: string?, -- nada até a escolha das cartas
-	graus: { [string]: number }, -- grau em cada classe, de 2 em diante. Quem falta é Aprendiz
+	graus: { [string]: number }, -- grau em cada classe, de 2 em diante. Quem falta está no primeiro
 	raca: string?, -- nada até o primeiro giro
 	giros: number,
 	redefinicoes: number, -- quantas vezes ainda pode refazer a árvore
@@ -1226282,7 +1226459,7 @@ function PerfilPersonagem.guardar(dados: Dados, agora: number, retidas: number?)
 		habilidades = table.clone(dados.habilidades),
 		moedas = math.max(0, dados.saldos.moedas - (retidas or 0)), diamantes = dados.saldos.diamantes,
 		inventario = table.clone(dados.inventario), desconhecidos = table.clone(dados.desconhecidos),
-		armaInicial = dados.armaInicial, classe = dados.classe, raca = dados.raca, graus = table.clone(dados.graus),
+		armaInicial = dados.armaInicial, classe = dados.classe, raca = dados.raca, graus = table.clone(dados.graus), escalaDeGraus = #Catalogo.graus,
 		equipamentos = table.clone(dados.equipamentos),
 		missoes = table.clone(dados.missoes), chefe = table.clone(dados.chefe),
 		semSaque = dados.semSaque, giros = dados.giros, redefinicoes = dados.redefinicoes,
@@ -1226364,8 +1226541,11 @@ function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
 		if Catalogo.deLonge(Catalogo.itens[p.equipamentos.arma].tipo) then p.equipamentos.escudo = nil end
 	end
 
+	-- Antes eram três graus: o segundo era o do nível 10 e o terceiro, o do nível 20.
+	local antigos = g.escalaDeGraus == nil
 	for id, grau in tabela(g.graus) do
 		local valor = inteiro(grau, 1, #Catalogo.graus)
+		if antigos and valor > 1 then valor = if valor == 2 then 3 else 5 end
 		if Catalogo.classe(id) and valor > 1 then p.graus[id] = valor end
 	end
 
@@ -1226435,7 +1226615,7 @@ end
 function PerfilPersonagem.graduar(dados: Dados, classe: string, grau: number): boolean
 	if dados.classe ~= classe or PerfilPersonagem.proximoGrau(dados) ~= grau then return false end
 	dados.graus[classe] = grau
-	dados.saldos.moedas += Catalogo.graus[grau].prova.moedas
+	dados.saldos.moedas += Catalogo.graus[grau].moedas
 	return true
 end
 
@@ -1226612,6 +1226792,7 @@ return E
 -- Oficina da Vigília. Cada detalhe segue um único membro, sem unir articulações.
 local Aparencia = require(game:GetService("ReplicatedStorage"):WaitForChild("Aparencia"))
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
+local Insignias = require(script.Parent.Insignias)
 local Trajes = {}
 type Papel = "Jogador" | "Cavaleiro" | "Comerciante" | "Habitante"
 local v, cf, rgb = Vector3.new, CFrame.new, Color3.fromRGB
@@ -1226776,12 +1226957,7 @@ function Trajes.vestir(modelo: Model, papel: Papel)
 	local anterior = modelo:FindFirstChild(traje.Name)
 	if anterior then anterior:Destroy() end
 	traje.Parent = modelo
-	-- A ombreira de Veterano ou Mestre já cobre a do traje.
-	if modelo:FindFirstChild("Insígnias do grau") then
-		for _, p in traje:GetChildren() do
-			if p:IsA("BasePart") and (p.Name == "Espaldeira" or p.Name == "Debrum") then p.Transparency = 1 end
-		end
-	end
+	Insignias.ajustarTraje(modelo)
 	if papel == "Jogador" then Aparencia.pintarRoupa(modelo) end
 end
 
@@ -1227448,7 +1227624,7 @@ type Uso = (jogador: Player, estado: Estado, personagem: Model, humanoide: Human
 function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, animar: (Model, string, number, number) -> (),
 	cobrar: (Player, number) -> number, lutar: Casas.Luta, trocarClasse: (Player, unknown) -> (boolean, string?),
 	perfilDe: (Player) -> Perfil?, reter: (Player, number) -> (),
-	provar: (Player, Model, Vector3, { [string]: any }, (number, number) -> (), (boolean, string?) -> ()) -> boolean,
+	provar: (Player, Model, Vector3, { [string]: any }, ({ [string]: any }) -> (), (boolean, string?) -> ()) -> boolean,
 	graduar: (Player, string, number) -> boolean)
 	local aviso = Instance.new("RemoteEvent")
 	aviso.Name = "Lugar"
@@ -1227679,17 +1227855,21 @@ function Lugares.iniciar(rede: Instance, premiar: (Player, number) -> boolean, a
 		if not grau or not classe or not centro then recusar(jogador, prompt, motivo or "MesmaClasse", nivel) return end
 		local lugar = centro:FindFirstAncestor("Santuário da Vigília")
 		if not lugar or not lugar:IsA("Model") then return end
-		local regra = Catalogo.graus[grau].prova
+		local regra, moedas = Catalogo.provaDoGrau(classe, grau), Catalogo.graus[grau].moedas
+		if not regra then return end
+		-- Alvo e tocha só contam para quem atira.
+		if regra.total and not Catalogo.serveNaClasse(classe, jogador:GetAttribute("Arma")) then recusar(jogador, prompt, "ArmaDaProva") return end
 		-- O meio do pátio é o da água. O ponto de beber fica na beira.
 		local agua = lugar:FindFirstChild("Água")
 		local meio = if agua and agua:IsA("BasePart") then Vector3.new(agua.Position.X, centro.Position.Y, agua.Position.Z) else centro.Position
 		provando = jogador
-		local comecou = provar(jogador, lugar, meio, regra, function(onda, resta)
-			aviso:FireClient(jogador, "OndaDaProva", prompt, { onda = onda, ondas = #regra.ondas, resta = resta, grau = grau })
+		local comecou = provar(jogador, lugar, meio, regra, function(passo)
+			passo.grau, passo.ondas, passo.total, passo.tipo = grau, if regra.ondas then #regra.ondas else nil, regra.total, regra.tipo
+			aviso:FireClient(jogador, "PassoDaProva", prompt, passo)
 		end, function(venceu, porque)
 			provando = nil
 			if venceu and graduar(jogador, classe, grau) then
-				aviso:FireClient(jogador, "GrauNovo", prompt, { classe = classe, grau = grau, moedas = regra.moedas })
+				aviso:FireClient(jogador, "GrauNovo", prompt, { classe = classe, grau = grau, moedas = moedas })
 			elseif jogador.Parent then
 				perdeuEm[jogador] = os.clock()
 				aviso:FireClient(jogador, "ProvaPerdida", prompt, { motivo = porque })
@@ -1228737,16 +1228917,29 @@ return Salvamento
 				<Properties>
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[--!strict
--- O grau que todos veem no personagem: ombreiras em placas e brilho na cor da classe.
+-- O grau que todos veem no personagem: ombreiras, capa e brilho na cor da classe.
 local Insignias = {}
 local GRUPO = "Insígnias do grau"
 local v, rgb = Vector3.new, Color3.fromRGB
-type Metal = { placa: Color3, friso: Color3 }
+type Metal = { placa: Color3, friso: Color3, couro: boolean? }
 local METAIS: { [number]: Metal } = {
-	[2] = { placa = rgb(104, 114, 126), friso = rgb(176, 186, 196) },
-	[3] = { placa = rgb(190, 128, 40), friso = rgb(250, 208, 112) },
+	[2] = { placa = rgb(92, 58, 36), friso = rgb(156, 104, 58), couro = true },
+	[3] = { placa = rgb(104, 114, 126), friso = rgb(176, 186, 196) },
+	[4] = { placa = rgb(58, 62, 72), friso = rgb(150, 158, 170) },
+	[5] = { placa = rgb(190, 128, 40), friso = rgb(250, 208, 112) },
 }
 local CORES: { [string]: Color3 } = { guerreiro = rgb(255, 120, 60), arqueiro = rgb(112, 226, 110), mago = rgb(110, 160, 255) }
+-- Pano da capa dos dois últimos graus, escuro e na cor da classe.
+local PANOS: { [string]: Color3 } = { guerreiro = rgb(112, 26, 24), arqueiro = rgb(28, 62, 36), mago = rgb(38, 36, 96) }
+
+local FAIXAS = { 2.7, 3.05, 2.85, 3.15, 2.75 }
+local PELES = { rgb(86, 76, 68), rgb(112, 100, 88), rgb(66, 58, 52) }
+
+-- A peça comum é arredondada. Pano e selo são retos.
+local function reta(p: Part)
+	local malha = p:FindFirstChildOfClass("SpecialMesh")
+	if malha then malha:Destroy() end
+end
 
 local function peca(grupo: Model, base: BasePart, nome: string, tamanho: Vector3, pose: CFrame, cor: Color3, material: Enum.Material): Part
 	local p = Instance.new("Part")
@@ -1228761,6 +1228954,16 @@ local function peca(grupo: Model, base: BasePart, nome: string, tamanho: Vector3
 	return p
 end
 
+-- A ombreira nova cobre a do traje. Trajes chama de novo quando troca a roupa.
+function Insignias.ajustarTraje(personagem: Model)
+	local traje = personagem:FindFirstChild("Traje da costa")
+	if not traje then return end
+	local coberta = personagem:FindFirstChild(GRUPO) ~= nil
+	for _, p in traje:GetChildren() do
+		if p:IsA("BasePart") and (p.Name == "Espaldeira" or p.Name == "Debrum") then p.Transparency = if coberta then 1 else 0 end
+	end
+end
+
 -- Pode ser chamada de novo a qualquer momento: tira a anterior antes de vestir a nova.
 function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 	local anterior = personagem:FindFirstChild(GRUPO)
@@ -1228768,15 +1228971,9 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 	personagem:SetAttribute("Grau", grau)
 	local metal, cor = METAIS[grau], CORES[classe or ""]
 	local tronco = personagem:FindFirstChild("UpperTorso") or personagem:FindFirstChild("Torso")
-	-- A ombreira simples do traje sai de baixo da nova e volta sem ela.
-	local traje = personagem:FindFirstChild("Traje da costa")
-	if traje then
-		for _, p in traje:GetChildren() do
-			if p:IsA("BasePart") and (p.Name == "Espaldeira" or p.Name == "Debrum") then p.Transparency = if metal and cor then 1 else 0 end
-		end
-	end
-	if not metal or not cor or not tronco or not tronco:IsA("BasePart") then return end
-	local mestre = grau >= 3
+	if not metal or not cor or not tronco or not tronco:IsA("BasePart") then Insignias.ajustarTraje(personagem) return end
+	local mestre = grau >= 5
+	local material = if metal.couro then Enum.Material.Leather else Enum.Material.Metal
 	local grupo = Instance.new("Model")
 	grupo.Name = GRUPO
 	for lado, nome in { [-1] = "Left", [1] = "Right" } :: { [number]: string } do
@@ -1228785,11 +1228982,11 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 		local a = braco.Size
 		local topo = a.Y / 2
 		-- Duas placas que descem pelo braço, cada uma com a borda clara por baixo.
-		for n = 0, 1 do
+		for n = 0, if metal.couro then 0 else 1 do
 			local larga, alta = 1 - n * 0.09, 0.92 - n * 0.16
 			local pose = CFrame.new(lado * (0.06 + n * 0.05), topo - 0.06 - n * 0.3, 0) * CFrame.Angles(0, 0, math.rad(lado * -(10 + n * 5)))
-			peca(grupo, braco, "Friso", v((a.X + 0.44) * larga, alta * 0.8, (a.Z + 0.48) * larga), pose * CFrame.new(0, -0.14, 0), metal.friso, Enum.Material.Metal)
-			peca(grupo, braco, "Placa", v((a.X + 0.46) * larga, alta, (a.Z + 0.5) * larga), pose, metal.placa, Enum.Material.Metal)
+			peca(grupo, braco, "Friso", v((a.X + 0.44) * larga, alta * 0.8, (a.Z + 0.48) * larga), pose * CFrame.new(0, -0.14, 0), metal.friso, material)
+			peca(grupo, braco, "Placa", v((a.X + 0.46) * larga, alta, (a.Z + 0.5) * larga), pose, metal.placa, material)
 		end
 		if mestre then
 			-- Aba erguida ao lado do pescoço e uma pedra acesa em cada ombro.
@@ -1228797,9 +1228994,42 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 			peca(grupo, braco, "Pedra", v(0.26, 0.3, 0.26), CFrame.new(lado * (a.X / 2 + 0.2), topo - 0.02, 0), cor, Enum.Material.Neon)
 		end
 	end
+	local pano = PANOS[classe or ""]
+	if grau >= 4 and pano then
+		-- Capa por cima da do traje, que guarda a cor escolhida pelo jogador. Faixas de alturas diferentes dão as dobras.
+		local t = tronco.Size
+		local costas = CFrame.new(0, t.Y / 2, t.Z / 2 + 0.38) * CFrame.Angles(math.rad(-11), 0, 0)
+		local largura = t.X * 1.16 / #FAIXAS
+		for n, altura in FAIXAS do
+			local lado = n - (#FAIXAS + 1) / 2
+			local pose = costas * CFrame.new(lado * largura, 0, 0) * CFrame.Angles(0, math.rad(-lado * 5), math.rad(lado * 1.6))
+			local cor = if n % 2 == 0 then pano:Lerp(Color3.new(), 0.28) else pano
+			reta(peca(grupo, tronco, "Capa", v(largura + 0.05, altura, 0.1), pose * CFrame.new(0, -altura / 2, n % 2 * 0.05), cor, Enum.Material.Fabric))
+			reta(peca(grupo, tronco, "Barra", v(largura + 0.07, 0.12, 0.13), pose * CFrame.new(0, -altura + 0.12, n % 2 * 0.05), metal.friso, Enum.Material.Metal))
+		end
+		local selo = costas * CFrame.new(0, -1.15, 0.13) * CFrame.Angles(0, 0, math.rad(45))
+		reta(peca(grupo, tronco, "Selo", v(0.66, 0.66, 0.06), selo, metal.friso, Enum.Material.Metal))
+		reta(peca(grupo, tronco, "Luz do selo", v(0.4, 0.4, 0.1), selo, cor, Enum.Material.Neon))
+		if not mestre then
+			-- Gola de pele: tufos compridos, um por cima do outro, dos ombros às costas.
+			for fileira = 0, 1 do
+				for n = -6, 6 do
+					local volta = math.rad(n * 19 + fileira * 9)
+					local alto = 0.8 + (n * n % 3) * 0.09 - fileira * 0.1
+					local tom = PELES[(n + fileira + 12) % #PELES + 1]
+					peca(grupo, tronco, "Pele", v(0.42, alto, 0.34),
+						CFrame.new(math.sin(volta) * t.X * 0.56, t.Y / 2 + 0.12 - fileira * 0.2, math.cos(volta) * (t.Z / 2 + 0.3) - 0.05)
+						* CFrame.Angles(0, volta, 0) * CFrame.Angles(math.rad(-38 + fileira * 12), 0, math.rad(n % 3 * 7 - 7)), tom, Enum.Material.Fabric)
+				end
+			end
+		end
+	end
+	grupo.Parent = personagem
+	Insignias.ajustarTraje(personagem)
+	if metal.couro then return end
 	local faiscas = Instance.new("ParticleEmitter")
 	faiscas.Texture, faiscas.Color = "rbxasset://textures/particles/sparkles_main.dds", ColorSequence.new(metal.friso, cor)
-	faiscas.LightEmission, faiscas.LightInfluence, faiscas.Rate = 1, 0, if mestre then 12 else 5
+	faiscas.LightEmission, faiscas.LightInfluence, faiscas.Rate = 1, 0, if mestre then 12 elseif grau == 4 then 8 else 5
 	faiscas.Lifetime, faiscas.Speed, faiscas.SpreadAngle = NumberRange.new(0.9, 1.6), NumberRange.new(0.8, 1.8), Vector2.new(40, 40)
 	faiscas.Acceleration, faiscas.Size = v(0, 1.4, 0), NumberSequence.new(if mestre then 0.26 else 0.18, 0)
 	faiscas.Transparency = NumberSequence.new(0.25, 1)
@@ -1228808,7 +1229038,6 @@ function Insignias.vestir(personagem: Model, classe: string?, grau: number)
 	faiscas.Parent = base
 	local luz = Instance.new("PointLight")
 	luz.Color, luz.Range, luz.Brightness, luz.Parent = cor, if mestre then 10 else 7, if mestre then 0.9 else 0.5, base
-	grupo.Parent = personagem
 end
 
 return Insignias
@@ -1228823,6 +1229052,203 @@ return Insignias
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">19a890e43cc05c470b49a14f0001cb49</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX33B96FB4D8454AB2A77AF825BB634393">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- Provas de pontaria no santuário: alvos que aparecem por pouco tempo e tochas que se apagam.
+-- Combate informa cada tiro; aqui se decide o que foi acertado e quando a prova está vencida.
+local Marcos = {}
+Marcos.__index = Marcos
+
+type Marco = { modelo: Model, meio: Vector3, ate: number, vale: boolean }
+type Regra = { tipo: string, total: number, dura: number, juntos: number? }
+export type Marcos = typeof(setmetatable({} :: {
+	jogador: Player, lugar: Model, centro: Vector3, regra: Regra, molde: Model,
+	marcos: { Marco }, feito: number, aoPasso: (number, Vector3?) -> (), sorte: Random,
+}, Marcos))
+
+local LONGE_DA_FONTE, FOLGA = 11.5, 1.9
+local ESCALA = { Alvos = 0.55, Tochas = 0.6 }
+
+local function plano(v: Vector3): Vector3
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+-- Lugar livre no pátio, com chão. Devolve nada quando há pedra, pedestal ou gente ali.
+local function livre(centro: Vector3, volta: number): Vector3?
+	local ponto = centro + Vector3.new(math.sin(volta), 0, math.cos(volta)) * LONGE_DA_FONTE
+	local filtro = RaycastParams.new()
+	filtro.RespectCanCollide = true
+	local chao = workspace:Raycast(ponto + Vector3.new(0, 2, 0), Vector3.new(0, -9, 0), filtro)
+	-- Em cima de pedestal ou banco não vale: só o piso.
+	if not chao or chao.Position.Y > centro.Y - 1.2 then return nil end
+	for _, p in workspace:GetPartBoundsInBox(CFrame.new(chao.Position + Vector3.new(0, 2.2, 0)), Vector3.new(3, 3.4, 3)) do
+		if p.CanCollide then return nil end
+	end
+	return chao.Position
+end
+
+local function acender(modelo: Model, acesa: boolean)
+	modelo:SetAttribute("Aceso", acesa)
+	for _, d in modelo:GetDescendants() do
+		if d:IsA("Fire") or d:IsA("ParticleEmitter") or d:IsA("Light") then
+			d.Enabled = acesa
+			if d:IsA("Fire") then
+				d.Size, d.Heat, d.Color, d.SecondaryColor = 5, 9, Color3.fromRGB(40, 92, 255), Color3.fromRGB(84, 20, 210)
+			elseif d:IsA("PointLight") then
+				d.Color, d.Range, d.Brightness = Color3.fromRGB(130, 170, 255), 12, 1.4
+			end
+		elseif d:IsA("SurfaceAppearance") then
+			-- Sem fogo, a brasa pintada na malha também escurece.
+			d.Color = if acesa then Color3.new(1, 1, 1) else Color3.fromRGB(120, 122, 128)
+		elseif d:IsA("BasePart") and d.Name == "Brasa" then
+			d.Material = Enum.Material.Neon
+			d.Color, d.Transparency = Color3.fromRGB(120, 180, 255), if acesa then 0.2 else 1
+		end
+	end
+end
+
+function Marcos._por(self: Marcos, chao: Vector3, agora: number)
+	local modelo = self.molde:Clone()
+	modelo.Name = if self.regra.tipo == "Alvos" then "Alvo da prova" else "Tocha da prova"
+	modelo:ScaleTo(modelo:GetScale() * (ESCALA :: any)[self.regra.tipo])
+	for _, d in modelo:GetDescendants() do
+		if d:IsA("BasePart") then d.Anchored, d.Locked = true, true end
+	end
+	local para = plano(self.centro - chao)
+	-- A face do alvo olha para -X. Ele fica virado para a fonte.
+	local pose = CFrame.lookAlong(chao, para) * CFrame.Angles(0, math.rad(-90), 0)
+	local eixo = modelo:FindFirstChild("Palha") or modelo:FindFirstChild("Braseiro")
+	modelo.PrimaryPart = if eixo and eixo:IsA("BasePart") then eixo else modelo:FindFirstChildWhichIsA("BasePart", true)
+	modelo:PivotTo(pose)
+	local caixa, tamanho = modelo:GetBoundingBox()
+	modelo:PivotTo(modelo:GetPivot() + Vector3.new(0, chao.Y - (caixa.Position.Y - tamanho.Y / 2), 0))
+	local peca = modelo.PrimaryPart
+	local meio = if peca then peca.Position else chao + Vector3.new(0, 2, 0)
+	modelo:SetAttribute("Dono", self.jogador.UserId)
+	modelo:AddTag("MarcoDaProva")
+	if self.regra.tipo == "Tochas" then
+		meio += Vector3.new(0, tamanho.Y * 0.3, 0)
+		acender(modelo, false)
+	end
+	modelo:SetAttribute("Meio", meio)
+	modelo.Parent = self.lugar
+	table.insert(self.marcos, { modelo = modelo, meio = meio, ate = agora + self.regra.dura, vale = true })
+end
+
+-- Falso quando o pátio não tem espaço para montar a prova.
+function Marcos.novo(jogador: Player, lugar: Model, centro: Vector3, regra: Regra, molde: Model, aoPasso: (number, Vector3?) -> ()): Marcos?
+	local self = setmetatable({
+		jogador = jogador, lugar = lugar, centro = centro, regra = regra, molde = molde,
+		marcos = {}, feito = 0, aoPasso = aoPasso, sorte = Random.new(),
+	}, Marcos)
+	if regra.tipo == "Tochas" then
+		local livres: { Vector3 } = {}
+		for n = 0, 23 do
+			local chao = livre(centro, n * math.pi / 12)
+			if chao then table.insert(livres, chao) end
+		end
+		if #livres < regra.total then return nil end
+		for n = 1, regra.total do
+			self:_por(livres[1 + math.floor((n - 1) * (#livres - 1) / math.max(1, regra.total - 1))], os.clock())
+		end
+	end
+	aoPasso(0)
+	return self
+end
+
+-- Troca os alvos vencidos e apaga as tochas antigas. Verdadeiro quando a prova foi vencida.
+function Marcos.atualizar(self: Marcos, agora: number, corpo: Vector3): boolean
+	if self.feito >= self.regra.total then return true end
+	if self.regra.tipo == "Tochas" then
+		for _, m in self.marcos do
+			if m.modelo:GetAttribute("Aceso") and agora >= m.ate then
+				acender(m.modelo, false)
+				self.feito -= 1
+				self.aoPasso(self.feito)
+			end
+		end
+		return false
+	end
+	for n = #self.marcos, 1, -1 do
+		local m = self.marcos[n]
+		if agora >= m.ate or not m.vale then
+			m.modelo:Destroy()
+			table.remove(self.marcos, n)
+		end
+	end
+	for _ = 1, 10 do
+		if #self.marcos >= (self.regra.juntos or 1) then break end
+		local chao = livre(self.centro, self.sorte:NextNumber(0, 2 * math.pi))
+		-- Nem em cima do jogador, nem escondido atrás da fonte.
+		if not chao or plano(chao - corpo).Magnitude < 6 then continue end
+		local filtro = RaycastParams.new()
+		filtro.RespectCanCollide = true
+		filtro.FilterDescendantsInstances = { self.jogador.Character :: Instance }
+		local alto = chao + Vector3.new(0, 2, 0)
+		if workspace:Raycast(corpo, alto - corpo, filtro) then continue end
+		self:_por(chao, agora)
+	end
+	return false
+end
+
+function Marcos._acertar(self: Marcos, m: Marco, agora: number)
+	if not m.vale or not m.modelo.Parent or self.feito >= self.regra.total then return end
+	if self.regra.tipo == "Tochas" then
+		m.ate = agora + self.regra.dura
+		if m.modelo:GetAttribute("Aceso") then return end
+		acender(m.modelo, true)
+	else
+		m.vale = false
+	end
+	self.feito += 1
+	self.aoPasso(self.feito, m.meio)
+end
+
+-- O primeiro na linha do tiro, sem parede antes. Devolve onde bate e o que fazer na chegada.
+function Marcos.naLinha(self: Marcos, saida: Vector3, direcao: Vector3, alcance: number): (Vector3?, (() -> ())?)
+	local melhor: Marco?, perto = nil, alcance
+	for _, m in self.marcos do
+		local ate = m.meio - saida
+		local avanco = ate:Dot(direcao)
+		if m.vale and avanco > 0 and avanco < perto and (ate - direcao * avanco).Magnitude <= FOLGA then melhor, perto = m, avanco end
+	end
+	if not melhor then return nil, nil end
+	local m = melhor :: Marco
+	local filtro = RaycastParams.new()
+	filtro.RespectCanCollide = true
+	filtro.FilterDescendantsInstances = { self.jogador.Character :: Instance, m.modelo }
+	if workspace:Raycast(saida, m.meio - saida, filtro) then return nil, nil end
+	return m.meio, function() self:_acertar(m, os.clock()) end
+end
+
+-- Golpe de área: vale para tudo o que estiver no círculo.
+function Marcos.noCirculo(self: Marcos, centro: Vector3, raio: number)
+	for _, m in table.clone(self.marcos) do
+		if plano(m.meio - centro).Magnitude <= raio and math.abs(m.meio.Y - centro.Y) < 7 then self:_acertar(m, os.clock()) end
+	end
+end
+
+function Marcos.fim(self: Marcos)
+	for _, m in self.marcos do m.modelo:Destroy() end
+	table.clear(self.marcos)
+end
+
+return Marcos
+]]></ProtectedString>
+					<string name="ScriptGuid">{ECF403AF-8296-463C-94AA-7B0D3A014B11}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Marcos</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">19a890e43cc05c470b49a14f0002b3aa</UniqueId>
 				</Properties>
 			</Item>
 		</Item>

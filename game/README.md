@@ -46,7 +46,7 @@ O [registro da etapa 02](../docs/historico.md) registra o teste dos três víncu
 | Serviço ou pasta do Studio | Diretório criado pelo Studio | Instâncias em 01/01/2027 |
 | --- | --- | --- |
 | `ReplicatedStorage` | `src/shared/ReplicatedStorage` | 3 módulos |
-| `ServerScriptService.RPG` | `src/server/RPG` | 19 fontes; a que inicia tudo é `Vigilia.legacy.luau` |
+| `ServerScriptService.RPG` | `src/server/RPG` | 20 fontes; a que inicia tudo é `Vigilia.legacy.luau` |
 | `StarterPlayer.StarterPlayerScripts` | `src/client/StarterPlayerScripts` | 41 fontes |
 
 Preservar os `require` e os remotes em seus caminhos atuais. Os LocalScripts requerem extensão `.local.luau` no Script Sync. Vigilia é um Script com RunContext Legacy e requer `Vigilia.legacy.luau`. Módulos usam `.luau`, como `Aparencia`, `Boneco`, `EfeitosCombate`, `PecasDaVigilia`, `PosturaCombate` e `SalaDaVigilia`. `Tecnicas.luau` não está no mapa e deve ficar fora dos diretórios sincronizados, junto da cobertura de testes existente.
