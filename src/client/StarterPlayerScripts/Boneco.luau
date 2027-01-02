@@ -26,4 +26,50 @@ function Boneco.copiar(mundo)
 	return copia
 end
 
+-- Cópia sem juntas de um personagem e a ligação de cada peça com a original.
+function Boneco.espelhar(personagem)
+	local originais = {}
+	for _, d in personagem:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(originais, d)
+			d:SetAttribute("Par", #originais)
+		end
+	end
+	local podia = personagem.Archivable
+	personagem.Archivable = true
+	local novo = personagem:Clone()
+	personagem.Archivable = podia
+	for _, d in originais do d:SetAttribute("Par", nil) end
+	local pares = {}
+	for _, d in novo:GetDescendants() do
+		if d:IsA("BasePart") then
+			local original = originais[d:GetAttribute("Par") or 0]
+			d:SetAttribute("Par", nil)
+			d.Anchored, d.CanCollide, d.CanTouch, d.CanQuery = true, false, false, false
+			d.LocalTransparencyModifier = 0
+			if original then table.insert(pares, { de = original, para = d }) end
+		elseif d:IsA("LuaSourceContainer") or d:IsA("JointInstance") or d:IsA("Constraint") or d:IsA("WeldConstraint")
+			or d:IsA("BillboardGui") or d:IsA("Sound") or d:IsA("ForceField") then
+			d:Destroy()
+		end
+	end
+	local humanoide = novo:FindFirstChildOfClass("Humanoid")
+	if humanoide then
+		humanoide.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		humanoide.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+		humanoide.EvaluateStateMachine = false
+	end
+	return novo, pares
+end
+
+-- Põe a cópia na pose de agora do original. "base" leva do lugar dele ao lugar dela.
+function Boneco.repetir(pares, base)
+	local partes, poses = table.create(#pares), table.create(#pares)
+	for _, par in pares do
+		table.insert(partes, par.para)
+		table.insert(poses, base * par.de.CFrame)
+	end
+	workspace:BulkMoveTo(partes, poses, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
 return Boneco

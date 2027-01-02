@@ -6,7 +6,9 @@ local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local Ajustes = require(script.Parent:WaitForChild("Ajustes"))
 local jogador = Players.LocalPlayer
+local playerGui = jogador:WaitForChild("PlayerGui")
 
 type Tempo = { vento: number, chuva: number, folhas: number, cobre: number, densa: number, nevoa: number, escuro: number, apaga: number }
 local TEMPOS: { [string]: Tempo } = {
@@ -112,7 +114,7 @@ local function relampago()
 	local claro = Instance.new("ColorCorrectionEffect")
 	claro.Brightness, claro.TintColor = 0, Color3.fromRGB(214, 226, 255)
 	claro.Parent = Lighting
-	local sobe = TweenService:Create(claro, TweenInfo.new(0.12), { Brightness = 0.12 })
+	local sobe = TweenService:Create(claro, TweenInfo.new(0.12), { Brightness = 0.12 * Ajustes.clarao() })
 	sobe:Play()
 	sobe.Completed:Once(function() TweenService:Create(claro, TweenInfo.new(0.7), { Brightness = 0 }):Play() end)
 	Debris:AddItem(claro, 1.2)
@@ -146,13 +148,16 @@ RunService.PreRender:Connect(function(dt: number)
 	local emCena = camera.CameraType ~= Enum.CameraType.Scriptable
 	tom.Enabled = emCena
 	tom.Brightness, tom.Saturation = atual.escuro, atual.apaga
-	if ceu then ceu.Haze = nevoaBase + atual.nevoa end
-	if nuvens then nuvens.Cover, nuvens.Density = math.min(1, cobreBase + atual.cobre), math.min(1, densaBase + atual.densa) end
+	-- O menu inicial tem o céu dele.
+	local noMenu = playerGui:GetAttribute("MenuAberto") == true
+	if ceu and not noMenu then ceu.Haze = nevoaBase + atual.nevoa end
+	if nuvens and not noMenu then nuvens.Cover, nuvens.Density = math.min(1, cobreBase + atual.cobre), math.min(1, densaBase + atual.densa) end
 
 	local chove = atual.chuva > 0.02 and emCena
+	local leve = Ajustes.ler("graficos") == "leve"
 	for _, g in gotas do
 		g.Enabled = chove and not coberto
-		g.Rate = 420 * atual.chuva
+		g.Rate = (if leve then 150 else 420) * atual.chuva
 	end
 	if chove then
 		local frente = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
@@ -181,7 +186,7 @@ RunService.PreRender:Connect(function(dt: number)
 
 	-- Folhas.
 	local partes, lugares = {}, {}
-	local quantas = if emCena then math.floor(#folhas * atual.folhas + 0.5) else 0
+	local quantas = if emCena and not leve then math.floor(#folhas * atual.folhas + 0.5) else 0
 	for i, folha in folhas do
 		if i > quantas then
 			folha.parte.Transparency = 1
@@ -204,7 +209,7 @@ RunService.PreRender:Connect(function(dt: number)
 	if #partes > 0 then workspace:BulkMoveTo(partes, lugares, Enum.BulkMoveMode.FireCFrameChanged) end
 
 	-- Sons, mais baixos debaixo de um teto.
-	local abafa = 1 - 0.55 * abrigo
+	local abafa = (1 - 0.55 * abrigo) * Ajustes.som("ambiente")
 	chuvaSom.Volume = 0.75 * math.clamp(atual.chuva, 0, 1) * abafa
 	ventoSom.Volume = 0.6 * math.max(0, atual.vento - 0.15) * abafa
 	for _, t in { chuvaSom, ventoSom } do

@@ -629,7 +629,7 @@ saida.Name, saida.Enabled = "FecharEvolucao", false
 
 local function mostrar(destino)
 	local corpo = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
-	if destino and (playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AparenciaAberta")
+	if destino and (playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AparenciaAberta") or playerGui:GetAttribute("AjustesAbertos")
 		or not (playerGui:GetAttribute("EscolhaConcluida") or playerGui:GetAttribute(CRIACAO) == "Raca") or not corpo or corpo.Health <= 0) then
 		playerGui:SetAttribute(ABERTA, sombra.Visible)
 		return

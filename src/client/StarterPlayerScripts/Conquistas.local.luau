@@ -11,6 +11,7 @@ local Retratos = require(script.Parent:WaitForChild("Retratos"))
 local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 local Objetivo = require(script.Parent:WaitForChild("Objetivo"))
+local Ajustes = require(script.Parent:WaitForChild("Ajustes"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
@@ -123,6 +124,7 @@ UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rotular)
 local DOURADO: Brilhos.Tom = { claro = rgb(255, 250, 226), cor = rgb(255, 190, 70), fundo = rgb(214, 96, 16) }
 local RUBRO: Brilhos.Tom = { claro = rgb(255, 236, 210), cor = rgb(255, 104, 50), fundo = rgb(176, 20, 16) }
 local function iluminar(tom: Brilhos.Tom, grande: boolean)
+	if Ajustes.ler("festa") == "pequena" then grande = false end
 	local personagem = jogador.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	local corpo = personagem and personagem:FindFirstChildOfClass("Humanoid")
@@ -242,7 +244,7 @@ local function festejar(f: Festa)
 end
 
 -- FILA
-local TELAS = { "ConversaAberta", "MochilaVigiliaAberta", "EvolucaoAberta", "AparenciaAberta" }
+local TELAS = { "ConversaAberta", "MochilaVigiliaAberta", "EvolucaoAberta", "AparenciaAberta", "AjustesAbertos" }
 local function ocupada(): boolean
 	for _, nome in TELAS do
 		if playerGui:GetAttribute(nome) == true then return true end

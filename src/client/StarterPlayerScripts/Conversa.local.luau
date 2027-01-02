@@ -456,7 +456,7 @@ local function abrir(prompt: ProximityPrompt)
 	local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	if restaurar or not vigia or not raizVigia or not raizVigia:IsA("BasePart") or not raiz or not raiz:IsA("BasePart")
 		or not humanoide or humanoide.Health <= 0 or playerGui:GetAttribute("MochilaVigiliaAberta")
-		or playerGui:GetAttribute("EvolucaoAberta") or playerGui:GetAttribute("AparenciaAberta") or not playerGui:GetAttribute("EscolhaConcluida") then return end
+		or playerGui:GetAttribute("EvolucaoAberta") or playerGui:GetAttribute("AparenciaAberta") or playerGui:GetAttribute("AjustesAbertos") or not playerGui:GetAttribute("EscolhaConcluida") then return end
 	som = som or Sala.sonoplastia(tela)
 	local nome = prompt:GetAttribute("Quem")
 	quem = if typeof(nome) == "string" then nome else nil

@@ -22,6 +22,7 @@ local Segundo = require(script.Parent:WaitForChild("SegundoGolpe"))
 local Toque = require(script.Parent:WaitForChild("BotoesDeToque"))
 local Hud = require(script.Parent:WaitForChild("PecasDoHud"))
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
+local Ajustes = require(script.Parent:WaitForChild("Ajustes"))
 local moldeFlecha = ReplicatedStorage:WaitForChild("Flecha da Vigília") :: Model
 
 local gui = Instance.new("ScreenGui")
@@ -303,6 +304,12 @@ for indice, acao in {
 	entrada.Parent = contexto
 end
 contexto.Parent = script
+-- Quem pedir nas configurações fica com os nomes sempre à vista.
+local aprendeu = false
+local function ensinar()
+	local sim = not aprendeu or Ajustes.ler("nomes") == "sempre"
+	for _, botao in botoes do botao:SetAttribute("Ensinar", if sim then true else nil) end
+end
 task.spawn(function()
 	-- Conta só o tempo com os botões na tela. As cartas, a aparência e a raça não gastam a dica.
 	local visto = 0
@@ -310,7 +317,8 @@ task.spawn(function()
 		local passou = task.wait(0.5)
 		if acoes.Visible and gui.Enabled and playerGui:GetAttribute("EscolhaConcluida") == true and playerGui:GetAttribute("AparenciaAberta") ~= true then visto += passou end
 	end
-	for _, botao in botoes do botao:SetAttribute("Ensinar", nil) end
+	aprendeu = true
+	ensinar()
 end)
 
 local function posicionar()
@@ -322,11 +330,14 @@ end
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(posicionar)
 Toque.acompanhar(posicionar)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(posicionar)
+Ajustes.aoMudar(function(id)
+	if id == "botoes" then posicionar() elseif id == "nomes" then ensinar() end
+end)
 posicionar()
 
 local function atualizarControles()
 	local emJogo = playerGui:GetAttribute("MochilaVigiliaAberta") ~= true and playerGui:GetAttribute("EvolucaoAberta") ~= true
-	emJogo = emJogo and playerGui:GetAttribute("ConversaAberta") ~= true and playerGui:GetAttribute("AparenciaAberta") ~= true and playerGui:GetAttribute("EscolhaConcluida") == true
+	emJogo = emJogo and playerGui:GetAttribute("ConversaAberta") ~= true and playerGui:GetAttribute("AparenciaAberta") ~= true and playerGui:GetAttribute("AjustesAbertos") ~= true and playerGui:GetAttribute("EscolhaConcluida") == true
 	gui.Enabled = playerGui:GetAttribute("EscolhaConcluida") == true and playerGui:GetAttribute("MochilaVigiliaAberta") ~= true
 	contexto.Enabled = emJogo
 	MiraDoArco.permitir(emJogo)
@@ -335,6 +346,7 @@ end
 playerGui:GetAttributeChangedSignal("EvolucaoAberta"):Connect(atualizarControles)
 playerGui:GetAttributeChangedSignal("ConversaAberta"):Connect(atualizarControles)
 playerGui:GetAttributeChangedSignal("AparenciaAberta"):Connect(atualizarControles)
+playerGui:GetAttributeChangedSignal("AjustesAbertos"):Connect(atualizarControles)
 playerGui:GetAttributeChangedSignal("EscolhaConcluida"):Connect(atualizarControles)
 playerGui:GetAttributeChangedSignal("MochilaVigiliaAberta"):Connect(atualizarControles)
 atualizarControles()

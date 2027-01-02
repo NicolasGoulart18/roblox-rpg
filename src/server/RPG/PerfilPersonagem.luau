@@ -1,6 +1,7 @@
 --!strict
 local Travessias = require(script.Parent.Travessias)
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
+local Ajustes = require(game:GetService("ReplicatedStorage"):WaitForChild("AjustesDoJogo"))
 
 local PerfilPersonagem = {}
 PerfilPersonagem.VERSAO = 2
@@ -32,6 +33,7 @@ export type Dados = {
 	premiado: number, -- último nível com o prêmio extra já entregue
 	-- Pedido em curso, quanto já foi feito, qual foi o anterior e quantos já foram cumpridos.
 	pedido: { id: string?, feitos: number, anterior: string?, cumpridos: number },
+	ajustes: { [string]: Ajustes.Valor }, -- configurações que o jogador tirou do padrão
 	desconhecidos: { [string]: number }, -- itens que esta versão do catálogo não tem. Voltam quando ele os tiver.
 }
 
@@ -56,6 +58,7 @@ function PerfilPersonagem.novo(): Dados
 		cardume = 0,
 		premiado = 1,
 		pedido = { feitos = 0, cumpridos = 0 },
+		ajustes = {},
 		desconhecidos = {},
 	}
 end
@@ -82,6 +85,7 @@ function PerfilPersonagem.guardar(dados: Dados, agora: number, retidas: number?)
 		missoes = table.clone(dados.missoes), chefe = table.clone(dados.chefe),
 		semSaque = dados.semSaque, giros = dados.giros, redefinicoes = dados.redefinicoes,
 		aparencia = table.clone(dados.aparencia), esperas = esperas, cardume = dados.cardume,
+		ajustes = table.clone(dados.ajustes),
 	}
 end
 
@@ -206,6 +210,7 @@ function PerfilPersonagem.restaurar(bruto: unknown, agora: number): Dados
 		end
 	end
 	p.cardume = inteiro(g.cardume, 0, Catalogo.lugares.pesca.cardume - 1)
+	p.ajustes = Ajustes.ler(g.ajustes)
 	return p
 end
 

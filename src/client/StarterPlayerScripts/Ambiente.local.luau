@@ -2,6 +2,7 @@
 -- Sons do lugar: vento sempre baixo, água perto das pontes e, de vez em quando, um bicho ou um galho ao longe.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local Ajustes = require(script.Parent:WaitForChild("Ajustes"))
 local jogador = Players.LocalPlayer
 
 local pasta = Instance.new("Folder")
@@ -52,14 +53,22 @@ saida.Parent = pasta
 local vento = tocador(VENTO, 0, true, pasta)
 ligar(vento, saida)
 vento:Play()
-TweenService:Create(vento, TweenInfo.new(4), { Volume = 0.22 }):Play()
+TweenService:Create(vento, TweenInfo.new(4), { Volume = 0.22 * Ajustes.som("ambiente") }):Play()
 
+local aguas: { AudioPlayer } = {}
 for _, onde in PONTES do
 	local margem, emissorDaAgua = ponto(onde, { [15] = 1, [60] = 0.3, [120] = 0 })
-	local agua = tocador(AGUA, 0.22, true, margem)
+	local agua = tocador(AGUA, 0.22 * Ajustes.som("ambiente"), true, margem)
 	ligar(agua, emissorDaAgua)
 	agua:Play()
+	table.insert(aguas, agua)
 end
+Ajustes.aoMudar(function(id)
+	if id ~= "volume" and id ~= "ambiente" then return end
+	local volume = 0.22 * Ajustes.som("ambiente")
+	TweenService:Create(vento, TweenInfo.new(0.2), { Volume = volume }):Play()
+	for _, agua in aguas do agua.Volume = volume end
+end)
 
 local dados = Random.new()
 local ultimo = 0
@@ -75,7 +84,7 @@ while true do
 	local volta = dados:NextNumber(0, math.pi * 2)
 	local onde = raiz.Position + Vector3.new(math.cos(volta) * 60, 14, math.sin(volta) * 60)
 	local origem, emissor = ponto(onde, { [30] = 1, [90] = 0.4, [180] = 0 })
-	local som = tocador(AO_LONGE[n][1], AO_LONGE[n][2], false, origem)
+	local som = tocador(AO_LONGE[n][1], AO_LONGE[n][2] * Ajustes.som("ambiente"), false, origem)
 	som.PlaybackSpeed = dados:NextNumber(0.92, 1.04)
 	ligar(som, emissor)
 	som:Play()

@@ -194,5 +194,18 @@ return function(rpg, C)
 	for _ = 1, regra.maximo do assert(M.vezDoEscondido(q, 0) == 0) end
 	assert(M.vezDoEscondido(q, 1) > 0 and M.vezDoEscondido(viaJson(q, 1), 1) > 0)
 	assert(M.vezDoEscondido(q, regra.espera * regra.maximo) == 0)
+
+	-- CONFIGURAÇÕES: o que mudou vai e volta. O que não serve cai no padrão
+	local A = require(game:GetService("ReplicatedStorage").AjustesDoJogo)
+	local conf = P.novo()
+	assert(next(conf.ajustes) == nil and next(viaJson(conf, 1).ajustes) == nil)
+	conf.ajustes = { volume = 40, tremor = "sem", nome = "nao" }
+	local lidos = viaJson(conf, 1).ajustes
+	assert(lidos.volume == 40 and lidos.tremor == "sem" and lidos.nome == "nao", "As escolhas voltam iguais")
+	lidos = P.restaurar({ versao = P.VERSAO, ajustes = { volume = 1e9, musica = 0 / 0, efeitos = "alto", botoes = -5, tremor = "muito", camera = 52, outro = 1 } }, 1).ajustes
+	assert(lidos.volume == nil and lidos.musica == nil and lidos.efeitos == nil and lidos.tremor == nil and lidos.camera == nil and lidos.outro == nil)
+	assert(lidos.botoes == 80, "Fora do limite fica na ponta")
+	assert(next(P.restaurar({ versao = P.VERSAO, ajustes = 7 }, 1).ajustes) == nil)
+	for _, regra in A.lista do assert(A.validar(regra.id, regra.padrao) == regra.padrao, regra.id) end
 	return "salvamento ok"
 end

@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Hud = require(script.Parent:WaitForChild("PecasDoHud"))
+local Ajustes = require(script.Parent:WaitForChild("Ajustes"))
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local px = UDim2.fromOffset
@@ -85,6 +86,7 @@ function Toque.arrumar(gui: ScreenGui, acoes: Frame, botoes: { TextButton })
 		-- O pulo do tablet tem 120 pixels. Os outros crescem menos do que ele.
 		escala = 1 + (referencia.AbsoluteSize.X / 70 - 1) * 0.6
 	end
+	escala *= Ajustes.botoes()
 	acoes.AnchorPoint, acoes.Position, acoes.Size = Vector2.zero, px(0, 0), UDim2.fromScale(1, 1)
 	local lugares = if tam.X < 560 then EM_PE else DEITADO
 	for _, botao in botoes do
@@ -101,7 +103,7 @@ end
 
 -- Fileira no centro de baixo, para o computador e o controle. O golpe especial é maior.
 function Toque.desarrumar(acoes: Frame, botoes: { TextButton }, tela: Vector2)
-	local escala = math.clamp(math.min((tela.X - 24) / 410, tela.Y / 560), 0.62, 1)
+	local escala = math.min(math.clamp(math.min((tela.X - 24) / 410, tela.Y / 560), 0.62, 1) * Ajustes.botoes(), math.max(0.62, (tela.X - 24) / 410))
 	local comum, maior, vao = 48 * escala, 62 * escala, 10 * escala
 	acoes.AnchorPoint = Vector2.new(0.5, 1)
 	acoes.Size = px(comum * (#botoes - 1) + maior + vao * (#botoes - 1), maior)

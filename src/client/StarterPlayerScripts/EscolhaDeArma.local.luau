@@ -52,6 +52,10 @@ local function criarPersonagem()
 		local raiz = corpo and corpo:WaitForChild("HumanoidRootPart", 5)
 		if raiz and raiz:IsA("BasePart") then raiz.Anchored = preso end
 	end
+	-- O servidor solta o corpo ao sair do menu. Espera isso chegar, para não soltar depois de prender.
+	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+	local soltar = os.clock() + 2
+	while raiz and raiz:IsA("BasePart") and raiz.Anchored and os.clock() < soltar do task.wait() end
 	prender(jogador.Character, true)
 	local renasceu = jogador.CharacterAdded:Connect(function(corpo) prender(corpo, playerGui:GetAttribute("Criacao") ~= nil) end)
 	playerGui:SetAttribute("Criacao", "Aparencia")
@@ -78,6 +82,10 @@ local rede = ReplicatedStorage:WaitForChild("Vigilia")
 local equipamento = rede:WaitForChild("Equipamento") :: RemoteEvent
 local vitrine = rede:WaitForChild("Vitrine")
 while not jogador:GetAttribute("PerfilPronto") do jogador:GetAttributeChangedSignal("PerfilPronto"):Wait() end
+-- A tela inicial vem antes e tem a cortina dela. Ao sair, esta volta a cobrir o mapa.
+tela.Enabled = false
+while not playerGui:GetAttribute("SaiuDoMenu") do playerGui:GetAttributeChangedSignal("SaiuDoMenu"):Wait() end
+tela.Enabled = true
 if jogador:GetAttribute("ArmaInicial") then
 	concluir()
 	return

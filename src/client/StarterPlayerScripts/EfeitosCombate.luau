@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
+local Ajustes = require(script.Parent:WaitForChild("Ajustes"))
 
 local Efeitos = {}
 local jogador = Players.LocalPlayer
@@ -53,6 +54,8 @@ local sons: { [string]: { any } } = {
 	Explosao = { "rbxassetid://9114428748", 1.3, 0.8, 1.6, 4 },
 	Recompensa = { "rbxasset://sounds/electronicpingshort.wav", 0.35, 1.25, 0, 0.6 },
 }
+-- Estes seguem a barra "Botões e avisos". Os outros são golpes e efeitos.
+local AVISOS: { [string]: boolean } = { Recompensa = true, Tchim = true, Sininhos = true, Alerta = true }
 local moldes: { [string]: AudioPlayer } = {}
 for nome, som in sons do
 	local molde = Instance.new("AudioPlayer")
@@ -84,7 +87,7 @@ function Efeitos.som(nome: string, posicao: Vector3, tom: number?, forca: number
 	local variacao = (tom or 1) * (0.94 + math.random() * 0.12)
 	tocador.PlaybackSpeed = som[3] * variacao
 	tocador.TimePosition = som[4]
-	tocador.Volume = som[2] * (forca or 1)
+	tocador.Volume = som[2] * (forca or 1) * Ajustes.som(if AVISOS[nome] then "avisos" else "efeitos")
 	tocador.Parent = origem
 	local emissor = Instance.new("AudioEmitter")
 	emissor:SetDistanceAttenuation({ [12] = 1, [40] = 0.35, [90] = 0 })
@@ -168,7 +171,7 @@ local function clarear(modelo: Model?, cor: Color3, forca: number)
 	local brilho = Instance.new("Highlight")
 	brilho.Adornee = modelo
 	brilho.FillColor, brilho.OutlineTransparency = cor, 1
-	brilho.FillTransparency = 1 - forca
+	brilho.FillTransparency = 1 - forca * Ajustes.clarao()
 	brilho.DepthMode = Enum.HighlightDepthMode.Occluded
 	brilho.Parent = pasta
 	TweenService:Create(brilho, TweenInfo.new(0.16), { FillTransparency = 1 }):Play()
@@ -207,7 +210,7 @@ Efeitos.flutuar = flutuar
 -- Tremor só de posição, curto e proporcional ao golpe.
 local tremor = 0
 function Efeitos.tremer(forca: number)
-	tremor = math.max(tremor, forca)
+	tremor = math.max(tremor, forca * Ajustes.tremor())
 end
 RunService:BindToRenderStep("TremorDaLuta", Enum.RenderPriority.Camera.Value + 2, function(dt)
 	if tremor < 0.01 then return end
@@ -216,6 +219,11 @@ RunService:BindToRenderStep("TremorDaLuta", Enum.RenderPriority.Camera.Value + 2
 	camera.CFrame *= CFrame.new(math.noise(t, 1) * tremor, math.noise(t, 9) * tremor, 0)
 	tremor *= math.exp(-13 * dt)
 end)
+
+-- Número de vida tirada. O jogador pode preferir a luta sem eles.
+local function numerar(posicao: Vector3, texto: string, cor: Color3, tamanho: number, tempo: number)
+	if Ajustes.ler("numeros") == "sim" then flutuar(posicao, texto, cor, tamanho, tempo) end
+end
 
 -- Respingo do slime. Gotas que saem do corpo e caem.
 function Efeitos.gosma(posicao: Vector3, quantos: number, forca: number)
@@ -523,7 +531,7 @@ function Efeitos.impacto(tipo: string, posicao: Vector3, dados: Dados)
 		Efeitos.som(if dados.forte then "AcertoForte" else "Acerto", alto)
 		Efeitos.som("Lamina", alto, if dados.forte then 0.85 else 1.1)
 		if dados.forte then Efeitos.poeira(posicao, 7, 1) end
-		flutuar(alto + Vector3.new(0, 1.3, 0), Catalogo.numero(dados.dano) .. (if dados.critico then "!" else ""),
+		numerar(alto + Vector3.new(0, 1.3, 0), Catalogo.numero(dados.dano) .. (if dados.critico then "!" else ""),
 			if dados.critico then ouro else Color3.fromRGB(255, 246, 226), if dados.critico then 40 elseif dados.forte then 34 else 27, 0.85)
 	elseif tipo == "Aparo" then
 		faiscas(alto, direcao, ouro, 34, 1.8)
@@ -541,7 +549,7 @@ function Efeitos.impacto(tipo: string, posicao: Vector3, dados: Dados)
 		clarear(dados.alvo, brasa, 0.6)
 		Efeitos.som(if tipo == "Quebra" then "Quebra" elseif dados.forte then "AcertoForte" else "Acerto", alto, 0.86)
 		if dados.forte then Efeitos.poeira(posicao, 9, 1.2) end
-		flutuar(alto + Vector3.new(0, 1.3, 0), "−" .. dados.dano, brasa, if dados.forte then 34 else 27, 0.9)
+		numerar(alto + Vector3.new(0, 1.3, 0), "−" .. dados.dano, brasa, if dados.forte then 34 else 27, 0.9)
 	elseif tipo == "Derrota" then
 		Efeitos.poeira(posicao, 14, 1.5)
 		task.delay(0.45, Efeitos.som, "AcertoForte", posicao, 0.75)

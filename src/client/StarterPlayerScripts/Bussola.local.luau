@@ -363,7 +363,7 @@ end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrumar)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(arrumar)
 
-local TELAS = { "EvolucaoAberta", "MochilaVigiliaAberta", "ConversaAberta", "AparenciaAberta" }
+local TELAS = { "EvolucaoAberta", "MochilaVigiliaAberta", "ConversaAberta", "AparenciaAberta", "AjustesAbertos" }
 local function sincronizar()
 	local livre = playerGui:GetAttribute("EscolhaConcluida") == true
 	for _, nome in TELAS do livre = livre and playerGui:GetAttribute(nome) ~= true end

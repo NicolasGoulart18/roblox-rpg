@@ -65,6 +65,13 @@ Só peças já creditadas acima, algumas recoloridas, com as Calças de motocicl
 
 Faroleiro: as mesmas peças do Estalajadeiro, recoloridas. Capa, lanterna e farol são próprios. As matas do leste e do oeste repetem as árvores e plantas já creditadas. O santuário e o quebra-mar, com as varas e os peixes, são próprios.
 
+## Menu inicial e configurações
+
+- Letreiro, placas, mesa, livro, abas, quadros e facho de luz: imagens próprias, feitas no Blender com cenas do próprio jogo e enviadas à conta do proprietário. Letreiro 105431929918700, placas 133035490541813, mesa 133036657138255, 80348342135996, 140595931889229 e 80767425448814, abas 130988886349570, 118455074319044 e 101753097592959, quadros 133372934544894, 87385139967144 e 105629929578017, folha 78772762810785 e facho 116808618333383.
+- Letras Grenze Gotisch e Merriweather, incluídas no Roblox.
+- Música do menu: [Tiny Ripples in the River](https://create.roblox.com/store/asset/9039607235), da APM Music, pela Creator Store.
+- Os exemplos de som reutilizam lâmina, tchim e chuva já creditados. A fogueira e o estandarte são cópias dos que já estão no mapa.
+
 ## Ambientação, bichos da mata e sons do lugar
 
 - Lobo e slime: malhas geradas para este projeto com a ferramenta de geração do Roblox Studio (modelos 138205849982815 e 76491499987988). O lobo foi alongado e ganhou 21 ossos próprios; essa versão é a malha 77978784067278, na conta do proprietário. A textura do slime foi descartada; cor, olhos e núcleo são próprios.

@@ -10,12 +10,16 @@ local Racas = require(script.Parent.Racas)
 local Insignias = require(script.Parent.Insignias)
 local Aparencia = require(game:GetService("ReplicatedStorage"):WaitForChild("Aparencia"))
 local Catalogo = require(game:GetService("ReplicatedStorage"):WaitForChild("Catalogo"))
+local Ajustes = require(game:GetService("ReplicatedStorage"):WaitForChild("AjustesDoJogo"))
 
 local Progresso = {}
 -- O jogador pode se mexer um pouco enquanto lê a conversa.
 local FOLGA_DA_CONVERSA = 4
 -- Esperas que a luta e os lugares deixam em atributos do jogador. Vão e voltam com o perfil.
 local TEMPOS = { "EspecialAte", "SegundoAte", "DescansadoAte", "AbencoadoAte" }
+
+-- De onde o menu inicial olha para o farol. Esse pedaço do mapa chega ao jogador junto com o do cais.
+local MIRANTE = Vector3.new(336, 66, 120)
 
 local function montarBotas(personagem: Model, equipadas: boolean)
 	local anterior = personagem:FindFirstChild("Botas da Vigília")
@@ -93,6 +97,16 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	local pedidoPago = Instance.new("RemoteEvent")
 	pedidoPago.Name = "PedidoPago"
 	pedidoPago.Parent = equipamento.Parent
+	-- Do menu inicial: o jogador mudou uma configuração ou quer entrar no mapa.
+	local menu = Instance.new("RemoteEvent")
+	menu.Name = "Menu"
+	menu.Parent = equipamento.Parent
+	local mirante = Instance.new("Part")
+	mirante.Name, mirante.Position, mirante.Size, mirante.Transparency = "Mirante do menu", MIRANTE, Vector3.one, 1
+	mirante.Anchored, mirante.CanCollide, mirante.CanTouch, mirante.CanQuery = true, false, false, false
+	mirante.Parent = workspace
+	local noMenu: { [Player]: boolean } = {}
+	local mostrando: { [Player]: boolean } = {}
 	local dados = Random.new()
 	local function sortear(): number
 		return dados:NextInteger(0, 999999) / 1000000
@@ -202,6 +216,11 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		Aparencia.esconder(personagem, perfil.aparencia)
 	end
 
+	-- Quem prefere não mostrar o nome some da vista dos outros também.
+	local function mostrarNome(humanoide: Humanoid, perfil: Missao.Perfil)
+		humanoide.DisplayDistanceType = if perfil.ajustes.nome == "nao" then Enum.HumanoidDisplayDistanceType.None else Enum.HumanoidDisplayDistanceType.Viewer
+	end
+
 	local function capturar(jogador: Player, perfil: Missao.Perfil): any
 		for _, nome in TEMPOS do perfil.esperas[nome] = tonumber(jogador:GetAttribute(nome)) end
 		return PerfilPersonagem.guardar(perfil, workspace:GetServerTimeNow(), retidas[jogador])
@@ -209,11 +228,12 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 
 	local function carregar(jogador: Player)
 		if presentes[jogador] then return end
-		presentes[jogador] = true
-		-- Sem perfil, o personagem espera parado. Nada do jogo responde a ele.
+		presentes[jogador], noMenu[jogador] = true, true
+		jogador:AddReplicationFocus(mirante)
+		-- Sem perfil ou no menu, o personagem espera parado. Nada do jogo responde a ele.
 		local function prender(personagem: Model)
 			local raiz = personagem:WaitForChild("HumanoidRootPart", 10)
-			if raiz and raiz:IsA("BasePart") and not perfis[jogador] then raiz.Anchored = true end
+			if raiz and raiz:IsA("BasePart") and (not perfis[jogador] or noMenu[jogador]) then raiz.Anchored = true end
 		end
 		jogador.CharacterAdded:Connect(prender)
 		if jogador.Character then task.spawn(prender, jogador.Character) end
@@ -231,6 +251,10 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		end
 		perfis[jogador], sessoes[jogador] = perfil, sessao
 		for _, nome in TEMPOS do jogador:SetAttribute(nome, perfil.esperas[nome]) end
+		for _, regra in Ajustes.lista do
+			local valor = perfil.ajustes[regra.id]
+			jogador:SetAttribute("Aj_" .. regra.id, if valor == nil then regra.padrao else valor)
+		end
 		publicar(jogador, perfil)
 		jogador:SetAttribute("Salvamento", "Certo")
 		task.spawn(cofre.acompanhar, sessao, function() return capturar(jogador, perfil) end, function(certo: boolean)
@@ -244,9 +268,10 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		local function restaurarVisual(personagem: Model)
 			local humanoide = personagem:WaitForChild("Humanoid", 5)
 			if not humanoide or not humanoide:IsA("Humanoid") then return end
-			-- Fica parado até escolher a arma nas cartas.
+			mostrarNome(humanoide, perfil)
+			-- Fica parado até sair do menu e escolher a arma nas cartas.
 			local raiz = personagem:WaitForChild("HumanoidRootPart", 5)
-			if raiz and raiz:IsA("BasePart") then raiz.Anchored = perfil.armaInicial == nil end
+			if raiz and raiz:IsA("BasePart") then raiz.Anchored = noMenu[jogador] == true or perfil.armaInicial == nil end
 			local r6 = humanoide.RigType == Enum.HumanoidRigType.R6
 			personagem:WaitForChild(if r6 then "Left Leg" else "LeftFoot", 5)
 			personagem:WaitForChild(if r6 then "Right Leg" else "RightFoot", 5)
@@ -272,7 +297,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 	-- Copia o perfil na hora e grava em seguida. Depois daqui nada mais entra nele.
 	local function despedir(jogador: Player)
 		local perfil, sessao = perfis[jogador], sessoes[jogador]
-		presentes[jogador], sessoes[jogador], perfis[jogador] = nil, nil, nil
+		presentes[jogador], sessoes[jogador], perfis[jogador], noMenu[jogador] = nil, nil, nil, nil
 		if perfil and sessao then
 			local certo, copia = pcall(capturar, jogador, perfil)
 			if not certo then warn("Perfil não pôde ser copiado: " .. tostring(copia)) end
@@ -293,6 +318,7 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		ultimaCompra[jogador] = nil
 		ultimoGiro[jogador] = nil
 		ultimaAparencia[jogador] = nil
+		mostrando[jogador] = nil
 	end)
 	for _, jogador in Players:GetPlayers() do task.spawn(carregar, jogador) end
 
@@ -436,6 +462,41 @@ function Progresso.iniciar(prompt: ProximityPrompt, equipamento: RemoteEvent, ca
 		elseif Evolucao.gastar(perfil, tipo, id) then
 			publicar(jogador, perfil)
 		end
+	end)
+
+	-- Configurações são só preferência: nada aqui muda a luta nem o que se ganha.
+	menu.OnServerEvent:Connect(function(jogador: Player, pedidoDoMenu: unknown)
+		local perfil = perfis[jogador]
+		if not perfil then return end
+		local personagem = jogador.Character
+		if pedidoDoMenu == "Jogar" then
+			if not noMenu[jogador] then return end
+			noMenu[jogador] = nil
+			jogador:RemoveReplicationFocus(mirante)
+			local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+			if perfil.armaInicial and raiz and raiz:IsA("BasePart") then raiz.Anchored = false end
+			return
+		end
+		if typeof(pedidoDoMenu) ~= "table" then return end
+		-- Pelo perfil na hora: quem sai logo depois de mudar não perde a escolha.
+		for _, regra in Ajustes.lista do
+			local valor = Ajustes.validar(regra.id, (pedidoDoMenu :: any)[regra.id])
+			if valor ~= nil then perfil.ajustes[regra.id] = if valor == regra.padrao then nil else valor end
+		end
+		-- O que os outros veem muda no máximo a cada 0,3 s, sempre com a última escolha.
+		if mostrando[jogador] then return end
+		mostrando[jogador] = true
+		task.delay(0.3, function()
+			mostrando[jogador] = nil
+			if perfis[jogador] ~= perfil then return end
+			for _, regra in Ajustes.lista do
+				local valor = perfil.ajustes[regra.id]
+				jogador:SetAttribute("Aj_" .. regra.id, if valor == nil then regra.padrao else valor)
+			end
+			local corpo = jogador.Character
+			local humanoide = corpo and corpo:FindFirstChildOfClass("Humanoid")
+			if humanoide then mostrarNome(humanoide, perfil) end
+		end)
 	end)
 
 	-- Só visual e de graça. O servidor aceita apenas o que está nas listas do catálogo.

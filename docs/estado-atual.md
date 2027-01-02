@@ -2,14 +2,29 @@
 
 - Peças do mapa travadas (`Locked`) a pedido do proprietário, depois de um arrasto acidental da ilha inteira. Peças novas precisam ser travadas antes de salvar. Para editar à mão, usar a ferramenta de cadeado do Studio ou selecionar pelo Explorer.
 
-## Agora (01/01/2027)
+## Agora (02/01/2027)
 
 - **Pronto e aprovado:** mapa, três missões, chefe, baús, forja, árvore, raças, aparência, três classes, HUD, bússola e salvamento. Situação por etapa no [plano](PLANO-ALPHA-EXECUCAO.md).
-- **Próximo passo:** o proprietário jogar a [nova progressão](#nova-progressão-e-pedidos-do-vigia-01012027-sabrina). Depois do aceite, o que resta da Entrega C. Ordem completa na [proposta de conteúdo](proposta-conteudo.md).
+- **Próximo passo:** o proprietário ver o [menu e as configurações](#menu-inicial-e-configurações-02012027-sabrina) e jogar a [nova progressão](#nova-progressão-e-pedidos-do-vigia-01012027-sabrina). Depois do aceite, o que resta da Entrega C. Ordem completa na [proposta de conteúdo](proposta-conteudo.md).
 - **Master:** recebeu todo o trabalho até `fad6364` em 01/01/2027, com autorização do proprietário. As Entregas A e B ainda não foram juntadas.
-- **Decisões paradas do proprietário:** nome do jogo; venda de giros, hoje proibida a menores de 18 no Brasil; arqueiro que circula o chefe quase sem risco.
+- **Decisões paradas do proprietário:** nome do jogo; itens e preços em Robux, com a loja escondida até lá; venda de giros, hoje proibida a menores de 18 no Brasil; arqueiro que circula o chefe quase sem risco.
 - **Nunca testado:** dois jogadores nas classes, chefe, baús, furto e salvamento; internet lenta; sessão inteira cronometrada.
 - Entregas anteriores ao HUD e ao salvamento ficam no [histórico](historico.md).
+
+## Menu inicial e configurações (02/01/2027, Sabrina)
+
+- Visual aprovado pelo proprietário em esboço antes de montar. A loja do esboço ficou de fora.
+- **Menu:** aparece antes do mapa, com o farol aceso, a lua, a fogueira e o próprio personagem com a arma dele. Jogar ou Continuar, Personagem (abre a aparência) e Configurações. O cartão mostra nível, grau, classe, raça e quanto falta para a próxima evolução. Quem ainda não criou o personagem vê só Jogar e Configurações.
+- O servidor segura o corpo parado até o pedido de entrar. A luz da noite existe só no cliente e a do mapa volta ao sair.
+- **Configurações:** um livro com três abas, aberto pelo menu ou pela engrenagem do HUD. Som: cinco volumes, com exemplo ao mexer. Combate: tremor, clarões, números de dano e câmera do mouse. Interface: tamanho e nomes dos botões, festa de conquista, gráficos e nome na cabeça. A página direita mostra o efeito na hora. Em tela pequena vira uma folha só. Levar dano fecha o livro.
+- As escolhas ficam salvas no perfil, conferidas no servidor por `AjustesDoJogo.luau`. Só o que saiu do padrão é guardado. Perfil antigo começa no padrão.
+- Diferenças do esboço: sem "correr", porque o jogo não tem corrida; gráficos são Completo ou Leve.
+- **No mapa:** pasta `ReplicatedStorage["Cena do menu"]`, com a fogueira e o estandarte. Peça invisível `Mirante do menu`, criada pelo servidor, faz o morro do farol chegar a quem está no menu.
+- Passou em Play: entrada de jogador novo e antigo; luz, câmera e controles de volta ao normal; mouse e toque simulados nas três abas; iPhone simulado deitado e em pé; doze testes automáticos e os de travessias; console sem erro do jogo.
+- Revisor (subagente, só leitura): aprovado, sem brecha de ganho nem risco ao perfil. Corrigidos: quem parou na criação podia andar às cegas; uma mudança podia se perder com a rede ruim; convites do mapa voltavam com o menu aberto. Também foi posta uma proteção: se a cena falhar, o menu segue sem ela. Testado com a cena retirada de propósito.
+- Conferido depois das correções: W na criação e com o livro aberto não move o personagem.
+- Não testados: a velocidade da câmera com o mouse de verdade; a música e os sons de exemplo, que o agente não consegue ouvir; controle; celular de verdade; internet lenta; ajustes salvos no lugar publicado; dois jogadores.
+- O Studio parou de desenhar o 3D uma vez durante os testes, até no modo Edit. Fechar e reabrir o lugar resolveu. Os vínculos do Script Sync continuaram funcionando.
 
 ## Nova progressão e pedidos do vigia (01/01/2027, Sabrina)
 

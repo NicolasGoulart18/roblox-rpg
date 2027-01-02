@@ -10,6 +10,7 @@ local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Brilhos = require(script.Parent:WaitForChild("Brilhos"))
 local Efeitos = require(script.Parent:WaitForChild("EfeitosCombate"))
 local Objetivo = require(script.Parent:WaitForChild("Objetivo"))
+local Ajustes = require(script.Parent:WaitForChild("Ajustes"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
@@ -107,9 +108,12 @@ end
 local function ajustar()
 	-- A tela desligada guarda a medida antiga. A da câmera está sempre certa.
 	local tam = workspace.CurrentCamera.ViewportSize
-	base:SetAttribute("Tamanho", if tam.X < 620 or tam.Y < 480 then 0.52 else 1)
+	base:SetAttribute("Tamanho", (if tam.X < 620 or tam.Y < 480 then 0.52 else 1) * (if Ajustes.ler("festa") == "pequena" then 0.72 else 1))
 end
 tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
+Ajustes.aoMudar(function(id)
+	if id == "festa" then ajustar() end
+end)
 
 -- Relâmpago que cai no personagem, coluna de luz, anéis, espirais e centelhas.
 local TOM: Brilhos.Tom = { claro = rgb(255, 250, 226), cor = rgb(255, 190, 70), fundo = rgb(214, 96, 16) }
@@ -119,6 +123,11 @@ local function iluminar()
 	local corpo = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	if not raiz or not raiz:IsA("BasePart") or not corpo then return end
 	local pes = raiz.Position - Vector3.new(0, raiz.Size.Y / 2 + corpo.HipHeight - 0.15, 0)
+	if Ajustes.ler("festa") == "pequena" then
+		Brilhos.centelhas(pes, TOM, 30, 0.8, 1.5)
+		Efeitos.som("Tchim", raiz.Position)
+		return
+	end
 	Brilhos.relampago(pes + Vector3.new(math.random(-7, 7), 34, math.random(-7, 7)), pes, TOM, 0.16, 3)
 	Brilhos.clarao(TOM, 0.2, 0.7)
 	Brilhos.coluna(pes, TOM, 26, 4.6, 2.8)
@@ -136,7 +145,7 @@ end
 local function ocupada(): boolean
 	-- A festa da missão ou do chefe vem primeiro.
 	return playerGui:GetAttribute("FestaAberta") == true or playerGui:GetAttribute("ConversaAberta") == true or playerGui:GetAttribute("MochilaVigiliaAberta") == true
-		or playerGui:GetAttribute("EvolucaoAberta") == true or playerGui:GetAttribute("AparenciaAberta") == true or playerGui:GetAttribute("EscolhaConcluida") ~= true
+		or playerGui:GetAttribute("EvolucaoAberta") == true or playerGui:GetAttribute("AparenciaAberta") == true or playerGui:GetAttribute("AjustesAbertos") == true or playerGui:GetAttribute("EscolhaConcluida") ~= true
 end
 
 local vez = 0
@@ -238,7 +247,7 @@ local function verificar()
 	mostrado = agora
 end
 jogador:GetAttributeChangedSignal("Nivel"):Connect(verificar)
-for _, nome in { "ConversaAberta", "MochilaVigiliaAberta", "EvolucaoAberta", "AparenciaAberta" } do
+for _, nome in { "ConversaAberta", "MochilaVigiliaAberta", "EvolucaoAberta", "AparenciaAberta", "AjustesAbertos" } do
 	playerGui:GetAttributeChangedSignal(nome):Connect(function()
 		if playerGui:GetAttribute(nome) == true and tela.Enabled then esconder() end
 	end)

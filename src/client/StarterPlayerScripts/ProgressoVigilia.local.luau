@@ -12,6 +12,7 @@ local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Hud = require(script.Parent:WaitForChild("PecasDoHud"))
 local Objetivo = require(script.Parent:WaitForChild("Objetivo"))
+local Ajustes = require(script.Parent:WaitForChild("Ajustes"))
 
 local jogador = Players.LocalPlayer
 local playerGui = jogador:WaitForChild("PlayerGui")
@@ -121,9 +122,11 @@ end
 -- BOTÕES
 local inventario = Hud.botao(gui, "AbrirInventario")
 local evoluir = Hud.botao(gui, "AbrirEvolucao")
+local ajustes = Hud.botao(gui, "AbrirAjustes")
 Hud.trocarIcone(inventario, "bolsa", 0.52);
 Hud.trocarIcone(evoluir, "arvore", 0.5)
-for nome, b in { ["Inventário"] = inventario, Evoluir = evoluir } do
+Hud.trocarIcone(ajustes, "engrenagem", 0.52)
+for nome, b in { ["Inventário"] = inventario, Evoluir = evoluir, Ajustes = ajustes } do
 	-- O nome sai embaixo, porque em cima ficam as barras.
 	local legenda = b:FindFirstChild("Legenda") :: TextLabel
 	legenda.Text, legenda.AnchorPoint, legenda.Position = nome, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 1, 10)
@@ -196,10 +199,11 @@ local function arrumar()
 	por(diamantes, xBarra + lado + 169, yBolsa, 54, lado)
 	moedas.TextSize, diamantes.TextSize, experiencia.TextSize = if compacto then 11 else 13, if compacto then 11 else 13, if compacto then 11 else 13
 
-	local lBotao = if toque or compacto then 44 else 42
+	local lBotao = math.round((if toque or compacto then 44 else 42) * Ajustes.botoes())
 	local yBotao = y + gema + (if compacto then 10 else 16)
 	por(inventario, x, yBotao, lBotao, lBotao)
 	por(evoluir, x + lBotao + 12, yBotao, lBotao, lBotao)
+	por(ajustes, x + (lBotao + 12) * 2, yBotao, lBotao, lBotao)
 
 	-- A bússola ocupa o canto direito. Com a tela deitada e baixa, o texto vai para o lado dela.
 	local bussola = if compacto then 64 else 88
@@ -252,13 +256,15 @@ conversar.Activated:Connect(function()
 end)
 inventario.Activated:Connect(function() playerGui:SetAttribute("MochilaVigiliaAberta", true) end)
 evoluir.Activated:Connect(function() playerGui:SetAttribute("EvolucaoAberta", true) end)
+ajustes.Activated:Connect(function() playerGui:SetAttribute("AjustesAbertos", true) end)
+Ajustes.aoMudar(function(id) if id == "botoes" then arrumar() end end)
 
 local function sincronizar()
 	gui.Enabled = playerGui:GetAttribute("EscolhaConcluida") == true and playerGui:GetAttribute("EvolucaoAberta") ~= true
 		and playerGui:GetAttribute("MochilaVigiliaAberta") ~= true and playerGui:GetAttribute("ConversaAberta") ~= true
-		and playerGui:GetAttribute("AparenciaAberta") ~= true
+		and playerGui:GetAttribute("AparenciaAberta") ~= true and playerGui:GetAttribute("AjustesAbertos") ~= true
 end
-for _, nome in { "EvolucaoAberta", "EscolhaConcluida", "MochilaVigiliaAberta", "ConversaAberta", "AparenciaAberta" } do
+for _, nome in { "EvolucaoAberta", "EscolhaConcluida", "MochilaVigiliaAberta", "ConversaAberta", "AparenciaAberta", "AjustesAbertos" } do
 	playerGui:GetAttributeChangedSignal(nome):Connect(sincronizar)
 end
 sincronizar()

@@ -244,8 +244,8 @@ end
 
 local function livre(): Humanoid?
 	local corpo = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
-	if not corpo or corpo.Health <= 0 or not (playerGui:GetAttribute("EscolhaConcluida") or playerGui:GetAttribute(CRIACAO) == "Aparencia") or playerGui:GetAttribute("EvolucaoAberta")
-		or playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("ConversaAberta") then return nil end
+	if not corpo or corpo.Health <= 0 or not (playerGui:GetAttribute("EscolhaConcluida") or playerGui:GetAttribute(CRIACAO) == "Aparencia" or playerGui:GetAttribute("MenuAberto")) or playerGui:GetAttribute("EvolucaoAberta")
+		or playerGui:GetAttribute("MochilaVigiliaAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AjustesAbertos") then return nil end
 	return corpo
 end
 
@@ -269,6 +269,7 @@ local function abrirTela()
 		end
 	end
 	GuiService.TouchControlsEnabled = false
+	local convites = ProximityPromptService.Enabled
 	ProximityPromptService.Enabled = false
 	-- Apanhar ou morrer devolve o jogador à luta, sem trocar nada.
 	local dano = corpo.HealthChanged:Connect(function(agora)
@@ -283,7 +284,7 @@ local function abrirTela()
 		if boneco then boneco:Destroy() end
 		boneco = nil
 		GuiService.TouchControlsEnabled, GuiService.SelectedObject = toque, nil
-		ProximityPromptService.Enabled = true
+		ProximityPromptService.Enabled = convites
 		for _, tipo in escondidos do StarterGui:SetCoreGuiEnabled(tipo, true) end
 	end
 	saindo, perto, noCorpo, virada = false, 0, false, 0.45
@@ -316,7 +317,7 @@ pronto.Activated:Connect(function()
 	pedido:FireServer(table.clone(escolha))
 	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
 	-- Na criação a câmera está na sala, longe do corpo.
-	local ouvido = if playerGui:GetAttribute(CRIACAO) then workspace.CurrentCamera.CFrame * Vector3.new(0, 0, -4) elseif raiz then raiz.Position else nil
+	local ouvido = if playerGui:GetAttribute(CRIACAO) or playerGui:GetAttribute("MenuAberto") then workspace.CurrentCamera.CFrame * Vector3.new(0, 0, -4) elseif raiz then raiz.Position else nil
 	if ouvido then Efeitos.som("Tchim", ouvido, 1.15, 0.8) end
 	Pecas.faiscar(palco, UDim2.fromScale(0.5, 0.45), rgb(255, 214, 130), 18, 150)
 	task.wait(0.55)

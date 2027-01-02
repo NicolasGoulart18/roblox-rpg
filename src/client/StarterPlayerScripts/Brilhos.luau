@@ -6,6 +6,7 @@ local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local Ajustes = require(script.Parent:WaitForChild("Ajustes"))
 
 local Brilhos = {}
 -- claro no miolo, cor no corpo e fundo nas pontas.
@@ -301,6 +302,7 @@ function Brilhos.escurecer(forca: number, tempo: number)
 end
 function Brilhos.clarao(tom: Tom, forca: number, tempo: number)
 	if GuiService.ReducedMotionEnabled then return end
+	forca *= Ajustes.clarao()
 	vez += 1
 	local minha = vez
 	local saida = TweenInfo.new(tempo, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)

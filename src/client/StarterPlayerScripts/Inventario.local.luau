@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 local Catalogo = require(ReplicatedStorage:WaitForChild("Catalogo"))
 local Pecas = require(script.Parent:WaitForChild("PecasDaVigilia"))
 local Retratos = require(script.Parent:WaitForChild("Retratos"))
+local Boneco = require(script.Parent:WaitForChild("Boneco"))
 local Sala = require(script.Parent:WaitForChild("SalaDaVigilia"))
 
 local jogador = Players.LocalPlayer
@@ -690,37 +691,8 @@ local function vestirBoneco()
 	vestirApos = math.huge
 	local personagem = jogador.Character
 	if not cena or not personagem then return end
-	local originais: { BasePart } = {}
-	for _, d in personagem:GetDescendants() do
-		if d:IsA("BasePart") then
-			table.insert(originais, d)
-			d:SetAttribute("Par", #originais)
-		end
-	end
-	local podia = personagem.Archivable
-	personagem.Archivable = true
-	local novo = personagem:Clone()
-	personagem.Archivable = podia
-	for _, d in originais do d:SetAttribute("Par", nil) end
-	table.clear(pares)
-	for _, d in novo:GetDescendants() do
-		if d:IsA("BasePart") then
-			local original = originais[d:GetAttribute("Par") or 0]
-			d:SetAttribute("Par", nil)
-			d.Anchored, d.CanCollide, d.CanTouch, d.CanQuery = true, false, false, false
-			d.LocalTransparencyModifier = 0
-			if original then table.insert(pares, { de = original, para = d }) end
-		elseif d:IsA("LuaSourceContainer") or d:IsA("JointInstance") or d:IsA("Constraint") or d:IsA("WeldConstraint")
-			or d:IsA("BillboardGui") or d:IsA("Sound") or d:IsA("ForceField") then
-			d:Destroy()
-		end
-	end
-	local humanoide = novo:FindFirstChildOfClass("Humanoid")
-	if humanoide then
-		humanoide.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-		humanoide.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
-		humanoide.EvaluateStateMachine = false
-	end
+	local novo, lista = Boneco.espelhar(personagem)
+	pares = lista
 	novo.Name = "Personagem na sala"
 	if boneco then boneco:Destroy() end
 	boneco = novo
@@ -757,12 +729,7 @@ local function filmar(dt: number)
 		local perna = if humanoide.RigType == Enum.HumanoidRigType.R6 then 2 else 0
 		local pe = humanoide.HipHeight + raiz.Size.Y / 2 + perna
 		local base = origem * cf(0, TOPO + pe, 0) * giro(0, 180 + angulo, 0) * raiz.CFrame:Inverse()
-		local partes, poses = table.create(#pares), table.create(#pares)
-		for _, par in pares do
-			table.insert(partes, par.para)
-			table.insert(poses, base * par.de.CFrame)
-		end
-		workspace:BulkMoveTo(partes, poses, Enum.BulkMoveMode.FireCFrameChanged)
+		Boneco.repetir(pares, base)
 	end
 	for _, c in chamas do
 		c.luz.Brightness = c.forca * (1 + 0.1 * math.sin(os.clock() * 9 + c.fase) + 0.07 * math.sin(os.clock() * 23 + c.fase * 3))
@@ -812,7 +779,7 @@ local function abrirTela()
 	local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	local camera = workspace.CurrentCamera
 	if not personagem or not humanoide or humanoide.Health <= 0 or not camera
-		or playerGui:GetAttribute("EvolucaoAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AparenciaAberta") or not playerGui:GetAttribute("EscolhaConcluida") then
+		or playerGui:GetAttribute("EvolucaoAberta") or playerGui:GetAttribute("ConversaAberta") or playerGui:GetAttribute("AparenciaAberta") or playerGui:GetAttribute("AjustesAbertos") or not playerGui:GetAttribute("EscolhaConcluida") then
 		playerGui:SetAttribute(ABERTO, false)
 		return
 	end

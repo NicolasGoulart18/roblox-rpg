@@ -2,6 +2,7 @@
 -- Sala de pedra à luz de velas, longe do mapa. Cartas e inventário acontecem nela. Só apresentação.
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
+local Ajustes = require(script.Parent:WaitForChild("Ajustes"))
 
 local Sala = {}
 Sala.ORIGEM = CFrame.new(0, 3000, 0)
@@ -90,7 +91,7 @@ function Sala.sonoplastia(pai: Instance): (string) -> ()
 	end
 	return function(nome: string)
 		local t, dados = tocadores[nome], sons[nome]
-		t.Volume = dados[2] :: number
+		t.Volume = (dados[2] :: number) * Ajustes.som("avisos")
 		t.TimePosition = dados[4] :: number
 		t:Play()
 		task.delay(((dados[5] :: number) - (dados[4] :: number)) / (dados[3] :: number), function()

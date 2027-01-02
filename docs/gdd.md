@@ -45,7 +45,9 @@ Prevalece sobre qualquer trecho anterior deste e de outros documentos.
 - **Ordem combinada:** cartas, vigia com missão e interface, inventário, bosque e chefe. Cumprida em 31/12/2026.
 - **Graus de classe (aprovado em 01/01/2027):** cinco por classe, nos níveis 1, 30, 100, 200 e 350, com prova no santuário. Cada um aumenta um pouco o dano, e o do nível 30 traz um golpe novo. Nomes no estilo sombrio, escolhido pelo proprietário. Feito, à espera do aceite. Ideias para depois, sem autorização: dois caminhos por classe, grau Lendário com as outras ilhas, ladino e curandeiro.
 - **Outras ilhas (ideia do proprietário, 01/01/2027, sem autorização para construir):** ilhas ligadas entre si, cada uma com tema próprio, como uma ilha dos demônios, novos chefes e novos personagens, para o jogo não acabar perto do nível 10.
-- **Nome do jogo:** a definir pelo proprietário. O nome antigo foi descartado por ele em 31/12/2026.
+- **Menu e configurações (visual aprovado em 02/01/2027):** tela inicial com o farol à noite e o personagem do jogador, e livro de configurações com som, combate e interface. Feito, à espera do aceite.
+- **Itens em Robux:** o proprietário quer vender alguns, mais baratos que os do jogo que ele usou como comparação. Nada foi criado. Itens e preços dependem da aprovação dele, e a loja fica escondida até lá.
+- **Nome do jogo:** a definir pelo proprietário. A tela inicial mostra "Ponta da Vigília", o nome da ilha, até lá. O nome antigo foi descartado por ele em 31/12/2026.
 
 ## Direção aprovada em 30/12/2026
 
@@ -81,7 +83,7 @@ Atualização V0.2 autorizada pelo proprietário. Os sete atributos são Vitalid
 ### Base da V0.1
 
 - A Ponta da Vigília contém porto, farol, praia, duas rotas para o cais e uma missão do vigia. A missão pede três bandidos e concede 200 XP, 30 moedas e um par de botas na primeira conclusão. A mochila permite equipar e retirar as botas, que acrescentam 4 de Defesa.
-- Ataque, guarda, esquiva, fôlego, participação, recompensa e equipamento são validados no servidor. O HUD de 31/12/2026 mostra nível com anel de XP, vida, fôlego, moedas, diamantes, missão, bússola e botões de luta. Ainda faltam o retrato do personagem e o menu de entrada.
+- Ataque, guarda, esquiva, fôlego, participação, recompensa e equipamento são validados no servidor. O HUD de 31/12/2026 mostra nível com anel de XP, vida, fôlego, moedas, diamantes, missão, bússola e botões de luta. Ainda falta o retrato do personagem.
 - O salvamento do perfil existe desde 31/12/2026 e foi testado em experiência privada e aprovado em 01/01/2027. As regras de técnicas e travessias existem em módulos e testes, mas as escolas e as travessias entre ilhas não estão integradas ao ciclo jogável. A memória registra testes em PC e Galaxy A06 emulado. O multiplayer segue pendente, e o celular físico só teve o teste do próprio proprietário. Consulte [estado atual](estado-atual.md) para evidências e limitações.
 
 ## Propostas, sujeitas a aprovação
